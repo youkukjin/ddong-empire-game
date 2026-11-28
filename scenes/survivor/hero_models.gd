@@ -181,6 +181,10 @@ class HeroPoop extends Node3D:
 	var _glow: MeshInstance3D
 	var _t := 0.0
 	var _col := Color(0.62, 0.4, 0.2)
+	var _god_form: Node3D          # 각성하면 나타나는 똥마다 다른 모습 (2026-11-29 사용자: "각성도 똥마다 모양도 바꿔줘")
+	var _orbit: Node3D
+	var _was_god := false
+	var _god_col := Color(1, 0.8, 0.25)
 
 	func _ready() -> void:
 		Kit.shadow(self, 0.8)
@@ -246,9 +250,68 @@ class HeroPoop extends Node3D:
 				Kit.brow(_body, Vector3(-0.2 * s, face_y + 0.2, 0.6 * s), 0.25, -0.3)
 				Kit.brow(_body, Vector3(0.2 * s, face_y + 0.2, 0.6 * s), 0.25, 0.3)
 				Kit.sphere(_body, 0.3, Color(0.35, 0.5, 0.22), Vector3(0.1, top, 0), Vector3(1.2, 0.35, 1.0))
-		_glow = Kit.sphere(self, 1.2, Color(1, 0.85, 0.3, 0.3), Vector3(0, 0.8, 0), Vector3.ONE, 2.0, false)
-		_glow.material_override = Kit.mat(Color(1, 0.85, 0.3, 0.28), 2.0, 0.5, true, false)
+		_build_god_form(s, top, face_y)
+		_glow = Kit.sphere(self, 1.2, _god_col, Vector3(0, 0.8, 0), Vector3.ONE, 2.0, false)
+		_glow.material_override = Kit.mat(Color(_god_col.r, _god_col.g, _god_col.b, 0.22), 2.0, 0.5, true, false)
 		_glow.visible = false
+
+	## 각성 모습: 꼬마 = 황금 왕똥(큰 왕관·망토), 설사 = 소용돌이 물보라와 불꽃 눈썹, 방귀 = 초록 핵 구름이 빙글빙글,
+	## 얼음 = 빛나는 얼음 결정 왕관과 눈꽃, 돌 = 용암이 갈라져 빛나는 거인 주먹
+	func _build_god_form(s: float, top: float, face_y: float) -> void:
+		_god_form = Node3D.new()
+		_body.add_child(_god_form)
+		_orbit = Node3D.new()
+		_god_form.add_child(_orbit)
+		match id:
+			"kid":
+				_god_col = Color(1, 0.8, 0.2)
+				Kit.cylinder(_god_form, 0.34, 0.3, 0.26, Color(1, 0.8, 0.15), Vector3(0, top + 0.22, 0), 0.8)
+				for k in 5:
+					var a := TAU * k / 5.0
+					Kit.spike(_god_form, 0.07, 0.25, Color(1, 0.8, 0.15), Vector3(cos(a) * 0.28, top + 0.38, sin(a) * 0.28), Vector3.UP)
+					Kit.sphere(_god_form, 0.05, Color(0.9, 0.1, 0.2), Vector3(cos(a) * 0.33, top + 0.24, sin(a) * 0.33), Vector3.ONE, 1.0)
+				var cape := Kit.prism(_god_form, Vector3(1.3, 1.1, 0.08), Color(0.85, 0.1, 0.15), Vector3(0, 0.7 * s, -0.6 * s))
+				cape.rotation.x = -0.2
+				for k in 6:
+					Kit.sphere(_orbit, 0.09, Color(1, 0.9, 0.3), Vector3(cos(TAU * k / 6.0), 0.9, sin(TAU * k / 6.0)) * 1.0, Vector3.ONE, 2.5, false)
+			"runny":
+				_god_col = Color(0.95, 0.6, 0.15)
+				for sx in [-1.0, 1.0]:
+					var fl := Kit.spike(_god_form, 0.08, 0.35, Color(1, 0.45, 0.1), Vector3(sx * 0.2 * s, face_y + 0.18, 0.55 * s), Vector3(sx * 0.6, 1, 0.3), false)
+					fl.material_override = Kit.mat(Color(1, 0.45, 0.1), 2.5)
+				for k in 8:
+					var a := TAU * k / 8.0
+					Kit.sphere(_orbit, 0.12, Color(0.75, 0.5, 0.15), Vector3(cos(a) * 0.95, 0.15 + (k % 2) * 0.15, sin(a) * 0.95), Vector3(1, 0.6, 1.6))
+			"gassy":
+				_god_col = Color(0.55, 1.0, 0.3)
+				for k in 4:
+					var a := TAU * k / 4.0
+					var c := Kit.sphere(_orbit, 0.32, Color(0.55, 0.85, 0.25), Vector3(cos(a) * 1.05, 0.7 + (k % 2) * 0.35, sin(a) * 1.05))
+					c.material_override = Kit.mat(Color(0.55, 0.85, 0.25), 0.8)
+				var ring := Kit.torus(_god_form, 0.75, 0.88, Color(1, 0.9, 0.2), Vector3(0, 0.15, 0), 2.0)
+				ring.scale = Vector3(1.2, 1, 1.2)
+				Kit.sphere(_god_form, 0.1, Color(0.2, 0.2, 0.2), Vector3(0, face_y - 0.2, 0.6 * s), Vector3(1.6, 1.2, 0.6))
+			"icy":
+				_god_col = Color(0.55, 0.9, 1.0)
+				for k in 7:
+					var a := TAU * k / 7.0
+					var cr := Kit.spike(_god_form, 0.09, 0.55 + (k % 2) * 0.25, Color(0.7, 0.95, 1.0), Vector3(cos(a) * 0.22, top + 0.05, sin(a) * 0.22), Vector3(cos(a) * 0.5, 1, sin(a) * 0.5), false)
+					cr.material_override = Kit.mat(Color(0.7, 0.95, 1.0), 1.8)
+				for k in 6:
+					var a := TAU * k / 6.0
+					var f := Kit.box(_orbit, Vector3(0.22, 0.04, 0.04), Color(1, 1, 1), Vector3(cos(a), 0.9 + sin(a * 2.0) * 0.2, sin(a)) * 1.0, 2.0, false)
+					var f2 := Kit.box(_orbit, Vector3(0.04, 0.04, 0.22), Color(1, 1, 1), f.position, 2.0, false)
+					f2.rotation.y = 0.0
+			"rock":
+				_god_col = Color(1, 0.45, 0.1)
+				for k in 8:
+					var a := k * 0.8
+					var crack := Kit.box(_god_form, Vector3(0.05, 0.3, 0.05), Color(1, 0.5, 0.1), Vector3(cos(a) * 0.62, 0.3 + (k % 4) * 0.25, sin(a) * 0.58) * s, 2.5, false)
+					crack.rotation = Vector3(0, -a, 0.4 * (1 if k % 2 else -1))
+				for sx in [-1.0, 1.0]:
+					var fist := Kit.sphere(_god_form, 0.32, _col.darkened(0.3), Vector3(sx * 0.85 * s, 0.6 * s, 0.25), Vector3(1, 0.9, 1))
+					Kit.box(fist, Vector3(0.1, 0.1, 0.4), Color(1, 0.5, 0.1), Vector3(0, 0.1, 0.25), 2.5, false)
+		_god_form.visible = false
 
 	func _process(delta: float) -> void:
 		_t += delta
@@ -263,5 +326,12 @@ class HeroPoop extends Node3D:
 			_body.rotation.x = lerpf(_body.rotation.x, 0.0, minf(delta * 10.0, 1.0))
 		visible = blink <= 0.0 or int(_t * 16.0) % 2 == 0
 		_glow.visible = god
+		_god_form.visible = god
+		if god != _was_god:
+			_was_god = god
+			var tint: Color = _col.lerp(_god_col, 0.25 if id == "rock" else 0.55) if god else _col
+			for m in _tiers:
+				m.material_override = Kit.mat(tint, 0.5 if god else 0.0)
 		if god:
 			_glow.scale = Vector3.ONE * (1.0 + sin(_t * 6.0) * 0.08)
+			_orbit.rotation.y = _t * (6.0 if id == "runny" else 2.5)
