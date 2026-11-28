@@ -153,12 +153,12 @@ func _run() -> void:
 	var r7 = Rules.new(1)
 	check(not r7.awaken(), "게이지가 안 차면 각성할 수 없어요")
 	r7.god_gauge = 1.0
-	check(r7.awaken() and r7.damage_mult() > 2.0, "게이지가 차면 똥의 신으로 각성해 공격이 세져요")
+	check(r7.awaken() and r7.damage_mult() > 1.9 and r7.damage_mult() < 2.6, "게이지가 차면 똥의 신으로 각성해 공격이 세지지만 너무 세지진 않아요")
 	r7.spawn_enemy("warrior", r7.hero + Vector2(200, 0))
 	var wave_seen := false
 	for ev in r7.tick(0.05, Vector2.ZERO):
 		wave_seen = wave_seen or ev.type == "god_wave"
-	check(wave_seen and r7._cool(1.0) < 0.6, "각성하면 충격파가 터지고 무기가 2배 빨라져요")
+	check(wave_seen and r7._cool(1.0) < 0.8, "각성하면 충격파가 터지고 무기가 빨라져요")
 
 	# 우물·통 같은 장애물은 통과할 수 없어요
 	var ro = Rules.new(5)

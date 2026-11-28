@@ -63,8 +63,8 @@ func boss_color(kind: String) -> Color:
 
 
 const ENDLESS_EVERY := 45.0           # 무한 모드에서 중간 보스가 다시 오는 간격
-const GOD_TIME := 10.0
-const GOD_KILLS := 300                # 각성 게이지가 차는 처치 수
+const GOD_TIME := 7.0                # 각성은 짧게 (2026-11-29 사용자: "각성하니까 너무 세지고 렙업도 많이 해")
+const GOD_KILLS := 400                # 각성 게이지가 차는 처치 수
 const MAX_WEAPONS := 6
 const MAX_LEVEL := 5
 
@@ -179,7 +179,7 @@ const HEROES := {
 	"rock": {"name": "돌 똥", "hp": 130.0, "speed": 0.85, "weapon": "boulder", "cost": 800,
 		"skill": "단단: 방어력 +15%", "desc": "튼튼해요! 스토리를 끝까지 깨도 열려요"},
 	"prince": {"name": "똥 왕자", "hp": 120.0, "speed": 1.1, "weapon": "sword", "cost": 2000,
-		"skill": "왕의 힘: 공격력+25%, 크리티컬+8%, 각성 2배", "desc": "철퇴도 들고 시작! 똥 제국에서 가장 강해요"},
+		"skill": "왕의 힘: 공격력+25%, 크리티컬+8%, 각성 빨리", "desc": "철퇴도 들고 시작! 똥 제국에서 가장 강해요"},
 }
 ## 캐릭터마다 레벨업 카드에 나오는 무기가 달라요 (2026-11-28 사용자: "케릭터마다 스킬이 달라야").
 ## 똥 왕자만 12개 전부 나와요.
@@ -281,7 +281,7 @@ func set_hero(id: String) -> void:
 		"prince":
 			bonus.dmg += 0.25
 			crit_bonus = 0.08
-			god_rate = 2.0
+			god_rate = 1.5
 			weapons["chain"] = 1
 
 
@@ -346,14 +346,14 @@ func damage_mult() -> float:
 	return bonus.dmg * (god_dmg() if god_left > 0.0 else 1.0)
 
 
-## 캐릭터마다 각성이 달라요 (2026-11-28 사용자: "각성효과도 다 다르게"). 모두 10초 동안 안 아파요.
+## 캐릭터마다 각성이 달라요 (2026-11-28 사용자: "각성효과도 다 다르게"). 모두 7초 동안 안 아파요.
 const GOD_INFO := {
-	"kid": {"name": "왕똥 변신!", "desc": "몸이 커져요, 구슬이 날아와요, 경험치 2배"},
+	"kid": {"name": "왕똥 변신!", "desc": "몸이 커져요, 구슬이 날아와요"},
 	"runny": {"name": "설사 폭주!", "desc": "엄청 빨라지고, 지나간 자리에 웅덩이"},
 	"gassy": {"name": "방귀 핵폭탄!", "desc": "1초마다 큰 방귀가 터져 적을 날려요"},
 	"icy": {"name": "꽁꽁 얼음 왕국!", "desc": "화면의 적이 전부 얼어서 못 움직여요"},
 	"rock": {"name": "돌 거인!", "desc": "몸이 커지고, 부딪힌 적이 튕겨 나가요"},
-	"prince": {"name": "똥의 신!", "desc": "공격력 3배, 공격 속도 2배, 이동 속도 UP"},
+	"prince": {"name": "똥의 신!", "desc": "공격력 2배, 공격 속도 UP, 이동 속도 UP"},
 }
 var _god_fx_t := 0.0
 
@@ -363,7 +363,7 @@ func god_info_of(id := "") -> Dictionary:
 
 
 func god_dmg() -> float:
-	return GOD_DMG if hero_id == "prince" else 2.0
+	return GOD_DMG if hero_id == "prince" else 1.5
 
 
 func god_speed() -> float:
@@ -409,8 +409,8 @@ func _god_special(delta: float, ev: Array) -> void:
 
 ## 똥의 신 각성 (10초): 공격 3배, 무기 2배 빨리, 이동 1.4배, 무적,
 ## 시작할 때 큰 충격파로 주변 적을 날리고 모든 구슬을 끌어와요.
-const GOD_DMG := 3.0
-const GOD_COOL := 0.5
+const GOD_DMG := 2.0
+const GOD_COOL := 0.7
 const GOD_SPEED := 1.4
 const GOD_WAVE_R := 460.0
 var _god_wave := false
@@ -844,7 +844,7 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 # ------------------------------------------------------------------ 무기
 
 func _cool(base: float) -> float:
-	return base * bonus.cool * ((GOD_COOL if hero_id == "prince" else 0.75) if god_left > 0.0 else 1.0)
+	return base * bonus.cool * ((GOD_COOL if hero_id == "prince" else 0.85) if god_left > 0.0 else 1.0)
 
 
 func _ready_weapon(id: String, base: float, delta: float) -> bool:
@@ -1567,7 +1567,7 @@ func _collect(delta: float, ev: Array) -> void:
 			g.pos += to.normalized() * minf(d, 520.0 * delta)
 		if d < HERO_RADIUS + 10.0:
 			gems.erase(g)
-			xp_frac += float(g.value) * bonus.xp * (2.0 if god_left > 0.0 and hero_id == "kid" else 1.0)
+			xp_frac += float(g.value) * bonus.xp * ((0.8 if hero_id == "kid" else 0.5) if god_left > 0.0 else 1.0)    # 각성 중엔 경험치가 덜 들어와요
 			xp += int(xp_frac)
 			xp_frac -= int(xp_frac)
 			ev.append({"type": "gem"})

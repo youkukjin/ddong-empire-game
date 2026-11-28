@@ -50,7 +50,7 @@ func _run() -> void:
 	check(not s.god_button.disabled and s.god_button.text == "각성!", "게이지가 차면 각성 버튼이 켜져요")
 	s.god_button.pressed.emit()
 	await frames(2)
-	check(s.rules.god_left > 9.0, "각성 버튼을 누르면 10초 동안 똥의 신")
+	check(s.rules.god_left > 6.0, "각성 버튼을 누르면 7초 동안 똥의 신")
 
 	# 멈춤
 	s.toggle_pause()
