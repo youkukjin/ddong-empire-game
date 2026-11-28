@@ -84,7 +84,10 @@ func _ready() -> void:
 	prince3d.scale = Vector3.ONE * 0.62
 	add_child(prince3d)
 	_build_enemy_meshes()
-	_gems = _multimesh(SphereMesh.new(), _vertex_color_mat(true), false)
+	var gem_mesh := SphereMesh.new()    # 경험치는 반짝이는 다이아몬드 모양 (구슬 무기와 헷갈리지 않게)
+	gem_mesh.radial_segments = 4
+	gem_mesh.rings = 2
+	_gems = _multimesh(gem_mesh, _vertex_color_mat(true), false)
 	_shots = _multimesh(SphereMesh.new(), _vertex_color_mat(true), false)
 	_boomers = _multimesh(_boomerang_mesh(), _vertex_color_mat(), true)
 	# 방귀 구름 (반투명 초록 공)
@@ -1097,8 +1100,8 @@ func sync(rules, delta: float) -> void:
 	for i in gn:
 		var g: Dictionary = rules.gems[i]
 		var big: bool = g.value >= 5
-		var r := 0.2 if big else 0.13
-		_put(gm, i, Basis.from_scale(Vector3(r, r * 1.2, r)), to3(g.pos, 0.15 + sin(_t * 4.0 + i) * 0.04), Color(0.85, 0.55, 1.0) if big else Color(1, 0.85, 0.25))
+		var r := 0.26 if big else 0.18
+		_put(gm, i, Basis(Vector3.UP, _t * 3.0 + i) * Basis.from_scale(Vector3(r, r * 1.6, r)), to3(g.pos, 0.2 + sin(_t * 4.0 + i) * 0.04), Color(0.85, 0.55, 1.0) if big else Color(0.4, 1.0, 0.6))
 	gm.visible_instance_count = gn
 	# 사슬 철퇴
 	var balls: Array = rules.chain_balls()
@@ -1126,8 +1129,9 @@ func sync(rules, delta: float) -> void:
 			var scol: Color = sh.get("color", Color(0.75, 0.97, 1.0))
 			match String(sh.kind):
 				"marble", "snow", "boulder":    # 동그란 것: 구르며 통통
-					var rr := r * (1.4 if sh.kind == "marble" else 2.4)
-					_put(sm, i, Basis(Vector3.RIGHT, _t * 10.0) * Basis.from_scale(Vector3.ONE * rr * 2.0), to3(sh.pos, rr + 0.05), scol)
+					var rr := r * (1.9 if sh.kind == "marble" else 2.4)
+					var hop := absf(sin(_t * 9.0 + i)) * 0.6 if sh.kind == "marble" else 0.0    # 구슬은 통통 튀어요
+					_put(sm, i, Basis(Vector3.RIGHT, _t * 10.0) * Basis.from_scale(Vector3.ONE * rr * 2.0), to3(sh.pos, rr + 0.05 + hop), scol)
 				"pebble", "drop":
 					_put(sm, i, Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(r * 0.8, r * 0.8, r * 1.3)), to3(sh.pos, 0.5), scol)
 				_:

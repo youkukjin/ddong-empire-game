@@ -88,7 +88,7 @@ func _on_start_pressed(hard: bool) -> void:
 	hard_button.disabled = true
 	Session.hard_mode = hard
 	Session.clear_checkpoint()
-	get_tree().change_scene_to_file(STAGE_SCENE)
+	get_tree().change_scene_to_file(Chapters.scene(1))
 
 
 ## 제목이 살짝 통통 튀는 효과예요. 보기 좋게 천천히 움직여요.

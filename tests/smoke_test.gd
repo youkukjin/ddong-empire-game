@@ -34,19 +34,21 @@ func _run() -> void:
 	var story1: Button = current_scene.find_child("StoryButton", true, false)
 	story1.pressed.emit()
 	await _frames(2)
-	_check(current_scene.name == "Stage1", "스토리 모드로 1장 '등장' 스테이지에 가요")
-	var stage = current_scene
-	stage.skip_intro()
+	_check(current_scene.name == "StoryBook" and current_scene.chapter == 1, "스토리 모드로 1장 '등장' 이야기책이 열려요")
+	var book = current_scene
+	while not book._tapping:
+		book._next_page()
+	_check(book._need > 0 and not book.next_button.visible, "이야기 뒤에 화면을 톡톡 하는 쉬운 일이 나와요")
+	while book._tapping:
+		book.tap()
+	await create_timer(1.1).timeout
+	while book.next_button.visible:
+		book._next_page()
+	_check(book.find_child("Btn_다음장", true, false) != null, "1장을 다 보면 2장으로 가는 버튼이 나와요")
+	_check(Save.last_chapter() == 2, "다음 장이 이어하기에 기록돼요")
+	book.find_child("Btn_처음으로", true, false).pressed.emit()
 	await _frames(2)
-	_check(stage.phase == stage.Phase.PLAY, "이야기 장면을 넘기면 플레이가 시작돼요")
-	stage._toggle_pause()
-	await _frames(1)
-	_check(paused, "멈춤 버튼으로 게임이 멈춰요")
-	var home: Button = stage.find_overlay_button("처음으로")
-	_check(home != null, "멈춤 창에 처음으로 버튼이 있어요")
-	home.pressed.emit()
-	await _frames(2)
-	_check(current_scene.name == "TitleScreen" and not paused, "처음으로 버튼으로 타이틀에 돌아와요")
+	_check(current_scene.name == "TitleScreen", "처음으로 버튼으로 타이틀에 돌아와요")
 	print("모든 확인 통과")
 	quit(0)
 

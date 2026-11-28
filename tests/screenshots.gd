@@ -27,7 +27,7 @@ func _main() -> void:
 	await _open("res://scenes/chapter2/stage2.tscn", 10)
 	await _save("02-이야기장면")
 	for n in range(1, Chapters.COUNT + 1):
-		var stage := await _open(Chapters.scene(n), 5)
+		var stage := await _open(Chapters.stage_scene(n), 5)
 		if stage.has_method("skip_intro"):
 			stage.skip_intro()
 		if n == 2:
@@ -37,7 +37,7 @@ func _main() -> void:
 		await _frames(30 if n == 3 or n == 4 else 90)
 		await _save("%d장-플레이" % n)
 	# 1장: 드래곤이 입을 벌리고 줄기를 쏘는 순간
-	var s1 := await _open(Chapters.scene(1), 5)
+	var s1 := await _open(Chapters.stage_scene(1), 5)
 	s1.skip_intro()
 	await _frames(60)
 	s1._beam_timer = 999.0
@@ -57,7 +57,7 @@ func _main() -> void:
 	await _save("1장-줄기")
 	Engine.time_scale = 1.0
 	# 5장 대마왕
-	var s5 := await _open(Chapters.scene(5), 5)
+	var s5 := await _open(Chapters.stage_scene(5), 5)
 	s5.skip_intro()
 	await _frames(5)
 	for e in s5.battle.enemies:
@@ -84,7 +84,7 @@ func _main() -> void:
 		await _save("6장-광선")
 		Engine.time_scale = 1.0
 	# 7장: 똥의 신으로 각성
-	var s7 := await _open(Chapters.scene(7), 5)
+	var s7 := await _open(Chapters.stage_scene(7), 5)
 	s7.skip_intro()
 	await _frames(5)
 	s7.battle.god_left = 12.0
@@ -95,7 +95,7 @@ func _main() -> void:
 	await _frames(2)
 	await _save("7장-각성")
 	# 7장 끝: 드래곤을 물리치면 똥의 신으로 변신
-	s7 = await _open(Chapters.scene(7), 5)
+	s7 = await _open(Chapters.stage_scene(7), 5)
 	s7.skip_intro()
 	await _frames(5)
 	s7.battle.hero_x = 420.0

@@ -30,5 +30,5 @@ func _run() -> void:
 	check(title.story_button.text.contains("4장부터 이어하기") and title.start_button.visible and title.start_button.text == "처음부터", "기록이 있으면 스토리 모드가 4장부터 이어해요")
 	title.story_button.pressed.emit()
 	await frames(3)
-	check(current_scene.name == "Stage4", "이어하기를 누르면 4장이 열려요")
+	check(current_scene.name == "StoryBook" and current_scene.chapter == 4, "이어하기를 누르면 4장 이야기책이 열려요")
 	check(Save.last_chapter() == 4, "하던 장이 기록돼요")
