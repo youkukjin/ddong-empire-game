@@ -20,6 +20,7 @@ const GOLD := Color(0.85, 0.66, 0.25)
 var coin_label: Label
 var buttons: Dictionary = {}     # id -> Button
 var hero: Node3D
+var hid := "kid"
 
 
 func _ready() -> void:
@@ -42,10 +43,13 @@ func _ready() -> void:
 	coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(coin_label, 32, Color(1, 0.85, 0.35), Color(0.08, 0.05, 0.05), 8)
 	add_child(coin_label)
-	var view := _hero_view(Vector2(260, 260))
-	view.position = Vector2(230, 124)
+	hid = Save.survivor_hero()
+	if not Save.hero_unlocked(hid, int(Rules.HEROES.get(hid, {"cost": 0}).cost)):
+		hid = "kid"
+	var view := _hero_view(Vector2(210, 210))
+	view.position = Vector2(255, 124)
 	add_child(view)
-	var y := 392.0
+	var y := 338.0
 	for slot in Rules.EQUIP_SLOTS:
 		var head := Label.new()
 		head.text = String(Rules.EQUIP_SLOTS[slot])
@@ -54,11 +58,11 @@ func _ready() -> void:
 		head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		Cute.style_label(head, 26, CREAM.darkened(0.2))
 		add_child(head)
-		y += 38.0
+		y += 36.0
 		for id in Rules.EQUIP:
-			if Rules.EQUIP[id].slot == slot:
+			if Rules.EQUIP[id].slot == slot and Rules.equip_fits(String(id), hid):    # 지금 똥이 낄 수 있는 것만
 				_row(String(id), Vector2(20, y))
-				y += 60.0
+				y += 54.0
 	var play := Cute.button("서바이버 시작!", Vector2(400, 90), 32, Color(1, 0.72, 0.25))
 	play.name = "Btn_시작"
 	play.position = Vector2(20, 1170)
@@ -76,9 +80,9 @@ func _row(id: String, pos: Vector2) -> void:
 	var row := EquipRow.new()
 	row.id = id
 	row.position = pos
-	row.size = Vector2(680, 54)
+	row.size = Vector2(680, 50)
 	add_child(row)
-	var b := Cute.button("", Vector2(170, 46), 22, GOLD)
+	var b := Cute.button("", Vector2(170, 42), 22, GOLD)
 	b.name = "Equip_" + id
 	b.position = Vector2(504, 4)
 	b.pressed.connect(_press.bind(id))
@@ -108,7 +112,7 @@ func current_equip() -> Array:
 	var out: Array = []
 	for slot in Rules.EQUIP_SLOTS:
 		var eid := Save.equipped(slot)
-		if eid != "" and Save.equip_owned(eid):
+		if eid != "" and Save.equip_owned(eid) and Rules.equip_fits(eid, hid):
 			out.append(eid)
 	return out
 
@@ -160,9 +164,6 @@ func _hero_view(size: Vector2) -> SubViewportContainer:
 	cam.fov = 34.0
 	vp.add_child(cam)
 	cam.look_at_from_position(Vector3(0, 1.8, 4.8), Vector3(0, 0.95, 0), Vector3.UP)
-	var hid := Save.survivor_hero()
-	if not Save.hero_unlocked(hid, int(Rules.HEROES.get(hid, {"cost": 0}).cost)):
-		hid = "kid"
 	hero = HeroModels.make(hid)
 	vp.add_child(hero)
 	var tw := hero.create_tween().set_loops()
@@ -184,6 +185,8 @@ class EquipRow extends Control:
 		sb.set_border_width_all(3)
 		draw_style_box(sb, Rect2(Vector2.ZERO, size))
 		var e: Dictionary = Rules.EQUIP[id]
-		draw_string_outline(FONT, Vector2(16, 36), String(e.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, 5, Color(0.08, 0.05, 0.05))
-		draw_string(FONT, Vector2(16, 36), String(e.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, CREAM)
-		draw_string(FONT, Vector2(220, 35), String(e.desc), HORIZONTAL_ALIGNMENT_LEFT, 280, 20, Color(0.7, 0.9, 0.85))
+		var mine := String(e.get("hero", "")) != ""
+		var nc := Color(1, 0.85, 0.4) if mine else CREAM    # 이 똥 전용 장비는 금색 이름
+		draw_string_outline(FONT, Vector2(16, 34), String(e.name), HORIZONTAL_ALIGNMENT_LEFT, 200, 25, 5, Color(0.08, 0.05, 0.05))
+		draw_string(FONT, Vector2(16, 34), String(e.name), HORIZONTAL_ALIGNMENT_LEFT, 200, 25, nc)
+		draw_string(FONT, Vector2(222, 32), String(e.desc), HORIZONTAL_ALIGNMENT_LEFT, 280, 18, Color(0.7, 0.9, 0.85))

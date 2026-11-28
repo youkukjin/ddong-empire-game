@@ -824,10 +824,10 @@ func on_god_wave(radius: float) -> void:
 	for k in 2:
 		var ring := MeshInstance3D.new()
 		var tm := TorusMesh.new()
-		tm.inner_radius = 0.82
+		tm.inner_radius = 0.64
 		tm.outer_radius = 1.0
 		ring.mesh = tm
-		ring.material_override = Kit.mat(Color(1, 0.85, 0.25, 0.9), 3.0, 0.5, true, false)
+		ring.material_override = _fx_mat(Color(1, 0.85, 0.25, 0.9), 3.0)
 		ring.position = hero3 + Vector3(0, 0.15 + k * 0.3, 0)
 		add_child(ring)
 		_fx.append({"node": ring, "life": 0.5 + k * 0.2, "max": 0.5 + k * 0.2, "kind": "ring", "r": radius * K * (1.0 - k * 0.25)})
@@ -839,10 +839,10 @@ func on_god_wave(radius: float) -> void:
 func on_slam(radius: float, col := Color(1, 0.8, 0.3, 0.8)) -> void:
 	var ring := MeshInstance3D.new()
 	var tm := TorusMesh.new()
-	tm.inner_radius = 0.85
+	tm.inner_radius = 0.66
 	tm.outer_radius = 1.0
 	ring.mesh = tm
-	ring.material_override = Kit.mat(col, 2.0, 0.5, true, false)
+	ring.material_override = _fx_mat(col, 2.0)
 	ring.position = hero3 + Vector3(0, 0.1, 0)
 	add_child(ring)
 	_fx.append({"node": ring, "life": 0.35, "max": 0.35, "kind": "ring", "r": radius * K})
@@ -855,16 +855,34 @@ func on_boom(pos: Vector2, radius: float, col := Color(1, 0.6, 0.15, 0.75), word
 		col = Color(_hero_fx.main.r, _hero_fx.main.g, _hero_fx.main.b, 0.75)
 		word = _hero_fx.word
 		debris = _hero_fx.debris
-	var ball := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	ball.mesh = sm
-	ball.material_override = Kit.mat(col, 2.5, 0.5, true, false)
-	ball.position = to3(pos, 0.3)
-	add_child(ball)
-	_fx.append({"node": ball, "life": 0.3, "max": 0.3, "kind": "boom", "r": radius * K})
+	_boom3d(to3(pos, 0.2), radius * K, col)
 	burst(to3(pos, 0.4), debris, 8, 1.0)
 	if randf() < 0.4:
 		comic(screen_of(pos), word, col.lightened(0.2), 0.6)
+
+
+## 입체 효과용 재료: 빛을 받는 크레용 3D + 살짝 빛나요 (2026-11-28 사용자: "스킬 이펙트를 3D처럼")
+func _fx_mat(col: Color, glow := 1.0) -> Material:
+	return Kit.mat(Color(col.r, col.g, col.b), glow * 0.45, 0.5, false, true)
+
+
+## 입체 폭발: 가운데 하얀 불덩이 + 둘레에 뭉게뭉게 구름 덩이들이 부풀며 솟아요
+func _boom3d(p: Vector3, r: float, col: Color) -> void:
+	var g := Node3D.new()
+	g.position = p
+	add_child(g)
+	var core := Kit.sphere(g, 0.45, col.lightened(0.6), Vector3(0, 0.35, 0), Vector3.ONE, 2.5, false)
+	core.material_override = Kit.mat(col.lightened(0.6), 2.5, 0.5, true, false)
+	var n := 5 if _fx.size() < 80 else 3
+	for i in n:
+		var a := TAU * i / n + randf() * 0.5
+		var d := Vector3(cos(a), 0, sin(a)) * randf_range(0.35, 0.55)
+		var c := col.lerp(Color(0.45, 0.4, 0.4), 0.15 + randf() * 0.25) if i % 2 else col
+		var puff := Kit.sphere(g, randf_range(0.3, 0.42), c, d + Vector3(0, randf_range(0.2, 0.55), 0))
+		puff.material_override = _fx_mat(c, 1.2)
+	if _fx.size() < 40 and randf() < 0.5:
+		Kit.light(g, Vector3(0, 0.8, 0), Color(col.r, col.g, col.b), 3.0, r * 2.5)
+	_fx.append({"node": g, "life": 0.42, "max": 0.42, "kind": "boom3d", "r": r})
 
 
 ## 부메랑 모양 (ㄱ자로 꺾인 두꺼운 날개, 크기 1)
@@ -887,10 +905,10 @@ func on_crit(pos: Vector2, dmg: float) -> void:
 	burst(p, Color(1, 0.35, 0.2), 5, 1.0)
 	var star := MeshInstance3D.new()
 	var tm := TorusMesh.new()
-	tm.inner_radius = 0.7
+	tm.inner_radius = 0.55
 	tm.outer_radius = 1.0
 	star.mesh = tm
-	star.material_override = Kit.mat(Color(1, 0.9, 0.35, 0.9), 3.0, 0.5, true, false)
+	star.material_override = _fx_mat(Color(1, 0.9, 0.35, 0.9), 3.0)
 	star.position = to3(pos, 0.2)
 	add_child(star)
 	_fx.append({"node": star, "life": 0.2, "max": 0.2, "kind": "ring_at", "r": 60.0 * K})
@@ -904,10 +922,10 @@ func on_ice_hit(pos: Vector2, evo: bool) -> void:
 		burst(to3(pos, 0.6), Color(0.75, 0.95, 1.0), 7 if evo else 5, 0.8)
 	var ring := MeshInstance3D.new()
 	var tm := TorusMesh.new()
-	tm.inner_radius = 0.75
+	tm.inner_radius = 0.6
 	tm.outer_radius = 1.0
 	ring.mesh = tm
-	ring.material_override = Kit.mat(Color(0.65, 0.92, 1.0, 0.85), 2.0, 0.5, true, false)
+	ring.material_override = _fx_mat(Color(0.65, 0.92, 1.0, 0.85), 2.0)
 	ring.position = to3(pos, 0.15)
 	add_child(ring)
 	_fx.append({"node": ring, "life": 0.25, "max": 0.25, "kind": "ring_at", "r": (70.0 if evo else 50.0) * K})
@@ -1000,10 +1018,10 @@ func on_bolt(pos: Vector2, radius: float) -> void:
 	_fx.append({"node": bolt, "life": 0.18, "max": 0.18, "kind": "bolt"})
 	var ring := MeshInstance3D.new()
 	var tm := TorusMesh.new()
-	tm.inner_radius = 0.8
+	tm.inner_radius = 0.62
 	tm.outer_radius = 1.0
 	ring.mesh = tm
-	ring.material_override = Kit.mat(Color(bcol.r, bcol.g, bcol.b, 0.8), 2.0, 0.5, true, false)
+	ring.material_override = _fx_mat(Color(bcol.r, bcol.g, bcol.b, 0.8), 2.0)
 	ring.position = p + Vector3(0, 0.1, 0)
 	add_child(ring)
 	_fx.append({"node": ring, "life": 0.25, "max": 0.25, "kind": "ring_at", "r": radius * K})
@@ -1050,11 +1068,21 @@ func _step_fx(delta: float) -> void:
 				continue
 			"ring":
 				var r: float = f.r * (0.2 + k * 0.9)
-				node.scale = Vector3(r, 0.4, r)
+				node.scale = Vector3(r, minf(r * 0.45, 1.3), r)    # 두툼한 입체 고리
 				node.position = hero3 + Vector3(0, 0.1, 0)
 			"boom":
 				var r2: float = f.r * (0.3 + k * 0.8)
 				node.scale = Vector3.ONE * r2
+			"boom3d":
+				var r4: float = f.r * (0.3 + sqrt(k) * 0.45)
+				node.scale = Vector3(r4, r4 * (0.8 + k * 0.5), r4)
+				node.position.y += delta * 0.8
+				for c in node.get_children():
+					if c is GeometryInstance3D:
+						(c as GeometryInstance3D).transparency = maxf(k - 0.35, 0.0) / 0.65
+					elif c is OmniLight3D:
+						(c as OmniLight3D).light_energy = 3.0 * (1.0 - k)
+				continue
 			"beam":
 				# 확 굵어졌다가 가늘어지며 사라져요
 				var grow: float = minf(k / 0.15, 1.0)
@@ -1068,7 +1096,7 @@ func _step_fx(delta: float) -> void:
 				node.scale = Vector3.ONE * f.s * (1.0 - k * 0.7)
 			"ring_at":
 				var r3: float = f.r * (0.3 + k)
-				node.scale = Vector3(r3, 0.4, r3)
+				node.scale = Vector3(r3, minf(r3 * 0.45, 1.3), r3)
 			"thorn":
 				node.position = hero3 + Vector3(0, 0.5, 0) + f.dir * f.r * k
 				continue

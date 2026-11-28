@@ -90,8 +90,63 @@ static func _equip_models(g: Node3D, ids: Array, h: float, w: float, is_prince: 
 			"hat_toilet":
 				Kit.sphere(g, 0.42, Color(0.96, 0.96, 0.98), Vector3(0, top + 0.02, 0), Vector3(1, 0.45, 1.1))
 				Kit.torus(g, 0.3, 0.42, Color(0.9, 0.9, 0.95), Vector3(0, top - 0.02, 0))
-			"shoe_slipper", "shoe_sneaker", "shoe_spring":
-				var sc: Color = {"shoe_slipper": Color(0.2, 0.3, 0.75), "shoe_sneaker": Color(0.95, 0.3, 0.3), "shoe_spring": Color(0.55, 0.85, 0.35)}[String(id)]
+			"hat_cap":
+				Kit.sphere(g, 0.36, Color(0.2, 0.45, 0.95), Vector3(0, top, 0), Vector3(1, 0.55, 1))
+				Kit.box(g, Vector3(0.36, 0.04, 0.32), Color(0.2, 0.45, 0.95), Vector3(0, top - 0.02, 0.4))
+			"hat_bucket":
+				Kit.cylinder(g, 0.36, 0.28, 0.42, Color(0.65, 0.68, 0.72), Vector3(0, top + 0.12, 0)).material_override = Kit.metal(Color(0.65, 0.68, 0.72))
+				Kit.torus(g, 0.3, 0.34, Color(0.4, 0.4, 0.45), Vector3(0, top + 0.34, 0)).rotation.x = PI / 2
+			"hat_gasmask":
+				Kit.sphere(g, 0.3, Color(0.3, 0.38, 0.25), Vector3(0, h * 0.62, w * 0.62), Vector3(1.1, 0.8, 0.6))
+				for sx in [-1.0, 1.0]:
+					Kit.cylinder(g, 0.1, 0.12, 0.18, Color(0.2, 0.22, 0.2), Vector3(sx * 0.2, h * 0.5, w * 0.78)).rotation.x = PI / 2
+					Kit.sphere(g, 0.1, Color(0.7, 0.9, 1.0), Vector3(sx * 0.14, h * 0.7, w * 0.8), Vector3(1, 1, 0.4), 0.3)
+			"hat_beanie":
+				Kit.sphere(g, 0.36, Color(0.95, 0.35, 0.45), Vector3(0, top, 0), Vector3(1, 0.7, 1))
+				Kit.torus(g, 0.3, 0.38, Color(1, 1, 1), Vector3(0, top - 0.06, 0))
+				Kit.sphere(g, 0.12, Color(1, 1, 1), Vector3(0, top + 0.28, 0))
+			"hat_miner":
+				Kit.sphere(g, 0.4, Color(1, 0.8, 0.15), Vector3(0, top, 0), Vector3(1, 0.6, 1.05))
+				Kit.cylinder(g, 0.1, 0.1, 0.08, Color(1, 1, 0.8), Vector3(0, top + 0.08, 0.38), 2.5).rotation.x = PI / 2
+			"hat_tiara":
+				Kit.torus(g, 0.22, 0.28, Color(0.95, 0.75, 0.2), Vector3(0, top + 0.05, 0))
+				Kit.spike(g, 0.08, 0.6, Color(0.95, 0.95, 1.0), Vector3(0.12, top + 0.1, -0.05), Vector3(0.4, 1, -0.3))
+				Kit.spike(g, 0.07, 0.5, Color(0.4, 0.6, 1.0), Vector3(-0.05, top + 0.1, -0.08), Vector3(-0.2, 1, -0.4))
+			"shoe_rain", "shoe_boot", "shoe_royal":
+				var bc: Color = {"shoe_rain": Color(1, 0.85, 0.1), "shoe_boot": Color(0.55, 0.58, 0.62), "shoe_royal": Color(0.95, 0.72, 0.2)}[String(id)]
+				for sx in [-1.0, 1.0]:
+					Kit.cylinder(g, 0.13, 0.15, 0.3, bc, Vector3(sx * w * 0.5, 0.15, w * 0.4))
+					Kit.sphere(g, 0.15, bc, Vector3(sx * w * 0.5, 0.06, w * 0.52), Vector3(1, 0.55, 1.4))
+			"shoe_flipper":
+				for sx in [-1.0, 1.0]:
+					Kit.box(g, Vector3(0.26, 0.04, 0.5), Color(1, 0.5, 0.1), Vector3(sx * w * 0.5, 0.03, w * 0.6))
+			"shoe_skate":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.16, Color(1, 1, 1), Vector3(sx * w * 0.5, 0.14, w * 0.45), Vector3(1, 0.6, 1.4))
+					Kit.box(g, Vector3(0.03, 0.06, 0.45), Color(0.8, 0.9, 1), Vector3(sx * w * 0.5, 0.02, w * 0.45)).material_override = Kit.metal(Color(0.8, 0.9, 1))
+			"acc_lollipop":
+				Kit.cylinder(g, 0.03, 0.03, 0.6, Color(1, 1, 1), Vector3(w * 0.95, h * 0.45, 0))
+				Kit.cylinder(g, 0.2, 0.2, 0.06, Color(1, 0.4, 0.7), Vector3(w * 0.95, h * 0.8, 0)).rotation.x = PI / 2
+				Kit.torus(g, 0.08, 0.12, Color(1, 1, 1), Vector3(w * 0.95, h * 0.8, 0.04)).rotation.x = PI / 2
+			"acc_tissue":
+				Kit.cylinder(g, 0.18, 0.18, 0.3, Color(1, 1, 1), Vector3(w * 0.95, h * 0.35, 0))
+				Kit.cylinder(g, 0.06, 0.06, 0.32, Color(0.8, 0.7, 0.55), Vector3(w * 0.95, h * 0.35, 0))
+			"acc_balloon":
+				Kit.cylinder(g, 0.01, 0.01, 0.9, Color(0.9, 0.9, 0.9), Vector3(w * 0.9, h * 0.75, 0))
+				Kit.sphere(g, 0.25, Color(0.6, 0.85, 0.25), Vector3(w * 0.9, h * 1.3, 0), Vector3(1, 1.2, 1), 0.2)
+			"acc_icicle":
+				Kit.cylinder(g, 0.04, 0.04, 0.8, Color(0.6, 0.8, 1), Vector3(-w * 0.95, h * 0.45, 0))
+				Kit.spike(g, 0.12, 0.4, Color(0.75, 0.95, 1.0), Vector3(-w * 0.95, h * 0.85, 0), Vector3.UP).material_override = Kit.mat(Color(0.75, 0.95, 1.0), 0.8)
+			"acc_pickaxe":
+				Kit.cylinder(g, 0.04, 0.04, 0.8, Color(0.6, 0.4, 0.2), Vector3(-w * 0.95, h * 0.45, 0))
+				var pk := Kit.box(g, Vector3(0.6, 0.08, 0.08), Color(0.6, 0.62, 0.68), Vector3(-w * 0.95, h * 0.85, 0))
+				pk.material_override = Kit.metal(Color(0.6, 0.62, 0.68))
+				pk.rotation.z = 0.2
+			"acc_medal":
+				Kit.box(g, Vector3(0.12, 0.25, 0.03), Color(0.85, 0.15, 0.2), Vector3(0, h * 0.55, w * 0.72))
+				Kit.cylinder(g, 0.13, 0.13, 0.04, Color(0.95, 0.75, 0.2), Vector3(0, h * 0.42, w * 0.74), 0.5).rotation.x = PI / 2
+			"shoe_slipper", "shoe_sneaker", "shoe_spring", "shoe_cork":
+				var sc: Color = {"shoe_slipper": Color(0.2, 0.3, 0.75), "shoe_sneaker": Color(0.95, 0.3, 0.3), "shoe_spring": Color(0.55, 0.85, 0.35), "shoe_cork": Color(0.95, 0.55, 0.7)}[String(id)]
 				for sx in [-1.0, 1.0]:
 					Kit.sphere(g, 0.17, sc, Vector3(sx * w * 0.5, 0.08, w * 0.45), Vector3(1, 0.55, 1.5))
 					if id == "shoe_slipper":

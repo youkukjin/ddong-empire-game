@@ -60,7 +60,7 @@ func _ready() -> void:
 	# 날개 (어두운 막)
 	for side in [-1.0, 1.0]:
 		var w := Node3D.new()
-		w.position = Vector3(-0.1, 1.6, side * 0.45)
+		w.position = Vector3(-0.35, 1.6, side * 0.5)    # 목과 겹치지 않게 등 뒤쪽에 달아요 (2026-11-28 사용자: "날개가 겹치네")
 		_root.add_child(w)
 		for k in 3:
 			var bone := Kit.cylinder(w, 0.03, 0.05, 1.6 - k * 0.3, PURPLE_DARK)
@@ -179,9 +179,9 @@ func _process(delta: float) -> void:
 	# 날개
 	for i in _wings.size():
 		var w: Node3D = _wings[i]
-		var flap := sin(_t * (9.0 if wings_up else 2.0)) * (0.35 if wings_up else 0.08)
-		w.rotation.x = (1.0 if i == 0 else -1.0) * (0.35 + flap)
-		w.rotation.z = -0.2 if wings_up else 0.25
+		var flap := sin(_t * (9.0 if wings_up else 2.0)) * (0.3 if wings_up else 0.08)
+		w.rotation.x = (1.0 if i == 0 else -1.0) * (0.65 + flap)    # 옆으로 활짝 펴서 펄럭여요
+		w.rotation.z = 0.2 if wings_up else 0.35
 		w.scale = Vector3.ONE * (1.25 if wings_up else 0.8)
 	_stars.visible = dizzy
 	if dizzy:

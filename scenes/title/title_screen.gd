@@ -33,11 +33,23 @@ func _ready() -> void:
 		_build_3d()
 	Session.restore()
 	_add_mode_buttons()
-	Cute.style_button(start_button, Cute.CARAMEL, 32)
-	Cute.style_button(hard_button, Cute.LILAC, 32)
-	Cute.style_button(select_button, Cute.MINT, 32)
+	Cute.style_button(start_button, Cute.CARAMEL, 26)
+	Cute.style_button(hard_button, Cute.LILAC, 26)
+	Cute.style_button(select_button, Cute.MINT, 26)
 	for b in [start_button, hard_button, select_button]:
-		b.custom_minimum_size = Vector2(320, 76)
+		b.custom_minimum_size = Vector2(220, 60)
+	# 제목은 맨 위, 버튼은 작게 아래에 모아서 드래곤과 왕자가 잘 보이게 (2026-11-28 사용자 요청)
+	var vb: Control = title_label.get_parent()
+	vb.remove_child(title_label)
+	add_child(title_label)
+	title_label.position = Vector2(0, 40)
+	title_label.size = Vector2(720, 150)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 20)
+	vb.add_child(row)
+	for b in [start_button, select_button]:
+		b.reparent(row)
 	start_button.text = "처음부터"
 	start_button.visible = Save.has_progress()
 	start_button.pressed.connect(_on_start_pressed.bind(false))
@@ -58,13 +70,13 @@ func _add_mode_buttons() -> void:
 	var parent := start_button.get_parent()
 	var n := Save.continue_chapter(Chapters.COUNT) if Save.has_progress() else 1
 	var sub := "%d장부터 이어하기" % n if Save.has_progress() else "1장부터 시작"
-	story_button = Cute.button("스토리 모드\n" + sub, Vector2(540, 160), 42, Cute.PINK)
+	story_button = Cute.button("스토리 모드\n" + sub, Vector2(460, 112), 32, Cute.PINK)
 	story_button.name = "StoryButton"
 	story_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	parent.add_child(story_button)
 	parent.move_child(story_button, start_button.get_index())
 	story_button.pressed.connect(_on_story_pressed.bind(n))
-	survivor_button = Cute.button("서바이버 모드\n" + SurvivorRules.STAGES[Save.survivor_stage()].name, Vector2(540, 160), 42, Color(1, 0.72, 0.25))
+	survivor_button = Cute.button("서바이버 모드\n" + SurvivorRules.STAGES[Save.survivor_stage()].name, Vector2(460, 112), 32, Color(1, 0.72, 0.25))
 	survivor_button.name = "SurvivorButton"
 	survivor_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	parent.add_child(survivor_button)
