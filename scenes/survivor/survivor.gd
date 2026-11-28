@@ -415,8 +415,10 @@ func _on_event(ev: Dictionary) -> void:
 			if view3d:
 				view3d.comic(CENTER + Vector2(0, -100), "똥 폭풍! 적이 점점 세지고 체력이 줄어요!", Color(1, 0.85, 0.4), 0.7)
 		"surround":
-			_sfx("roar", 1.2, -12.0, 1.0)
-			impact(CENTER + Vector2(0, -260), "포위됐어요! 뚫고 나가요!", Color(1, 0.55, 0.35), 1.3)
+			# 포위 소리는 작게, 쾅 소리 없이 글자만 (2026-11-29 사용자: "포위될 때 소리가 너무 커")
+			_sfx("roar", 1.3, -24.0, 1.0)
+			if view3d:
+				view3d.impact(CENTER + Vector2(0, -260), "포위됐어요! 뚫고 나가요!", Color(1, 0.55, 0.35), 1.0)
 		"dash":
 			_sfx("roar", 1.4, -15.0, 0.6)
 		"heal":
