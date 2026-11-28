@@ -13,18 +13,55 @@ const HURT_INVULN := 0.8
 const REGEN := 0.3                    # 1초에 체력 회복
 const MAGNET := 140.0                 # 구슬을 끌어오는 거리
 const ENEMY_CAP := 150
-const MID_BOSS_TIME := 200.0          # 두 번째 중간 보스 시간
+const MID_BOSS_TIME := 120.0          # 두 번째 중간 보스 시간
 const BOSS_TIME := 300.0
-## 중간 보스 4마리 (2026-11-28 사용자: 중간 보스 3마리 더)
-## 한 판 6분, 중간 보스는 2분마다 (2026-11-28 사용자: "전체 6분으로 하고 2분마다 중간 보스").
-## 1분 40초 박쥐 왕, 3분 20초 골렘과 드래곤이 한꺼번에, 5분 대마왕은 무사 대장을 데리고 와요 (2026-11-28 사용자: "6분이 긴 거 같아" → 5분).
+## 중간 보스는 1분마다 한 마리씩, 5분에는 대마왕 (2026-11-28 사용자: "중간 보스는 1분마다 한 마리씩", "5분 뒤에는 중간 보스 안 나오게").
+## 1분 박쥐, 2분 골렘, 3분 드래곤, 4분 무사 대장, 5분 대마왕. 모습과 이름은 무대마다 달라요(STAGE_BOSSES).
 const MID_BOSSES := [
-	[100.0, "bat", "똥 박쥐 왕: 킁킁, 냄새 맡고 왔다!"],
-	[200.0, "golem", "바위 똥 골렘: 쿵... 나 변비야..."],
-	[200.0, "wyrm", "보라 드래곤: 화장실 어디야!!"],
-	[300.0, "captain", ""],
+	[60.0, "bat"],
+	[120.0, "golem"],
+	[180.0, "wyrm"],
+	[240.0, "captain"],
+]
+## 무대마다 그 무대에 어울리는 중간 보스 (2026-11-28 사용자: "중간 보스들도 각 챕터마다 컨셉에 맞추고").
+## [이름, 나올 때 한마디, 몸 색]
+const STAGE_BOSSES := [
+	{"bat": ["똥 박쥐 왕", "똥 박쥐 왕: 킁킁, 냄새 맡고 왔다!", Color(0.42, 0.22, 0.5)],
+		"golem": ["바위 똥 골렘", "바위 똥 골렘: 쿵... 나 변비야...", Color(0.55, 0.52, 0.5)],
+		"wyrm": ["꼬마 보라 드래곤", "꼬마 보라 드래곤: 화장실 어디야!!", Color(0.55, 0.3, 0.85)],
+		"captain": ["똥 무사 대장", "똥 무사 대장: 성문은 내가 지킨다!", Color(0.56, 0.33, 0.15)]},
+	{"bat": ["방귀 나방", "방귀 나방: 팔랑팔랑~ 뿡!", Color(0.55, 0.75, 0.3)],
+		"golem": ["이끼 그루터기", "이끼 그루터기: 뿌리째 뽑혀 왔다!", Color(0.35, 0.5, 0.2)],
+		"wyrm": ["독버섯 지렁이", "독버섯 지렁이: 꿈틀꿈틀 냄새 공격!", Color(0.85, 0.25, 0.3)],
+		"captain": ["숲 도깨비 대장", "숲 도깨비 대장: 내 숲에서 뀌지 마!", Color(0.3, 0.45, 0.18)]},
+	{"bat": ["고드름 박쥐", "고드름 박쥐: 에취! 이빨이 시려!", Color(0.6, 0.85, 1.0)],
+		"golem": ["얼음 똥 골렘", "얼음 똥 골렘: 꽁꽁... 엉덩이가 붙었어...", Color(0.7, 0.9, 1.0)],
+		"wyrm": ["눈보라 드래곤", "눈보라 드래곤: 후우우~ 얼려 주마!", Color(0.85, 0.95, 1.0)],
+		"captain": ["눈사람 대장", "눈사람 대장: 내 코 당근 내놔!", Color(0.95, 0.97, 1.0)]},
+	{"bat": ["불똥 박쥐", "불똥 박쥐: 앗 뜨거, 앗 뜨거!", Color(1.0, 0.45, 0.15)],
+		"golem": ["용암 똥 골렘", "용암 똥 골렘: 부글부글 화났다!", Color(0.55, 0.15, 0.08)],
+		"wyrm": ["불꽃 드래곤", "불꽃 드래곤: 매운 거 먹었다! 화르르!", Color(1.0, 0.3, 0.1)],
+		"captain": ["화산 무사 대장", "화산 무사 대장: 뜨거운 맛을 보여 주마!", Color(0.35, 0.1, 0.08)]},
 ]
 const BOSS_NAMES := {"bat": "똥 박쥐 왕", "captain": "똥 무사 대장", "golem": "바위 똥 골렘", "wyrm": "꼬마 보라 드래곤", "demon": "똥 대마왕"}
+
+
+## 이 무대의 보스 이름
+func boss_name(kind: String) -> String:
+	var sb: Dictionary = STAGE_BOSSES[stage]
+	if sb.has(kind):
+		return String(sb[kind][0])
+	return String(BOSS_NAMES.get(kind, "보스"))
+
+
+## 이 무대의 보스 몸 색 (없으면 투명 = 원래 색)
+func boss_color(kind: String) -> Color:
+	var sb: Dictionary = STAGE_BOSSES[stage]
+	if sb.has(kind):
+		return sb[kind][2]
+	return Color(0, 0, 0, 0)
+
+
 const ENDLESS_EVERY := 45.0           # 무한 모드에서 중간 보스가 다시 오는 간격
 const GOD_TIME := 10.0
 const GOD_KILLS := 300                # 각성 게이지가 차는 처치 수
@@ -68,7 +105,7 @@ const PASSIVES := {
 	"magnet": {"name": "자석", "desc": "구슬 줍는 거리 +30%", "max": 5},
 	"dumbbell": {"name": "아령", "desc": "공격 속도 +8%", "max": 5},
 	"cape": {"name": "왕 망토", "desc": "공격 범위 +12%", "max": 5},
-	"crown": {"name": "금왕관", "desc": "던지고 쏘는 개수 +1", "max": 3},
+	"crown": {"name": "금왕관", "desc": "던지고 쏘는 개수 +1", "max": 2},
 	"armor": {"name": "갑옷", "desc": "방어력 +8%", "max": 5},
 	"luck": {"name": "행운 네잎", "desc": "큰 구슬, 아이템 똥, 크리티컬이 더 자주", "max": 5},
 	"milk": {"name": "똥우유", "desc": "체력이 더 빨리 차요", "max": 5},
@@ -277,14 +314,21 @@ func outcome() -> int:
 
 
 ## 무한 모드에서 적이 얼마나 센지 (1분마다 +35%)
+## 대마왕 시간(5분)이 지나면 적이 1분마다 두 배 넘게 세져요. 오래 버텨도 결국 끝나요
+## (2026-11-28 사용자: "무한 모드에서는 점점 더 적이 강해지게, 무조건 빨리 끝날 수 있게").
 func power_mult() -> float:
-	# 대마왕 시간(5분)이 지나면 1분마다 +60%, 갈수록 더 가파르게 (2026-11-28 사용자: "6분 이후에는 더 어려워졌으면")
-	var over := maxf(time - BOSS_TIME, 0.0) / 60.0
-	return 1.0 + over * 0.6 + over * over * 0.15
+	var over := overtime()
+	return over + pow(2.3, over)
+
+
+## 5분이 지나고 몇 분 더 버텼는지
+func overtime() -> float:
+	return maxf(time - BOSS_TIME, 0.0) / 60.0
 
 
 func xp_needed() -> int:
-	return 5 + (level - 1) * 4 + int(pow(level - 1, 1.4))
+	# 레벨이 오를수록 훨씬 많이 필요해요 (2026-11-28 사용자: "경험치 너무 빨리 올라, 렙업 할 때마다 양을 늘려")
+	return 6 + (level - 1) * 7 + int(pow(level - 1, 1.75))
 
 
 func minute() -> int:
@@ -405,7 +449,7 @@ func choose(i: int) -> void:
 			passives[c.id] = int(passives.get(c.id, 0)) + 1
 			_apply_passive(c.id)
 		"coins":
-			coins += 20
+			coins += 10
 		"trait":
 			_apply_trait(c.id)
 	choices = []
@@ -420,7 +464,11 @@ func tick(delta: float, move: Vector2) -> Array:
 		return ev
 	time += delta
 	invuln = maxf(invuln - delta, 0.0)
-	hp = minf(max_hp, hp + (REGEN + bonus.regen) * delta)
+	var ot := overtime()
+	hp = minf(max_hp, hp + (REGEN + bonus.regen) / (1.0 + ot * 2.0) * delta)
+	# 무한 모드의 똥 폭풍: 가만히 있어도 체력이 점점 더 빨리 줄어요 (갑옷도 소용없어요)
+	if ot > 0.0 and god_left <= 0.0:
+		hp -= max_hp * 0.006 * pow(ot, 1.5) * delta
 	god_left = maxf(god_left - delta, 0.0)
 	# 왕자 움직이기
 	if move.length() > 0.05:
@@ -471,19 +519,19 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 			e.dmg = 10.0 + m * 1.0
 			e.radius = 34.0
 		"bat":
-			e.hp = 700.0
+			e.hp = 450.0
 			e.speed = 125.0
 			e.dmg = 9.0
 			e.radius = 42.0
 			e.boss = true
 		"captain":
-			e.hp = 1300.0
+			e.hp = 2600.0
 			e.speed = 80.0
 			e.dmg = 12.0
 			e.radius = 48.0
 			e.boss = true
 		"golem":
-			e.hp = 2400.0
+			e.hp = 1500.0
 			e.speed = 50.0
 			e.dmg = 18.0
 			e.radius = 62.0
@@ -503,7 +551,7 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 			e.boss = true
 	var pm := power_mult() * stage_mult()
 	e.hp *= pm
-	e.dmg *= sqrt(pm)
+	e.dmg *= sqrt(stage_mult()) * power_mult()
 	if not e.boss:
 		e.speed *= minf(1.0 + (pm - 1.0) * 0.25, 1.6)
 	e.max_hp = e.hp
@@ -524,18 +572,11 @@ func _spawn(delta: float, ev: Array) -> void:
 		_mid_index += 1
 		mid_spawned = true
 		var c := spawn_enemy(mb[1], _edge_point())
-		ev.append({"type": "boss", "enemy": c, "text": mb[2]})
+		ev.append({"type": "boss", "enemy": c, "text": String(STAGE_BOSSES[stage][mb[1]][1])})
 	if not boss_spawned and time >= BOSS_TIME:
 		boss_spawned = true
 		var d := spawn_enemy("demon", _edge_point())
 		ev.append({"type": "boss", "enemy": d, "text": String(STAGES[stage].boss_line)})
-	if endless:
-		_endless_boss_t += delta
-		if _endless_boss_t >= ENDLESS_EVERY:
-			_endless_boss_t = 0.0
-			var mb2: Array = MID_BOSSES[rng.randi() % MID_BOSSES.size()]
-			var c2 := spawn_enemy(mb2[1], _edge_point())
-			ev.append({"type": "boss", "enemy": c2, "text": "더 센 " + mb2[2]})
 	# 포위 공격: 1분 30초부터 1분마다 똥 무사들이 빙 둘러싸요 (도망만 다니면 갇혀요)
 	_ring_t += delta
 	if time >= 60.0 and _ring_t >= 45.0:
@@ -551,6 +592,7 @@ func _spawn(delta: float, ev: Array) -> void:
 	var rate := 1.3 + pace() * 0.75
 	if boss_spawned and not endless:
 		rate *= 0.6    # 대마왕과 싸우는 동안은 조금 덜
+	rate *= 1.0 + overtime() * 0.6    # 5분 뒤엔 훨씬 많이
 	_spawn_acc += rate * delta
 	while _spawn_acc >= 1.0:
 		_spawn_acc -= 1.0
@@ -686,9 +728,10 @@ func _move_enemies(delta: float, ev: Array) -> void:
 		if d > 1500.0 and not e.boss:
 			e.pos = _edge_point()
 		if d < e.radius + HERO_RADIUS and invuln <= 0.0 and god_left <= 0.0:
-			var taken: float = e.dmg * maxf(0.4, 1.0 - bonus.armor - (0.15 if evolved.has("thorns") else 0.0))
+			var guard: float = (bonus.armor + (0.15 if evolved.has("thorns") else 0.0)) / (1.0 + overtime())    # 무한 모드에선 갑옷이 점점 덜 막아요
+			var taken: float = e.dmg * maxf(0.4, 1.0 - guard)
 			hp -= taken
-			invuln = HURT_INVULN
+			invuln = HURT_INVULN / (1.0 + overtime() * 0.7)
 			ev.append({"type": "hurt", "dmg": taken, "pos": hero})
 			_thorn_burst(ev)
 			if trait_lv("trait_rock") > 0:
@@ -775,19 +818,20 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 		gems.append({"pos": e.pos, "value": value})
 	if not e.boss and value == 1 and rng.randf() < 0.03 * (bonus.luck - 1.0):
 		gems[gems.size() - 1].value = 5
-	# 가끔 아이템 똥이 떨어져요: 생명력 똥(체력 30), 자석 똥(구슬을 몽땅 끌어와요)
-	if e.boss or rng.randf() < 0.005 * bonus.luck:
+	# 아주 가끔 아이템 똥이 떨어져요. 행운을 올리면 살짝 더 자주 (2026-11-28 사용자: "아이템 잘 안 나오게, 행운 늘리면 확률 살짝")
+	var lf: float = 1.0 + (bonus.luck - 1.0) * 0.5
+	if e.boss or rng.randf() < 0.0018 * lf:
 		drop_item("heal", e.pos + Vector2(18, 0))
-	if (e.boss and e.kind != "bat") or rng.randf() < 0.0015 * bonus.luck:
+	if (e.boss and e.kind != "bat") or rng.randf() < 0.0006 * lf:
 		drop_item("magnet", e.pos + Vector2(-18, 0))
-	if rng.randf() < 0.003 * bonus.luck:
+	if rng.randf() < 0.0007 * lf:
 		drop_item("bread", e.pos + Vector2(0, 18))
-	if rng.randf() < 0.0025 * bonus.luck:
+	if rng.randf() < 0.0006 * lf:
 		drop_item("rocket", e.pos + Vector2(0, -18))
-	if rng.randf() < 0.0025 * bonus.luck:
+	if rng.randf() < 0.0006 * lf:
 		drop_item("bean", e.pos + Vector2(-18, -18))
 	if e.boss:
-		coins += 200 if e.kind == "demon" else 50
+		coins += 100 if e.kind == "demon" else 20
 		if e.kind != "demon":
 			pending_traits += 1
 	if e.kind == "demon" and not boss_defeated:
@@ -1340,48 +1384,67 @@ static func forge_cost(id: String, lv: int) -> int:
 ## 똥 옷장: 똥전으로 사서 끼우는 장비 (2026-11-28 사용자: "똥전을 모아서 아이템도 착용할 수 있으면").
 ## 모자·신발·장신구 한 칸에 하나씩. 끼운 장비는 몸에 보이고 판 시작부터 힘이 돼요.
 const EQUIP_SLOTS := {"hat": "모자", "shoe": "신발", "acc": "장신구"}
+## 장비 (2026-11-28 사용자: "똥전 아이템 능력치 낮추고 아이템 더 늘려줘", "장비들도 각 캐릭터에 맞춰서 다 다르게").
+## hero가 ""이면 모두 낄 수 있고, 이름이 있으면 그 똥만 끼워요. fx: 더해 주는 능력치 (조금씩만).
 const EQUIP := {
-	"hat_straw": {"slot": "hat", "name": "밀짚모자", "desc": "최대 체력 +15", "cost": 120},
-	"hat_pirate": {"slot": "hat", "name": "해적 모자", "desc": "크리티컬 +6%", "cost": 300},
-	"hat_propeller": {"slot": "hat", "name": "프로펠러 모자", "desc": "이동 속도 +12%", "cost": 450},
-	"hat_toilet": {"slot": "hat", "name": "변기 뚜껑 투구", "desc": "방어력 +12%", "cost": 700},
-	"shoe_slipper": {"slot": "shoe", "name": "삼선 슬리퍼", "desc": "이동 속도 +6%", "cost": 100},
-	"shoe_sneaker": {"slot": "shoe", "name": "번쩍 운동화", "desc": "이동 속도 +10%, 줍는 거리 +15%", "cost": 300},
-	"shoe_spring": {"slot": "shoe", "name": "스프링 신발", "desc": "이동 +8%, 공격 속도 +8%", "cost": 600},
-	"acc_duck": {"slot": "acc", "name": "고무 오리", "desc": "행운 +25% (아이템 똥·크리티컬)", "cost": 150},
-	"acc_scarf": {"slot": "acc", "name": "휴지 목도리", "desc": "체력 회복 +0.5/초", "cost": 350},
-	"acc_plunger": {"slot": "acc", "name": "황금 뚫어뻥", "desc": "공격력 +15%", "cost": 900},
+	"hat_straw": {"slot": "hat", "hero": "", "name": "밀짚모자", "desc": "최대 체력 +8", "cost": 120, "fx": {"hp": 8.0}},
+	"hat_pirate": {"slot": "hat", "hero": "", "name": "해적 모자", "desc": "크리티컬 +3%", "cost": 300, "fx": {"crit": 0.03}},
+	"hat_propeller": {"slot": "hat", "hero": "", "name": "프로펠러 모자", "desc": "이동 속도 +5%", "cost": 450, "fx": {"speed": 0.05}},
+	"hat_toilet": {"slot": "hat", "hero": "", "name": "변기 뚜껑 투구", "desc": "방어력 +5%", "cost": 700, "fx": {"armor": 0.05}},
+	"hat_cap": {"slot": "hat", "hero": "kid", "name": "꼬마 야구 모자", "desc": "꼬마 똥만, 경험치 +6%", "cost": 250, "fx": {"xp": 0.06}},
+	"hat_bucket": {"slot": "hat", "hero": "runny", "name": "양동이 모자", "desc": "설사 똥만, 공격 범위 +5%", "cost": 300, "fx": {"area": 0.05}},
+	"hat_gasmask": {"slot": "hat", "hero": "gassy", "name": "방독면", "desc": "방귀 똥만, 방어력 +4%, 체력 +5", "cost": 350, "fx": {"armor": 0.04, "hp": 5.0}},
+	"hat_beanie": {"slot": "hat", "hero": "icy", "name": "털방울 모자", "desc": "얼음 똥만, 크리티컬 +4%", "cost": 350, "fx": {"crit": 0.04}},
+	"hat_miner": {"slot": "hat", "hero": "rock", "name": "광부 헬멧", "desc": "돌 똥만, 방어력 +6%", "cost": 450, "fx": {"armor": 0.06}},
+	"hat_tiara": {"slot": "hat", "hero": "prince", "name": "왕자 깃털 장식", "desc": "왕자만, 공격력 +5%", "cost": 600, "fx": {"dmg": 0.05}},
+	"shoe_slipper": {"slot": "shoe", "hero": "", "name": "삼선 슬리퍼", "desc": "이동 속도 +3%", "cost": 100, "fx": {"speed": 0.03}},
+	"shoe_sneaker": {"slot": "shoe", "hero": "", "name": "번쩍 운동화", "desc": "이동 +4%, 줍는 거리 +8%", "cost": 300, "fx": {"speed": 0.04, "magnet": 0.08}},
+	"shoe_spring": {"slot": "shoe", "hero": "", "name": "스프링 신발", "desc": "이동 +3%, 공격 속도 +3%", "cost": 600, "fx": {"speed": 0.03, "cool": 0.03}},
+	"shoe_rain": {"slot": "shoe", "hero": "kid", "name": "노란 장화", "desc": "꼬마 똥만, 이동 +4%, 체력 +5", "cost": 250, "fx": {"speed": 0.04, "hp": 5.0}},
+	"shoe_flipper": {"slot": "shoe", "hero": "runny", "name": "오리발", "desc": "설사 똥만, 이동 속도 +6%", "cost": 300, "fx": {"speed": 0.06}},
+	"shoe_cork": {"slot": "shoe", "hero": "gassy", "name": "뿡뿡 고무신", "desc": "방귀 똥만, 공격 속도 +4%", "cost": 350, "fx": {"cool": 0.04}},
+	"shoe_skate": {"slot": "shoe", "hero": "icy", "name": "얼음 스케이트", "desc": "얼음 똥만, 이동 속도 +7%", "cost": 400, "fx": {"speed": 0.07}},
+	"shoe_boot": {"slot": "shoe", "hero": "rock", "name": "쇠 장화", "desc": "돌 똥만, 체력 +12", "cost": 400, "fx": {"hp": 12.0}},
+	"shoe_royal": {"slot": "shoe", "hero": "prince", "name": "왕자 금장화", "desc": "왕자만, 이동 +4%, 공격 속도 +3%", "cost": 600, "fx": {"speed": 0.04, "cool": 0.03}},
+	"acc_duck": {"slot": "acc", "hero": "", "name": "고무 오리", "desc": "행운 +10%", "cost": 150, "fx": {"luck": 0.1}},
+	"acc_scarf": {"slot": "acc", "hero": "", "name": "휴지 목도리", "desc": "체력 회복 +0.2/초", "cost": 350, "fx": {"regen": 0.2}},
+	"acc_plunger": {"slot": "acc", "hero": "", "name": "황금 뚫어뻥", "desc": "공격력 +6%", "cost": 900, "fx": {"dmg": 0.06}},
+	"acc_lollipop": {"slot": "acc", "hero": "kid", "name": "막대 사탕", "desc": "꼬마 똥만, 체력 회복 +0.25/초", "cost": 250, "fx": {"regen": 0.25}},
+	"acc_tissue": {"slot": "acc", "hero": "runny", "name": "두루마리 휴지", "desc": "설사 똥만, 행운 +12%", "cost": 300, "fx": {"luck": 0.12}},
+	"acc_balloon": {"slot": "acc", "hero": "gassy", "name": "방귀 풍선", "desc": "방귀 똥만, 공격 범위 +6%", "cost": 350, "fx": {"area": 0.06}},
+	"acc_icicle": {"slot": "acc", "hero": "icy", "name": "고드름 지팡이", "desc": "얼음 똥만, 공격력 +5%", "cost": 450, "fx": {"dmg": 0.05}},
+	"acc_pickaxe": {"slot": "acc", "hero": "rock", "name": "곡괭이", "desc": "돌 똥만, 공격력 +6%", "cost": 450, "fx": {"dmg": 0.06}},
+	"acc_medal": {"slot": "acc", "hero": "prince", "name": "황금 훈장", "desc": "왕자만, 크리티컬 +4%", "cost": 700, "fx": {"crit": 0.04}},
 }
 var equip_ids: Array = []
 
 
+## 이 똥이 낄 수 있는 장비인지
+static func equip_fits(id: String, hid: String) -> bool:
+	if not EQUIP.has(id):
+		return false
+	var h := String(EQUIP[id].get("hero", ""))
+	return h == "" or h == hid
+
+
 func apply_equip(ids: Array) -> void:
-	equip_ids = ids.duplicate()
+	equip_ids = []
 	for id in ids:
-		match String(id):
-			"hat_straw":
-				max_hp += 15.0
-				hp += 15.0
-			"hat_pirate":
-				crit_bonus += 0.06
-			"hat_propeller":
-				bonus.speed += 0.12
-			"hat_toilet":
-				bonus.armor += 0.12
-			"shoe_slipper":
-				bonus.speed += 0.06
-			"shoe_sneaker":
-				bonus.speed += 0.10
-				bonus.magnet += 0.15
-			"shoe_spring":
-				bonus.speed += 0.08
-				bonus.cool = maxf(bonus.cool - 0.08, 0.5)
-			"acc_duck":
-				bonus.luck += 0.25
-			"acc_scarf":
-				bonus.regen += 0.5
-			"acc_plunger":
-				bonus.dmg += 0.15
+		if not equip_fits(String(id), hero_id):
+			continue
+		equip_ids.append(id)
+		var fx: Dictionary = EQUIP[id].fx
+		for k in fx:
+			match String(k):
+				"hp":
+					max_hp += float(fx[k])
+					hp += float(fx[k])
+				"crit":
+					crit_bonus += float(fx[k])
+				"cool":
+					bonus.cool = maxf(bonus.cool - float(fx[k]), 0.5)
+				_:
+					bonus[k] += float(fx[k])
 
 
 func apply_forge(levels: Dictionary) -> void:
@@ -1546,6 +1609,8 @@ func make_choices() -> Array:
 		var pl := int(passives.get(id, 0))
 		if pl == 0 and not pkit.has(id):
 			continue
+		if id == "crown" and rng.randf() < 0.7:
+			continue    # 개수 추가는 드물게 (2026-11-28 사용자: "개수 추가 스킬이 너무 자주 떠")
 		if pl < int(PASSIVES[id].max) and (pl > 0 or passives.size() < MAX_PASSIVES):
 			var pn := passive_name(id)
 			var t: String = pn if pl == 0 else "%s Lv%d" % [pn, pl + 1]
@@ -1558,7 +1623,7 @@ func make_choices() -> Array:
 			continue
 		out.append(c)
 	while out.size() < 3:
-		out.append({"kind": "coins", "id": "coins", "name": "똥전 주머니", "level": 0, "title": "똥전 주머니", "desc": "똥전 +20"})
+		out.append({"kind": "coins", "id": "coins", "name": "똥전 주머니", "level": 0, "title": "똥전 주머니", "desc": "똥전 +10"})
 	return out
 
 
@@ -1605,4 +1670,5 @@ func _apply_passive(id: String) -> void:
 
 ## 이번 판에 받은 똥전 (판이 끝날 때 기기에 더해요)
 func earned_coins() -> int:
-	return int((coins + kills / 4 + minute() * 5) * stage_mult())
+	# 한 판에 너무 많이 모이지 않게 (2026-11-28 사용자: "한 판에 똥전 너무 많이")
+	return int((coins + kills / 25 + minute() * 3) * stage_mult())

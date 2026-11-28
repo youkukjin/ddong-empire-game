@@ -9,7 +9,7 @@ const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 
 const K := 0.01
-const CAM_DIST := 11.2
+const CAM_DIST := 9.6
 const POOP := Color(0.56, 0.33, 0.15)
 const STEEL := Color(0.62, 0.66, 0.74)
 const STONE := Color(0.4, 0.36, 0.4)
@@ -64,7 +64,7 @@ var ST: Dictionary = Rules.STAGES[0]     # 지금 무대 (바닥, 벽, 장식, �
 func _init() -> void:
 	ST = Rules.STAGES[Rules.current_stage]
 	comic_scale = 0.55    # 2026-11-28 사용자: "임팩트 글자 크기가 너무 커"
-	pitch_deg = 54.0   # 너무 위에서 보면 얼굴이 안 보여요 (2026-11-28 사용자)
+	pitch_deg = 46.0   # 너무 위에서 보면 얼굴이 안 보여요 (2026-11-28 사용자: "더 캐릭 잘 보이게 낮춰")
 	fov_deg = 40.0
 
 
@@ -398,7 +398,7 @@ func _sync_enemies(rules) -> void:
 	for e in rules.enemies:
 		if e.boss:
 			seen[e.id] = true
-			_sync_boss(e)
+			_sync_boss(e, rules)
 			continue
 		if n >= MAX_INST:
 			break
@@ -461,7 +461,7 @@ func _sync_enemies(rules) -> void:
 
 # ------------------------------------------------------------------ 보스
 
-func _sync_boss(e: Dictionary) -> void:
+func _sync_boss(e: Dictionary, rules = null) -> void:
 	if not _bosses.has(e.id):
 		match e.kind:
 			"demon":
@@ -474,6 +474,8 @@ func _sync_boss(e: Dictionary) -> void:
 				_bosses[e.id] = _make_wyrm()
 			_:
 				_bosses[e.id] = _make_captain()
+		if rules != null and e.kind != "demon":
+			_stage_boss_look(_bosses[e.id], rules.boss_color(String(e.kind)))
 	var n: Node3D = _bosses[e.id]
 	var p := to3(e.pos)
 	n.position = p
@@ -493,6 +495,28 @@ func _sync_boss(e: Dictionary) -> void:
 	if e.has("dash") and e.dash < 0.0:
 		n.scale *= Vector3(0.9, 0.9, 1.25)
 	body.position.y = absf(sin(_t * 5.0)) * 0.08
+
+
+## 무대마다 중간 보스 모습이 달라요: 몸 색 + 무대 장식 (숲 = 버섯과 새싹, 얼음 = 고드름, 화산 = 불꽃)
+func _stage_boss_look(n: Node3D, col: Color) -> void:
+	if col.a > 0.0:
+		n.set_meta("color", col)
+	var body: Node3D = n.get_node("Body")
+	match String(ST.props):
+		"forest":
+			Kit.cylinder(body, 0.06, 0.08, 0.5, Color(0.9, 0.85, 0.7), Vector3(0.35, 1.75, 0))
+			Kit.sphere(body, 0.35, Color(0.9, 0.2, 0.2), Vector3(0.35, 2.0, 0), Vector3(1, 0.5, 1))
+			for k in 3:
+				Kit.sphere(body, 0.06, Color(1, 1, 1), Vector3(0.25 + k * 0.1, 2.12, 0.15 - k * 0.12), Vector3.ONE, 0.0, false)
+			Kit.sphere(body, 0.2, Color(0.4, 0.8, 0.3), Vector3(-0.3, 1.85, 0), Vector3(1.6, 0.4, 0.8))
+		"ice":
+			for k in 5:
+				var a := -0.6 + k * 0.3
+				Kit.spike(body, 0.1, 0.6, Color(0.75, 0.95, 1.0), Vector3(sin(a) * 0.5, 1.6 + cos(a) * 0.2, 0), Vector3(sin(a), 1.0, 0)).material_override = Kit.mat(Color(0.75, 0.95, 1.0), 0.6)
+		"lava":
+			for k in 4:
+				var a := -0.6 + k * 0.4
+				Kit.spike(body, 0.13, 0.55 + (k % 2) * 0.3, Color(1, 0.45, 0.1), Vector3(sin(a) * 0.45, 1.6, 0), Vector3(sin(a) * 0.5, 1.0, 0), false).material_override = Kit.mat(Color(1, 0.5, 0.1), 2.2)
 
 
 func hit_boss(_e: Dictionary) -> void:

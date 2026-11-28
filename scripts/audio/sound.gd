@@ -162,6 +162,9 @@ func _on_node_added(n: Node) -> void:
 		(n as BaseButton).pressed.connect(func() -> void: _play("click", 1.0, -2.0))
 
 
+var _vip: AudioStreamPlayer
+
+
 func _play(sfx_name: String, pitch: float, db: float) -> void:
 	if not is_inside_tree():
 		_pending.append([sfx_name, pitch, db])
@@ -170,7 +173,15 @@ func _play(sfx_name: String, pitch: float, db: float) -> void:
 	if s == null:
 		return
 	var p: AudioStreamPlayer = null
+	# 방귀·레벨업 같은 중요한 소리는 적이 많아 소리가 꽉 차도 묻히지 않게 따로 내요
+	if sfx_name in ["fart", "levelup", "power", "boss"]:
+		if _vip == null:
+			_vip = AudioStreamPlayer.new()
+			add_child(_vip)
+		p = _vip
 	for q in _players:
+		if p != null:
+			break
 		if not q.playing:
 			p = q
 			break

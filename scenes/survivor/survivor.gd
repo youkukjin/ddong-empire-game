@@ -203,7 +203,7 @@ func _refresh_hud() -> void:
 		boss_bars[i].visible = on
 		if on:
 			var b: Dictionary = bosses[i]
-			boss_labels[i].text = Rules.BOSS_NAMES.get(b.kind, "보스")
+			boss_labels[i].text = rules.boss_name(String(b.kind))
 			boss_bars[i].max_value = b.max_hp
 			boss_bars[i].value = maxf(b.hp, 0.0)
 	god_info.position.y = 196 + maxi(bosses.size() - 1, 0) * 62
@@ -250,9 +250,9 @@ func _on_play_started() -> void:
 func _play_process(delta: float) -> void:
 	_hit_sound_cd -= delta
 	_gag_cd -= delta
-	# 개그: 오래 걸으면 가끔 뿡! (방귀 똥은 더 자주)
-	if move.length() > 0.1 or Input.is_anything_pressed():
-		_fart_t -= delta
+	# 개그: 가끔 뿡! 걸으면 더 자주, 서 있어도 뀌어요 (방귀 똥은 더 자주) (2026-11-28 사용자: "방귀를 어느 순간 안 뀌네")
+	_fart_t -= delta * (1.0 if move.length() > 0.1 or Input.is_anything_pressed() else 0.6)
+	if true:
 		if _fart_t <= 0.0:
 			_fart_t = randf_range(6.0, 12.0) * (0.5 if rules.hero_id == "gassy" else 1.0)
 			if rules.trait_lv("trait_gassy") > 0:
@@ -412,7 +412,7 @@ func _on_event(ev: Dictionary) -> void:
 			if Save.clear_survivor_stage(rules.stage, Rules.STAGES.size()) and view3d:
 				view3d.comic(CENTER + Vector2(0, 60), "새 무대 열림: " + String(Rules.STAGES[rules.stage + 1].name), Color(0.6, 1, 0.6), 0.9)
 			if view3d:
-				view3d.comic(CENTER + Vector2(0, -100), "적이 점점 세져요!", Color(1, 0.85, 0.4), 0.7)
+				view3d.comic(CENTER + Vector2(0, -100), "똥 폭풍! 적이 점점 세지고 체력이 줄어요!", Color(1, 0.85, 0.4), 0.7)
 		"surround":
 			_sfx("roar", 1.2, -12.0, 1.0)
 			impact(CENTER + Vector2(0, -260), "포위됐어요! 뚫고 나가요!", Color(1, 0.55, 0.35), 1.3)

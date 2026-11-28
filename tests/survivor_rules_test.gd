@@ -337,7 +337,16 @@ func _run() -> void:
 	var sp0: float = req.bonus.speed
 	var hp0e: float = req.max_hp
 	req.apply_equip(["hat_straw", "shoe_sneaker", "acc_plunger"])
-	check(req.max_hp == hp0e + 15.0 and req.bonus.speed > sp0 and req.bonus.dmg > 1.0, "옷장 장비를 끼우면 판 시작부터 힘이 돼요")
+	check(req.max_hp == hp0e + 8.0 and req.bonus.speed > sp0 and req.bonus.dmg > 1.0, "옷장 장비를 끼우면 판 시작부터 조금 힘이 돼요")
+	var rq2 = Rules.new(44)
+	rq2.set_hero("kid")
+	var hpk: float = rq2.max_hp
+	rq2.apply_equip(["hat_miner", "shoe_rain"])
+	check(rq2.equip_ids == ["shoe_rain"] and rq2.max_hp == hpk + 5.0, "똥마다 자기 장비만 낄 수 있어요 (꼬마 똥은 광부 헬멧 못 껴요)")
+	var heroes_items := {}
+	for eid in Rules.EQUIP:
+		heroes_items[Rules.EQUIP[eid].hero] = int(heroes_items.get(Rules.EQUIP[eid].hero, 0)) + 1
+	check(heroes_items.size() == 7 and heroes_items["rock"] == 3, "똥마다 모자·신발·장신구가 하나씩 따로 있어요")
 	Save.set_value("coins", 500, "survivor")
 	check(Save.buy_equip("hat_pirate", 300) and Save.survivor_coins() == 200 and Save.equip_owned("hat_pirate"), "똥전으로 해적 모자를 사요")
 	check(not Save.buy_equip("hat_toilet", 700), "똥전이 모자라면 못 사요")
