@@ -507,14 +507,18 @@ func show_panel(title: String, body: String, buttons: Array, extra: Control = nu
 		b.add_theme_color_override("font_color", BROWN)
 		box.add_child(b)
 
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 16)
+	# 버튼이 많으면 두 줄로 나눠서 화면 밖으로 안 나가게 해요
+	var row := HFlowContainer.new()
+	row.alignment = FlowContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("h_separation", 16)
+	row.add_theme_constant_override("v_separation", 12)
+	row.custom_minimum_size = Vector2(panel_w - 48.0, 0)
 	box.add_child(row)
 	var colors := [Cute.MINT, Cute.PEACH, Cute.SKY, Cute.LILAC]
+	var per_row := mini(buttons.size(), 3 if panel_w < 760.0 else 4)
 	for i in buttons.size():
 		var entry: Array = buttons[i]
-		var bw := minf(180.0, (panel_w - 48.0 - 16.0 * (buttons.size() - 1)) / buttons.size())
+		var bw := minf(220.0, (panel_w - 64.0 - 16.0 * (per_row - 1)) / per_row)
 		var btn := make_button(entry[0], Vector2(bw, 80), 28, colors[i % colors.size()])
 		btn.name = "Btn_" + String(entry[0]).replace(" ", "_")
 		btn.pressed.connect(entry[1])

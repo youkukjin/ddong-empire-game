@@ -136,6 +136,24 @@ static func clear_survivor_stage(i: int, count: int) -> bool:
 	return false
 
 
+## 내 이름(닉네임)과 나라 (순위표에 보여요)
+static func nickname() -> String:
+	return String(get_value("nickname", "똥 용사", "profile"))
+
+
+static func set_nickname(n: String) -> void:
+	n = n.strip_edges().left(8)
+	set_value("nickname", n if n != "" else "똥 용사", "profile")
+
+
+static func country() -> String:
+	return String(get_value("country", "KR", "profile"))
+
+
+static func set_country(c: String) -> void:
+	set_value("country", c, "profile")
+
+
 ## 서바이버 캐릭터: 고른 캐릭터와 해금한 캐릭터 (처음엔 꼬마 똥)
 static func survivor_hero() -> String:
 	return String(get_value("hero", "kid", "survivor"))

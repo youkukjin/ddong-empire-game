@@ -11,6 +11,7 @@ const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const View := preload("res://scenes/survivor/view3d_survivor.gd")
 const SkillCard := preload("res://scenes/survivor/skill_card.gd")
 const Ads := preload("res://scripts/ads.gd")
+const FlagIcon := preload("res://scripts/art/flag_icon.gd")
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const FORGE_SCENE := "res://scenes/survivor/forge.tscn"
 const CENTER := Vector2(360, 640)    # 세로 화면 가운데
@@ -613,6 +614,7 @@ func _finish(win: bool) -> void:
 	var earned: int = rules.earned_coins()
 	var best: bool = Save.record_survivor(earned, rules.time, win)
 	var place: int = Save.add_survivor_rank({"time": rules.time, "level": rules.level, "kills": rules.kills, "cleared": win,
+		"name": Save.nickname(), "country": Save.country(),
 		"date": Time.get_date_string_from_system()})
 	Sound.jingle(win or place == 1)
 	if view3d:
@@ -643,7 +645,21 @@ func _show_result() -> void:
 		["똥 대장간", func() -> void: get_tree().change_scene_to_file(FORGE_SCENE)],
 		["장 고르기", go_select],
 		["처음으로", go_title],
-	])
+	], _me_badge())
+
+
+## 내 국기와 이름 (결과 창 위쪽)
+func _me_badge() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var f := FlagIcon.new(Save.country())
+	f.custom_minimum_size = Vector2(60, 40)
+	row.add_child(f)
+	var l := Label.new()
+	l.text = Save.nickname()
+	Cute.style_label(l, 32, Cute.COCOA)
+	row.add_child(l)
+	return row
 
 
 ## 순위표 (5위까지, 이번 판은 ▶ 표시)
@@ -652,7 +668,7 @@ static func rank_text(place: int) -> String:
 	var ranks: Array = Save.survivor_ranks()
 	for i in mini(ranks.size(), 5):
 		var r: Dictionary = ranks[i]
-		out.append("%s%d위  %s  Lv%d%s" % ["▶ " if i + 1 == place else "", i + 1, time_text(float(r.time)), int(r.level), "  (대마왕 ★)" if r.get("cleared", false) else ""])
+		out.append("%s%d위  %s  %s  Lv%d%s" % ["▶ " if i + 1 == place else "", i + 1, String(r.get("name", Save.nickname())), time_text(float(r.time)), int(r.level), "  (대마왕 ★)" if r.get("cleared", false) else ""])
 	return "\n".join(out)
 
 
