@@ -210,6 +210,20 @@ func _run() -> void:
 	Save.set_value("coins", 0, "survivor")
 	Save.set_value("forge_heart", 0, "survivor")
 
+	# 캐릭터 강화: 캐릭터마다 따로 Lv, 대장간 똥전은 돌려줘요
+	Save.set_value("coins", 200, "survivor")
+	Save.set_value("forge_heart", 2, "survivor")
+	check(Save.refund_forge({"heart": 60}) == 180 and Save.survivor_coins() == 380 and Save.forge_level("heart") == 0, "대장간에 쓴 똥전을 돌려받아요")
+	check(Save.refund_forge({"heart": 60}) == 0, "두 번 돌려주지 않아요")
+	check(Save.hero_level("kid") == 1 and Save.level_up_hero("kid", Rules.hero_lv_cost(1)) and Save.hero_level("kid") == 2 and Save.hero_level("icy") == 1, "꼬마 똥만 Lv 2가 돼요")
+	var rl = Rules.new(5)
+	rl.set_hero("kid")
+	var base_hp: float = rl.max_hp
+	rl.apply_hero_level(3)
+	check(rl.max_hp == base_hp + 8.0 and absf(rl.bonus.dmg - 1.06) < 0.001, "Lv 3 꼬마 똥: 체력 +8, 공격력 +6%")
+	Save.set_value("coins", 0, "survivor")
+	Save.set_value("hero_lv_kid", 1, "survivor")
+
 	# 레벨업은 체력을 채우지 않고, 아이템 똥이 채워줘요
 	var ri = Rules.new(4)
 	ri.weapons = {}

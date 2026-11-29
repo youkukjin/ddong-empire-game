@@ -81,16 +81,12 @@ func _ready() -> void:
 	stage_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(stage_info, 22, Cute.COCOA)
 	add_child(stage_info)
-	var heroes := Cute.button("캐릭터", Vector2(320, 150), 34, Cute.MINT)
+	# 똥 대장간은 빼고 캐릭터마다 따로 강해져요 (2026-11-29 사용자: "똥대장간은 빼고 각 캐릭 강하게 하기, 캐릭마다 별도로 렙업")
+	var heroes := Cute.button("캐릭터 고르기 · 강하게", Vector2(660, 150), 36, Cute.MINT)
 	heroes.name = "Btn_캐릭터"
 	heroes.position = Vector2(30, 760)
 	heroes.pressed.connect(func() -> void: get_tree().change_scene_to_file(HERO_SCENE))
 	add_child(heroes)
-	var forge := Cute.button("똥 대장간", Vector2(320, 150), 34, Color(0.62, 0.5, 0.4))
-	forge.name = "Btn_대장간"
-	forge.position = Vector2(370, 760)
-	forge.pressed.connect(func() -> void: get_tree().change_scene_to_file(FORGE_SCENE))
-	add_child(forge)
 	var wardrobe := Cute.button("똥 옷장", Vector2(400, 130), 34, Color(0.75, 0.55, 0.85))
 	wardrobe.name = "Btn_옷장"
 	wardrobe.position = Vector2(30, 940)

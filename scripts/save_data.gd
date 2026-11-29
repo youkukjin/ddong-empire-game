@@ -178,6 +178,34 @@ static func unlock_hero(id: String, cost: int) -> bool:
 	return true
 
 
+## 캐릭터 Lv (1부터). 캐릭터마다 따로 올라요.
+static func hero_level(hid: String) -> int:
+	return maxi(1, int(get_value("hero_lv_" + hid, 1, "survivor")))
+
+
+## 똥전이 충분하면 빼고 Lv을 하나 올려요. 올렸으면 true.
+static func level_up_hero(hid: String, cost: int) -> bool:
+	if survivor_coins() < cost:
+		return false
+	set_value("coins", survivor_coins() - cost, "survivor")
+	set_value("hero_lv_" + hid, hero_level(hid) + 1, "survivor")
+	return true
+
+
+## 대장간이 빠졌으니 거기에 쓴 똥전을 한 번 돌려줘요. 돌려준 똥전 수.
+static func refund_forge(costs: Dictionary) -> int:
+	var back := 0
+	for id in costs:
+		var lv := forge_level(id)
+		for i in lv:
+			back += int(costs[id]) * (i + 1)
+		if lv > 0:
+			set_value("forge_" + id, 0, "survivor")
+	if back > 0:
+		set_value("coins", survivor_coins() + back, "survivor")
+	return back
+
+
 ## 똥 대장간: 똥전으로 산 영구 강화 단계 (0부터)
 static func forge_level(id: String) -> int:
 	return int(get_value("forge_" + id, 0, "survivor"))

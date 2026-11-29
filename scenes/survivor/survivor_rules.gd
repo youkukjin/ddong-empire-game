@@ -1654,7 +1654,58 @@ func _apply_trait(id: String) -> void:
 		bonus.area += 0.08
 
 
-## 똥 대장간 영구 강화 (똥전으로 사요, 판이 시작할 때 적용)
+## 캐릭터 강화 (2026-11-29 사용자: "똥대장간은 빼고 각 캐릭 강하게, 각 캐릭마다 별도로 렙업").
+## 똥전으로 캐릭터마다 따로 Lv을 올려요. 한 Lv마다 그 똥에 맞는 능력이 조금씩 올라요.
+const HERO_LV_MAX := 20
+const HERO_GROWTH := {
+	"kid": {"hp": 4.0, "dmg": 0.03, "xp": 0.02},
+	"runny": {"hp": 4.0, "dmg": 0.025, "speed": 0.015},
+	"gassy": {"hp": 5.0, "dmg": 0.025, "area": 0.015},
+	"icy": {"hp": 4.0, "dmg": 0.025, "crit": 0.006},
+	"rock": {"hp": 7.0, "dmg": 0.02, "armor": 0.01},
+	"prince": {"hp": 5.0, "dmg": 0.03, "cool": 0.01},
+}
+const GROWTH_NAMES := {"hp": "체력", "dmg": "공격력", "xp": "경험치", "speed": "이동 속도", "area": "공격 범위", "crit": "크리티컬", "armor": "방어력", "cool": "공격 속도"}
+
+
+## Lv을 lv에서 lv+1로 올리는 값
+static func hero_lv_cost(lv: int) -> int:
+	return 40 + 40 * lv
+
+
+## "체력 +4, 공격력 +3%" 처럼 한 Lv에 오르는 것
+static func growth_text(hid: String, n := 1) -> String:
+	var out: Array = []
+	var g: Dictionary = HERO_GROWTH.get(hid, {})
+	for k in g:
+		var v: float = float(g[k]) * n
+		out.append("%s +%s" % [GROWTH_NAMES[k], str(int(round(v))) if k == "hp" else ("%s%%" % _pct(v * 100.0))])
+	return ", ".join(out)
+
+
+static func _pct(v: float) -> String:
+	return str(int(round(v))) if absf(v - round(v)) < 0.05 else "%.1f" % v
+
+
+## 캐릭터 Lv 효과 (Lv 1은 그대로, Lv 2부터 한 단계씩)
+func apply_hero_level(lv: int) -> void:
+	var n := maxi(lv - 1, 0)
+	var g: Dictionary = HERO_GROWTH.get(hero_id, {})
+	for k in g:
+		var v: float = float(g[k]) * n
+		match k:
+			"hp":
+				max_hp += v
+				hp = max_hp
+			"crit":
+				crit_bonus += v
+			"cool":
+				bonus.cool = maxf(bonus.cool - v, 0.5)
+			_:
+				bonus[k] += v
+
+
+## (옛) 똥 대장간 영구 강화 — 이제 메뉴에서 빠졌고, 산 강화는 똥전으로 돌려줘요 (Save.refund_forge)
 const FORGE := {
 	"heart": {"name": "튼튼 심장", "per": "최대 체력 +12", "max": 5, "cost": 60},
 	"power": {"name": "단단한 주먹", "per": "공격력 +6%", "max": 5, "cost": 80},

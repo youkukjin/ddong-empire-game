@@ -13,7 +13,7 @@ const SkillCard := preload("res://scenes/survivor/skill_card.gd")
 const Ads := preload("res://scripts/ads.gd")
 const FlagIcon := preload("res://scripts/art/flag_icon.gd")
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
-const FORGE_SCENE := "res://scenes/survivor/forge.tscn"
+const HERO_SCENE := "res://scenes/survivor/hero_select.tscn"
 const CENTER := Vector2(360, 640)    # 세로 화면 가운데
 const JOY_R := 90.0
 
@@ -63,10 +63,7 @@ func _setup() -> void:
 	if not Save.hero_unlocked(hid, int(Rules.HEROES.get(hid, {"cost": 0}).cost)):
 		hid = "kid"
 	rules.set_hero(hid)
-	var forge := {}
-	for id in Rules.FORGE:
-		forge[id] = Save.forge_level(id)
-	rules.apply_forge(forge)
+	rules.apply_hero_level(Save.hero_level(hid))    # 캐릭터마다 따로 올린 Lv
 	var eq: Array = []
 	for slot in Rules.EQUIP_SLOTS:
 		var eid := Save.equipped(slot)
@@ -718,7 +715,7 @@ func _show_result() -> void:
 		buttons.append(["광고 보고 똥전 2배", _watch_double_ad.bind(earned)])
 	show_panel(title, lines, buttons + [
 		["다시 하기", restart],
-		["똥 대장간", func() -> void: get_tree().change_scene_to_file(FORGE_SCENE)],
+		["캐릭터 강하게", func() -> void: get_tree().change_scene_to_file(HERO_SCENE)],
 		["장 고르기", go_select],
 		["처음으로", go_title],
 	], _me_badge())

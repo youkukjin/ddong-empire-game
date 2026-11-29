@@ -21,6 +21,8 @@ const GOLD := Color(0.85, 0.66, 0.25)
 
 var coin_label: Label
 var buttons: Dictionary = {}
+var lv_buttons: Dictionary = {}
+var _note: Label
 var rows: Dictionary = {}
 
 
@@ -44,6 +46,8 @@ func _ready() -> void:
 	coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(coin_label, 34, Color(1, 0.85, 0.35), Color(0.08, 0.05, 0.05), 8)
 	add_child(coin_label)
+	# 예전 똥 대장간에 쓴 똥전은 한 번 돌려줘요 (대장간은 빠졌어요)
+	var back_coins := Save.refund_forge(_forge_costs())
 	var y := 140.0
 	for id in Rules.HEROES:
 		_row(String(id), Vector2(16, y))
@@ -59,7 +63,24 @@ func _ready() -> void:
 	back.position = Vector2(434, 1160)
 	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(SELECT_SCENE))
 	add_child(back)
+	_note = Label.new()
+	_note.position = Vector2(0, 1110)
+	_note.size = Vector2(720, 44)
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(_note, 24, Color(0.7, 1, 0.7), Color(0.08, 0.05, 0.05), 6)
+	add_child(_note)
+	if back_coins > 0:
+		_note.text = "똥 대장간이 없어져서 똥전 %d을 돌려받았어요!" % back_coins
+	else:
+		_note.text = "똥전으로 캐릭터마다 따로 강하게 할 수 있어요"
 	_refresh()
+
+
+func _forge_costs() -> Dictionary:
+	var out := {}
+	for id in Rules.FORGE:
+		out[id] = int(Rules.FORGE[id].cost)
+	return out
 
 
 func _row(id: String, pos: Vector2) -> void:
@@ -75,6 +96,13 @@ func _row(id: String, pos: Vector2) -> void:
 	b.pressed.connect(_pick.bind(id))
 	row.add_child(b)
 	buttons[id] = b
+	# 강하게: 이 캐릭터만 Lv이 올라요
+	var up := Cute.button("", Vector2(150, 62), 19, Color(0.55, 0.8, 0.45))
+	up.name = "Up_" + id
+	up.position = Vector2(528, 8)
+	up.pressed.connect(_level_up.bind(id))
+	row.add_child(up)
+	lv_buttons[id] = up
 	rows[id] = row
 
 
@@ -124,6 +152,16 @@ func _refresh() -> void:
 		var row: HeroRow = rows[id]
 		var open := Save.hero_unlocked(id, _cost(id))
 		row.locked = not open
+		row.level = Save.hero_level(id)
+		var up: Button = lv_buttons[id]
+		var lv := Save.hero_level(id)
+		up.visible = open
+		if lv >= Rules.HERO_LV_MAX:
+			up.text = "Lv %d 최고!" % lv
+			up.disabled = true
+		else:
+			up.text = "강하게! Lv%d\n%d 똥전" % [lv + 1, Rules.hero_lv_cost(lv)]
+			up.disabled = Save.survivor_coins() < Rules.hero_lv_cost(lv)
 		row.chosen = id == cur
 		row.queue_redraw()
 		if not open:
@@ -135,6 +173,21 @@ func _refresh() -> void:
 		else:
 			b.text = "고르기"
 			b.disabled = false
+
+
+func _level_up(id: String) -> void:
+	var lv := Save.hero_level(id)
+	if lv >= Rules.HERO_LV_MAX or not Save.level_up_hero(id, Rules.hero_lv_cost(lv)):
+		Sound.play("hurt", 1.3, -6.0)
+		return
+	Sound.play("build", 1.1, -2.0)
+	Sound.play("coin", 1.2, -6.0)
+	_note.text = "%s Lv %d! %s" % [String(Rules.HEROES[id].name), lv + 1, Rules.growth_text(id)]
+	var row: Control = rows[id]
+	var tw := row.create_tween()
+	tw.tween_property(row, "scale", Vector2(1.03, 1.03), 0.08)
+	tw.tween_property(row, "scale", Vector2.ONE, 0.12)
+	_refresh()
 
 
 func _pick(id: String) -> void:
@@ -152,6 +205,7 @@ class HeroRow extends Control:
 	var id := ""
 	var locked := false
 	var chosen := false
+	var level := 1
 
 	func _draw() -> void:
 		var sb := StyleBoxFlat.new()
@@ -168,8 +222,12 @@ class HeroRow extends Control:
 		var name_col := CREAM if not locked else CREAM.darkened(0.4)
 		draw_string_outline(FONT, Vector2(x, 42), String(h.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, 6, Color(0.08, 0.05, 0.05))
 		draw_string(FONT, Vector2(x, 42), String(h.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, name_col)
+		if not locked:
+			var nw := FONT.get_string_size(String(h.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+			draw_string(FONT, Vector2(x + nw + 8, 42), "Lv%d" % level, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.6, 1, 0.55))
 		var wname: String = Rules.weapon_name_for(id, String(h.weapon))
-		draw_string(FONT, Vector2(x + 150, 40), "체력 %d   이동 %d%%" % [int(h.hp), int(float(h.speed) * 100.0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, CREAM.darkened(0.2))
+		var lv_hp := float(Rules.HERO_GROWTH.get(id, {}).get("hp", 0.0)) * (level - 1)
+		draw_string(FONT, Vector2(x + 190, 40), "체력 %d  이동 %d%%" % [int(float(h.hp) + lv_hp), int(float(h.speed) * 100.0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 21, CREAM.darkened(0.2))
 		draw_string(FONT, Vector2(x, 78), "무기: %s · 각성: %s" % [wname, Rules.GOD_INFO[id].name], HORIZONTAL_ALIGNMENT_LEFT, 380, 20, Color(1, 0.8, 0.45))
 		draw_string(FONT, Vector2(x, 110), String(h.skill), HORIZONTAL_ALIGNMENT_LEFT, 360, 21, Color(0.7, 0.9, 0.85))
 		# 레벨업에서 나오는 무기 (캐릭터마다 달라요)
