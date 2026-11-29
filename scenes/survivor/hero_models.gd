@@ -8,13 +8,26 @@ const Prince3D := preload("res://scripts/view3d/prince_3d.gd")
 
 
 static func make(id: String) -> Node3D:
+	var n: Node3D
 	if id == "prince":
 		var p := Prince3D.new()
 		p.turn_deg = 0.0
-		return p
-	var h := HeroPoop.new()
-	h.id = id
-	return h
+		n = p
+	else:
+		var h := HeroPoop.new()
+		h.id = id
+		n = h
+	# 캐릭터마다 웃긴 몸짓 (2026-11-29 사용자: 대기·맞을 때·각성 코믹 연출)
+	var g := Gag.new()
+	g.name = "Gag"
+	g.id = id
+	n.add_child(g)
+	return n
+
+
+## 캐릭터의 몸짓 담당 (없으면 null)
+static func gag_of(hero: Node3D) -> Gag:
+	return hero.get_node_or_null("Gag") as Gag if hero else null
 
 
 ## 고른 장비가 몸에 보여요 (2026-11-28 사용자: "갑옷 착용하면 이미지도 갑옷 입은 이미지로").
@@ -49,9 +62,10 @@ static func apply_gear(hero: Node3D, gear: Dictionary) -> void:
 			Kit.spike(g, 0.08, 0.35, Color(0.85, 0.15, 0.2), Vector3(0, h * 1.02, -0.05), Vector3(0, 1, -0.4))
 	var cape := int(gear.get("cape", 0))
 	if cape > 0:
-		var c := Kit.prism(g, Vector3(w * 1.5, h * 0.75, 0.08), Color(0.7, 0.14, 0.2), Vector3(0, h * 0.4, -w * 0.75))
-		c.rotation.x = 0.2
-		c.rotation.y = PI
+		if not is_prince:    # 똥 왕자는 원래 망토가 있어요 (몸짓 담당이 달아 줘요)
+			var c := Kit.prism(g, Vector3(w * 1.5, h * 0.75, 0.08), Color(0.7, 0.14, 0.2), Vector3(0, h * 0.4, -w * 0.75))
+			c.rotation.x = 0.2
+			c.rotation.y = PI
 		Kit.torus(g, w * 0.3, w * 0.42, gold, Vector3(0, h * 0.72, -w * 0.3)).rotation.x = 0.3
 	var crown := int(gear.get("crown", 0))
 	if crown > 0 and not is_prince:
@@ -185,6 +199,10 @@ class HeroPoop extends Node3D:
 	var _orbit: Node3D
 	var _was_god := false
 	var _god_col := Color(1, 0.8, 0.25)
+	var _sprout: Node3D            # 꼬마 똥 머리 새싹
+	var _s := 0.8                  # 몸 크기
+	var _top := 1.0                # 머리 꼭대기 높이
+	var _face_y := 0.6             # 눈 높이
 
 	func _ready() -> void:
 		Kit.shadow(self, 0.8)
@@ -221,9 +239,13 @@ class HeroPoop extends Node3D:
 				# 동그란 큰 눈, 머리에 새싹
 				Kit.blush(_body, Vector3(-0.38 * s, face_y - 0.15, 0.5 * s), 0.08)
 				Kit.blush(_body, Vector3(0.38 * s, face_y - 0.15, 0.5 * s), 0.08)
-				Kit.cylinder(_body, 0.03, 0.03, 0.25, Color(0.3, 0.6, 0.25), Vector3(0, top + 0.2, 0))
+				# 새싹은 따로 묶어 두어요: 가만히 있으면 프로펠러처럼 빙글빙글 돌아요
+				_sprout = Node3D.new()
+				_sprout.position = Vector3(0, top, 0)
+				_body.add_child(_sprout)
+				Kit.cylinder(_sprout, 0.03, 0.03, 0.25, Color(0.3, 0.6, 0.25), Vector3(0, 0.2, 0))
 				for sx in [-1.0, 1.0]:
-					var leaf := Kit.sphere(_body, 0.12, Color(0.4, 0.75, 0.3), Vector3(sx * 0.12, top + 0.33, 0), Vector3(1.4, 0.4, 0.8))
+					var leaf := Kit.sphere(_sprout, 0.12, Color(0.4, 0.75, 0.3), Vector3(sx * 0.12, 0.33, 0), Vector3(1.4, 0.4, 0.8))
 					leaf.rotation.z = sx * 0.4
 			"runny":
 				# 땀방울과 꽉 쥔 입, 흘러내린 자국
@@ -250,6 +272,9 @@ class HeroPoop extends Node3D:
 				Kit.brow(_body, Vector3(-0.2 * s, face_y + 0.2, 0.6 * s), 0.25, -0.3)
 				Kit.brow(_body, Vector3(0.2 * s, face_y + 0.2, 0.6 * s), 0.25, 0.3)
 				Kit.sphere(_body, 0.3, Color(0.35, 0.5, 0.22), Vector3(0.1, top, 0), Vector3(1.2, 0.35, 1.0))
+		_s = s
+		_top = top
+		_face_y = face_y
 		_build_god_form(s, top, face_y)
 		_glow = Kit.sphere(self, 1.2, _god_col, Vector3(0, 0.8, 0), Vector3.ONE, 2.0, false)
 		_glow.material_override = Kit.mat(Color(_god_col.r, _god_col.g, _god_col.b, 0.22), 2.0, 0.5, true, false)
@@ -335,3 +360,591 @@ class HeroPoop extends Node3D:
 		if god:
 			_glow.scale = Vector3.ONE * (1.0 + sin(_t * 6.0) * 0.08)
 			_orbit.rotation.y = _t * (6.0 if id == "runny" else 2.5)
+
+
+## ------------------------------------------------------------------ 웃긴 몸짓 (2026-11-29 사용자 아이디어)
+## 캐릭터 밑에 붙어서, 캐릭터가 몸을 움직인 다음에 그 위에 몸짓을 덧입혀요.
+## - 가만히 서 있으면 가끔: 꼬마=새싹 프로펠러 붕~ 엉덩방아, 설사=발 동동 식은땀, 방귀=슬쩍 뿡! 부끄,
+##   얼음=이 딱딱딱 에취! 고드름, 돌=끄응~ 자갈 딱! 휴~, 왕자=망토 펄럭 검 번쩍 → 왕관이 눈을 가려 허우적
+## - 움직일 때: 설사=스케이트처럼 미끄러지며 노란 물자국, 돌=쿵쿵 걷다가 멈추면 데굴
+## - 맞을 때(hurt): 설사=뿌지직! 로켓처럼 뒤로 튕김, 얼음=사각사각 팥빙수처럼 납작
+## - 각성(awaken): 꼬마=꼬르륵~ 풍선처럼 부풀어 왕똥, 방귀=얼굴 빨개지며 참다가 펑(fog 신호), 얼음=눈이 펑펑, 왕자=후광과 "아~"
+## 말풍선 글자와 소리는 said/sfx 신호로 알려요. 서바이버 화면은 그걸 받아 만화 글자·효과음으로 보여 주고,
+## 캐릭터 고르기 화면처럼 받는 곳이 없으면(speak_3d) 머리 위에 작은 3D 글자로 보여 줘요.
+class Gag extends Node3D:
+	signal said(word: String, col: Color, big: bool)
+	signal sfx(sfx_name: String, pitch: float, db: float)
+	signal stomp                 # 돌 똥 쿵 걸음 (화면을 살짝 흔들어요)
+	signal fog                   # 방귀 똥 각성: 참았던 방귀가 펑!
+
+	var id := "kid"
+	var moving := false          # 서바이버 화면이 매 프레임 알려 줘요
+	var speak_3d := true
+	var host: Node3D
+	var body: Node3D
+	var _t := 0.0
+	var _act := ""
+	var _act_t := 0.0
+	var _act_len := 1.0
+	var _marks := {}
+	var _next := 0.0
+	var _move_t := 0.0
+	var _step_t := 0.0
+	var _trail_t := 0.0
+	var _drip_t := 0.0
+	var _snow_t := 0.0
+	var _hurt_cd := 0.0
+	var _fx: Array = []          # {node, life, max, v, kind, s}
+	var _saved_mats: Array = []
+	var _hand: Node3D
+	var _blush: Array[Node3D] = []
+	var _icicle: Node3D
+	var _icicle_left := 0.0
+	var _bowl: Node3D
+	var _cape: Node3D
+	var _halo: MeshInstance3D
+	var _crown_y := 1.78
+	var _arm_y := 1.0
+
+	const IDLE_LEN := {"kid": 2.2, "runny": 1.8, "gassy": 2.4, "icy": 2.6, "rock": 2.6, "prince": 3.0}
+
+	func _ready() -> void:
+		_next = randf_range(1.2, 3.5)
+
+	func _is_god() -> bool:
+		return host != null and bool(host.get("god"))
+
+	func _s() -> float:
+		return float(host.get("_s")) if host.get("_s") != null else 1.0
+
+	func _face() -> float:
+		return float(host.get("_face_y")) if host.get("_face_y") != null else 1.04
+
+	# --------------------------------------------------------------- 밖에서 부르는 곳
+
+	func hurt() -> void:
+		if _hurt_cd > 0.0 or body == null:
+			return
+		_hurt_cd = 1.2
+		_start("hurt", 0.6)
+		match id:
+			"runny":
+				_say("뿌지직!", Color(0.95, 0.7, 0.25), true)
+				_sfx("fart", 1.7, -6.0)
+				for i in 5:
+					_blob(Vector3(randf_range(-0.2, 0.2), 0.4, 0.5), Color(0.72, 0.5, 0.16), Vector3(randf_range(-1, 1), randf_range(1, 2.5), randf_range(1.5, 3.0)), 0.12, 0.5)
+			"icy":
+				_say("사각사각!", Color(0.75, 0.95, 1.0), true)
+				_sfx("crunch", 1.0, -4.0)
+				for i in 8:
+					_blob(Vector3(0, 0.5, 0), Color(0.92, 0.98, 1.0), Vector3(randf_range(-2, 2), randf_range(1.5, 3.0), randf_range(-2, 2)), 0.08, 0.5)
+			"gassy":
+				_puff(Vector3(0, 0.35, -0.5), 3)
+			"prince":
+				pass
+
+	func awaken() -> void:
+		if body == null:
+			return
+		_start("awaken", 1.2)
+		match id:
+			"kid":
+				_say("꼬르륵~", Color(1, 0.85, 0.5), false)
+				_sfx("gurgle", 1.0, -2.0)
+			"gassy":
+				_say("흐으읍...!", Color(1, 0.45, 0.4), false)
+				_tint(Color(0.95, 0.25, 0.2))
+			"icy":
+				_say("펑펑 눈이다!", Color(0.8, 0.95, 1.0), false)
+			"prince":
+				_say("아~~", Color(1, 0.9, 0.4), true)
+				_sfx("chorus", 1.0, -2.0)
+
+	# --------------------------------------------------------------- 매 프레임
+
+	func _process(delta: float) -> void:
+		_t += delta
+		_hurt_cd -= delta
+		if host == null:
+			host = get_parent()
+		if body == null:
+			body = host.get("_body")
+			if body == null:
+				return
+			if id == "prince":
+				_build_prince()
+		if moving:
+			_move_t += delta
+			if _act == "idle" or _act == "roll":
+				_end()
+			if _act == "":
+				_while_moving(delta)
+		else:
+			if _move_t > 0.0 and _act == "":
+				body.rotation = Vector3.ZERO    # 미끄러지며 기울었던 몸을 바로 세워요
+			if _move_t > 0.7 and id == "rock" and _act == "" and not _is_god():
+				_start("roll", 0.6)
+				_say("데굴!", Color(0.85, 0.8, 0.75), false)
+			_move_t = 0.0
+			if _act == "" and not _is_god():
+				_next -= delta
+				if _next <= 0.0:
+					_next = randf_range(3.5, 6.0)
+					_start("idle", IDLE_LEN.get(id, 2.0))
+		if _act != "":
+			_act_t += delta
+			var k := _act_t / _act_len
+			if k >= 1.0:
+				_end()
+			else:
+				match _act:
+					"idle":
+						_idle(k, delta)
+					"hurt":
+						_hurt_anim(k)
+					"awaken":
+						_awaken_anim(k)
+					"roll":
+						var hc := 0.75 * _s()
+						var ang := k * TAU
+						body.rotation.x = ang
+						body.position = Vector3(0, hc, sin(k * PI) * 0.5) - Basis(Vector3.RIGHT, ang) * Vector3(0, hc, 0)
+		if _icicle:
+			_icicle_left -= delta
+			_icicle.visible = _icicle_left > 0.0
+			_icicle.rotation.z = sin(_t * 5.0) * 0.35
+		if _halo:
+			_halo.visible = _is_god()
+			_halo.rotation.y = _t * 2.0
+		if _is_god() and id == "icy":
+			_snow(delta)
+		_step(delta)
+
+	func _start(act: String, length: float) -> void:
+		if _act != "":
+			_end()
+		_act = act
+		_act_t = 0.0
+		_act_len = length
+		_marks.clear()
+
+	func _end() -> void:
+		_act = ""
+		_untint()
+		if body:
+			body.position = Vector3.ZERO
+			body.scale = Vector3.ONE
+			body.rotation = Vector3.ZERO
+		if _hand:
+			_hand.visible = false
+		for b in _blush:
+			b.visible = false
+		if _bowl:
+			_bowl.visible = false
+		if id == "prince" and body:
+			var crown: Node3D = host.get("_crown")
+			if crown:
+				crown.position.y = _crown_y
+				crown.scale = Vector3.ONE
+			var arm: Node3D = host.get("_sword_arm")
+			if arm:
+				arm.position.y = _arm_y
+
+	## k 가 처음 at 을 넘는 순간 한 번만 true
+	func _at(key: String, k: float, at: float) -> bool:
+		if k >= at and not _marks.has(key):
+			_marks[key] = true
+			return true
+		return false
+
+	# --------------------------------------------------------------- 가만히 있을 때 몸짓
+
+	func _idle(k: float, delta: float) -> void:
+		match id:
+			"kid":
+				# 새싹이 프로펠러처럼 빙글빙글 → 붕 떴다가 → 쿵 엉덩방아
+				var sp: Node3D = host.get("_sprout")
+				if sp and k < 0.72:
+					sp.rotation.y += delta * lerpf(6.0, 40.0, minf(k / 0.25, 1.0))
+				if _at("go", k, 0.02):
+					_say("붕붕붕~", Color(0.6, 1.0, 0.5), false)
+					_sfx("jump", 1.4, -14.0)
+				var y := 0.0
+				if k < 0.5:
+					y = smoothstep(0.1, 0.5, k) * 0.7
+				elif k < 0.66:
+					y = 0.7 + sin(_t * 9.0) * 0.05
+				elif k < 0.74:
+					y = 0.7 * (1.0 - (k - 0.66) / 0.08)
+				body.position.y = y
+				if k >= 0.74:
+					var q := clampf((k - 0.74) / 0.26, 0.0, 1.0)
+					var sq := sin(q * PI) * (1.0 - q * 0.5)
+					body.scale = Vector3(1.0 + sq * 0.35, 1.0 - sq * 0.4, 1.0 + sq * 0.35)
+					body.rotation.x = -0.35 * (1.0 - q)
+				if _at("land", k, 0.74):
+					_say("쿵! 아야~", Color(1, 0.8, 0.5), false)
+					_sfx("hit", 0.7, -9.0)
+					_puff(Vector3(0, 0.1, 0), 3, Color(0.75, 0.65, 0.5))
+			"runny":
+				# 발을 동동 구르며 식은땀 뻘뻘
+				body.position.y = absf(sin(_t * 38.0)) * 0.07
+				body.rotation.z = sin(_t * 19.0) * 0.08
+				if _at("go", k, 0.02):
+					_say("급해 급해!", Color(1, 0.85, 0.3), false)
+				_drip_t -= delta
+				if _drip_t <= 0.0:
+					_drip_t = 0.14
+					_sweat()
+			"gassy":
+				# 눈치 보며 엉덩이 슬쩍 → 뿡! → 코 막고 부끄
+				if k < 0.3:
+					body.rotation.y = sin(_t * 7.0) * 0.35
+					body.rotation.z = smoothstep(0.0, 0.25, k) * 0.3
+				elif k < 0.38:
+					body.rotation.z = 0.3
+				else:
+					body.rotation.z = sin(_t * 16.0) * 0.06
+				if _at("pong", k, 0.3):
+					_say("뿡!", Color(0.7, 1.0, 0.4), true)
+					_sfx("fart", 1.25, -6.0)
+					_puff(Vector3(0, 0.3, -0.55), 4)
+				if _at("shy", k, 0.4):
+					_say("부끄부끄...", Color(1, 0.6, 0.7), false)
+					_show_shy()
+			"icy":
+				# 이를 딱딱딱 덜덜 → 에... 에... 에취! → 코끝에 고드름 대롱대롱
+				if k < 0.42:
+					body.position.x = sin(_t * 70.0) * 0.03
+					body.rotation.z = sin(_t * 55.0) * 0.04
+					for i in 4:
+						if _at("c%d" % i, k, 0.03 + i * 0.09):
+							_sfx("click", 1.8, -13.0)
+					if _at("go", k, 0.02):
+						_say("딱딱딱", Color(0.75, 0.9, 1.0), false)
+				elif k < 0.55:
+					body.rotation.x = -0.3 * smoothstep(0.42, 0.55, k)
+					body.scale = Vector3(1, 1.0 + 0.1 * smoothstep(0.42, 0.55, k), 1)
+					if _at("eh", k, 0.43):
+						_say("에... 에...", Color(0.75, 0.9, 1.0), false)
+				else:
+					var q := clampf((k - 0.55) / 0.2, 0.0, 1.0)
+					body.rotation.x = lerpf(0.45, 0.0, q)
+				if _at("sneeze", k, 0.55):
+					_say("에취!", Color(0.85, 0.97, 1.0), true)
+					_sfx("sneeze", 1.0, -4.0)
+					for i in 6:
+						_blob(Vector3(0, _face() - 0.1, 0.6), Color(0.95, 0.98, 1.0), Vector3(randf_range(-0.8, 0.8), randf_range(0, 1), randf_range(2, 3.5)), 0.09, 0.45)
+					_show_icicle()
+			"rock":
+				# 온몸에 힘 꽉 끄응~ → 딱! 자갈 하나 → 휴~
+				if k < 0.55:
+					var p := smoothstep(0.0, 0.15, k)
+					body.scale = Vector3(1.0 + 0.08 * p, 1.0 - 0.1 * p, 1.0 + 0.08 * p)
+					body.position.x = sin(_t * 60.0) * 0.025 * p
+					if _at("go", k, 0.02):
+						_say("끄으응~", Color(1, 0.5, 0.4), false)
+						_tint(Color(0.85, 0.3, 0.25))
+				else:
+					var q := clampf((k - 0.55) / 0.45, 0.0, 1.0)
+					body.scale = Vector3(1.0 - sin(q * PI) * 0.05, 1.0 + sin(q * PI) * 0.1, 1.0 - sin(q * PI) * 0.05)
+					body.rotation.x = -0.12 * sin(q * PI)
+				if _at("pop", k, 0.55):
+					_untint()
+					_say("딱!", Color(0.9, 0.85, 0.8), true)
+					_sfx("hit", 1.6, -8.0)
+					_pebble()
+				if _at("phew", k, 0.68):
+					_say("휴우~", Color(0.8, 0.95, 0.8), false)
+			"prince":
+				_prince_idle(k)
+
+	func _prince_idle(k: float) -> void:
+		var crown: Node3D = host.get("_crown")
+		var arm: Node3D = host.get("_sword_arm")
+		var chain: Node3D = host.get("_chain_arm")
+		if _cape:
+			_cape.rotation.x = 0.25 + sin(_t * 13.0) * 0.25 * (1.0 if k < 0.45 else 0.4)
+		if k < 0.4:
+			# 근엄하게 검을 번쩍 치켜들어요
+			var p := smoothstep(0.0, 0.15, k)
+			if arm:
+				arm.position.y = _arm_y + 0.4 * p
+				arm.rotation.z = lerpf(0.25, -0.15, p)
+			if _at("go", k, 0.03):
+				_say("에헴! 위대한 왕자다!", Color(1, 0.85, 0.3), false)
+				_sfx("clang", 1.3, -12.0)
+		elif k < 0.85:
+			# 왕관이 너무 커서 눈까지 푹! 앞이 안 보여 허우적
+			var p := smoothstep(0.4, 0.5, k)
+			if crown:
+				crown.position.y = lerpf(_crown_y, 1.18, p)
+				crown.scale = Vector3.ONE * lerpf(1.0, 1.55, p)
+			if arm:
+				arm.position.y = _arm_y
+				arm.rotation.z = 0.2 + sin(_t * 15.0) * 0.7
+			if chain:
+				chain.rotation.z = sin(_t * 17.0 + 1.0) * 0.8
+			body.rotation.z = sin(_t * 8.0) * 0.16
+			body.position.x = sin(_t * 4.0) * 0.12
+			if _at("blind", k, 0.45):
+				_say("앞이 안 보여!", Color(1, 0.75, 0.5), false)
+				_sfx("miss", 1.0, -10.0)
+		else:
+			var q := smoothstep(0.85, 1.0, k)
+			if crown:
+				crown.position.y = lerpf(1.18, _crown_y, q)
+				crown.scale = Vector3.ONE * lerpf(1.55, 1.0, q)
+
+	# --------------------------------------------------------------- 움직일 때
+
+	func _while_moving(delta: float) -> void:
+		match id:
+			"runny":
+				# 스케이트 타듯 앞으로 기울고 좌우로 쓱쓱, 노란 물자국을 남겨요
+				body.rotation.x = 0.28
+				body.rotation.z = sin(_t * 6.0) * 0.18
+				_trail_t -= delta
+				if _trail_t <= 0.0:
+					_trail_t = 0.11
+					_puddle_mark()
+				_drip_t -= delta
+				if _drip_t <= 0.0:
+					_drip_t = 0.45
+					_sweat()
+			"rock":
+				# 쿵, 쿵 무겁게 걸어요
+				_step_t -= delta
+				var ph := 1.0 - clampf(_step_t / 0.42, 0.0, 1.0)
+				body.scale = Vector3(1.0 + (1.0 - ph) * 0.06, 1.0 - (1.0 - ph) * 0.08, 1.0 + (1.0 - ph) * 0.06)
+				if _step_t <= 0.0:
+					_step_t = 0.42
+					stomp.emit()
+					_sfx("hit", 0.45, -18.0)
+					_puff(Vector3(0, 0.05, 0), 2, Color(0.6, 0.55, 0.5))
+			"prince":
+				if _cape:
+					_cape.rotation.x = 0.55 + sin(_t * 12.0) * 0.12
+
+	# --------------------------------------------------------------- 맞을 때 / 각성
+
+	func _hurt_anim(k: float) -> void:
+		match id:
+			"runny":
+				# 로켓처럼 뒤로 슝! 튕겼다가 돌아와요
+				body.position.z = -sin(k * PI) * 1.3
+				body.position.y = sin(k * PI) * 0.35
+				body.rotation.x = -0.6 * (1.0 - k)
+			"icy":
+				# 팥빙수 그릇처럼 납작 → 다시 뿅
+				_show_bowl(k < 0.7)
+				var sq := 1.0 if k < 0.55 else 1.0 - smoothstep(0.55, 0.85, k)
+				body.scale = Vector3(1.0 + sq * 0.45, 1.0 - sq * 0.62, 1.0 + sq * 0.45)
+				body.position.y = sq * 0.32
+			"prince":
+				var crown: Node3D = host.get("_crown")
+				if crown:
+					crown.position.y = _crown_y + sin(k * PI) * 0.6
+					crown.rotation.z = sin(k * PI * 2.0) * 0.4
+			_:
+				body.scale = Vector3(1.0 + sin(k * PI) * 0.15, 1.0 - sin(k * PI) * 0.15, 1.0 + sin(k * PI) * 0.15)
+
+	func _awaken_anim(k: float) -> void:
+		match id:
+			"kid":
+				# 풍선처럼 뽀옹 뽀옹 부풀었다가 왕똥으로!
+				var w := 1.0 + absf(sin(k * PI * 3.0)) * 0.3 * (1.0 - k * 0.5)
+				body.scale = Vector3(w, 1.0 + (w - 1.0) * 0.6, w)
+				if _at("big", k, 0.7):
+					_say("왕똥이다!!", Color(1, 0.8, 0.2), true)
+					_sfx("roar", 0.55, -6.0)
+			"gassy":
+				if k < 0.65:
+					var p := smoothstep(0.0, 0.3, k)
+					body.scale = Vector3(1.0 + 0.15 * p, 1.0 - 0.07 * p, 1.0 + 0.15 * p)
+					body.position.x = sin(_t * 55.0) * 0.03 * p
+				else:
+					var q := clampf((k - 0.65) / 0.35, 0.0, 1.0)
+					body.scale = Vector3.ONE * (1.0 + sin(q * PI) * 0.12)
+				if _at("boom", k, 0.65):
+					_untint()
+					_puff(Vector3(0, 0.3, -0.5), 6)
+					fog.emit()
+			"prince":
+				var crown: Node3D = host.get("_crown")
+				if crown:
+					crown.position.y = _crown_y + sin(k * PI) * 0.15
+
+	# --------------------------------------------------------------- 작은 효과들
+
+	func _say(word: String, col: Color, big: bool) -> void:
+		said.emit(word, col, big)
+		if not speak_3d or not is_inside_tree():
+			return
+		var l := Label3D.new()
+		l.text = word
+		l.font_size = 44 if big else 36
+		l.outline_size = 12
+		l.modulate = col
+		l.outline_modulate = Color(0.08, 0.04, 0.05)
+		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		l.no_depth_test = true
+		l.pixel_size = 0.011
+		l.position = Vector3(0, 1.85 if id == "prince" else 1.5, 0.3)
+		add_child(l)
+		_fx.append({"node": l, "life": 1.0, "max": 1.0, "v": Vector3(0, 0.5, 0), "kind": "word"})
+
+	func _sfx(n: String, pitch: float, db: float) -> void:
+		sfx.emit(n, pitch, db)
+
+	func _blob(pos: Vector3, col: Color, v: Vector3, r: float, life: float) -> void:
+		var m := Kit.sphere(self, r, col, pos, Vector3.ONE, 0.3, false)
+		_fx.append({"node": m, "life": life, "max": life, "v": v, "kind": "fall"})
+
+	func _puff(pos: Vector3, n: int, col := Color(0.55, 0.85, 0.3)) -> void:
+		for i in n:
+			var s := randf_range(0.18, 0.3)
+			var m := Kit.sphere(self, 1.0, col.lerp(Color(0.6, 0.6, 0.3), i * 0.12), pos + Vector3(randf_range(-0.25, 0.25), i * 0.08, randf_range(-0.2, 0.0)), Vector3.ONE * s, 0.2, true)
+			_fx.append({"node": m, "life": 0.8, "max": 0.8, "v": Vector3(randf_range(-0.3, 0.3), 0.6, -0.3), "kind": "puff", "s": s})
+
+	func _sweat() -> void:
+		var sx := -1.0 if randf() < 0.5 else 1.0
+		var m := Kit.sphere(self, 0.07, Color(0.6, 0.85, 1.0), Vector3(sx * 0.35 * _s(), _face() + 0.2, 0.3), Vector3(0.8, 1.3, 0.8), 0.4, false)
+		_fx.append({"node": m, "life": 0.55, "max": 0.55, "v": Vector3(sx * 1.4, 1.4, 0), "kind": "fall"})
+
+	## 설사 똥이 지나간 바닥에 노란 물자국 (땅에 남아요)
+	func _puddle_mark() -> void:
+		var world := host.get_parent() as Node3D
+		if world == null:
+			return
+		var marks := 0
+		for f in _fx:
+			if f.kind == "mark":
+				marks += 1
+		if marks >= 14:
+			return
+		var sc := host.scale.x
+		var m := Kit.cylinder(world, 0.3 * sc, 0.3 * sc, 0.02, Color(0.95, 0.85, 0.3), host.global_position + Vector3(randf_range(-0.1, 0.1), 0.03, randf_range(-0.1, 0.1)), 0.2, false)
+		m.scale = Vector3(1.0, 1.0, randf_range(1.2, 1.6))
+		m.rotation.y = host.rotation.y
+		_fx.append({"node": m, "life": 1.2, "max": 1.2, "v": Vector3.ZERO, "kind": "mark"})
+
+	func _pebble() -> void:
+		var m := Kit.sphere(self, 0.11, Color(0.55, 0.53, 0.52), Vector3(0, 0.3, -0.45), Vector3(1.1, 0.85, 1.0))
+		_fx.append({"node": m, "life": 1.6, "max": 1.6, "v": Vector3(randf_range(-0.4, 0.4), 2.2, -1.6), "kind": "bounce"})
+
+	func _snow(delta: float) -> void:
+		_snow_t -= delta
+		if _snow_t > 0.0:
+			return
+		_snow_t = 0.04
+		var p := Vector3(randf_range(-3.5, 3.5), randf_range(3.0, 4.0), randf_range(-3.5, 3.5))
+		var m := Kit.box(self, Vector3(0.22, 0.22, 0.03), Color(1, 1, 1), p, 1.5, false)
+		m.rotation = Vector3(randf() * TAU, randf() * TAU, 0)
+		_fx.append({"node": m, "life": 2.0, "max": 2.0, "v": Vector3(0, -1.8, 0), "kind": "snow"})
+
+	func _tint(col: Color) -> void:
+		var tiers = host.get("_tiers")
+		if tiers == null or not _saved_mats.is_empty():
+			return
+		for m in tiers:
+			_saved_mats.append((m as MeshInstance3D).material_override)
+			(m as MeshInstance3D).material_override = Kit.mat(col, 0.3)
+
+	func _untint() -> void:
+		var tiers = host.get("_tiers") if host else null
+		if tiers == null or _saved_mats.is_empty():
+			return
+		for i in mini(tiers.size(), _saved_mats.size()):
+			(tiers[i] as MeshInstance3D).material_override = _saved_mats[i]
+		_saved_mats.clear()
+
+	func _show_shy() -> void:
+		if _hand == null:
+			# 코를 쥐는 작은 손 + 빨간 볼
+			_hand = Node3D.new()
+			body.add_child(_hand)
+			var c: Color = host.get("_col") if host.get("_col") != null else Color(0.5, 0.48, 0.22)
+			Kit.capsule(_hand, 0.08, 0.36, c, Vector3(0.12, _face() - 0.12, 0.55)).rotation_degrees = Vector3(0, 0, 60)
+			Kit.sphere(_hand, 0.08, c.lightened(0.1), Vector3(0.0, _face() - 0.06, 0.66))
+			for sx in [-1.0, 1.0]:
+				_blush.append(Kit.blush(body, Vector3(sx * 0.32 * _s(), _face() - 0.14, 0.52 * _s()), 0.1))
+		_hand.visible = true
+		for b in _blush:
+			b.visible = true
+
+	func _show_icicle() -> void:
+		if _icicle == null:
+			_icicle = Node3D.new()
+			_icicle.position = Vector3(0, _face() - 0.12, 0.6 * _s())
+			body.add_child(_icicle)
+			var sp := Kit.spike(_icicle, 0.05, 0.3, Color(0.8, 0.95, 1.0), Vector3.ZERO, Vector3.DOWN)
+			sp.material_override = Kit.mat(Color(0.8, 0.95, 1.0), 1.0)
+		_icicle_left = 3.5
+
+	func _show_bowl(on: bool) -> void:
+		if _bowl == null:
+			# 팥빙수 그릇과 팥 몇 알
+			_bowl = Node3D.new()
+			add_child(_bowl)
+			Kit.cylinder(_bowl, 0.8, 0.5, 0.32, Color(0.85, 0.93, 1.0), Vector3(0, 0.16, 0), 0.2)
+			Kit.cylinder(_bowl, 0.3, 0.36, 0.08, Color(0.85, 0.93, 1.0), Vector3(0, 0.0, 0), 0.2)
+			for i in 5:
+				var a := TAU * i / 5.0
+				Kit.sphere(_bowl, 0.07, Color(0.45, 0.1, 0.12), Vector3(cos(a) * 0.3, 0.62, sin(a) * 0.3 + 0.1))
+		_bowl.visible = on
+
+	func _build_prince() -> void:
+		# 똥 왕자 망토 (펄럭여요)
+		_cape = Node3D.new()
+		_cape.position = Vector3(0, 1.45, -0.45)
+		body.add_child(_cape)
+		var c := Kit.prism(_cape, Vector3(1.25, 1.2, 0.08), Color(0.75, 0.12, 0.18), Vector3(0, -0.6, 0))
+		c.rotation.y = PI
+		_cape.rotation.x = 0.25
+		var crown: Node3D = host.get("_crown")
+		if crown:
+			_crown_y = crown.position.y
+		var arm: Node3D = host.get("_sword_arm")
+		if arm:
+			_arm_y = arm.position.y
+		# 각성 후광 (머리 위 금빛 고리)
+		_halo = Kit.torus(body, 0.42, 0.52, Color(1, 0.88, 0.3), Vector3(0, 2.3, 0), 3.0, false)
+		_halo.visible = false
+
+	func _step(delta: float) -> void:
+		for f in _fx.duplicate():
+			f.life -= delta
+			var node: Node3D = f.node
+			if f.life <= 0.0 or not is_instance_valid(node):
+				if is_instance_valid(node):
+					node.queue_free()
+				_fx.erase(f)
+				continue
+			var k: float = 1.0 - f.life / f.max
+			match f.kind:
+				"word":
+					node.position += f.v * delta
+					(node as Label3D).modulate.a = 1.0 - maxf(k - 0.6, 0.0) / 0.4
+					(node as Label3D).outline_modulate.a = (node as Label3D).modulate.a
+				"fall":
+					f.v += Vector3(0, -9.0, 0) * delta
+					node.position += f.v * delta
+				"bounce":
+					f.v += Vector3(0, -9.0, 0) * delta
+					node.position += f.v * delta
+					if node.position.y < 0.1:
+						node.position.y = 0.1
+						f.v = Vector3(f.v.x * 0.6, absf(f.v.y) * 0.4, f.v.z * 0.6)
+					(node as GeometryInstance3D).transparency = maxf(k - 0.7, 0.0) / 0.3
+				"puff":
+					node.position += f.v * delta
+					node.scale = Vector3.ONE * float(f.s) * (1.0 + k * 0.8)
+					(node as GeometryInstance3D).transparency = k
+				"mark":
+					(node as GeometryInstance3D).transparency = maxf(k - 0.3, 0.0) / 0.7
+				"snow":
+					node.position += f.v * delta + Vector3(sin(_t * 3.0 + node.position.x) * 0.3, 0, 0) * delta
+					node.rotation.y += delta * 2.0
+					if node.position.y < 0.05:
+						f.life = 0.0

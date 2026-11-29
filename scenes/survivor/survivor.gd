@@ -326,20 +326,29 @@ func _on_event(ev: Dictionary) -> void:
 			if ev.enemy.boss:
 				impact(world_to_screen(ev.enemy.pos), "콰앙!!", Color(1, 0.6, 0.2), 2.0)
 		"swing":
-			_sfx("swing", randf_range(0.95, 1.1), -8.0)
+			if rules.hero_id == "prince" and rules.god_left > 0.0:
+				# 똥의 신인데 칼을 휘두르면 위엄 없는 뿌웅~ 나팔 소리 (반전 웃음)
+				_sfx("toot", randf_range(0.95, 1.1), -6.0, 0.25)
+				if view3d and _gag_cd <= 0.0 and randf() < 0.35:
+					_gag_cd = 0.8
+					view3d.comic(CENTER + Vector2(randf_range(-60, 60), -150), "뿌웅~", Color(1, 0.85, 0.4), 0.5)
+			else:
+				_sfx("swing", randf_range(0.95, 1.1), -8.0)
 			if view3d:
 				view3d.on_swing(ev.dirs, ev.reach)
 		"ring":
 			_sfx("fart" if ev.get("fart", false) else "clang", 0.7 if ev.get("fart", false) else 1.5, -6.0, 0.3)
 			if view3d:
 				var rc: Color = ev.color
-				view3d.on_slam(ev.r, Color(rc.r, rc.g, rc.b, 0.8))
+				view3d.on_slam(ev.r, Color(rc.r, rc.g, rc.b, 0.8), String(ev.get("fx", "")))
 				view3d.comic(CENTER + Vector2(randf_range(-90, 90), -70), String(ev.word), rc, 0.55)
 		"pop":
 			_sfx("boom", randf_range(0.6, 0.75), -9.0, 0.12)
 			if view3d:
 				var pc: Color = ev.color
-				view3d.on_boom(ev.pos, ev.radius, Color(pc.r, pc.g, pc.b, 0.75), String(ev.word))
+				view3d.on_boom(ev.pos, ev.radius, Color(pc.r, pc.g, pc.b, 0.75), String(ev.word), String(ev.get("fx", "")))
+			if ev.get("fx", "") == "flush":
+				_flush_lever()
 		"trip":
 			_sfx("hit", 0.6, -6.0, 0.2)
 			if view3d and randf() < 0.5:
@@ -352,6 +361,9 @@ func _on_event(ev: Dictionary) -> void:
 				view3d.on_god_wave(ev.r)
 				view3d.fart_puff()
 				view3d.comic(CENTER + Vector2(randf_range(-120, 120), -60), ["뿌우우웅!!", "뿡뿡뿡!", "푸와앙!"].pick_random(), Color(0.7, 0.9, 0.4), 0.7)
+		"flee":
+			if view3d:
+				view3d.on_flee(rules)
 		"god_freeze":
 			if view3d:
 				view3d.on_ice_hit(rules.hero, true)
@@ -435,6 +447,8 @@ func _on_event(ev: Dictionary) -> void:
 			_sfx("coin", randf_range(1.0, 1.3), -14.0)
 		"hurt":
 			_sfx("hurt", 1.0, -13.0, 0.6)    # 여럿에게 둘러싸여 맞아도 시끄럽지 않게
+			if view3d:
+				view3d.gag_hurt()
 			_hurt_number(-float(ev.dmg), Color(1, 0.3, 0.25))
 			if view3d and _gag_cd <= 0.0 and randf() < 0.3:
 				_gag_cd = 1.2
@@ -511,6 +525,8 @@ func _on_awaken() -> void:
 		impact(CENTER + Vector2(0, -140), String(gi.name), Color(1, 0.85, 0.2), 1.8)
 		god_info.visible = true
 		Sound.play("flash", 1.0, 0.0)
+		if view3d:
+			view3d.gag_awaken()
 
 
 # ------------------------------------------------------------------ 레벨업 카드
@@ -681,6 +697,53 @@ static func rank_text(place: int) -> String:
 
 func go_select() -> void:
 	change_scene(SELECT_SCENE)
+
+
+## 변기 물 내림을 쓰면 화면 오른쪽에 커다란 변기 레버가 철컥 내려가요 (2026-11-29 사용자 아이디어)
+func _flush_lever() -> void:
+	if hud_root == null or hud_root.has_node("FlushLever"):
+		return
+	var lv := FlushLever.new()
+	lv.name = "FlushLever"
+	lv.position = Vector2(720 - 150, 430)
+	lv.size = Vector2(140, 170)
+	lv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_root.add_child(lv)
+	_sfx("swing", 0.6, -8.0, 0.3)
+	var tw := lv.create_tween()
+	tw.tween_property(lv, "modulate:a", 1.0, 0.08).from(0.0)
+	tw.tween_property(lv, "pull", 1.0, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tw.tween_interval(0.45)
+	tw.tween_property(lv, "modulate:a", 0.0, 0.25)
+	tw.tween_callback(lv.queue_free)
+
+
+class FlushLever extends Control:
+	var pull := 0.0:
+		set(v):
+			pull = v
+			queue_redraw()
+
+	func _draw() -> void:
+		var ink := Color(0.08, 0.05, 0.06)
+		# 변기 물통 (하얀 통 + 파란 물결)
+		var tank := Rect2(Vector2(10, 40), Vector2(110, 120))
+		draw_rect(tank.grow(5), ink)
+		draw_rect(tank, Color(0.97, 0.97, 1.0))
+		draw_rect(Rect2(Vector2(18, 120), Vector2(94, 32)), Color(0.45, 0.75, 1.0, 0.4 + pull * 0.5))
+		# 레버: 손잡이가 위에서 아래로 철컥
+		var pivot := Vector2(110, 62)
+		var tip := pivot + Vector2(-70, 0).rotated(lerpf(0.5, -0.9, pull))
+		draw_line(pivot, tip, ink, 18.0)
+		draw_line(pivot, tip, Color(0.75, 0.78, 0.85), 11.0)
+		draw_circle(tip, 14.0, ink)
+		draw_circle(tip, 10.0, Color(0.95, 0.75, 0.25))
+		draw_circle(pivot, 10.0, ink)
+		draw_circle(pivot, 6.0, Color(0.75, 0.78, 0.85))
+		if pull > 0.6:
+			var f := preload("res://assets/fonts/Jua-Regular.ttf")
+			draw_string_outline(f, Vector2(4, 32), "쏴아~", HORIZONTAL_ALIGNMENT_LEFT, -1, 34, 10, ink)
+			draw_string(f, Vector2(4, 32), "쏴아~", HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color(0.5, 0.85, 1.0))
 
 
 ## 끌기 받침 (손가락을 댄 곳에 동그라미가 생겨요)

@@ -442,6 +442,11 @@ const GOD_COOL := 0.7
 const GOD_SPEED := 1.4
 const GOD_WAVE_R := 460.0
 var _god_wave := false
+## 방귀 똥 각성: 참았던 방귀가 펑 터지면 적들이 코를 쥐고 잠깐 도망가요 (2026-11-29 사용자 아이디어)
+const FLEE_WAIT := 0.8
+const FLEE_TIME := 2.2
+var flee_left := 0.0
+var _flee_wait := 0.0
 
 
 func awaken() -> bool:
@@ -451,6 +456,8 @@ func awaken() -> bool:
 	god_left = GOD_TIME
 	vacuum = 2.5
 	_god_wave = true
+	if hero_id == "gassy":
+		_flee_wait = FLEE_WAIT
 	return true
 
 
@@ -510,6 +517,12 @@ func tick(delta: float, move: Vector2) -> Array:
 		_god_burst(ev)
 	if god_left > 0.0:
 		_god_special(delta, ev)
+	if _flee_wait > 0.0:
+		_flee_wait -= delta
+		if _flee_wait <= 0.0:
+			flee_left = FLEE_TIME
+			ev.append({"type": "flee"})
+	flee_left = maxf(flee_left - delta, 0.0)
 	_tummy_tick(delta)
 	_rocket_tick(delta, ev)
 	_bean_tick(delta)
@@ -742,6 +755,9 @@ func _move_enemies(delta: float, ev: Array) -> void:
 					ev.append({"type": "dash", "enemy": e})
 		elif e.kind == "bat":
 			to = to.rotated(sin(time * 3.0 + e.id) * 0.9)
+		if flee_left > 0.0 and not e.boss:
+			to = -to    # 코를 쥐고 도망!
+			spd *= 1.3
 		if d > 1.0:
 			e.pos += to / d * spd * delta
 			# 장애물에 막히면 옆으로 미끄러져 돌아가요
@@ -1164,7 +1180,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			if e.pos.distance_to(hero) < r + e.radius:
 				damage(e, (14.0 + lv * 7.0) * (1.5 if evo else 1.0), ev, 0.0 if e.boss else 150.0)
 				_slow(e, 0.5, 1.0)
-		ev.append({"type": "ring", "r": r, "color": Color(0.6, 0.9, 0.3), "word": "뿌웅!", "fart": true})
+		ev.append({"type": "ring", "r": r, "color": Color(0.6, 0.9, 0.3), "word": "뿌웅!", "fart": true, "fx": "stink"})
 	# 냄새 지뢰: 밟으면 뻥
 	lv = lv_of("mine")
 	if lv > 0 and _ready_weapon("mine", 1.8 - lv * 0.15, delta):
@@ -1192,7 +1208,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			if e.pos.distance_to(hero) < r + e.radius:
 				damage(e, 8.0 + lv * 4.0, ev)
 				_slow(e, 0.0, (1.2 + lv * 0.15) * (1.5 if evo else 1.0))
-		ev.append({"type": "ring", "r": r, "color": Color(0.6, 0.9, 1.0), "word": "꽁꽁!"})
+		ev.append({"type": "ring", "r": r, "color": Color(0.6, 0.9, 1.0), "word": "꽁꽁!", "fx": "frost"})
 	# 굴러가는 바위: 크고 느리게, 다 밀어요
 	lv = lv_of("boulder")
 	if lv > 0 and _ready_weapon("boulder", 2.6 - lv * 0.15, delta):
@@ -1214,7 +1230,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 				if (e.pos - t.pos).length() < r + e.radius:
 					damage(e, (20.0 + lv * 8.0) * (1.4 if evo else 1.0), ev)
 					_slow(e, 0.2, 0.5)
-			ev.append({"type": "pop", "pos": t.pos, "radius": r, "color": Color(0.6, 0.45, 0.3), "word": "쿵!"})
+			ev.append({"type": "pop", "pos": t.pos, "radius": r, "color": Color(0.6, 0.45, 0.3), "word": "쿵!", "fx": "quake"})
 
 	_unique_weapons(delta, ev, area, amount)
 
@@ -1253,7 +1269,7 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		for e in enemies:
 			if e.pos.distance_to(hero) < rr + e.radius:
 				damage(e, 10.0 + lv * 5.0, ev, 70.0)
-		ev.append({"type": "ring", "r": rr, "color": Color(1, 0.45, 0.7), "word": "휙휙!"})
+		ev.append({"type": "ring", "r": rr, "color": Color(1, 0.45, 0.7), "word": "휙휙!", "fx": "rope"})
 	# --- 설사 똥
 	lv = lv_of("flush")
 	if lv > 0 and _ready_weapon("flush", 3.0 - lv * 0.2, delta):
@@ -1268,7 +1284,7 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 					if not e.boss:
 						e.pos += d * 0.7    # 소용돌이 가운데로 쏙
 					damage(e, (12.0 + lv * 6.0) * (1.5 if evo else 1.0), ev)
-			ev.append({"type": "pop", "pos": c, "radius": rr * 0.7, "color": Color(0.35, 0.7, 1.0), "word": "쏴아!"})
+			ev.append({"type": "pop", "pos": c, "radius": rr * 0.7, "color": Color(0.35, 0.7, 1.0), "word": "쏴아!", "fx": "flush"})
 	lv = lv_of("slide")
 	if lv > 0 and _ready_weapon("slide", 0.35, delta):
 		evo = evolved.has("slide")
@@ -1292,7 +1308,7 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 				if (e.pos - t.pos).length() < 55.0 * area + e.radius:
 					damage(e, 16.0 + lv * 7.0, ev)
 					_slow(e, 0.3, 0.8)
-			ev.append({"type": "pop", "pos": t.pos, "radius": 55.0 * area, "color": Color(0.65, 0.45, 0.15), "word": "철퍽!"})
+			ev.append({"type": "pop", "pos": t.pos, "radius": 55.0 * area, "color": Color(0.65, 0.45, 0.15), "word": "철퍽!", "fx": "geyser"})
 	# --- 방귀 똥
 	lv = lv_of("gasball")
 	if lv > 0 and _ready_weapon("gasball", 1.8 - lv * 0.12, delta):
@@ -1309,7 +1325,7 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		evo = evolved.has("bombard")
 		for k in (2 + lv / 2 + amount + (3 if evo else 0)):
 			var at := hero + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(80.0, 380.0)
-			_strike_pop_col(at, 60.0 * area, 15.0 + lv * 6.0, ev, Color(0.7, 0.85, 0.25), "뿡!")
+			_strike_pop_col(at, 60.0 * area, 15.0 + lv * 6.0, ev, Color(0.7, 0.85, 0.25), "뿡!", "gasbomb")
 	lv = lv_of("beans")
 	if lv > 0 and _ready_weapon("beans", 1.1 - lv * 0.07, delta):
 		evo = evolved.has("beans")
@@ -1327,7 +1343,7 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 				if (e.pos - at).length() < 40.0 * area + e.radius:
 					damage(e, 14.0 + lv * 6.0, ev)
 					_slow(e, 0.0, 0.6 if not evo else 1.2)
-			ev.append({"type": "pop", "pos": at, "radius": 40.0 * area, "color": Color(0.7, 0.92, 1.0), "word": "쨍!"})
+			ev.append({"type": "pop", "pos": at, "radius": 40.0 * area, "color": Color(0.7, 0.92, 1.0), "word": "쨍!", "fx": "icicle"})
 	lv = lv_of("shard")
 	if lv > 0 and _ready_weapon("shard", 1.2 - lv * 0.07, delta):
 		evo = evolved.has("shard")
@@ -1363,7 +1379,7 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 				damage(e, 14.0 + lv * 6.0, ev, 0.0 if e.boss else 200.0)
 				if evo:
 					_slow(e, 0.0, 0.8)
-		ev.append({"type": "ring", "r": rr, "color": Color(0.6, 0.5, 0.4), "word": "쿵쾅!"})
+		ev.append({"type": "ring", "r": rr, "color": Color(0.6, 0.5, 0.4), "word": "쿵쾅!", "fx": "stomp"})
 	lv = lv_of("spikes")
 	if lv > 0 and _ready_weapon("spikes", 2.0 - lv * 0.12, delta):
 		evo = evolved.has("spikes")
@@ -1371,22 +1387,22 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			var d := facing.rotated(line)
 			for k in (4 + lv / 2):
 				var at := hero + d * (70.0 + k * 70.0)
-				_strike_pop_col(at, 42.0 * area, 14.0 + lv * 6.0, ev, Color(0.55, 0.5, 0.45), "뾰족!")
+				_strike_pop_col(at, 42.0 * area, 14.0 + lv * 6.0, ev, Color(0.55, 0.5, 0.45), "뾰족!", "spike")
 	lv = lv_of("meteor")
 	if lv > 0 and _ready_weapon("meteor", 4.5 - lv * 0.3, delta):
 		evo = evolved.has("meteor")
 		for k in ((3 if evo else 1) + amount / 2):
 			var t := _nearest(700.0, rng.randi() % 5)
 			var at: Vector2 = hero + Vector2.from_angle(rng.randf() * TAU) * 250.0 if t.is_empty() else t.pos
-			_strike_pop_col(at, (120.0 + lv * 10.0) * area, 45.0 + lv * 18.0, ev, Color(1, 0.5, 0.15), "콰광!")
+			_strike_pop_col(at, (120.0 + lv * 10.0) * area, 45.0 + lv * 18.0, ev, Color(1, 0.5, 0.15), "콰광!", "meteor")
 
 
 ## 한 곳에 펑! (색과 글자를 골라요)
-func _strike_pop_col(at: Vector2, r: float, dmg: float, ev: Array, col: Color, word: String) -> void:
+func _strike_pop_col(at: Vector2, r: float, dmg: float, ev: Array, col: Color, word: String, fx := "") -> void:
 	for e in enemies.duplicate():
 		if e.hp > 0.0 and (e.pos - at).length() < r + e.radius:
 			damage(e, dmg, ev, 30.0)
-	ev.append({"type": "pop", "pos": at, "radius": r, "color": col, "word": word})
+	ev.append({"type": "pop", "pos": at, "radius": r, "color": col, "word": word, "fx": fx})
 
 
 ## 날아가는 것들 (부메랑, 얼음 조각)
