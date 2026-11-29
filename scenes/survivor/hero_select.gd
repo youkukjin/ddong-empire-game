@@ -374,22 +374,30 @@ class HeroRow extends Control:
 		var h: Dictionary = Rules.HEROES[id]
 		var x := 158.0
 		var name_col := CREAM if not locked else CREAM.darkened(0.4)
-		draw_string_outline(FONT, Vector2(x, 42), String(h.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, 6, Color(1, 1, 1))
-		draw_string(FONT, Vector2(x, 42), String(h.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, name_col)
+		# 이름은 크게, 괄호(원래 종류)는 작게 붙여요. 체력은 둘째 줄로 내려서 겹치지 않게 (2026-11-29 사용자: "글자가 겹친다")
+		var full_name := String(h.name)
+		var cut := full_name.find(" (")
+		var main_name := full_name if cut < 0 else full_name.substr(0, cut)
+		var kind_name := "" if cut < 0 else full_name.substr(cut + 1)
+		draw_string_outline(FONT, Vector2(x, 42), main_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, 6, Color(1, 1, 1))
+		draw_string(FONT, Vector2(x, 42), main_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, name_col)
+		var kw := FONT.get_string_size(main_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+		if kind_name != "":
+			draw_string(FONT, Vector2(x + kw + 6, 42), kind_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, CREAM.darkened(0.25))
+			kw += FONT.get_string_size(kind_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 6
 		if not locked:
-			var nw := FONT.get_string_size(String(h.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
-			draw_string(FONT, Vector2(x + nw + 8, 42), "Lv%d" % level, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.25, 0.65, 0.25))
+			draw_string(FONT, Vector2(x + kw + 8, 42), "Lv%d" % level, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.25, 0.65, 0.25))
 		var wname: String = Rules.weapon_name_for(id, String(h.weapon))
 		var lv_hp := float(Rules.HERO_GROWTH.get(id, {}).get("hp", 0.0)) * (level - 1)
-		draw_string(FONT, Vector2(x + 190, 40), "체력 %d  이동 %d%%" % [int(float(h.hp) + lv_hp), int(float(h.speed) * 100.0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 21, CREAM.darkened(0.2))
-		draw_string(FONT, Vector2(x, 78), "무기: %s · 각성: %s" % [wname, Rules.GOD_INFO[id].name], HORIZONTAL_ALIGNMENT_LEFT, 380, 20, Color(0.85, 0.45, 0.1))
-		draw_string(FONT, Vector2(x, 110), String(h.skill), HORIZONTAL_ALIGNMENT_LEFT, 360, 21, Color(0.2, 0.55, 0.5))
+		draw_string(FONT, Vector2(x, 68), "체력 %d  이동 %d%%" % [int(float(h.hp) + lv_hp), int(float(h.speed) * 100.0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, CREAM.darkened(0.2))
+		draw_string(FONT, Vector2(x, 92), "무기: %s · 각성: %s" % [wname, Rules.GOD_INFO[id].name], HORIZONTAL_ALIGNMENT_LEFT, 380, 20, Color(0.85, 0.45, 0.1))
+		draw_string(FONT, Vector2(x, 116), String(h.skill), HORIZONTAL_ALIGNMENT_LEFT, 360, 21, Color(0.2, 0.55, 0.5))
 		# 레벨업에서 나오는 무기 (캐릭터마다 달라요)
 		if Rules.HERO_KITS.has(id):
 			var names: Array = []
 			for w in Rules.HERO_KITS[id]:
 				names.append(Rules.weapon_name_for(id, String(w)))
-			draw_string(FONT, Vector2(x, 138), "얻는 무기: " + " · ".join(names), HORIZONTAL_ALIGNMENT_LEFT, 362, 17, CREAM.darkened(0.3))
+			draw_string(FONT, Vector2(x, 142), "얻는 무기: " + " · ".join(names), HORIZONTAL_ALIGNMENT_LEFT, 362, 17, CREAM.darkened(0.3))
 		else:
 			draw_string(FONT, Vector2(x, 138), "얻는 무기: 12개 전부!", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(0.88, 0.55, 0.1))
 		if locked:
