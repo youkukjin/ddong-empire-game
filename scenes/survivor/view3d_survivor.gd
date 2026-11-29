@@ -448,17 +448,16 @@ func _look_mesh(look: String) -> Mesh:
 			cn.bottom_radius = 0.29
 			cn.height = 0.55
 			_part(st, cn, Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0, 0, -0.25)), W)
-		"plunger":    # 뚫어뻥: 빨간 고무컵 + 나무 손잡이
+		"plunger":    # 뚫어뻥: 납작한 빨간 둥근 고무컵 + 둥근 손잡이 (2026-11-29: 긴 막대 모양은 빼요)
 			var cup := CylinderMesh.new()
-			cup.top_radius = 0.12
-			cup.bottom_radius = 0.3
-			cup.height = 0.3
-			_part(st, cup, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0, 0, 0.32)), Color(0.9, 0.15, 0.15))
-			var stick := CylinderMesh.new()
-			stick.top_radius = 0.06
-			stick.bottom_radius = 0.06
-			stick.height = 0.7
-			_part(st, stick, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0, 0, -0.15)), Color(0.75, 0.5, 0.25))
+			cup.top_radius = 0.2
+			cup.bottom_radius = 0.34
+			cup.height = 0.14
+			_part(st, cup, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0, 0, 0.12)), Color(0.9, 0.15, 0.15))
+			var knob := SphereMesh.new()
+			knob.radius = 0.16
+			knob.height = 0.32
+			_part(st, knob, Transform3D(Basis.IDENTITY, Vector3(0, 0.1, 0.12)), Color(0.95, 0.3, 0.3))
 		"bean":    # 콩: 통통한 캡슐
 			var cap := CapsuleMesh.new()
 			cap.radius = 0.32
@@ -1481,14 +1480,18 @@ func _pop_fx(fx: String, pos: Vector2, radius: float, col: Color) -> void:
 			_rise(_spike_at(0.34, 1.3, Color(0.62, 0.48, 0.34), p, Vector3.UP), 0.65, 1.0)
 			burst(p + Vector3(0, 0.3, 0), Color(0.55, 0.42, 0.3), 10, 1.2)
 			shake(0.08, 0.15)
-		"geyser":    # 설사 간헐천: 땅에서 누런 물기둥이 콸!
+		"geyser":    # 설사 간헐천: 동그란 거품 분수 (2026-11-29 사용자: 기둥 모양은 빼요. 어린이 게임이라 둥근 모양만)
 			var g := Node3D.new()
 			g.position = p
 			add_child(g)
-			Kit.cylinder(g, 0.28, 0.42, 1.0, col.lightened(0.05), Vector3(0, 0.5, 0), 0.4)
-			Kit.sphere(g, 0.42, col.lightened(0.2), Vector3(0, 1.0, 0), Vector3(1, 0.6, 1), 0.4)
-			_fx.append({"node": g, "life": 0.6, "max": 0.6, "kind": "column", "s": maxf(r * 1.2, 0.8), "h": 2.4})
-			burst(p + Vector3(0, 1.4, 0), col.lightened(0.15), 10, 1.3)
+			Kit.cylinder(g, 1.0, 1.0, 0.05, col.lightened(0.05), Vector3(0, 0.03, 0), 0.4)    # 바닥 웅덩이 자국
+			for k in 8:
+				var ang := TAU * k / 8.0
+				var bub := Vector3(cos(ang) * 0.55, 0.7 + (k % 2) * 0.25, sin(ang) * 0.55)
+				Kit.sphere(g, 0.2, col.lightened(0.25), bub, Vector3.ONE, 0.4)
+			Kit.sphere(g, 0.32, col.lightened(0.25), Vector3(0, 0.9, 0), Vector3.ONE, 0.4)    # 가운데 큰 거품
+			_fx.append({"node": g, "life": 0.6, "max": 0.6, "kind": "puff", "s": maxf(r * 0.9, 0.8)})
+			burst(p + Vector3(0, 0.9, 0), col.lightened(0.15), 10, 1.0)
 		"candy":    # 사탕 폭탄: 알록달록 사탕 조각과 별이 팡!
 			var cc := [Color(1, 0.4, 0.7), Color(1, 0.85, 0.2), Color(0.4, 0.75, 1.0), Color(0.5, 0.9, 0.4), Color(1, 1, 1)]
 			for k in 14:
