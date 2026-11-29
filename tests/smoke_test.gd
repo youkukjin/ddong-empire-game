@@ -36,14 +36,21 @@ func _run() -> void:
 	await _frames(2)
 	_check(current_scene.name == "StoryBook" and current_scene.chapter == 1, "스토리 모드로 1장 '등장' 이야기책이 열려요")
 	var book = current_scene
-	while not book._tapping:
+	while not book.game_on:
 		book._next_page()
-	_check(book._need > 0 and not book.next_button.visible, "이야기 뒤에 화면을 톡톡 하는 쉬운 일이 나와요")
-	while book._tapping:
-		book.tap()
-	await create_timer(1.1).timeout
-	while book.next_button.visible:
-		book._next_page()
+	_check(String(book.game.kind) == "whack" and not book.next_button.visible, "이야기 뒤에 불 끄기 놀이가 나와요")
+	Engine.time_scale = 4.0
+	var guard := 0
+	while book.find_child("Btn_다음장", true, false) == null and guard < 20000:
+		guard += 1
+		if book.next_button.visible:
+			book._next_page()
+		elif book.retry_button.visible:
+			book.retry_game()
+		else:
+			book.bot_step(0.05)
+		await process_frame
+	Engine.time_scale = 1.0
 	_check(book.find_child("Btn_다음장", true, false) != null, "1장을 다 보면 2장으로 가는 버튼이 나와요")
 	_check(Save.last_chapter() == 2, "다음 장이 이어하기에 기록돼요")
 	book.find_child("Btn_처음으로", true, false).pressed.emit()
