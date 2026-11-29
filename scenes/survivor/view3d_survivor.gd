@@ -42,6 +42,8 @@ var _balls: Array[Node3D] = []
 var _flies: Array[Node3D] = []
 var _bombs: Array[Node3D] = []
 var _shots: MultiMeshInstance3D
+var _shot_trail := 0.0
+var _rocks: MultiMeshInstance3D       # 굴러가는 바위: 울퉁불퉁 각진 돌
 var _boomers: MultiMeshInstance3D
 var _trail_acc := 0.0
 var _puddles: Array[MeshInstance3D] = []
@@ -88,7 +90,11 @@ func _ready() -> void:
 	gem_mesh.radial_segments = 4
 	gem_mesh.rings = 2
 	_gems = _multimesh(gem_mesh, _vertex_color_mat(true), false)
-	_shots = _multimesh(SphereMesh.new(), _vertex_color_mat(true), false)
+	_shots = _multimesh(SphereMesh.new(), _vertex_color_mat(), true)    # 빛을 받는 입체 공 (2026-11-29 사용자: "스킬 나갈 때 3D 색을")
+	var rock_mesh := SphereMesh.new()
+	rock_mesh.radial_segments = 7
+	rock_mesh.rings = 4
+	_rocks = _multimesh(rock_mesh, _vertex_color_mat(), true)
 	_boomers = _multimesh(_boomerang_mesh(), _vertex_color_mat(), true)
 	# 방귀 구름 (반투명 초록 공)
 	_cloud = MeshInstance3D.new()
@@ -1040,7 +1046,9 @@ func fart_puff() -> void:
 	var back := -Vector3(sin(prince3d.rotation.y), 0, cos(prince3d.rotation.y))
 	for i in 3:
 		var sz := 0.25 + i * 0.1
-		var puff := Kit.sphere(self, 1.0, Color(0.6, 0.8, 0.3), hero3 + back * (0.5 + i * 0.3) + Vector3(0, 0.3, 0), Vector3.ONE * sz, 0.2, true)
+		var pc := Color(0.45, 0.7, 0.2).lerp(Color(0.6, 0.55, 0.2), i * 0.3)
+		var puff := Kit.sphere(self, 1.0, pc, hero3 + back * (0.5 + i * 0.3) + Vector3(0, 0.3, 0), Vector3.ONE * sz, 0.0, true)
+		puff.material_override = _fx_mat(pc, 0.3)    # 빛을 받는 뭉게 방귀
 		_fx.append({"node": puff, "life": 0.8, "max": 0.8, "kind": "puff", "s": sz * 1.6})
 
 
@@ -1170,10 +1178,36 @@ func sync(rules, delta: float) -> void:
 	# 부메랑과 얼음 조각
 	var sm: MultiMesh = _shots.multimesh
 	var sn := mini(rules.shots.size(), sm.instance_count)
+	var rkm: MultiMesh = _rocks.multimesh
+	var rk := 0
+	# 날아가는 스킬 뒤로 빛나는 꼬리 (스킬처럼 보이게, 2026-11-29 사용자)
+	_shot_trail += delta
+	var tail_now := _shot_trail > 0.07
+	if tail_now:
+		_shot_trail = 0.0
+	var tails := 0
 	for i in sn:
+		if tail_now and tails < 14 and _fx.size() < 110 and i % 2 == 0:
+			var ts: Dictionary = rules.shots[i]
+			if ts.kind != "boomerang":
+				var tc: Color = ts.get("color", Color(0.75, 0.97, 1.0))
+				var tr: float = clampf(float(ts.r) * K * 1.2, 0.12, 0.6)
+				var tp := MeshInstance3D.new()
+				tp.mesh = SphereMesh.new()
+				tp.material_override = Kit.mat(tc.lightened(0.3), 1.6, 0.5, true, false)
+				tp.position = to3(ts.pos, 0.5)
+				tp.scale = Vector3.ONE * tr
+				add_child(tp)
+				_fx.append({"node": tp, "life": 0.3, "max": 0.3, "kind": "puff", "s": tr})
+				tails += 1
 		var sh: Dictionary = rules.shots[i]
 		var r: float = sh.r * K
-		if sh.kind == "boomerang":
+		if sh.kind == "boomerang" or (sh.kind == "boulder" and rk < rkm.instance_count):
+			_put(sm, i, Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -50, 0), Color.BLACK)
+			if sh.kind == "boulder":
+				var br := r * 2.4
+				_put(rkm, rk, Basis(Vector3.RIGHT, _t * 6.0 + i) * Basis(Vector3.UP, i * 1.3) * Basis.from_scale(Vector3(br * 2.1, br * 1.8, br * 2.0)), to3(sh.pos, br * 0.9), sh.get("color", Color(0.4, 0.32, 0.26)))
+				rk += 1
 			continue
 		else:
 			var v: Vector2 = sh.vel
@@ -1189,6 +1223,7 @@ func sync(rules, delta: float) -> void:
 				_:
 					_put(sm, i, Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(r * 0.6, r * 0.6, r * 1.9)), to3(sh.pos, 0.5), scol)
 	sm.visible_instance_count = sn
+	rkm.visible_instance_count = rk
 	# 부메랑: 빙글빙글 도는 ㄱ자 똥 부메랑 + 꼬리 바람
 	var bmm: MultiMesh = _boomers.multimesh
 	var bn := 0

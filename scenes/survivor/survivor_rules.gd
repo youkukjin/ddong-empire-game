@@ -1172,7 +1172,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		var n := 1 + amount + (2 if evo else 0)
 		for k in n:
 			var dir := facing.rotated((k - (n - 1) * 0.5) * 0.6)
-			_shoot("boulder", hero, dir, 230.0, 2.6, 38.0 * area, 24.0 + lv * 9.0, 99, Color(0.5, 0.47, 0.45), {"knock": 90.0})
+			_shoot("boulder", hero, dir, 230.0, 2.6, 38.0 * area, 24.0 + lv * 9.0, 99, Color(0.4, 0.32, 0.26), {"knock": 90.0})
 	# 쿵쿵 지진: 적 밑에서 땅이 솟아요
 	lv = lv_of("quake")
 	if lv > 0 and _ready_weapon("quake", 2.2 - lv * 0.15, delta):
