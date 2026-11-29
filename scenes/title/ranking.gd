@@ -9,6 +9,7 @@ const ScreenMode := preload("res://scripts/screen_mode.gd")
 const FlagIcon := preload("res://scripts/art/flag_icon.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const StageBase := preload("res://scripts/stage_base.gd")
+const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
 const MEDALS := [Color(1, 0.8, 0.2), Color(0.78, 0.8, 0.85), Color(0.85, 0.55, 0.3)]
 
@@ -97,7 +98,7 @@ func _fill() -> void:
 
 func _row(place: int, r: Dictionary) -> Control:
 	var p := PanelContainer.new()
-	p.custom_minimum_size = Vector2(640, 104)
+	p.custom_minimum_size = Vector2(640, 120)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color.WHITE if place > 3 else MEDALS[place - 1].lightened(0.7)
 	sb.set_corner_radius_all(20)
@@ -118,26 +119,29 @@ func _row(place: int, r: Dictionary) -> Control:
 	num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	Cute.style_label(num, 44, Color(0.35, 0.2, 0.1) if place > 3 else MEDALS[place - 1].darkened(0.35))
 	row.add_child(num)
+	# 그 판에 쓴 똥 캐릭터 모습 (2026-11-29 사용자: "캐릭터 모습과 사용자가 설정한 닉네임으로")
+	var hid := String(r.get("hero", "prince"))
+	if Rules.HEROES.has(hid):
+		row.add_child(_hero_view(hid, Vector2(96, 100)))
 	var mid := VBoxContainer.new()
 	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mid.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(mid)
-	var hero := Label.new()
-	var hid := String(r.get("hero", "prince"))
-	hero.text = String(Rules.HEROES[hid].name) if Rules.HEROES.has(hid) else hid
-	Cute.style_label(hero, 32, Cute.COCOA)
-	mid.add_child(hero)
 	var who := HBoxContainer.new()
-	who.add_theme_constant_override("separation", 8)
+	who.add_theme_constant_override("separation", 10)
 	mid.add_child(who)
 	var f := FlagIcon.new(String(r.get("country", "KR")))
-	f.custom_minimum_size = Vector2(36, 24)
+	f.custom_minimum_size = Vector2(42, 28)
 	f.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	who.add_child(f)
 	var nm := Label.new()
-	nm.text = "%s   Lv%d" % [String(r.get("name", Save.nickname())), int(r.get("level", 1))]
-	Cute.style_label(nm, 22, Color(0.5, 0.38, 0.3))
+	nm.text = String(r.get("name", Save.nickname()))
+	Cute.style_label(nm, 32, Cute.COCOA)
 	who.add_child(nm)
+	var hero := Label.new()
+	hero.text = "%s   Lv%d" % [String(Rules.HEROES[hid].name) if Rules.HEROES.has(hid) else hid, int(r.get("level", 1))]
+	Cute.style_label(hero, 22, Color(0.5, 0.38, 0.3))
+	mid.add_child(hero)
 	var right := VBoxContainer.new()
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(right)
@@ -153,3 +157,36 @@ func _row(place: int, r: Dictionary) -> Control:
 		Cute.style_label(star, 20, Color(0.8, 0.55, 0.1))
 		right.add_child(star)
 	return p
+
+
+## 캐릭터 3D 모습 (살짝 좌우로 돌아요)
+func _hero_view(id: String, size: Vector2) -> Control:
+	var box := SubViewportContainer.new()
+	box.stretch = true
+	box.custom_minimum_size = size
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var vp := SubViewport.new()
+	vp.own_world_3d = true
+	vp.transparent_bg = true
+	vp.msaa_3d = Viewport.MSAA_4X
+	box.add_child(vp)
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.background_mode = Environment.BG_CLEAR_COLOR
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.environment.ambient_light_color = Color(0.8, 0.75, 0.7)
+	env.environment.ambient_light_energy = 0.5
+	vp.add_child(env)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-40, -30, 0)
+	vp.add_child(sun)
+	var cam := Camera3D.new()
+	cam.fov = 32.0
+	vp.add_child(cam)
+	cam.look_at_from_position(Vector3(0, 1.5, 4.0), Vector3(0, 0.8, 0), Vector3.UP)
+	var hero := HeroModels.make(id)
+	vp.add_child(hero)
+	var tw := hero.create_tween().set_loops()
+	tw.tween_property(hero, "rotation:y", 0.5, 1.4).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(hero, "rotation:y", -0.5, 1.4).set_trans(Tween.TRANS_SINE)
+	return box
