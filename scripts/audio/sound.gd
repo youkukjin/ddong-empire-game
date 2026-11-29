@@ -410,7 +410,7 @@ static func _roar(b: PackedFloat32Array, rate: int, r: RandomNumberGenerator) ->
 const MUSIC := {
 	# 흥겹고 잔잔한 곡 (2026-11-28 사용자: "애들이 좋아하게 흥겹고 잔잔하게"). 처음 화면과 서바이버.
 	# 멜로디를 손으로 써 둔 곡이라 tune: true (build_music이 _build_tune으로 만들어요)
-	"happy": {"tune": "happy", "bpm": 116, "root": 48, "seed": 5, "lead": "xylo", "minor": false},
+	"happy": {"tune": "happy", "bpm": 100, "root": 48, "seed": 5, "lead": "bell", "minor": false},    # 2026-11-29 사용자: "배경음악도 더 동화스럽게" → 종소리 + 느리고 조용한 리듬
 	# 서바이버 무대마다 다른 곡 (2026-11-28 사용자: "챕터마다 배경음악도 다르게")
 	"forest": {"tune": "forest", "bpm": 124, "root": 53, "seed": 6, "lead": "wood", "minor": false},
 	"icecave": {"tune": "icecave", "bpm": 92, "root": 50, "seed": 7, "lead": "bell", "minor": false},
