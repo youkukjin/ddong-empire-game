@@ -364,7 +364,7 @@ func _run() -> void:
 			got_bread = true
 	for i in 10:
 		rbr.tick(0.05, Vector2.RIGHT)
-	check(got_bread and rbr.tummy > 10.0 and rbr.puddles.size() >= 2, "썩은 빵을 먹으면 배탈: 지나간 자리에 설사 웅덩이")
+	check(got_bread and rbr.tummy > 10.0 and rbr.puddles.size() == 0, "썩은 빵을 먹으면 배탈: 바닥 장판 없이 방귀만")
 	for hid in Rules.HERO_PASSIVES:
 		var rp = Rules.new(36)
 		rp.set_hero(hid)
