@@ -323,6 +323,25 @@ func _stage_prop(style: String, kind: int, p: Vector3, o: Dictionary) -> void:
 					Kit.cylinder(self, 0.8, 0.8, 0.05, Color(1, 0.45, 0.08), p + Vector3(0, 0.1, 0), 2.5, false)
 					for k in 2:
 						Kit.sphere(self, 0.12, Color(1, 0.7, 0.2), p + Vector3(-0.2 + k * 0.4, 0.15, 0.1), Vector3.ONE, 2.0, false)
+		"lair":
+			match kind:
+				0:  # 보라 수정 덩어리
+					for k in 3:
+						var a := k * 2.1
+						Kit.spike(self, 0.16, 0.7 + k * 0.15, Color(0.7, 0.4, 0.95), p + Vector3(cos(a) * 0.15, 0, sin(a) * 0.15), Vector3(cos(a) * 0.35, 1, sin(a) * 0.35), false).material_override = Kit.mat(Color(0.7, 0.4, 0.95), 0.8)
+				1:  # 금화 더미
+					for k in 4:
+						Kit.cylinder(self, 0.16, 0.16, 0.05, Color(1, 0.8, 0.2), p + Vector3(0, 0.03 + k * 0.06, 0), 0.6)
+				2:  # 가시 돌기둥 (드래곤 가시처럼)
+					Kit.cylinder(self, 0.38, 0.52, 1.8, Color(0.25, 0.17, 0.32), p + Vector3(0, 0.9, 0))
+					for k in 4:
+						var a2 := k * 1.57
+						Kit.spike(self, 0.1, 0.4, Color(0.55, 0.3, 0.8), p + Vector3(cos(a2) * 0.45, 0.6 + k * 0.3, sin(a2) * 0.45), Vector3(cos(a2), 0.3, sin(a2)))
+				_:  # 반짝이는 보물 더미 (금 언덕 + 보석)
+					Kit.sphere(self, 0.95, Color(1, 0.78, 0.2), p + Vector3(0, 0.05, 0), Vector3(1, 0.35, 1), 0.5)
+					var gems := [Color(0.9, 0.15, 0.3), Color(0.2, 0.55, 1.0), Color(0.3, 0.85, 0.4)]
+					for k in 3:
+						Kit.sphere(self, 0.12, gems[k], p + Vector3(cos(k * 2.1) * 0.45, 0.32, sin(k * 2.1) * 0.45), Vector3.ONE, 1.2, false)
 
 
 # ------------------------------------------------------------------ 적 (MultiMesh)
@@ -558,6 +577,9 @@ const ENEMY_LOOKS := {
 	"lava": {"hat_kind": "horns", "top": Color(1.0, 0.85, 0.6),
 		"body": [Color(0.32, 0.16, 0.12), Color(0.85, 0.35, 0.1), Color(0.18, 0.1, 0.1)],
 		"hat": [Color(1.0, 0.5, 0.1), Color(1.0, 0.8, 0.2), Color(0.9, 0.2, 0.1)]},
+	"lair": {"hat_kind": "horns", "top": Color(1.0, 0.8, 0.25),
+		"body": [Color(0.42, 0.26, 0.5), Color(0.6, 0.35, 0.7), Color(0.25, 0.14, 0.32)],
+		"hat": [Color(0.75, 0.45, 1.0), Color(1.0, 0.8, 0.25), Color(0.55, 0.2, 0.8)]},
 }
 
 
@@ -702,6 +724,10 @@ func _stage_boss_look(n: Node3D, col: Color) -> void:
 			for k in 4:
 				var a := -0.6 + k * 0.4
 				Kit.spike(body, 0.13, 0.55 + (k % 2) * 0.3, Color(1, 0.45, 0.1), Vector3(sin(a) * 0.45, 1.6, 0), Vector3(sin(a) * 0.5, 1.0, 0), false).material_override = Kit.mat(Color(1, 0.5, 0.1), 2.2)
+		"lair":
+			# 원작 드래곤처럼 등에 보라 가시
+			for k in 5:
+				Kit.spike(body, 0.12, 0.45 + (k % 2) * 0.2, Color(0.55, 0.3, 0.85), Vector3(0, 1.1 + k * 0.18, -0.5 + k * 0.05), Vector3(0, 0.6, -1.0))
 
 
 func hit_boss(_e: Dictionary) -> void:

@@ -415,6 +415,7 @@ const MUSIC := {
 	"forest": {"tune": "forest", "bpm": 124, "root": 53, "seed": 6, "lead": "wood", "minor": false},
 	"icecave": {"tune": "icecave", "bpm": 92, "root": 50, "seed": 7, "lead": "bell", "minor": false},
 	"volcano": {"tune": "volcano", "bpm": 136, "root": 43, "seed": 8, "lead": "square", "minor": true},
+	"lair": {"tune": "volcano", "bpm": 120, "root": 41, "seed": 11, "lead": "bell", "minor": true},    # 드래곤 본거지 (제안): 화산 곡을 낮고 느리게
 	"title": {"bpm": 104, "root": 50, "scale": [0, 2, 3, 5, 7, 8, 10], "prog": [0, 5, 3, 4],
 		"kick": "x...x...x...x.x.", "snare": "....x.......x...", "hat": "..x...x...x...x.",
 		"bass": "x..x..x.x..x..x.", "lead": "x...x.x.x...x...", "wave": 2, "seed": 3, "boom": true},

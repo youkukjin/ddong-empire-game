@@ -187,6 +187,23 @@ func _story_hero_view(stage_idx: int) -> Control:
 				for i in 4:
 					var cy2 := gy + sz.y * (0.1 + i * 0.07)
 					scene.draw_line(Vector2(sz.x * (0.1 + i * 0.2), cy2), Vector2(sz.x * (0.25 + i * 0.2), cy2 + 8), Color(0.9, 0.35, 0.1, 0.8), 2.0)
+			4:
+				# 드래곤 본거지: 보라 동굴 벽, 보라 수정, 금화 더미, 위에서 내려온 돌 가시
+				scene.draw_rect(Rect2(0, 0, sz.x, gy), wall)
+				for i in 10:
+					var sx := sz.x * (0.03 + i * 0.1)
+					var sh := sz.y * (0.08 + float(i % 3) * 0.05)
+					scene.draw_colored_polygon(PackedVector2Array([Vector2(sx - sz.x * 0.03, 0), Vector2(sx + sz.x * 0.03, 0), Vector2(sx, sh)]), dark)
+				for i in 5:
+					var qx := sz.x * (0.08 + i * 0.21)
+					var qy := gy - sz.y * (0.02 + float(i % 2) * 0.04)
+					scene.draw_colored_polygon(PackedVector2Array([Vector2(qx - 9, qy), Vector2(qx, qy - 30), Vector2(qx + 9, qy)]), Color(0.72, 0.42, 0.95))
+					scene.draw_colored_polygon(PackedVector2Array([Vector2(qx + 6, qy), Vector2(qx + 14, qy - 18), Vector2(qx + 20, qy)]), Color(0.85, 0.6, 1.0))
+				for i in 3:
+					var gx := sz.x * (0.15 + i * 0.35)
+					var gyy := gy + sz.y * 0.12
+					for k in 4:
+						scene.draw_rect(Rect2(gx - 14, gyy - k * 5, 28, 5), Color(1, 0.8, 0.2) if k % 2 == 0 else Color(0.95, 0.68, 0.15))
 		)
 	holder.add_child(scene)
 	var box := SubViewportContainer.new()
