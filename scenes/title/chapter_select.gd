@@ -99,16 +99,56 @@ func _story_hero_view(stage_idx: int) -> Control:
 	var st: Dictionary = SurvivorRules.STAGES[stage_idx]
 	var holder := Control.new()
 	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
+	holder.clip_contents = true
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var bg := ColorRect.new()
-	bg.color = (st.ground as Color).lightened(0.25)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.add_child(bg)
+	# 무대 배경: 위는 무대 안개색(하늘), 아래는 무대 땅색. 그 위에 똥이 서 있어요.
+	var sky := ColorRect.new()
+	sky.color = (st.fog as Color).lightened(0.35)
+	sky.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(sky)
+	# 무대마다 그림: 성 안 마당은 벽돌 담, 방귀 숲은 나무, 얼음 동굴은 고드름, 화산은 용암 줄
+	var scene := Control.new()
+	scene.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scene.draw.connect(func() -> void:
+		var sz := scene.size
+		var gy := sz.y * 0.68
+		var wall: Color = (st.wall as Color)
+		var dark := wall.darkened(0.3)
+		match stage_idx:
+			0:
+				scene.draw_rect(Rect2(0, 0, sz.x, gy), wall)
+				var bh := sz.y * 0.07
+				var row := 0
+				var y := 0.0
+				while y < gy:
+					var bw := sz.x * 0.2
+					var x := -bw * (0.5 if row % 2 else 0.0)
+					while x < sz.x:
+						scene.draw_rect(Rect2(x + 2, y + 2, bw - 4, bh - 4), wall.lightened(0.05 * (row % 3)), true)
+						x += bw
+					y += bh
+					row += 1
+			1:
+				for i in 6:
+					var tx := sz.x * (0.08 + i * 0.18)
+					scene.draw_colored_polygon(PackedVector2Array([Vector2(tx, gy - sz.y * 0.42), Vector2(tx - sz.x * 0.09, gy), Vector2(tx + sz.x * 0.09, gy)]), st.wall.darkened(0.1))
+			2:
+				for i in 9:
+					var ix := sz.x * (0.05 + i * 0.11)
+					var ih := sz.y * (0.12 + float(i % 3) * 0.06)
+					scene.draw_colored_polygon(PackedVector2Array([Vector2(ix - sz.x * 0.02, 0), Vector2(ix + sz.x * 0.02, 0), Vector2(ix, ih)]), Color(0.9, 0.97, 1.0))
+			3:
+				for i in 5:
+					var lx := sz.x * (0.1 + i * 0.2)
+					scene.draw_rect(Rect2(lx, gy - 4, sz.x * 0.12, 8), Color(1, 0.55, 0.1))
+		scene.draw_rect(Rect2(0, gy, sz.x, sz.y - gy), st.ground)
+		)
+	holder.add_child(scene)
 	var box := SubViewportContainer.new()
 	box.stretch = true
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
-	box.offset_bottom = -64.0
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	holder.add_child(box)
 	var vp := SubViewport.new()
@@ -127,11 +167,11 @@ func _story_hero_view(stage_idx: int) -> Control:
 	sun.rotation_degrees = Vector3(-40, -30, 0)
 	vp.add_child(sun)
 	var cam := Camera3D.new()
-	cam.fov = 30.0
-	cam.position = Vector3(0, 0.9, 5.2)
-	cam.rotation_degrees = Vector3(-6, 0, 0)
+	cam.fov = 36.0
+	cam.position = Vector3(0, 1.5, 7.5)
+	cam.rotation_degrees = Vector3(-7, 0, 0)
 	vp.add_child(cam)
 	var hero: Node3D = HeroModels.make(Save.survivor_hero())
-	hero.scale = Vector3.ONE * 1.25
+	hero.scale = Vector3.ONE * 1.0
 	vp.add_child(hero)
 	return holder
