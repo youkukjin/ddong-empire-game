@@ -109,8 +109,18 @@ const TITLE_COLOR := Color(1.0, 0.8, 0.22)    # 한 가지 색: 노란 꿀색 (2
 var _title_chars: Array[Label] = []
 
 
+const TitleLogo := preload("res://scripts/art/title_logo.gd")
+const LOGO_STYLE := 0    # 아드님 표지 글씨 (0 한 줄, 1 두 줄, 2 스티커) (2026-11-29)
+
+
 func _play_title_bounce() -> void:
 	title_label.modulate.a = 0.0    # 원래 제목 글은 자리만 지키고, 귀여운 글자를 위에 올려요
+	if LOGO_STYLE >= 0:
+		var logo := TitleLogo.new(LOGO_STYLE)
+		logo.name = "CuteTitle"
+		logo.position = Vector2(0, 30)
+		add_child(logo)
+		return
 	var box := Control.new()
 	box.name = "CuteTitle"
 	box.position = Vector2(0, 60)
