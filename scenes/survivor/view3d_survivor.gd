@@ -96,6 +96,12 @@ func _ready() -> void:
 	rock_mesh.rings = 4
 	_rocks = _multimesh(rock_mesh, _vertex_color_mat(), true)
 	_boomers = _multimesh(_boomerang_mesh(), _vertex_color_mat(), true)
+	for look in ["plane", "drop", "plunger", "bean", "shard", "flake", "pebble"]:
+		var lm: ShaderMaterial = _vertex_color_mat()
+		if look == "plane":
+			lm.next_pass = null    # 얇은 종이는 바깥 테두리를 그리면 까맣게 덮여요
+			lm.set_shader_parameter("rim_amount", 0.6)
+		_looks[look] = _multimesh(_look_mesh(look), lm, true)
 	# 방귀 구름 (반투명 초록 공)
 	_cloud = MeshInstance3D.new()
 	_cloud.mesh = SphereMesh.new()
@@ -325,6 +331,105 @@ func _vertex_color_mat(unshaded := false) -> Material:
 	m.set_shader_parameter("rim_amount", 0.3)
 	m.next_pass = Kit.outline_mat()
 	return m
+
+
+## 작은 투사체를 한눈에 알아보게 제 모양으로 (2026-11-29 사용자: "작아서 종이비행기인지 구분이 안 돼")
+var _looks := {}
+## 색을 꼭짓점에 굽는 모양(종이비행기·뚫어뻥)은 흰색으로, 나머지는 스킬 색으로 칠해요
+const BAKED_LOOKS := ["plane", "plunger"]
+## 화면에서 보이는 길이 (3D 단위, 똥 왕자 키가 약 1)
+const LOOK_SIZE := {"plane": 0.62, "drop": 0.42, "plunger": 0.62, "bean": 0.34, "shard": 0.5, "flake": 0.5, "pebble": 0.4}
+
+
+func _part(st: SurfaceTool, mesh: Mesh, xf: Transform3D, col: Color) -> void:
+	var arr := mesh.surface_get_arrays(0)
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var ns: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var order: Array = idx if idx.size() > 0 else range(vs.size())
+	for k in order:
+		st.set_color(col)
+		st.set_normal((xf.basis * ns[k]).normalized())
+		st.add_vertex(xf * vs[k])
+
+
+func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> void:
+	var n := (b - a).cross(c - a).normalized()
+	for side in [1.0, -1.0]:
+		var pts := [a, b, c] if side > 0.0 else [a, c, b]
+		for q in pts:
+			st.set_color(col)
+			st.set_normal(n * side)
+			st.add_vertex(q)
+
+
+## 길이 1 기준 모양. 앞은 +Z
+func _look_mesh(look: String) -> Mesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var W := Color.WHITE
+	match look:
+		"plane":    # 종이비행기: 뾰족한 코, 넓은 두 날개, 가운데 접힌 용골
+			var nose := Vector3(0, 0, 0.5)
+			var tail := Vector3(0, 0.02, -0.5)
+			var keel := Vector3(0, -0.2, -0.45)
+			var lw := Vector3(-0.42, 0.12, -0.5)
+			var rw := Vector3(0.42, 0.12, -0.5)
+			_tri(st, nose, lw, tail, Color(1, 1, 1))
+			_tri(st, nose, tail, rw, Color(0.93, 0.95, 1))
+			_tri(st, nose, keel, tail, Color(0.8, 0.85, 0.95))
+			# 날개 끝 빨간 줄
+			_tri(st, Vector3(-0.3, 0.09, -0.42), lw, Vector3(-0.36, 0.105, -0.5) + Vector3(0, 0, 0.12), Color(0.95, 0.3, 0.3))
+			_tri(st, Vector3(0.3, 0.09, -0.42), Vector3(0.36, 0.105, -0.5) + Vector3(0, 0, 0.12), rw, Color(0.95, 0.3, 0.3))
+		"drop":    # 물방울: 동그란 몸 + 뒤로 뾰족한 꼬리
+			var sp := SphereMesh.new()
+			sp.radius = 0.3
+			sp.height = 0.6
+			_part(st, sp, Transform3D(Basis(), Vector3(0, 0, 0.18)), W)
+			var cn := CylinderMesh.new()
+			cn.top_radius = 0.0
+			cn.bottom_radius = 0.29
+			cn.height = 0.55
+			_part(st, cn, Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0, 0, -0.25)), W)
+		"plunger":    # 뚫어뻥: 빨간 고무컵 + 나무 손잡이
+			var cup := CylinderMesh.new()
+			cup.top_radius = 0.12
+			cup.bottom_radius = 0.3
+			cup.height = 0.3
+			_part(st, cup, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0, 0, 0.32)), Color(0.9, 0.15, 0.15))
+			var stick := CylinderMesh.new()
+			stick.top_radius = 0.06
+			stick.bottom_radius = 0.06
+			stick.height = 0.7
+			_part(st, stick, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0, 0, -0.15)), Color(0.75, 0.5, 0.25))
+		"bean":    # 콩: 통통한 캡슐
+			var cap := CapsuleMesh.new()
+			cap.radius = 0.32
+			cap.height = 1.0
+			_part(st, cap, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3.ZERO), W)
+		"shard":    # 얼음 조각: 양쪽 뾰족한 수정
+			var a := CylinderMesh.new()
+			a.top_radius = 0.0
+			a.bottom_radius = 0.22
+			a.height = 0.55
+			a.radial_segments = 6
+			_part(st, a, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0, 0, 0.22)), W)
+			_part(st, a, Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0, 0, -0.2)), W)
+		"flake":    # 눈송이: 가지 여섯 개
+			for k in 3:
+				var bx := BoxMesh.new()
+				bx.size = Vector3(1.0, 0.08, 0.12)
+				_part(st, bx, Transform3D(Basis(Vector3.UP, k * PI / 3.0), Vector3.ZERO), W)
+			var c := SphereMesh.new()
+			c.radius = 0.16
+			c.height = 0.32
+			_part(st, c, Transform3D(), W)
+		_:    # 돌멩이: 울퉁불퉁 각진 돌
+			var rk := SphereMesh.new()
+			rk.radial_segments = 6
+			rk.rings = 3
+			_part(st, rk, Transform3D(Basis.from_scale(Vector3(1.0, 0.8, 0.9)), Vector3.ZERO), W)
+	return st.commit()
 
 
 func _multimesh(mesh: Mesh, material: Material, shadows := true) -> MultiMeshInstance3D:
@@ -1254,6 +1359,7 @@ func sync(rules, delta: float) -> void:
 	var sn := mini(rules.shots.size(), sm.instance_count)
 	var rkm: MultiMesh = _rocks.multimesh
 	var rk := 0
+	var look_n := {}
 	# 날아가는 스킬 뒤로 빛나는 꼬리 (스킬처럼 보이게, 2026-11-29 사용자)
 	_shot_trail += delta
 	var tail_now := _shot_trail > 0.07
@@ -1276,6 +1382,26 @@ func sync(rules, delta: float) -> void:
 				tails += 1
 		var sh: Dictionary = rules.shots[i]
 		var r: float = sh.r * K
+		var look: String = sh.get("look", "")
+		if look != "" and _looks.has(look):
+			_put(sm, i, Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -50, 0), Color.BLACK)
+			var lmm: MultiMesh = _looks[look].multimesh
+			var ln: int = look_n.get(look, 0)
+			if ln < lmm.instance_count:
+				var lv: Vector2 = sh.vel
+				var lyaw := atan2(lv.x, lv.y)
+				var ls: float = LOOK_SIZE[look] * clampf(float(sh.r) / 13.0, 0.85, 1.5)
+				var lb := Basis(Vector3.UP, lyaw)
+				match look:
+					"flake", "pebble":
+						lb = lb * Basis(Vector3.RIGHT, _t * 8.0 + i)    # 빙글빙글 굴러가요
+					"bean", "shard":
+						lb = lb * Basis(Vector3.FORWARD, _t * 10.0 + i)
+					"plane":
+						lb = lb * Basis(Vector3.FORWARD, sin(_t * 6.0 + i) * 0.35)    # 살랑살랑 흔들리며 날아요
+				_put(lmm, ln, lb * Basis.from_scale(Vector3.ONE * ls), to3(sh.pos, 0.55 + ls * 0.3), Color.WHITE if look in BAKED_LOOKS else sh.get("color", Color.WHITE))
+				look_n[look] = ln + 1
+			continue
 		if sh.kind == "boomerang" or (sh.kind == "boulder" and rk < rkm.instance_count):
 			_put(sm, i, Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -50, 0), Color.BLACK)
 			if sh.kind == "boulder":
@@ -1303,6 +1429,8 @@ func sync(rules, delta: float) -> void:
 					_put(sm, i, Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(r * 0.6, r * 0.6, r * 1.9)), to3(sh.pos, 0.5), scol)
 	sm.visible_instance_count = sn
 	rkm.visible_instance_count = rk
+	for look in _looks:
+		_looks[look].multimesh.visible_instance_count = look_n.get(look, 0)
 	# 부메랑: 빙글빙글 도는 ㄱ자 똥 부메랑 + 꼬리 바람
 	var bmm: MultiMesh = _boomers.multimesh
 	var bn := 0

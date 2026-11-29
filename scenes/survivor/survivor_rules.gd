@@ -343,8 +343,10 @@ func outcome() -> int:
 ## 대마왕 시간(5분)이 지나면 적이 1분마다 두 배 넘게 세져요. 오래 버텨도 결국 끝나요
 ## (2026-11-28 사용자: "무한 모드에서는 점점 더 적이 강해지게, 무조건 빨리 끝날 수 있게").
 func power_mult() -> float:
+	# 갑자기 확 세지지 않고 1분마다 조금씩 더 세져요 (2026-11-29 사용자: "갑자기 너무 세지지 말고 점점 강해지게")
+	# 1분 1.5배, 2분 2.2배, 3분 3.2배, 5분 6배쯤, 그 뒤로는 더 가파르게
 	var over := overtime()
-	return over + pow(2.3, over)
+	return 1.0 + over * 0.4 + 0.1 * pow(over, 2.2)
 
 
 ## 5분이 지나고 몇 분 더 버텼는지
@@ -354,7 +356,7 @@ func overtime() -> float:
 
 func xp_needed() -> int:
 	# 레벨이 오를수록 훨씬 많이 필요해요 (2026-11-28 사용자: "경험치 너무 빨리 올라, 렙업 할 때마다 양을 늘려")
-	return 6 + (level - 1) * 7 + int(pow(level - 1, 1.75))
+	return 5 + (level - 1) * 6 + int(pow(level - 1, 1.65))    # 조금 빠르게 (2026-11-29 사용자: "렙업이 살짝 느려")
 
 
 func minute() -> int:
@@ -491,10 +493,10 @@ func tick(delta: float, move: Vector2) -> Array:
 	time += delta
 	invuln = maxf(invuln - delta, 0.0)
 	var ot := overtime()
-	hp = minf(max_hp, hp + (REGEN + bonus.regen) / (1.0 + ot * 2.0) * delta)
+	hp = minf(max_hp, hp + (REGEN + bonus.regen) / (1.0 + ot * 0.8) * delta)
 	# 무한 모드의 똥 폭풍: 가만히 있어도 체력이 점점 더 빨리 줄어요 (갑옷도 소용없어요)
 	if ot > 0.0 and god_left <= 0.0:
-		hp -= max_hp * 0.006 * pow(ot, 1.5) * delta
+		hp -= max_hp * 0.0035 * pow(ot, 1.7) * delta
 	god_left = maxf(god_left - delta, 0.0)
 	# 왕자 움직이기
 	if move.length() > 0.05:
@@ -618,7 +620,7 @@ func _spawn(delta: float, ev: Array) -> void:
 	var rate := 1.3 + pace() * 0.75
 	if boss_spawned and not endless:
 		rate *= 0.6    # 대마왕과 싸우는 동안은 조금 덜
-	rate *= 1.0 + overtime() * 0.6    # 5분 뒤엔 훨씬 많이
+	rate *= 1.0 + overtime() * 0.35    # 5분 뒤엔 훨씬 많이
 	_spawn_acc += rate * delta
 	while _spawn_acc >= 1.0:
 		_spawn_acc -= 1.0
@@ -754,10 +756,10 @@ func _move_enemies(delta: float, ev: Array) -> void:
 		if d > 1500.0 and not e.boss:
 			e.pos = _edge_point()
 		if d < e.radius + HERO_RADIUS and invuln <= 0.0 and god_left <= 0.0:
-			var guard: float = (bonus.armor + (0.15 if evolved.has("thorns") else 0.0)) / (1.0 + overtime())    # 무한 모드에선 갑옷이 점점 덜 막아요
+			var guard: float = (bonus.armor + (0.15 if evolved.has("thorns") else 0.0)) / (1.0 + overtime() * 0.5)    # 무한 모드에선 갑옷이 점점 덜 막아요
 			var taken: float = e.dmg * maxf(0.4, 1.0 - guard)
 			hp -= taken
-			invuln = HURT_INVULN / (1.0 + overtime() * 0.7)
+			invuln = HURT_INVULN / (1.0 + overtime() * 0.4)
 			ev.append({"type": "hurt", "dmg": taken, "pos": hero})
 			_thorn_burst(ev)
 			if trait_lv("trait_rock") > 0:
@@ -1135,7 +1137,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			var t := _nearest(650.0, k)
 			if t.is_empty():
 				break
-			_shoot("pebble", hero, (t.pos - hero).normalized(), 760.0, 0.9, 14.0 * area, 22.0 + lv * 9.0, 1, Color(0.55, 0.33, 0.15), {"knock": 40.0, "pop": evo, "word": "딱!"})
+			_shoot("pebble", hero, (t.pos - hero).normalized(), 760.0, 0.9, 14.0 * area, 22.0 + lv * 9.0, 1, Color(0.55, 0.33, 0.15), {"knock": 40.0, "pop": evo, "word": "딱!", "look": "pebble"})
 	# 바나나 껍질: 지나간 자리에, 밟으면 꽈당
 	lv = lv_of("banana")
 	if lv > 0 and _ready_weapon("banana", 1.4 - lv * 0.12, delta):
@@ -1151,7 +1153,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		var n := 5 + lv + amount * 2 + (8 if evo else 0)
 		for k in n:
 			var dir := Vector2.from_angle(back.angle() + rng.randf_range(-0.6, 0.6)) if not evo else Vector2.from_angle(TAU * k / n)
-			_shoot("drop", hero, dir, rng.randf_range(300.0, 420.0), 0.55 * area, 13.0 * area, 6.0 + lv * 3.0, 2, Color(0.6, 0.4, 0.12), {"freeze": 0.6, "word": "찰싹!"})
+			_shoot("drop", hero, dir, rng.randf_range(300.0, 420.0), 0.55 * area, 13.0 * area, 6.0 + lv * 3.0, 2, Color(0.6, 0.4, 0.12), {"freeze": 0.6, "word": "찰싹!", "look": "drop"})
 		ev.append({"type": "spray"})
 	# 방귀 폭발: 몸에서 뿌웅!
 	lv = lv_of("stink")
@@ -1228,12 +1230,12 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		for k in (2 + lv / 2 + amount + (3 if evo else 0)):
 			var t := _nearest(700.0, k)
 			var dir: Vector2 = facing.rotated(rng.randf_range(-0.5, 0.5)) if t.is_empty() else (t.pos - hero).normalized()
-			_shoot("pebble", hero, dir, 520.0, 1.4, 13.0 * area, 12.0 + lv * 5.0, 3 if evo else 1, Color(1, 1, 1), {"knock": 15.0, "word": "슝!"})
+			_shoot("pebble", hero, dir, 520.0, 1.4, 13.0 * area, 12.0 + lv * 5.0, 3 if evo else 1, Color(1, 1, 1), {"knock": 15.0, "word": "슝!", "look": "plane"})
 	lv = lv_of("squirt")
 	if lv > 0 and _ready_weapon("squirt", 0.35 - lv * 0.02, delta):
 		evo = evolved.has("squirt")
 		for k in (1 + amount / 2 + (1 if evo else 0)):
-			_shoot("drop", hero, facing.rotated(rng.randf_range(-0.12, 0.12)), 620.0, 0.6 * (1.6 if evo else 1.0), (11.0 if not evo else 17.0) * area, 6.0 + lv * 2.5, 2, Color(0.3, 0.65, 1.0), {"knock": 25.0, "word": "철썩!"})
+			_shoot("drop", hero, facing.rotated(rng.randf_range(-0.12, 0.12)), 620.0, 0.6 * (1.6 if evo else 1.0), (11.0 if not evo else 17.0) * area, 6.0 + lv * 2.5, 2, Color(0.3, 0.65, 1.0), {"knock": 25.0, "word": "철썩!", "look": "drop"})
 	lv = lv_of("candy")
 	if lv > 0 and _ready_weapon("candy", 1.6 - lv * 0.1, delta):
 		evo = evolved.has("candy")
@@ -1276,7 +1278,7 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			var t := _nearest(600.0, k)
 			if t.is_empty():
 				break
-			_shoot("plunger", hero, (t.pos - hero).normalized(), 640.0, 1.0, 16.0 * area, 20.0 + lv * 8.0, 1, Color(0.85, 0.15, 0.15), {"knock": -120.0, "pop": evo, "word": "뽁!"})
+			_shoot("plunger", hero, (t.pos - hero).normalized(), 640.0, 1.0, 16.0 * area, 20.0 + lv * 8.0, 1, Color(0.85, 0.15, 0.15), {"knock": -120.0, "pop": evo, "word": "뽁!", "look": "plunger"})
 	lv = lv_of("geyser")
 	if lv > 0 and _ready_weapon("geyser", 2.0 - lv * 0.12, delta):
 		evo = evolved.has("geyser")
@@ -1311,7 +1313,7 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		evo = evolved.has("beans")
 		var n := (5 + lv + amount * 2) * (2 if evo else 1)
 		for k in n:
-			_shoot("pebble", hero, facing.rotated((k - (n - 1) * 0.5) * 0.12), 560.0, 0.7, 9.0 * area, 7.0 + lv * 2.5, 1, Color(0.45, 0.7, 0.2), {"knock": 20.0, "word": "따닥!"})
+			_shoot("pebble", hero, facing.rotated((k - (n - 1) * 0.5) * 0.12), 560.0, 0.7, 9.0 * area, 7.0 + lv * 2.5, 1, Color(0.45, 0.7, 0.2), {"knock": 20.0, "word": "따닥!", "look": "bean"})
 	# --- 얼음 똥
 	lv = lv_of("icicle")
 	if lv > 0 and _ready_weapon("icicle", 1.4 - lv * 0.08, delta):
@@ -1330,13 +1332,13 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		var n := (8 if evo else 4) + amount
 		var spin := time * 0.7
 		for k in n:
-			_shoot("pebble", hero, Vector2.from_angle(spin + TAU * k / n), 700.0, 0.9, 11.0 * area, 13.0 + lv * 6.0, 4, Color(0.6, 0.9, 1.0), {"freeze": 0.4, "word": "쨍!"})
+			_shoot("pebble", hero, Vector2.from_angle(spin + TAU * k / n), 700.0, 0.9, 11.0 * area, 13.0 + lv * 6.0, 4, Color(0.6, 0.9, 1.0), {"freeze": 0.4, "word": "쨍!", "look": "shard"})
 	lv = lv_of("blizzard")
 	if lv > 0 and _ready_weapon("blizzard", 1.6 - lv * 0.1, delta):
 		evo = evolved.has("blizzard")
 		var n := (8 + lv * 2 + amount * 2) * (2 if evo else 1)
 		for k in n:
-			_shoot("drop", hero, Vector2.from_angle(time * 2.0 + TAU * k / n), 260.0, 1.4, 10.0 * area, 5.0 + lv * 2.5, 2, Color(0.95, 0.98, 1.0), {"freeze": 0.5, "word": "사각!"})
+			_shoot("drop", hero, Vector2.from_angle(time * 2.0 + TAU * k / n), 260.0, 1.4, 10.0 * area, 5.0 + lv * 2.5, 2, Color(0.95, 0.98, 1.0), {"freeze": 0.5, "word": "사각!", "look": "flake"})
 	lv = lv_of("iceway")
 	if lv > 0 and _ready_weapon("iceway", 0.4, delta):
 		evo = evolved.has("iceway")
@@ -1349,7 +1351,7 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			var t := _nearest(600.0, k)
 			if t.is_empty():
 				break
-			_shoot("pebble", hero, (t.pos - hero).normalized().rotated(rng.randf_range(-0.1, 0.1)), 600.0, 0.9, 12.0 * area, 12.0 + lv * 5.0, 1, Color(0.5, 0.48, 0.45), {"knock": 50.0, "word": "퍽!"})
+			_shoot("pebble", hero, (t.pos - hero).normalized().rotated(rng.randf_range(-0.1, 0.1)), 600.0, 0.9, 12.0 * area, 12.0 + lv * 5.0, 1, Color(0.5, 0.48, 0.45), {"knock": 50.0, "word": "퍽!", "look": "pebble"})
 	lv = lv_of("stomp")
 	if lv > 0 and _ready_weapon("stomp", 3.0 - lv * 0.2, delta):
 		evo = evolved.has("stomp")
