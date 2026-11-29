@@ -227,7 +227,9 @@ class HeroPoop extends Node3D:
 					leaf.rotation.z = sx * 0.4
 			"runny":
 				# 땀방울과 꽉 쥔 입, 흘러내린 자국
-				Kit.sphere(_body, 0.08, Color(0.6, 0.85, 1.0), Vector3(0.45 * s, face_y + 0.2, 0.35), Vector3(0.8, 1.3, 0.8), 0.3)
+				# 2026-11-29 사용자: "쌩쌩이는 땀방울 세 방울 이런식" → 이마 옆에 땀방울 세 개
+				for d in [Vector3(0.42, 0.42, 0.3), Vector3(0.55, 0.22, 0.4), Vector3(0.36, 0.05, 0.5)]:
+					Kit.sphere(_body, 0.11, Color(0.6, 0.88, 1.0), Vector3(d.x * s, face_y + d.y, d.z * s), Vector3(0.8, 1.35, 0.8), 0.4)
 				Kit.box(_body, Vector3(0.22, 0.05, 0.05), Color(0.2, 0.05, 0.04), Vector3(0, face_y - 0.2, 0.6 * s), 0.0, false)
 				# 오리발 사이의 동그란 덩어리는 빼요 (2026-11-29 사용자 질문: 어린이 게임이라 성적 연상 모양은 없애요). 바깥 두 개만 남겨요
 				for k in [0, 2]:
@@ -325,26 +327,57 @@ class HeroPoop extends Node3D:
 			_body.rotation.x = 0.35
 		else:
 			_body.rotation.x = lerpf(_body.rotation.x, 0.0, minf(delta * 10.0, 1.0))
-		# 대기 연출 (2026-11-29 사용자: 대기 동작을 똥마다 다르게). 가만히 있을 때만 움직여요.
+		# 대기 연출 (2026-11-29 사용자: 대기 동작을 똥마다 다르게 → "대기 모션이 안 보여": 크게, 똥마다 확실히 다르게)
 		var wz := 0.0
 		var wy := 0.0
+		var wx := 0.0
+		var px := 0.0
+		var py := 0.0
+		var sq := 0.0      # +면 납작, -면 길쭉
 		if pose == 0 and not god:
 			match id:
 				"kid":
-					wz = sin(_t * 4.0) * 0.22           # 꼬마: 까딱까딱 장난꾸러기
+					# 쪼꼬미: 통통 뛰며 고개를 까딱까딱
+					var j := absf(sin(_t * 3.2))
+					py = j * 0.28
+					sq = (0.12 if j < 0.25 else -0.06)
+					wz = sin(_t * 3.2) * 0.25
 				"runny":
-					wz = sin(_t * 9.0) * 0.14           # 설사: 바쁘게 좌우로 흔들
+					# 쌩쌩이: 제자리에서 다다다 발 구르며 좌우로 들썩
+					px = sin(_t * 14.0) * 0.07
+					py = absf(sin(_t * 14.0)) * 0.1
+					wz = sin(_t * 14.0) * 0.16
+					wx = -0.12    # 앞으로 살짝 숙여 달릴 준비
 				"gassy":
-					# 방귀: 가끔 부끄러워서 몸을 움찔 떨어요
-					wz = 0.16 * sin(_t * 40.0) * pow(maxf(sin(_t * 0.9), 0.0), 8.0)
+					# 뿌웅이: 숨을 크게 들이마셔 부풀었다가, 2초마다 엉덩이를 쑥 내밀며 뿡!
+					var cyc := fmod(_t, 2.4)
+					sq = -sin(_t * 2.6) * 0.1
+					if cyc > 2.0:
+						var k := sin((cyc - 2.0) / 0.4 * PI)
+						wx = 0.35 * k
+						sq = 0.15 * k
+						px = sin(_t * 50.0) * 0.03 * k
 				"icy":
-					wz = sin(_t * 1.5) * 0.11           # 얼음: 느릿하게 시원하게 흔들
+					# 꽁꽁이: 추워서 부들부들 떨다가 잠깐 멈춰요
+					var cold := 1.0 if fmod(_t, 2.0) < 1.3 else 0.0
+					px = sin(_t * 45.0) * 0.035 * cold
+					wz = sin(_t * 1.5) * 0.14 + sin(_t * 40.0) * 0.05 * cold
+					sq = 0.05 * cold
 				"rock":
-					wy = sin(_t * 0.8) * 0.22           # 돌: 묵직하게 좌우로 돌아봐요
-				"prince":
-					wy = sin(_t * 1.2) * 0.45           # 왕자: 으쓱으쓱 뽐내며 돌아봐요
-		_body.rotation.z = lerpf(_body.rotation.z, wz, minf(delta * 8.0, 1.0))
-		_body.rotation.y = lerpf(_body.rotation.y, wy, minf(delta * 8.0, 1.0))
+					# 우직돌: 쿵 쿵 무겁게 좌우로 몸을 실어요
+					var st := sin(_t * 1.8)
+					wz = st * 0.2
+					py = maxf(0.0, absf(st) - 0.7) * 0.4
+					sq = (0.1 if absf(st) < 0.2 else 0.0)
+					wy = sin(_t * 0.9) * 0.3
+		var f := minf(delta * 20.0, 1.0)
+		_body.rotation.z = lerpf(_body.rotation.z, wz, f)
+		_body.rotation.y = lerpf(_body.rotation.y, wy, f)
+		if pose == 0:
+			_body.rotation.x = lerpf(_body.rotation.x, wx, f)
+		_body.position.x = lerpf(_body.position.x, px, f)
+		_body.position.y += py
+		_body.scale *= Vector3(1.0 + sq * 0.6, 1.0 - sq, 1.0 + sq * 0.6)
 		visible = blink <= 0.0 or int(_t * 16.0) % 2 == 0
 		_glow.visible = god
 		_god_form.visible = god

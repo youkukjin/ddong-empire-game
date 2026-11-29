@@ -154,8 +154,8 @@ func _hero_view(id: String, size: Vector2) -> SubViewportContainer:
 	hero.set_meta("spin", true)
 	vp.add_child(hero)
 	var tw := hero.create_tween().set_loops()
-	tw.tween_property(hero, "rotation:y", 0.6, 1.4).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(hero, "rotation:y", -0.6, 1.4).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(hero, "rotation:y", 0.3, 1.8).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(hero, "rotation:y", -0.3, 1.8).set_trans(Tween.TRANS_SINE)
 	return box
 
 
