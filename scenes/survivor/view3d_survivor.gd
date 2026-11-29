@@ -1082,7 +1082,7 @@ func _step_fx(delta: float) -> void:
 				var r2: float = f.r * (0.3 + k * 0.8)
 				node.scale = Vector3.ONE * r2
 			"boom3d":
-				var r4: float = f.r * (0.3 + sqrt(k) * 0.45)
+				var r4: float = f.r * (0.22 + sqrt(k) * 0.33)
 				node.scale = Vector3(r4, r4 * (0.8 + k * 0.5), r4)
 				node.position.y += delta * 0.8
 				for c in node.get_children():
@@ -1205,7 +1205,7 @@ func sync(rules, delta: float) -> void:
 		if sh.kind == "boomerang" or (sh.kind == "boulder" and rk < rkm.instance_count):
 			_put(sm, i, Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -50, 0), Color.BLACK)
 			if sh.kind == "boulder":
-				var br := r * 2.4
+				var br := r * 1.15
 				_put(rkm, rk, Basis(Vector3.RIGHT, _t * 6.0 + i) * Basis(Vector3.UP, i * 1.3) * Basis.from_scale(Vector3(br * 2.1, br * 1.8, br * 2.0)), to3(sh.pos, br * 0.9), sh.get("color", Color(0.4, 0.32, 0.26)))
 				rk += 1
 			continue
@@ -1215,12 +1215,12 @@ func sync(rules, delta: float) -> void:
 			var scol: Color = sh.get("color", Color(0.75, 0.97, 1.0))
 			match String(sh.kind):
 				"marble", "snow", "boulder":    # 동그란 것: 구르며 통통
-					var rr := r * (1.9 if sh.kind == "marble" else 2.4)
+					var rr := r * (1.3 if sh.kind == "marble" else 1.15)    # 캐릭터를 가리지 않게 작게 (2026-11-29 사용자: "스킬 크기가 너무 커")
 					var hop := absf(sin(_t * 9.0 + i)) * 0.6 if sh.kind == "marble" else 0.0    # 구슬은 통통 튀어요
 					_put(sm, i, Basis(Vector3.RIGHT, _t * 10.0) * Basis.from_scale(Vector3.ONE * rr * 2.0), to3(sh.pos, rr + 0.05 + hop), scol)
 				"twist":    # 방귀 회오리: 길쭉하게 빙글빙글
 					var tw := r * 1.1
-					_put(sm, i, Basis(Vector3.UP, _t * 14.0) * Basis.from_scale(Vector3(tw * 1.6, tw * 3.2, tw * 1.6)), to3(sh.pos, tw * 1.5), scol)
+					_put(sm, i, Basis(Vector3.UP, _t * 14.0) * Basis.from_scale(Vector3(tw * 1.0, tw * 2.0, tw * 1.0)), to3(sh.pos, tw * 1.0), scol)
 				"pebble", "drop":
 					_put(sm, i, Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(r * 0.8, r * 0.8, r * 1.3)), to3(sh.pos, 0.5), scol)
 				_:

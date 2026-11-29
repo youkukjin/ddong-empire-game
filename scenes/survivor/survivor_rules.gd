@@ -1180,7 +1180,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		var evo := evolved.has("snowball")
 		for k in (1 + amount + (2 if evo else 0)):
 			var dir := facing.rotated((k - (amount + (2 if evo else 0)) * 0.5) * 0.5)
-			_shoot("snow", hero, dir, 260.0, 2.2, 18.0 * area, 14.0 + lv * 6.0, 99, Color(0.95, 0.98, 1.0), {"grow": 22.0 * area, "freeze": 0.5, "knock": 30.0})
+			_shoot("snow", hero, dir, 260.0, 2.2, 18.0 * area, 14.0 + lv * 6.0, 99, Color(0.95, 0.98, 1.0), {"grow": 12.0 * area, "freeze": 0.5, "knock": 30.0})
 	# 꽁꽁 파동: 둘레를 얼려요
 	lv = lv_of("frost")
 	if lv > 0 and _ready_weapon("frost", 4.0 - lv * 0.3, delta):
@@ -1198,7 +1198,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		var n := 1 + amount + (2 if evo else 0)
 		for k in n:
 			var dir := facing.rotated((k - (n - 1) * 0.5) * 0.6)
-			_shoot("boulder", hero, dir, 230.0, 2.6, 38.0 * area, 24.0 + lv * 9.0, 99, Color(0.4, 0.32, 0.26), {"knock": 90.0})
+			_shoot("boulder", hero, dir, 230.0, 2.6, 28.0 * area, 24.0 + lv * 9.0, 99, Color(0.4, 0.32, 0.26), {"knock": 90.0})
 	# 쿵쿵 지진: 적 밑에서 땅이 솟아요
 	lv = lv_of("quake")
 	if lv > 0 and _ready_weapon("quake", 2.2 - lv * 0.15, delta):
@@ -1294,12 +1294,12 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 	if lv > 0 and _ready_weapon("gasball", 1.8 - lv * 0.12, delta):
 		evo = evolved.has("gasball")
 		for k in (1 + amount + (2 if evo else 0)):
-			_shoot("marble", hero, Vector2.from_angle(rng.randf() * TAU), 120.0, 4.0, (22.0 if not evo else 34.0) * area, 25.0 + lv * 9.0, 1, Color(0.55, 0.85, 0.3), {"pop": true})
+			_shoot("marble", hero, Vector2.from_angle(rng.randf() * TAU), 120.0, 4.0, (18.0 if not evo else 26.0) * area, 25.0 + lv * 9.0, 1, Color(0.55, 0.85, 0.3), {"pop": true})
 	lv = lv_of("twister")
 	if lv > 0 and _ready_weapon("twister", 3.0 - lv * 0.2, delta):
 		evo = evolved.has("twister")
 		for k in (1 + amount / 2 + (1 if evo else 0)):
-			_shoot("twist", hero, facing.rotated(k * 0.8 - 0.4 * (amount / 2 + (1 if evo else 0))), 150.0, 3.5, (40.0 if not evo else 55.0) * area, 7.0 + lv * 3.0, 99, Color(0.6, 0.8, 0.35), {"knock": 40.0, "freeze": 0.6})
+			_shoot("twist", hero, facing.rotated(k * 0.8 - 0.4 * (amount / 2 + (1 if evo else 0))), 150.0, 3.5, (30.0 if not evo else 42.0) * area, 7.0 + lv * 3.0, 99, Color(0.6, 0.8, 0.35), {"knock": 40.0, "freeze": 0.6})
 	lv = lv_of("bombard")
 	if lv > 0 and _ready_weapon("bombard", 1.5 - lv * 0.1, delta):
 		evo = evolved.has("bombard")
