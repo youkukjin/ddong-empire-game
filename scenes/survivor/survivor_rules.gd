@@ -868,7 +868,7 @@ const CRIT_MULT := 2.5
 ## 가끔 나오는 장난 방귀 "뿡!": 가까운 적을 살짝 아프게 하고 밀어내요 (방귀 똥은 더 세고 넓게)
 func fart_blast() -> Array:
 	var ev: Array = []
-	var r := 150.0 if hero_id == "gassy" else 110.0
+	var r := 190.0 if hero_id == "gassy" else 120.0
 	var amount := (14.0 if hero_id == "gassy" else 8.0) * (1.0 + trait_lv("trait_gassy"))
 	_src = "fart"
 	for e in enemies:
@@ -1135,7 +1135,7 @@ func _weapons(delta: float, ev: Array) -> void:
 		if pd.has("mine"):
 			for e in enemies:
 				if (e.pos - pd.pos).length() < pd.r + e.radius:
-					_strike_pop(pd.pos, pd.mine, pd.dmg, ev)
+					_strike_pop_col(pd.pos, pd.mine, pd.dmg, ev, Color(0.55, 0.8, 0.3), "뻥!", "fartpop")
 					puddles.erase(pd)
 					break
 			continue
@@ -1218,7 +1218,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 	lv = lv_of("stink")
 	if lv > 0 and _ready_weapon("stink", (3.2 - lv * 0.25) * (0.7 if evolved.has("stink") else 1.0), delta):
 		var evo := evolved.has("stink")
-		var r := (150.0 + lv * 15.0) * area * (1.4 if evo else 1.0)
+		var r := (200.0 + lv * 20.0) * area * (1.4 if evo else 1.0)    # 2026-11-29 사용자 "방구 사거리가 좀 짧은 거 같아" (150+15 → 200+20)
 		for e in enemies:
 			if e.pos.distance_to(hero) < r + e.radius:
 				damage(e, (14.0 + lv * 7.0) * (1.5 if evo else 1.0), ev, 0.0 if e.boss else 150.0)
@@ -1498,11 +1498,14 @@ func _move_shots(delta: float, ev: Array) -> void:
 					if sh.kind == "ice":
 						ev.append({"type": "ice_hit", "pos": e.pos, "evo": evolved.has("ice")})
 					elif sh.has("candy_r"):
-						_strike_pop_col(e.pos, float(sh.candy_r), float(sh.candy_dmg), ev, sh.color, "팡!")
+						_strike_pop_col(e.pos, float(sh.candy_r), float(sh.candy_dmg), ev, sh.color, "팡!", "candy")
 					elif sh.get("pop", false):
-						_strike_pop(e.pos, 70.0, sh.dmg * 0.6, ev)
+						if String(sh.get("src", "")) == "gasball":
+							_strike_pop_col(e.pos, 70.0, sh.dmg * 0.6, ev, sh.color, String(sh.get("word", "푸슉!")), "fartpop")
+						else:
+							_strike_pop(e.pos, 70.0, sh.dmg * 0.6, ev)
 					if sh.kind != "ice":
-						ev.append({"type": "shot_hit", "pos": e.pos, "color": sh.color, "word": String(sh.get("word", "")), "big": sh.kind == "plunger" or sh.kind == "boulder"})
+						ev.append({"type": "shot_hit", "pos": e.pos, "color": sh.color, "word": String(sh.get("word", "")), "big": sh.kind == "plunger" or sh.kind == "boulder", "src": String(sh.get("src", ""))})
 					sh.pierce -= 1
 					if sh.pierce <= 0:
 						shots.erase(sh)

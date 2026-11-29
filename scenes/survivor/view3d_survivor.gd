@@ -1029,9 +1029,52 @@ func on_slam(radius: float, col := Color(1, 0.8, 0.3, 0.8)) -> void:
 	burst(hero3 + Vector3(0, 0.3, 0), Color(0.6, 0.5, 0.45), 10, 1.0)
 
 
+## 줄넘기: 양손 손잡이를 쥔 채 분홍 줄 고리가 빙글빙글 휘돌아요 (2026-11-29 사용자: "줄넘기 임팩트가 원형인데 다른 스킬과 똑같지 않나")
+func on_rope(radius: float, col := Color(1, 0.45, 0.7)) -> void:
+	var R := radius * K
+	var g := Node3D.new()
+	g.position = hero3 + Vector3(0, 0.45, 0)
+	add_child(g)
+	var c := Color(col.r, col.g, col.b)
+	for ghost in 3:
+		var arm := Node3D.new()
+		arm.rotation.y = -0.32 * ghost    # 뒤따르는 흐린 줄 = 휙휙 잔상
+		g.add_child(arm)
+		var a := 1.0 - ghost * 0.38
+		var m := Kit.mat(Color(c.r, c.g, c.b, a) if ghost > 0 else c, 0.3, 0.5, false, ghost == 0)
+		var n := 16
+		var prev := Vector3.ZERO
+		for i in range(1, n + 1):
+			var t := float(i) / n
+			# 손잡이 두 개에서 나와 멀리 둥글게 돌아오는 고리 모양
+			var p := Vector3(sin(TAU * t) * R * 0.32, sin(PI * t) * 0.25 * R * 0.3, sin(PI * t) * R)
+			var seg := MeshInstance3D.new()
+			var cy := CylinderMesh.new()
+			cy.top_radius = 0.07
+			cy.bottom_radius = 0.07
+			cy.height = 1.0
+			cy.radial_segments = 6
+			cy.rings = 1
+			seg.mesh = cy
+			seg.material_override = m
+			arm.add_child(seg)
+			Kit.stretch_between(seg, prev, p)
+			prev = p
+		if ghost == 0:
+			for sx in [-1.0, 1.0]:
+				var h := Kit.capsule(arm, 0.09, 0.4, Color(1, 0.85, 0.2), Vector3(sx * 0.16, 0, 0.05))
+				h.rotation.x = PI / 2
+	_fx.append({"node": g, "life": 0.42, "max": 0.42, "kind": "rope2"})
+
+
 func on_boom(pos: Vector2, radius: float, col := Color(1, 0.6, 0.15, 0.75), word := "펑!", fx := "") -> void:
 	if fx != "":
 		_pop_fx(fx, pos, radius, Color(col.r, col.g, col.b))
+		# 물기둥·돌가시·사탕 같은 스킬에는 불꽃 폭발을 덧씌우지 않아요 (2026-11-29 사용자: "스킬에 맞게 임팩트를")
+		if not fx in ["meteor", "bombard"]:
+			if randf() < 0.4:
+				comic(screen_of(pos), word, col.lightened(0.2), 0.6)
+			return
 	var debris := Color(0.5, 0.28, 0.1)
 	if word == "펑!" and not _hero_fx.is_empty():
 		col = Color(_hero_fx.main.r, _hero_fx.main.g, _hero_fx.main.b, 0.75)
@@ -1170,9 +1213,16 @@ func on_ice_hit(pos: Vector2, evo: bool) -> void:
 
 ## 던지는 스킬이 맞은 순간: 스킬 색 조각 + 작은 3D 고리 + 가끔 의성어 (2026-11-29 사용자: "뚫어뻥 같은 스킬 임팩트가 없네")
 var _shot_hit_cd := 0.0
-func on_shot_hit(pos: Vector2, col: Color, word: String, big: bool) -> void:
+## 던진 것마다 맞을 때 튀는 조각 모양이 달라요: 얼음은 얼음 조각, 물총은 물방울, 종이비행기는 종이 조각, 돌은 돌 부스러기, 방귀는 초록 뭉치
+const SHOT_STYLE := {"shard": "ice", "blizzard": "ice", "snowball": "snow", "icicle": "ice",
+	"squirt": "water", "spray": "mud", "plane": "paper", "slingshot": "rock", "gravel": "rock", "boulder": "rock",
+	"gasball": "fart", "twister": "fart", "beans": "fart", "marbles": "glass", "candy": "candy", "plunger": "plunger"}
+
+
+func on_shot_hit(pos: Vector2, col: Color, word: String, big: bool, src := "") -> void:
+	var style: String = SHOT_STYLE.get(src, "")
 	if _debris.size() < 90:
-		burst(to3(pos, 0.5), col.lightened(0.15), 6 if big else 4, 0.9 if big else 0.7)
+		_shot_chips(to3(pos, 0.5), style, col, 6 if big else 4)
 	if _shot_hit_cd > _t:
 		return
 	_shot_hit_cd = _t + 0.05
@@ -1188,6 +1238,48 @@ func on_shot_hit(pos: Vector2, col: Color, word: String, big: bool) -> void:
 	if word != "" and randf() < (0.45 if big else 0.25):
 		comic(screen_of(pos), word, col.lightened(0.35), 0.6 if big else 0.5)
 	shake(0.04 if big else 0.02, 0.07)
+
+
+func _shot_chips(p: Vector3, style: String, col: Color, n: int) -> void:
+	for i in n:
+		var v := Vector3(randf_range(-1, 1), randf_range(0.5, 1.4), randf_range(-0.4, 0.8)).normalized() * randf_range(3.0, 6.0)
+		var bit: MeshInstance3D
+		match style:
+			"ice":
+				bit = Kit.cylinder(self, 0.0, 0.07, 0.3, Color(0.75, 0.95, 1.0), p, 0.8, false)
+				bit.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
+			"snow":
+				bit = Kit.sphere(self, 0.1, Color(1, 1, 1), p, Vector3.ONE, 0.5, false)
+			"water", "mud":
+				bit = Kit.sphere(self, 0.08, col.lightened(0.2), p, Vector3(1, 1.4, 1), 0.6, false)
+				v.y *= 1.3
+			"paper":
+				bit = Kit.box(self, Vector3(0.2, 0.02, 0.14), Color(1, 1, 0.97), p, 0.2, false)
+				bit.rotation = Vector3(randf() * TAU, randf() * TAU, 0)
+				v *= 0.6
+			"rock":
+				var m := SphereMesh.new()
+				m.radius = 0.1
+				m.height = 0.18
+				m.radial_segments = 5
+				m.rings = 3
+				bit = MeshInstance3D.new()
+				bit.mesh = m
+				bit.material_override = Kit.mat(Color(0.55, 0.5, 0.45) if i % 2 else col)
+				bit.position = p
+				add_child(bit)
+			"fart":
+				bit = Kit.sphere(self, 0.16, Color(0.6, 0.82, 0.32), p, Vector3.ONE, 0.2, false)
+				v *= 0.45
+			"candy":
+				bit = Kit.sphere(self, 0.09, [Color(1, 0.4, 0.7), Color(1, 0.85, 0.2), Color(0.4, 0.75, 1.0)][i % 3], p, Vector3(1.5, 0.7, 0.7), 0.6, false)
+			"glass":
+				bit = Kit.sphere(self, 0.07, col.lightened(0.4), p, Vector3.ONE, 1.2, false)
+			"plunger":
+				bit = Kit.sphere(self, 0.09, Color(0.9, 0.2, 0.2) if i % 2 else Color(0.6, 0.4, 0.2), p, Vector3.ONE, 0.3, false)
+			_:
+				bit = Kit.sphere(self, randf_range(0.06, 0.12), col.lightened(0.15), p, Vector3.ONE, 0.8, false)
+		_debris.append({"node": bit, "v": v, "life": randf_range(0.3, 0.5)})
 
 
 func on_bhit(pos: Vector2, evo: bool) -> void:
@@ -1340,8 +1432,8 @@ func on_drop(pos: Vector2, fall: float, radius: float, col: Color, fx: String) -
 			sp.material_override = Kit.mat(Color(0.75, 0.95, 1.0), 1.2, 0.2)
 			a = b + Vector3(-0.3, 6.0, -0.4)
 			info.a = a
-			info.trail = Color(0.75, 0.95, 1.0, 0.6)
-			info.ts = 0.3
+			info.trail = Color(0.75, 0.95, 1.0, 0.35)
+			info.ts = 0.14    # 큰 비눗방울처럼 보이지 않게 가는 꼬리만
 	n.position = a
 	_fx.append(info)
 
@@ -1397,6 +1489,30 @@ func _pop_fx(fx: String, pos: Vector2, radius: float, col: Color) -> void:
 			Kit.sphere(g, 0.42, col.lightened(0.2), Vector3(0, 1.0, 0), Vector3(1, 0.6, 1), 0.4)
 			_fx.append({"node": g, "life": 0.6, "max": 0.6, "kind": "column", "s": maxf(r * 1.2, 0.8), "h": 2.4})
 			burst(p + Vector3(0, 1.4, 0), col.lightened(0.15), 10, 1.3)
+		"candy":    # 사탕 폭탄: 알록달록 사탕 조각과 별이 팡!
+			var cc := [Color(1, 0.4, 0.7), Color(1, 0.85, 0.2), Color(0.4, 0.75, 1.0), Color(0.5, 0.9, 0.4), Color(1, 1, 1)]
+			for k in 14:
+				var d := Vector3(randf_range(-1, 1), randf_range(0.6, 1.5), randf_range(-1, 1)).normalized() * randf_range(3.5, 7.0)
+				var bit := Kit.sphere(self, 0.11, cc[k % cc.size()], p + Vector3(0, 0.5, 0), Vector3(1.6, 0.7, 0.7), 0.6, false)
+				bit.rotation = Vector3(randf() * TAU, randf() * TAU, 0)
+				_debris.append({"node": bit, "v": d, "life": randf_range(0.4, 0.65)})
+			var ring := MeshInstance3D.new()
+			var tm := TorusMesh.new()
+			tm.inner_radius = 0.8
+			tm.outer_radius = 1.0
+			ring.mesh = tm
+			ring.material_override = _fx_mat(Color(1, 0.5, 0.8), 1.6)
+			ring.position = p + Vector3(0, 0.15, 0)
+			add_child(ring)
+			_fx.append({"node": ring, "life": 0.3, "max": 0.3, "kind": "ring_at", "r": r})
+			shake(0.04, 0.08)
+		"fartpop":    # 방귀 풍선·냄새 지뢰: 초록 방귀 뭉치가 뭉게뭉게
+			for k in 7:
+				var d := Vector3(cos(k * TAU / 7.0), 0, sin(k * TAU / 7.0))
+				var c := Color(0.5, 0.72, 0.26) if k % 2 else Color(0.62, 0.8, 0.32)
+				var puff := Kit.sphere(self, 1.0, c, p, Vector3.ONE * 0.3, 0.0, true)
+				puff.material_override = _fx_mat(c, 0.25)
+				_fx.append({"node": puff, "life": 0.55, "max": 0.55, "kind": "puff_at", "dir": d, "r": r * 0.9, "s": 0.22, "from": p})
 		"flush":    # 변기 물 소용돌이
 			var w := Node3D.new()
 			w.position = p + Vector3(0, 0.08, 0)
@@ -1515,6 +1631,12 @@ func _step_fx(delta: float) -> void:
 				node.rotation.y = atan2(dir.x, dir.y) + lerpf(-0.5, 0.5, k)
 				node.scale = Vector3.ONE * f.r * (0.75 + k * 0.3)
 				f.mat.albedo_color.a = 0.9 * (1.0 - k)
+				continue
+			"rope2":
+				node.position = hero3 + Vector3(0, 0.45, 0)
+				node.rotation.y = k * TAU * 1.25
+				node.rotation.z = sin(k * TAU) * 0.15
+				node.scale = Vector3.ONE * minf(1.0, 0.4 + k * 3.0)
 				continue
 			"ring":
 				var r: float = f.r * (0.2 + k * 0.9)

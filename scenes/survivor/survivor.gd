@@ -333,8 +333,13 @@ func _on_event(ev: Dictionary) -> void:
 			_sfx("fart" if ev.get("fart", false) else "clang", 0.7 if ev.get("fart", false) else 1.5, -6.0, 0.3)
 			if view3d:
 				var rc: Color = ev.color
-				view3d.on_slam(ev.r, Color(rc.r, rc.g, rc.b, 0.8))
-				view3d.on_ring_fx(String(ev.get("fx", "")), ev.r, rc)
+				var rfx := String(ev.get("fx", ""))
+				if rfx == "rope":
+					view3d.on_rope(ev.r, rc)    # 줄넘기 줄 고리가 휘돌아요
+				elif rfx != "":
+					view3d.on_ring_fx(rfx, ev.r, rc)    # 스킬마다 다른 모양 (똑같은 고리는 안 깔아요)
+				else:
+					view3d.on_slam(ev.r, Color(rc.r, rc.g, rc.b, 0.8))
 				view3d.comic(CENTER + Vector2(randf_range(-90, 90), -70), String(ev.word), rc, 0.55)
 		"pop":
 			_sfx("boom", randf_range(0.6, 0.75), -9.0, 0.12)
@@ -410,7 +415,7 @@ func _on_event(ev: Dictionary) -> void:
 				_hit_sound_cd = 0.07
 				_sfx("hit", randf_range(0.9, 1.3) if not ev.big else randf_range(0.6, 0.75), -9.0 if not ev.big else -5.0)
 			if view3d:
-				view3d.on_shot_hit(ev.pos, ev.color, ev.word, ev.big)
+				view3d.on_shot_hit(ev.pos, ev.color, ev.word, ev.big, String(ev.get("src", "")))
 		"bhit":
 			if _hit_sound_cd <= 0.0:
 				_hit_sound_cd = 0.07
