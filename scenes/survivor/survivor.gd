@@ -46,6 +46,8 @@ var boss_label: Label
 var boss_labels: Array = []
 var boss_bars: Array = []
 var skills_label: Label
+var dmg_label: Label    # 게임 중 스킬별 피해 (2026-11-29 사용자: "게임 중에도 어떤 스킬이 데미지를 얼마나 주고 있는지")
+var _dmg_t := 0.0
 var hp_text: Label
 
 
@@ -130,6 +132,10 @@ func _build_hud() -> void:
 	god_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	god_info.text = "★ 똥의 신 7초 ★\n공격력 2배, 공격 속도 UP, 이동 속도 UP, 안 아파요!"
 	god_info.visible = false
+	dmg_label = hud_label(Vector2(20, 1010), 21, Color(1, 0.95, 0.8))
+	dmg_label.size = Vector2(420, 130)
+	dmg_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	dmg_label.modulate.a = 0.85
 	skills_label = hud_label(Vector2(20, 1150), 22)
 	skills_label.size = Vector2(480, 110)
 	skills_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -185,6 +191,17 @@ func _refresh_hud() -> void:
 	for id in rules.traits:
 		parts.append("%s×%d" % [Rules.TRAITS[id].name, rules.traits[id]])
 	skills_label.text = "  ".join(parts)
+	_dmg_t -= get_process_delta_time()
+	if _dmg_t <= 0.0:
+		_dmg_t = 0.5
+		var rep: Array = rules.damage_report()
+		var total := 0.0
+		for r in rep:
+			total += float(r[1])
+		var lines: Array = []
+		for i in mini(rep.size(), 4):
+			lines.append("%s  %s (%d%%)" % [String(rep[i][0]), big_num(float(rep[i][1])), roundi(100.0 * float(rep[i][1]) / maxf(total, 1.0))])
+		dmg_label.text = "\n".join(lines)
 	var ready: bool = rules.god_gauge >= 1.0 and rules.god_left <= 0.0
 	god_button.visible = phase == Phase.PLAY
 	god_button.disabled = not ready
@@ -265,6 +282,7 @@ func _play_process(delta: float) -> void:
 				_on_event(fev)
 			if view3d:
 				view3d.fart_puff()
+				view3d.on_ring_fx("stink", rules.fart_radius(), Color(0.6, 0.9, 0.3))    # 방귀가 닿는 곳까지 초록 뭉치가 퍼져요
 				view3d.comic(CENTER + Vector2(-80, -40), ["뿡!", "뿌웅~", "뽀옹!", "푸쉬익"].pick_random(), Color(0.7, 0.9, 0.4), 0.5)
 	if (rules.rocket > 0.0 or rules.bean > 0.0) and view3d and Engine.get_process_frames() % 4 == 0:
 		view3d.fart_puff()

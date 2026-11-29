@@ -866,9 +866,14 @@ const CRIT_MULT := 2.5
 
 
 ## 가끔 나오는 장난 방귀 "뿡!": 가까운 적을 살짝 아프게 하고 밀어내요 (방귀 똥은 더 세고 넓게)
+## 장난 방귀가 닿는 거리 (2026-11-29 사용자 두 번째: "방구 사거리 그대로 같음" → 110 → 180, 방귀 똥 150 → 240)
+func fart_radius() -> float:
+	return 240.0 if hero_id == "gassy" else 180.0
+
+
 func fart_blast() -> Array:
 	var ev: Array = []
-	var r := 190.0 if hero_id == "gassy" else 120.0
+	var r := fart_radius()
 	var amount := (14.0 if hero_id == "gassy" else 8.0) * (1.0 + trait_lv("trait_gassy"))
 	_src = "fart"
 	for e in enemies:
@@ -1305,11 +1310,11 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 				break
 			# 알록달록 사탕이 날아가서 맞으면 팡! 터져요 (2026-11-29 사용자: "사탕 스킬이 안 보여")
 			var cc := Color.from_hsv(rng.randf(), 0.6, 1.0)
-			_shoot("candy", hero, (t.pos - hero).normalized(), 480.0, 1.2, 14.0 * area, 6.0 + lv * 2.0, 1, cc, {"look": "candy", "word": "팡!", "candy_r": (65.0 + lv * 5.0) * area, "candy_dmg": 18.0 + lv * 7.0})
+			_shoot("candy", hero, (t.pos - hero).normalized(), 480.0, 1.2, 14.0 * area, 6.0 + lv * 2.0, 1, cc, {"look": "candy", "word": "팡!", "candy_r": (95.0 + lv * 8.0) * area, "candy_dmg": 20.0 + lv * 8.0})    # 뭉친 적을 잘 잡게 넓게 (2026-11-29 사용자: "적들이 뭉쳐서 잘 안 죽네")
 	lv = lv_of("rope")
 	if lv > 0 and _ready_weapon("rope", (1.8 - lv * 0.1) * (0.6 if evolved.has("rope") else 1.0), delta):
 		evo = evolved.has("rope")
-		var rr := (120.0 + lv * 12.0) * area * (1.3 if evo else 1.0)
+		var rr := (150.0 + lv * 14.0) * area * (1.3 if evo else 1.0)
 		for e in enemies:
 			if e.pos.distance_to(hero) < rr + e.radius:
 				damage(e, 10.0 + lv * 5.0, ev, 70.0)
