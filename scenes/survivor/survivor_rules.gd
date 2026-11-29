@@ -1735,7 +1735,7 @@ func _apply_trait(id: String) -> void:
 
 ## 캐릭터 강화 (2026-11-29 사용자: "똥대장간은 빼고 각 캐릭 강하게, 각 캐릭마다 별도로 렙업").
 ## 똥전으로 캐릭터마다 따로 Lv을 올려요. 한 Lv마다 그 똥에 맞는 능력이 조금씩 올라요.
-const HERO_LV_MAX := 20
+const HERO_LV_MAX := 30    # 2026-11-29 사용자 "똥전으로 강화를 더 할 수 있게": 20 → 30
 const HERO_GROWTH := {
 	"kid": {"hp": 4.0, "dmg": 0.03, "xp": 0.02},
 	"runny": {"hp": 4.0, "dmg": 0.03, "speed": 0.015},
@@ -1768,7 +1768,7 @@ static func _pct(v: float) -> String:
 
 ## 캐릭터 Lv 효과 (Lv 1은 그대로, Lv 2부터 한 단계씩)
 ## 스킬별 강화 (2026-11-29 사용자: "캐릭터 강하게에서 스킬별 강화도"): 캐릭터마다, 스킬마다 Lv 0~5, Lv마다 그 스킬 피해 +5%
-const SKILL_LV_MAX := 5
+const SKILL_LV_MAX := 10    # 2026-11-29 사용자 "똥전으로 강화를 더 할 수 있게": 5 → 10
 const SKILL_DMG_PER := 0.05    # 2026-11-29 사용자 "15%면 너무 높아 5%로"
 var skill_up: Dictionary = {}    # {스킬 id: 강화 Lv}
 
