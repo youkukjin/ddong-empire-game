@@ -46,7 +46,7 @@ var _shot_trail := 0.0
 var _rocks: MultiMeshInstance3D       # 굴러가는 바위: 울퉁불퉁 각진 돌
 var _boomers: MultiMeshInstance3D
 var _trail_acc := 0.0
-var _puddles: Array[MeshInstance3D] = []
+var _puddles: Array[Node3D] = []
 var _cloud: MeshInstance3D
 var _cloud_ring: MeshInstance3D
 var _cloud_puffs: Array[MeshInstance3D] = []
@@ -867,6 +867,58 @@ func on_boom(pos: Vector2, radius: float, col := Color(1, 0.6, 0.15, 0.75), word
 		comic(screen_of(pos), word, col.lightened(0.2), 0.6)
 
 
+## 바닥 스킬 모양 하나 만들기
+func _build_floor_skill(h: Node3D, style: String, col: Color) -> void:
+	var c := Color(col.r, col.g, col.b)
+	match style:
+		"banana":
+			# 노란 껍질 세 장이 쫙 벌어져 있고 가운데 꼭지
+			for k in 3:
+				var a := TAU * k / 3.0 + 0.3
+				var peel := Kit.capsule(h, 0.22, 1.0, Color(1, 0.86, 0.2), Vector3(cos(a) * 0.4, 0.14, sin(a) * 0.4))
+				peel.rotation = Vector3(0, -a, PI / 2 - 0.25)
+				peel.scale = Vector3(1, 1, 0.75)
+				Kit.sphere(h, 0.07, Color(0.45, 0.3, 0.1), Vector3(cos(a) * 0.78, 0.12, sin(a) * 0.78))
+			Kit.sphere(h, 0.17, Color(1, 0.95, 0.75), Vector3(0, 0.15, 0), Vector3(1, 0.6, 1))
+			Kit.cylinder(h, 0.06, 0.08, 0.25, Color(0.45, 0.3, 0.1), Vector3(0, 0.3, 0))
+		"mine":
+			# 반쯤 묻힌 초록 냄새 폭탄 + 불 붙은 심지 + 빨간 불빛
+			Kit.sphere(h, 0.45, c.darkened(0.2), Vector3(0, 0.15, 0), Vector3(1, 0.7, 1))
+			Kit.torus(h, 0.3, 0.42, Color(0.3, 0.3, 0.3), Vector3(0, 0.08, 0))
+			Kit.cylinder(h, 0.04, 0.04, 0.35, Color(0.55, 0.4, 0.25), Vector3(0, 0.6, 0))
+			Kit.sphere(h, 0.09, Color(1, 0.3, 0.1), Vector3(0, 0.8, 0), Vector3.ONE, 3.0, false)
+			for k in 3:
+				Kit.sphere(h, 0.12, Color(0.6, 0.85, 0.3), Vector3(cos(k * 2.1) * 0.5, 0.45 + k * 0.1, sin(k * 2.1) * 0.5), Vector3.ONE, 0.3)
+		"slide":
+			# 반질반질 미끄러운 설사길 + 하얀 반짝 줄
+			var blob := Kit.cylinder(h, 1.0, 1.0, 0.05, c, Vector3(0, 0.02, 0), 0.2)
+			blob.scale = Vector3(1, 1, 0.75)
+			Kit.box(h, Vector3(0.6, 0.02, 0.08), Color(1, 1, 0.9), Vector3(-0.2, 0.06, -0.25), 1.5, false).rotation.y = 0.4
+			Kit.sphere(h, 0.12, c.lightened(0.2), Vector3(0.45, 0.06, 0.2), Vector3(1, 0.5, 1))
+		"ice":
+			# 육각 얼음판 + 작은 얼음 결정
+			var tile := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = 1.0
+			cm.bottom_radius = 1.0
+			cm.height = 0.06
+			cm.radial_segments = 6
+			tile.mesh = cm
+			tile.material_override = Kit.mat(c, 0.5, 0.2)
+			tile.position = Vector3(0, 0.03, 0)
+			h.add_child(tile)
+			for k in 3:
+				var a := k * 2.1
+				Kit.spike(h, 0.08, 0.3, Color(0.85, 0.97, 1.0), Vector3(cos(a) * 0.5, 0.05, sin(a) * 0.5), Vector3.UP).material_override = Kit.mat(Color(0.85, 0.97, 1.0), 1.0)
+		_:
+			# 보통 웅덩이: 반들반들한 고인 물 + 부글 거품
+			var pool := Kit.cylinder(h, 1.0, 1.0, 0.05, c, Vector3(0, 0.02, 0), 0.25)
+			pool.scale = Vector3(1, 1, 0.9)
+			for k in 3:
+				var a := k * 2.3
+				Kit.sphere(h, 0.1, c.lightened(0.25), Vector3(cos(a) * 0.45, 0.06, sin(a) * 0.4), Vector3(1, 0.6, 1))
+
+
 ## 입체 효과용 재료: 빛을 받는 크레용 3D + 살짝 빛나요 (2026-11-28 사용자: "스킬 이펙트를 3D처럼")
 func _fx_mat(col: Color, glow := 1.0) -> Material:
 	return Kit.mat(Color(col.r, col.g, col.b), glow * 0.45, 0.5, false, true)
@@ -1259,28 +1311,38 @@ func sync(rules, delta: float) -> void:
 			add_child(puff)
 			_fx.append({"node": puff, "life": 0.25, "max": 0.25, "kind": "puff", "s": br * 0.35})
 	bmm.visible_instance_count = bn
-	# 똥 웅덩이
+	# 바닥 스킬: 웅덩이·바나나 껍질·미끌길·지뢰·빙판을 진짜 모양으로 (2026-11-29 사용자: "바나나 껍질도 모양 제대로")
 	while _puddles.size() < rules.puddles.size():
-		var pm := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 1.0
-		cm.bottom_radius = 1.0
-		cm.height = 0.04
-		pm.mesh = cm
-		pm.material_override = Kit.mat(Color(0.35, 0.45, 0.12, 0.7), 0.0, 0.5, true, false)
-		add_child(pm)
-		_puddles.append(pm)
+		var holder := Node3D.new()
+		add_child(holder)
+		_puddles.append(holder)
 	for i in _puddles.size():
 		_puddles[i].visible = i < rules.puddles.size()
 		if i < rules.puddles.size():
 			var pd: Dictionary = rules.puddles[i]
 			var pcol: Color = pd.get("color", PUDDLE_COL.get(_hero_id, Color(0.35, 0.45, 0.12, 0.7)))
-			if _puddles[i].get_meta("col", Color(0.35, 0.45, 0.12, 0.7)) != pcol:
-				_puddles[i].set_meta("col", pcol)
-				_puddles[i].material_override = Kit.mat(pcol, 0.3 if pcol.a > 0.9 else 0.0, 0.5, true, false)
-			var pr: float = pd.r * K * (1.0 + sin(_t * 3.0 + i) * 0.03)
-			_puddles[i].position = to3(pd.pos, 0.03)
-			_puddles[i].scale = Vector3(pr, 1, pr) if not pd.has("mine") and not pd.has("trip") else Vector3(pr, 4.0, pr)
+			var style := "puddle"
+			if pd.has("mine"):
+				style = "mine"
+			elif pd.get("trip", false):
+				style = "banana" if pcol.g > 0.8 else "slide"
+			elif pd.has("freeze"):
+				style = "ice"
+			var key := style + str(pcol)
+			if _puddles[i].get_meta("key", "") != key:
+				_puddles[i].set_meta("key", key)
+				for c in _puddles[i].get_children():
+					c.queue_free()
+				_build_floor_skill(_puddles[i], style, pcol)
+			var pr: float = pd.r * K
+			_puddles[i].position = to3(pd.pos, 0.02)
+			match style:
+				"banana":
+					_puddles[i].scale = Vector3.ONE * 0.95
+				"mine":
+					_puddles[i].scale = Vector3.ONE * 0.8 * (1.0 + absf(sin(_t * 6.0 + i)) * 0.08)
+				_:
+					_puddles[i].scale = Vector3(pr, 1.0, pr) * (1.0 + sin(_t * 3.0 + i) * 0.03)
 	# 방귀 구름
 	var cr: float = rules.cloud_radius() * K
 	_cloud.visible = cr > 0.0
