@@ -1900,7 +1900,8 @@ func _bean_tick(delta: float) -> void:
 	_bean_t -= delta
 	if _bean_t <= 0.0:
 		_bean_t = 0.08
-		puddles.append({"pos": hero - facing * 30.0, "r": 50.0 * bonus.area, "life": 3.6, "dmg": 9.0, "follow": false, "color": Color(0.6, 0.85, 0.3, 0.55), "src": "item", "push": 30.0})
+		# 방귀 콩 꼬리는 밀어내기만 해요 (2026-11-29 사용자: "방구 낄 때 바닥 데미지는 빼줘")
+		puddles.append({"pos": hero - facing * 30.0, "r": 50.0 * bonus.area, "life": 3.6, "dmg": 0.0, "follow": false, "color": Color(0.6, 0.85, 0.3, 0.55), "src": "item", "push": 30.0})
 var rocket := 0.0
 
 
