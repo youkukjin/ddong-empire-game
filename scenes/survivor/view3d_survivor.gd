@@ -1041,10 +1041,19 @@ func on_fist_slam(radius: float, evo: bool) -> void:
 	fist.position = hero3 + Vector3(0, 4.2, 0)
 	add_child(fist)
 	var skin := Color(0.82, 0.48, 0.2)
-	Kit.cylinder(fist, 0.3, 0.3, 2.0, skin, Vector3(0, 1.0, 0))
-	Kit.sphere(fist, 1.0, skin, Vector3.ZERO, Vector3(1.1, 0.9, 1.0))
+	# 팔목 (얇게 위로)
+	Kit.cylinder(fist, 0.28, 0.34, 2.0, skin, Vector3(0, 1.1, 0))
+	# 손등: 네모난 주먹 덩어리
+	Kit.box(fist, Vector3(1.7, 1.25, 1.3), skin, Vector3.ZERO)
+	# 손가락 네 개: 앞면에 가로로 나란히 튀어나온 마디 (크게 보이게)
 	for k in 4:
-		Kit.sphere(fist, 0.32, skin.lightened(0.15), Vector3(-0.48 + k * 0.32, -0.1, 0.9), Vector3.ONE)
+		var fing := Kit.cylinder(fist, 0.26, 0.26, 0.9, skin.lightened(0.14), Vector3(-0.6 + k * 0.4, 0.0, 1.0))
+		fing.rotation.x = PI / 2.0
+		Kit.sphere(fist, 0.26, skin.lightened(0.14), Vector3(-0.6 + k * 0.4, 0.0, 1.45), Vector3.ONE)
+	# 엄지: 옆으로 튀어나온 짧은 손가락
+	var thumb := Kit.cylinder(fist, 0.2, 0.2, 0.7, skin, Vector3(0.98, -0.2, 0.3))
+	thumb.rotation.z = PI / 2.0
+	thumb.rotation.y = -0.4
 	var tw := create_tween()
 	tw.tween_property(fist, "position", hero3 + Vector3(0, 0.7, 0), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_property(fist, "scale", Vector3(1.35, 0.6, 1.35), 0.06)
