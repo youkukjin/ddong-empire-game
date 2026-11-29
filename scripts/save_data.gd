@@ -227,4 +227,39 @@ static func add_survivor_rank(entry: Dictionary) -> int:
 	if ranks.size() > 10:
 		ranks.resize(10)
 	set_value("ranks", ranks, "survivor")
+	_add_board(entry)
 	return place if place <= 10 else 0
+
+
+## 무대별 순위표: 같은 무대·같은 캐릭터는 가장 오래 버틴 기록 하나만 (2026-11-29 사용자 요청)
+static func _add_board(entry: Dictionary) -> bool:
+	if not entry.has("hero"):
+		return false
+	var best: Dictionary = get_value("board", {}, "survivor")
+	var key := "%d|%s" % [int(entry.get("stage", 0)), String(entry.hero)]
+	if best.has(key) and float(best[key].time) >= float(entry.time):
+		return false
+	best[key] = entry
+	set_value("board", best, "survivor")
+	return true
+
+
+## 한 무대의 순위 (오래 버틴 순, 캐릭터마다 한 줄)
+static func survivor_board(stage: int) -> Array:
+	var best: Dictionary = get_value("board", {}, "survivor")
+	var out: Array = []
+	for k in best:
+		if int(best[k].get("stage", 0)) == stage:
+			out.append(best[k])
+	out.sort_custom(func(a, b): return float(a.time) > float(b.time))
+	return out
+
+
+## 이번 판이 무대 순위에서 몇 위인지 (이 캐릭터 최고 기록일 때만, 아니면 0)
+static func board_place(entry: Dictionary) -> int:
+	var board := survivor_board(int(entry.get("stage", 0)))
+	for i in board.size():
+		var e: Dictionary = board[i]
+		if String(e.get("hero", "")) == String(entry.get("hero", "")) and is_equal_approx(float(e.time), float(entry.time)):
+			return i + 1
+	return 0

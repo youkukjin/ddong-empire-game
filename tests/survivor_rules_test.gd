@@ -155,6 +155,15 @@ func _run() -> void:
 	Save.add_survivor_rank({"time": 50.0, "level": 3, "kills": 10})
 	var place: int = Save.add_survivor_rank({"time": 700.0, "level": 20, "kills": 900, "cleared": true})
 	check(place == 1 and Save.survivor_ranks().size() == 2, "순위표: 오래 버틴 판이 1위")
+	# 무대 순위: 같은 무대·같은 캐릭터는 가장 좋은 기록 한 줄만
+	Save.add_survivor_rank({"time": 100.0, "level": 5, "kills": 50, "hero": "kid", "stage": 0})
+	Save.add_survivor_rank({"time": 200.0, "level": 7, "kills": 80, "hero": "kid", "stage": 0})
+	Save.add_survivor_rank({"time": 150.0, "level": 6, "kills": 60, "hero": "kid", "stage": 0})
+	Save.add_survivor_rank({"time": 180.0, "level": 6, "kills": 60, "hero": "runny", "stage": 0})
+	Save.add_survivor_rank({"time": 400.0, "level": 9, "kills": 99, "hero": "kid", "stage": 1})
+	var b0: Array = Save.survivor_board(0)
+	check(b0.size() == 2 and String(b0[0].hero) == "kid" and float(b0[0].time) == 200.0 and String(b0[1].hero) == "runny", "무대 순위: 캐릭터마다 최고 기록 한 줄, 오래 버틴 순")
+	check(Save.survivor_board(1).size() == 1, "무대 순위는 무대마다 따로")
 
 	# 각성
 	var r7 = Rules.new(1)

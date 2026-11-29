@@ -6,6 +6,7 @@ extends "res://scripts/view3d/stage_view.gd"
 const Kit := preload("res://scripts/view3d/kit3d.gd")
 const Prince3D := preload("res://scripts/view3d/prince_3d.gd")
 const HeroModels := preload("res://scenes/survivor/hero_models.gd")
+const Icon3D := preload("res://scenes/survivor/icon3d.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 
 const K := 0.01
@@ -112,7 +113,7 @@ func _ready() -> void:
 		if look == "plane":
 			lm.next_pass = null    # 얇은 종이는 바깥 테두리를 그리면 까맣게 덮여요
 			lm.set_shader_parameter("rim_amount", 0.6)
-		_looks[look] = _multimesh(_look_mesh(look), lm, true)
+		_looks[look] = _multimesh(_icon_mesh(ICON_LOOKS[look]) if ICON_LOOKS.has(look) else _look_mesh(look), lm, true)
 	# 방귀 구름 (반투명 초록 공)
 	_cloud = MeshInstance3D.new()
 	_cloud.mesh = SphereMesh.new()
@@ -348,7 +349,9 @@ func _vertex_color_mat(unshaded := false) -> Material:
 ## 작은 투사체를 한눈에 알아보게 제 모양으로 (2026-11-29 사용자: "작아서 종이비행기인지 구분이 안 돼")
 var _looks := {}
 ## 색을 꼭짓점에 굽는 모양(종이비행기·뚫어뻥)은 흰색으로, 나머지는 스킬 색으로 칠해요
-const BAKED_LOOKS := ["plane", "plunger"]
+const BAKED_LOOKS := ["plane", "plunger", "candy", "shard", "flake"]
+## 스킬 카드 그림과 똑같은 모양으로 날아가는 것 (2026-11-29 사용자: "스킬에 나와있는게 날라 갔으면")
+const ICON_LOOKS := {"candy": "candy", "shard": "shard", "flake": "blizzard"}
 ## 화면에서 보이는 길이 (3D 단위, 똥 왕자 키가 약 1)
 ## 2026-11-29 사용자 "투사체가 확실히 보였으면": 작은 것(물방울·콩·얼음·눈송이·돌)을 조금 키우고 둘레에 빛무리를 둘러요
 const LOOK_SIZE := {"plane": 0.66, "drop": 0.5, "plunger": 0.66, "bean": 0.44, "shard": 0.6, "flake": 0.6, "pebble": 0.48, "candy": 0.64}
@@ -374,6 +377,47 @@ func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> vo
 			st.set_color(col)
 			st.set_normal(n * side)
 			st.add_vertex(q)
+
+
+## 스킬 카드의 3D 그림(Icon3D)을 한 덩어리 모양으로 구워요. 카드 앞면이 하늘을 보게 눕히고 길이 1로 맞춰요.
+func _icon_mesh(id: String) -> Mesh:
+	var root := Node3D.new()
+	Icon3D.build(root, id)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var lay := Basis(Vector3.RIGHT, -PI / 2.0)
+	var parts: Array = []
+	_collect_parts(root, Transform3D(lay, Vector3.ZERO), parts)
+	var aabb := AABB()
+	var first := true
+	for pr in parts:
+		var box: AABB = pr[1] * pr[0].mesh.get_aabb()
+		aabb = box if first else aabb.merge(box)
+		first = false
+	var span := maxf(aabb.size.x, aabb.size.z)
+	var k := 1.0 / span if span > 0.01 else 1.0
+	var fit := Transform3D(Basis.from_scale(Vector3.ONE * k), -aabb.get_center() * k)
+	for pr in parts:
+		_part(st, pr[0].mesh, fit * pr[1], pr[2])
+	root.free()
+	return st.commit()
+
+
+func _collect_parts(n: Node, xf: Transform3D, out: Array) -> void:
+	for c in n.get_children():
+		if not (c is Node3D):
+			continue
+		var cx: Transform3D = xf * (c as Node3D).transform
+		if c is MeshInstance3D and c.mesh:
+			var col := Color.WHITE
+			var m: Material = c.material_override
+			if m is ShaderMaterial:
+				col = m.get_shader_parameter("albedo")
+			elif m is StandardMaterial3D:
+				col = m.albedo_color
+			col.a = 1.0
+			out.append([c, cx, col])
+		_collect_parts(c, cx, out)
 
 
 ## 길이 1 기준 모양. 앞은 +Z
@@ -1671,11 +1715,13 @@ func sync(rules, delta: float) -> void:
 				var ls: float = LOOK_SIZE[look] * clampf(float(sh.r) / 13.0, 0.85, 1.5)
 				var lb := Basis(Vector3.UP, lyaw)
 				match look:
-					"flake", "pebble":
+					"pebble":
 						lb = lb * Basis(Vector3.RIGHT, _t * 8.0 + i)    # 빙글빙글 굴러가요
 					"candy":
-						lb = Basis(Vector3.UP, _t * 9.0 + i) * Basis(Vector3.RIGHT, 0.5)    # 빙글빙글 돌며 날아가요
-					"bean", "shard":
+						lb = Basis(Vector3.UP, sin(_t * 5.0 + i) * 0.5) * lb * Basis(Vector3.RIGHT, 0.35)    # 카드 그림처럼 사탕 모양 그대로, 살랑살랑
+					"flake", "shard":
+						lb = Basis(Vector3.UP, _t * 7.0 + i) * Basis(Vector3.RIGHT, 0.35)    # 납작하게 누워 빙글빙글
+					"bean":
 						lb = lb * Basis(Vector3.FORWARD, _t * 10.0 + i)
 					"plane":
 						lb = lb * Basis(Vector3.FORWARD, sin(_t * 6.0 + i) * 0.35)    # 살랑살랑 흔들리며 날아요

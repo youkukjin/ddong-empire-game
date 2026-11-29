@@ -49,7 +49,8 @@ static func ensure() -> Node:
 	return _inst
 
 
-## 소리 크기 설정 (0~1). 처음 화면의 '소리 설정'에서 바꿔요 (2026-11-29 사용자 요청)
+## 소리 크기 설정 (0~1). 버스(Music, SFX)는 default_bus_layout.tres에 미리 있어요
+## (웹에서는 실행 중에 새로 만든 버스로 보낸 소리가 안 나서, 미리 만들어 둬요). 처음 화면의 '소리 설정'에서 바꿔요 (2026-11-29 사용자 요청)
 static func music_volume() -> float:
 	return float(Save.get_value("music", 0.8, "sound"))
 

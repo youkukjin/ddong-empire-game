@@ -8,6 +8,7 @@ const Sound := preload("res://scripts/audio/sound.gd")
 const STAGE_SCENE := "res://scenes/chapter1/stage1.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const SHOP_SCENE := "res://scenes/title/shop.tscn"
+const RANK_SCENE := "res://scenes/title/ranking.tscn"
 const SURVIVOR_LOBBY := "res://scenes/title/chapter_select.tscn"
 const SurvivorRules := preload("res://scenes/survivor/survivor_rules.gd")
 const Session := preload("res://scripts/game_session.gd")
@@ -51,6 +52,11 @@ func _ready() -> void:
 	vb.add_child(row)
 	for b in [start_button, select_button]:
 		b.reparent(row)
+	# 순위표 (2026-11-29 사용자: "순위를 보는 곳이 없네")
+	var rank_btn := Cute.button("순위표", Vector2(180, 60), 24, Color(1, 0.72, 0.3))
+	rank_btn.name = "Btn_순위표"
+	rank_btn.pressed.connect(func() -> void: get_tree().change_scene_to_file(RANK_SCENE))
+	row.add_child(rank_btn)
 	var sound_btn := Cute.button("소리 설정", Vector2(180, 60), 24, Color(0.6, 0.75, 1.0))
 	sound_btn.name = "Btn_소리설정"
 	sound_btn.pressed.connect(_open_sound_settings)
@@ -65,6 +71,7 @@ func _ready() -> void:
 	select_button.name = "ShopButton"
 	Cute.style_button(select_button, Color(1, 0.55, 0.5), 26)
 	select_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(SHOP_SCENE))
+	select_button.visible = false    # 상점은 일단 뺐어요 (2026-11-29 사용자: "상점은 일단 빼두자")
 	_play_title_bounce()
 
 

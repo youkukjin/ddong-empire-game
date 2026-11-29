@@ -192,7 +192,7 @@ func _refresh_hud() -> void:
 	if god_info.visible:
 		god_info.modulate.a = 0.75 + sin(Time.get_ticks_msec() * 0.008) * 0.25
 	if rules.god_left > 0.0:
-		god_button.text = "신 %d" % int(ceil(rules.god_left))
+		god_button.text = "%s %d" % [String(rules.god_info_of().get("short", "각성")), int(ceil(rules.god_left))]    # 똥마다 각성 이름 (꼬마똥은 왕똥)
 	elif ready:
 		god_button.text = "각성!"
 	else:
@@ -418,7 +418,7 @@ func _on_event(ev: Dictionary) -> void:
 			if view3d:
 				view3d.on_bhit(ev.pos, ev.evolved)
 		"endless":
-			_sfx("roar", 0.8, 0.0)
+			_sfx("roar", 0.8, -10.0)
 			impact(CENTER + Vector2(0, -240), "무한 모드!", Color(1, 0.4, 0.35), 2.0)
 			if Save.clear_survivor_stage(rules.stage, Rules.STAGES.size()) and view3d:
 				view3d.comic(CENTER + Vector2(0, 60), "새 무대 열림: " + String(Rules.STAGES[rules.stage + 1].name), Color(0.6, 1, 0.6), 0.9)
@@ -451,9 +451,10 @@ func _on_event(ev: Dictionary) -> void:
 			if randf() < 0.5:
 				_sfx("fart", 1.3, -6.0)
 		"boss":
-			_sfx("roar", 1.0, 0.0)
-			if ev.text != "":
-				impact(CENTER + Vector2(0, -260), ev.text, Color(1, 0.35, 0.35), 1.6)
+			# 보스 등장은 작은 으르렁 한 번만, 쾅 소리 없이 글자만 (2026-11-29 사용자: "적들이 몰려올때 등장 소리가 너무 크다니깐")
+			_sfx("roar", 1.0, -14.0, 1.0)
+			if ev.text != "" and view3d:
+				view3d.impact(CENTER + Vector2(0, -260), ev.text, Color(1, 0.35, 0.35), 1.6)
 
 
 ## 왕자 머리 위에 -2, +25 같은 숫자가 톡 튀어 올라요
@@ -546,9 +547,13 @@ func _show_cards() -> void:
 	row.add_theme_constant_override("separation", 26)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	dim.add_child(row)
+	_card_nodes.clear()
+	_card_sel = 0
 	for i in rules.choices.size():
 		var c: Dictionary = rules.choices[i]
 		var b := SkillCard.new(c, int(c.get("level", 0)), int(c.get("max", Rules.MAX_LEVEL)))
+		b.selected = i == 0
+		_card_nodes.append(b)
 		b.name = "Card%d" % i
 		b.pressed.connect(choose_card.bind(i))
 		row.add_child(b)
@@ -559,9 +564,43 @@ func _show_cards() -> void:
 		tw.tween_property(b, "modulate:a", 1.0, 0.15)
 
 
+## 웹·키보드: 위아래(W/S)로 카드를 고르고 스페이스바나 엔터로 정해요 (2026-11-29 사용자 요청)
+var _card_nodes: Array = []
+var _card_sel := 0
+
+
+func _input(event: InputEvent) -> void:
+	if rules == null or rules.choices.is_empty() or _card_nodes.is_empty():
+		return
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var k: int = event.keycode
+	if k in [KEY_UP, KEY_W]:
+		_select_card(_card_sel - 1)
+	elif k in [KEY_DOWN, KEY_S]:
+		_select_card(_card_sel + 1)
+	elif k in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+		get_viewport().set_input_as_handled()
+		choose_card(_card_sel)
+		return
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _select_card(i: int) -> void:
+	_card_sel = posmod(i, _card_nodes.size())
+	for j in _card_nodes.size():
+		if is_instance_valid(_card_nodes[j]):
+			_card_nodes[j].selected = j == _card_sel
+			_card_nodes[j].queue_redraw()
+	Sound.play("swing", 1.5, -10.0)
+
+
 func choose_card(i: int) -> void:
 	if rules.choices.is_empty():
 		return
+	_card_nodes.clear()
 	var c: Dictionary = rules.choices[i]
 	rules.choose(i)
 	clear_overlay()
@@ -624,9 +663,11 @@ func _finish(win: bool) -> void:
 	god_button.visible = false
 	var earned: int = rules.earned_coins()
 	var best: bool = Save.record_survivor(earned, rules.time, win)
-	var place: int = Save.add_survivor_rank({"time": rules.time, "level": rules.level, "kills": rules.kills, "cleared": win,
-		"name": Save.nickname(), "country": Save.country(),
-		"date": Time.get_date_string_from_system()})
+	var entry := {"time": rules.time, "level": rules.level, "kills": rules.kills, "cleared": win,
+		"name": Save.nickname(), "country": Save.country(), "hero": rules.hero_id, "stage": rules.stage,
+		"date": Time.get_date_string_from_system()}
+	Save.add_survivor_rank(entry)
+	var place: int = Save.board_place(entry)
 	Sound.jingle(win or place == 1)
 	if view3d:
 		view3d.sync(rules, 0.0)
@@ -643,7 +684,7 @@ func _show_result() -> void:
 	var lines := "버틴 시간 %s   레벨 %d   물리친 적 %d\n똥전 +%d%s (모은 똥전 %d)" % [time_text(rules.time), rules.level, rules.kills, got, " (2배!)" if _doubled else "", Save.survivor_coins()]
 	if place > 0:
 		lines += "\n순위 %d위!%s" % [place, " 새 기록!" if best else ""]
-	lines += "\n\n" + rank_text(place)
+	lines += "\n\n" + rank_text(place, rules.stage)
 	var title := "무한 모드에서 쓰러졌어요!" if win else "쓰러졌어요!"
 	lines = LOSE_GAGS.pick_random() + "\n" + lines
 	if not win:
@@ -673,13 +714,13 @@ func _me_badge() -> Control:
 	return row
 
 
-## 순위표 (5위까지, 이번 판은 ▶ 표시)
-static func rank_text(place: int) -> String:
-	var out: Array = ["순위표"]
-	var ranks: Array = Save.survivor_ranks()
+## 이 무대 순위표 (5위까지, 캐릭터마다 한 줄, 이번 판은 ▶ 표시)
+static func rank_text(place: int, stage := 0) -> String:
+	var out: Array = ["%s 순위표" % String(Rules.STAGES[stage].name)]
+	var ranks: Array = Save.survivor_board(stage)
 	for i in mini(ranks.size(), 5):
 		var r: Dictionary = ranks[i]
-		out.append("%s%d위  %s  %s  Lv%d%s" % ["▶ " if i + 1 == place else "", i + 1, String(r.get("name", Save.nickname())), time_text(float(r.time)), int(r.level), "  (대마왕 ★)" if r.get("cleared", false) else ""])
+		out.append("%s%d위  %s  %s  %s%s" % ["▶ " if i + 1 == place else "", i + 1, String(Rules.HEROES[String(r.hero)].name), time_text(float(r.time)), String(r.get("name", Save.nickname())), "  ★" if r.get("cleared", false) else ""])
 	return "\n".join(out)
 
 
