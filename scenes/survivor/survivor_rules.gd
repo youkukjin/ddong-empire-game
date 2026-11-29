@@ -1607,10 +1607,15 @@ func chain_text(lv: int) -> String:
 
 ## 무기별 피해 (코드의 피해식과 같아요): [기본 피해, 레벨마다 늘어나는 피해]
 const DMG_LINE := {
-	"sword": [10, 5], "chain": [7, 4], "fist": [20, 10], "beam": [15, 8], "boomerang": [12, 6],
-	"cloud": [3, 2], "thorns": [4, 3], "puddle": [4, 3], "ice": [8, 4], "stink": [14, 7],
-	"mine": [30, 12], "boulder": [20, 8], "quake": [20, 8], "plane": [10, 5], "geyser": [16, 7],
-	"stomp": [14, 6], "icicle": [14, 6],
+	"sword": [10, 5], "chain": [7, 4], "fist": [20, 10], "bomb": [16, 7], "flies": [4, 2],
+	"beam": [15, 8], "boomerang": [12, 6], "cloud": [3, 2], "lightning": [25, 10], "thorns": [4, 3],
+	"puddle": [4, 3], "ice": [8, 4], "marbles": [7, 3], "slingshot": [22, 9], "banana": [16, 7],
+	"spray": [6, 3], "stink": [14, 7], "mine": [30, 12], "snowball": [14, 6], "frost": [8, 4],
+	"boulder": [24, 9], "quake": [20, 8], "plane": [12, 5], "squirt": [6, 2], "candy": [6, 2],
+	"rope": [10, 5], "plunger": [20, 8], "flush": [12, 6], "slide": [7, 4], "geyser": [16, 7],
+	"twister": [7, 3], "bombard": [15, 6], "beans": [7, 2], "icicle": [14, 6], "shard": [13, 6],
+	"blizzard": [5, 2], "iceway": [4, 2], "stomp": [14, 6], "meteor": [45, 18],
+	"gasball": [25, 9], "gravel": [12, 5], "spikes": [14, 6],
 }
 
 
