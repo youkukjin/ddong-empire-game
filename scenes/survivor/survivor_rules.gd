@@ -196,17 +196,17 @@ func _init(seed_value := -1) -> void:
 ## 고를 수 있는 똥 캐릭터 (2026-11-28 사용자: "초반에는 약한 똥들, 똥 왕자는 똥전으로 해금, 왕자 능력이 제일 좋게").
 ## 캐릭터마다 체력, 이동 속도, 시작 무기, 특기가 달라요. cost 0이면 처음부터 열려 있어요.
 const HEROES := {
-	"kid": {"name": "쪼꼬미", "short": "왕똥", "hp": 70.0, "speed": 1.0, "weapon": "slingshot", "cost": 0,
+	"kid": {"name": "쪼꼬미 (꼬마 똥)", "short": "왕똥", "hp": 70.0, "speed": 1.0, "weapon": "slingshot", "cost": 0,
 		"skill": "무럭무럭: 경험치 +15%", "desc": "작고 약하지만 쑥쑥 자라요"},
-	"runny": {"name": "쌩쌩이", "short": "폭주", "hp": 55.0, "speed": 1.3, "weapon": "spray", "cost": 0,
+	"runny": {"name": "쌩쌩이 (설사 똥)", "short": "폭주", "hp": 55.0, "speed": 1.3, "weapon": "spray", "cost": 0,
 		"skill": "후다닥: 이동 속도 +30%", "desc": "제일 빠르지만 몸이 약해요"},
-	"gassy": {"name": "뿌웅이", "short": "방귀", "hp": 80.0, "speed": 0.95, "weapon": "stink", "cost": 400,
+	"gassy": {"name": "뿌웅이 (방귀 똥)", "short": "방귀", "hp": 80.0, "speed": 0.95, "weapon": "stink", "cost": 400,
 		"skill": "뿡뿡: 공격 범위 +20%", "desc": "둘레를 지독한 방귀로 감싸요"},
-	"icy": {"name": "꽁꽁이", "short": "얼음", "hp": 75.0, "speed": 1.0, "weapon": "snowball", "cost": 650,
+	"icy": {"name": "꽁꽁이 (얼음 똥)", "short": "얼음", "hp": 75.0, "speed": 1.0, "weapon": "snowball", "cost": 650,
 		"skill": "꽁꽁: 공격 속도 +10%", "desc": "얼음 조각으로 적을 얼려요"},
-	"rock": {"name": "우직돌", "short": "거인", "hp": 130.0, "speed": 0.85, "weapon": "boulder", "cost": 1000,
+	"rock": {"name": "우직돌 (돌 똥)", "short": "거인", "hp": 130.0, "speed": 0.85, "weapon": "boulder", "cost": 1000,
 		"skill": "단단: 방어력 +15%", "desc": "튼튼해요! 스토리를 끝까지 깨도 열려요"},
-	"prince": {"name": "금똥왕", "short": "신", "hp": 120.0, "speed": 1.1, "weapon": "sword", "cost": 2500,
+	"prince": {"name": "금똥왕 (똥 왕자)", "short": "신", "hp": 120.0, "speed": 1.1, "weapon": "sword", "cost": 2500,
 		"skill": "왕의 힘: 공격력+25%, 크리티컬+8%, 각성 빨리", "desc": "철퇴도 들고 시작! 똥 제국에서 가장 강해요"},
 }
 ## 캐릭터마다 레벨업 카드에 나오는 무기가 달라요 (2026-11-28 사용자: "케릭터마다 스킬이 달라야").
