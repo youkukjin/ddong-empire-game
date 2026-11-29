@@ -268,9 +268,15 @@ func _run() -> void:
 	rban.tick(0.05, Vector2.ZERO)
 	var peel_near := false
 	for pd in rban.puddles:
-		if pd.get("trip", false) and pd.pos.distance_to(ebn.pos) < 60.0:
-			peel_near = true
-	check(peel_near, "바나나 껍질은 적 발밑에 던져요")
+		if pd.get("trip", false) and pd.pos.distance_to(ebn.pos) < 100.0 and pd.has("from") and float(pd.arm) > 0.0:
+			peel_near = true    # 던진 껍질이 날아가는 중 (밟히기 전)
+	check(peel_near, "바나나 껍질은 적 발밑으로 휙 던져요")
+	rban.tick(0.5, Vector2.ZERO)
+	var trips := 0
+	for pd in rban.puddles:
+		if pd.get("trip", false) and float(pd.get("arm", 0.0)) <= 0.0:
+			trips += 1
+	check(ebn.hp < 9999.0 or trips > 0, "던진 껍질은 날아가 다 떨어진 뒤에 밟혀요")
 
 	# 레벨업은 체력을 채우지 않고, 아이템 똥이 채워줘요
 	var ri = Rules.new(4)

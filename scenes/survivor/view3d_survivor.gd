@@ -2025,6 +2025,14 @@ func sync(rules, delta: float) -> void:
 			match style:
 				"banana":
 					_puddles[i].scale = Vector3.ONE * 0.95
+					var arm := float(pd.get("arm", 0.0))
+					if arm > 0.0 and pd.has("from"):    # 휙 던져서 포물선으로 날아가요
+						var k := 1.0 - arm / 0.4
+						var w: Vector2 = (pd.from as Vector2).lerp(pd.pos, k)
+						_puddles[i].position = to3(w, 0.02 + sin(k * PI) * 1.6)
+						_puddles[i].rotation.y = k * TAU * 2.0
+					else:
+						_puddles[i].rotation.y = 0.0
 				"mine":
 					_puddles[i].scale = Vector3.ONE * 0.8 * (1.0 + absf(sin(_t * 6.0 + i)) * 0.08)
 				_:
