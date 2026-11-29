@@ -2083,4 +2083,6 @@ func earned_coins() -> int:
 	# 2026-11-28 "한 판에 똥전 너무 많이" 뒤 2026-11-29 "똥전 수급은 사용할 수 있게" → 중간쯤:
 	# 3분 버틴 판 약 100, 5분 대마왕까지 약 350 (캐릭터 Lv 2는 80, 장비 100~900)
 	# 똥전 배율은 적 체력 배율(mult)과 따로 (2026-11-29: 화산 똥전이 너무 많아 2.1 → 1.5)
-	return int((coins + kills / 12 + minute() * 8) * float(STAGES[stage].get("coin", 1.0)))
+	# 무한 모드는 똥전을 절반만 (2026-11-29 사용자: 무한 모드 똥전이 너무 많음, 광고 2배와 겹치면 과함)
+	var endless_mult := 0.5 if endless else 1.0
+	return int((coins + kills / 12 + minute() * 8) * float(STAGES[stage].get("coin", 1.0)) * endless_mult)
