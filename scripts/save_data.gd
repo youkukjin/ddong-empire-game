@@ -233,12 +233,21 @@ static func buy_equip(id: String, cost: int) -> bool:
 	return true
 
 
-static func equipped(slot: String) -> String:
+## 캐릭터마다 따로 끼워요 (2026-11-29 사용자: "똥옷장도 캐릭마다 따로"). hid가 없으면 예전처럼 하나.
+## 따로 끼운 적이 없으면 예전에 끼우던 것을 그대로 보여 줘요.
+static func equipped(slot: String, hid := "") -> String:
+	if hid != "":
+		var v = get_value("eq_%s_%s" % [hid, slot], null, "survivor")
+		if v != null:
+			return String(v)
 	return String(get_value("eq_" + slot, "", "survivor"))
 
 
-static func set_equipped(slot: String, id: String) -> void:
-	set_value("eq_" + slot, id, "survivor")
+static func set_equipped(slot: String, id: String, hid := "") -> void:
+	if hid != "":
+		set_value("eq_%s_%s" % [hid, slot], id, "survivor")
+	else:
+		set_value("eq_" + slot, id, "survivor")
 
 
 ## 버틴 시간 순위표 (위에서부터 오래 버틴 순, 10개까지). 각 칸: {time, level, kills, cleared, date}

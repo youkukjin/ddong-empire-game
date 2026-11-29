@@ -66,7 +66,7 @@ func _setup() -> void:
 	rules.apply_hero_level(Save.hero_level(hid))    # 캐릭터마다 따로 올린 Lv
 	var eq: Array = []
 	for slot in Rules.EQUIP_SLOTS:
-		var eid := Save.equipped(slot)
+		var eid := Save.equipped(slot, hid)
 		if eid != "" and Save.equip_owned(eid):
 			eq.append(eid)
 	rules.apply_equip(eq)

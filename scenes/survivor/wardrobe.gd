@@ -49,6 +49,28 @@ func _ready() -> void:
 	var view := _hero_view(Vector2(210, 210))
 	view.position = Vector2(255, 124)
 	add_child(view)
+	# 캐릭터마다 따로 입혀요: ◀ ▶로 열린 캐릭터를 바꿔요 (바꾼 캐릭터로 서바이버를 해요)
+	var name_l := Label.new()
+	name_l.text = "%s 옷장" % String(Rules.HEROES[hid].name)
+	name_l.position = Vector2(0, 300)
+	name_l.size = Vector2(720, 36)
+	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(name_l, 26, Color(0.7, 1, 0.65), Color(0.08, 0.05, 0.05), 6)
+	add_child(name_l)
+	var open_heroes: Array = []
+	for h in Rules.HEROES:
+		if Save.hero_unlocked(String(h), int(Rules.HEROES[h].cost)):
+			open_heroes.append(String(h))
+	for side in [-1, 1]:
+		var arrow := Cute.button("◀" if side < 0 else "▶", Vector2(90, 130), 40, Cute.MINT)
+		arrow.name = "Btn_캐릭터" + ("앞" if side < 0 else "뒤")
+		arrow.position = Vector2(140 if side < 0 else 490, 160)
+		arrow.disabled = open_heroes.size() < 2
+		var to: String = open_heroes[posmod(open_heroes.find(hid) + int(side), maxi(open_heroes.size(), 1))] if not open_heroes.is_empty() else hid
+		arrow.pressed.connect(func() -> void:
+			Save.set_survivor_hero(to)
+			get_tree().reload_current_scene())
+		add_child(arrow)
 	var y := 338.0
 	for slot in Rules.EQUIP_SLOTS:
 		var head := Label.new()
@@ -98,12 +120,12 @@ func _press(id: String) -> void:
 			Sound.play("hurt", 1.2, -6.0)
 			return
 		Sound.play("coin", 1.0, -2.0)
-		Save.set_equipped(slot, id)
-	elif Save.equipped(slot) == id:
-		Save.set_equipped(slot, "")      # 벗기
+		Save.set_equipped(slot, id, hid)
+	elif Save.equipped(slot, hid) == id:
+		Save.set_equipped(slot, "", hid)      # 벗기
 		Sound.play("swing", 1.2, -6.0)
 	else:
-		Save.set_equipped(slot, id)
+		Save.set_equipped(slot, id, hid)
 		Sound.play("power", 1.3, -6.0)
 	_refresh()
 
@@ -111,7 +133,7 @@ func _press(id: String) -> void:
 func current_equip() -> Array:
 	var out: Array = []
 	for slot in Rules.EQUIP_SLOTS:
-		var eid := Save.equipped(slot)
+		var eid := Save.equipped(slot, hid)
 		if eid != "" and Save.equip_owned(eid) and Rules.equip_fits(eid, hid):
 			out.append(eid)
 	return out
@@ -124,7 +146,7 @@ func _refresh() -> void:
 		var e: Dictionary = Rules.EQUIP[id]
 		var row: EquipRow = b.get_parent()
 		row.owned = Save.equip_owned(id)
-		row.worn = Save.equipped(String(e.slot)) == id and row.owned
+		row.worn = Save.equipped(String(e.slot), hid) == id and row.owned
 		if row.worn:
 			b.text = "끼는 중"
 			Cute.style_button(b, Cute.MINT, 22)
