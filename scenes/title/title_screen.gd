@@ -42,7 +42,7 @@ func _ready() -> void:
 	var vb: Control = title_label.get_parent()
 	vb.remove_child(title_label)
 	add_child(title_label)
-	title_label.position = Vector2(0, 40)
+	title_label.position = Vector2(0, 70)
 	title_label.size = Vector2(720, 150)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -123,7 +123,7 @@ func _build_3d() -> void:
 	view.name = "View3D"
 	view.cam_height = 3.2
 	view.cam_z = 13.0
-	view.pitch_deg = 2.0
+	view.pitch_deg = -6.0    # 화면을 살짝 올려다봐서 드래곤 얼굴이 제목 아래로 보여요 (2026-11-29 사용자 요청)
 	view.fov_deg = 62.0
 	add_child(view)
 	move_child(view, 0)
