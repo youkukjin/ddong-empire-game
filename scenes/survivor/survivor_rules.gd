@@ -1814,13 +1814,13 @@ func apply_forge(levels: Dictionary) -> void:
 ## 아이템 똥: "heal"(생명력 똥) 또는 "magnet"(자석 똥). 땅에 떨어져 있다가 주우면 효과가 나요.
 ## 썩은 빵 (2026-11-28 사용자: "썩은 빵 먹으면 방귀랑 설사가 더 잘 나오게"):
 ## 먹으면 배탈(15초) → 장난 방귀가 자주 뿡! 지나간 자리에 설사 웅덩이가 생겨 적이 미끄러지고 아파요.
-const TUMMY_TIME := 15.0
+const TUMMY_TIME := 20.0    # 2026-11-29 사용자: "아이템 먹으면 방구가 더 길게" (15 → 20)
 ## 방귀 로켓 (2026-11-28 사용자: "똥 방귀가 앞으로 나가게 한다든지 특이한 아이템"):
 ## 주우면 1.5초 동안 뿌우웅~ 앞으로 날아가요. 안 아프고, 부딪힌 적은 날아가요.
-const ROCKET_TIME := 1.5
+const ROCKET_TIME := 2.5    # 1.5 → 2.5
 ## 방귀 콩 (2026-11-28 사용자: "방구 길이가 길어진다든지"): 12초 동안 엉덩이 뒤로 긴 방귀 꼬리가 따라와요.
 ## 꼬리에 닿은 적은 아파하고 느려져요.
-const BEAN_TIME := 12.0
+const BEAN_TIME := 18.0    # 12 → 18, 꼬리도 두 배 길게
 var bean := 0.0
 var _bean_t := 0.0
 
@@ -1832,7 +1832,7 @@ func _bean_tick(delta: float) -> void:
 	_bean_t -= delta
 	if _bean_t <= 0.0:
 		_bean_t = 0.08
-		puddles.append({"pos": hero - facing * 30.0, "r": 46.0 * bonus.area, "life": 2.2, "dmg": 9.0, "follow": false, "color": Color(0.6, 0.85, 0.3, 0.55), "src": "item", "push": 30.0})
+		puddles.append({"pos": hero - facing * 30.0, "r": 50.0 * bonus.area, "life": 4.5, "dmg": 9.0, "follow": false, "color": Color(0.6, 0.85, 0.3, 0.55), "src": "item", "push": 30.0})
 var rocket := 0.0
 
 

@@ -282,8 +282,8 @@ func _play_process(delta: float) -> void:
 				view3d.on_fart(rules.fart_radius())    # 캐릭터마다 다른 방귀가 닿는 곳까지 퍼져요
 				var fc: Color = view3d.fart_color()
 				view3d.comic(CENTER + Vector2(-80, -40), view3d.fart_word(), fc.lightened(0.25), 0.55)
-	if (rules.rocket > 0.0 or rules.bean > 0.0) and view3d and Engine.get_process_frames() % 4 == 0:
-		view3d.fart_puff()
+	if (rules.rocket > 0.0 or rules.bean > 0.0 or rules.tummy > 0.0) and view3d and Engine.get_process_frames() % 4 == 0:
+		view3d.fart_puff(2.2 if rules.bean > 0.0 else 1.4)    # 아이템 방귀는 길게 남아요
 	_crit_cd -= delta
 	var keys := Vector2(
 		float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),

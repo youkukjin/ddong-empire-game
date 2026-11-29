@@ -1662,7 +1662,7 @@ func on_fart(radius: float) -> void:
 		shake(0.06, 0.12)
 
 
-func fart_puff() -> void:
+func fart_puff(life := 0.8) -> void:
 	var back := -Vector3(sin(prince3d.rotation.y), 0, cos(prince3d.rotation.y))
 	var st: Array = FART_STYLE.get(_hero_id, FART_STYLE.prince)
 	for i in 3:
@@ -1670,7 +1670,7 @@ func fart_puff() -> void:
 		var pc: Color = (st[0] as Color).lerp(st[1], i * 0.4)
 		var puff := Kit.sphere(self, 1.0, pc, hero3 + back * (0.5 + i * 0.3) + Vector3(0, 0.3, 0), Vector3.ONE * sz, 0.0, true)
 		puff.material_override = _fx_mat(pc, 0.3)    # 빛을 받는 뭉게 방귀
-		_fx.append({"node": puff, "life": 0.8, "max": 0.8, "kind": "puff", "s": sz * 1.6})
+		_fx.append({"node": puff, "life": life, "max": life, "kind": "puff", "s": sz * (1.6 if life <= 0.8 else 2.2)})
 
 
 func on_kill(e: Dictionary) -> void:
