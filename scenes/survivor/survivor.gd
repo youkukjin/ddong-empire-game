@@ -334,12 +334,16 @@ func _on_event(ev: Dictionary) -> void:
 			if view3d:
 				var rc: Color = ev.color
 				view3d.on_slam(ev.r, Color(rc.r, rc.g, rc.b, 0.8))
+				view3d.on_ring_fx(String(ev.get("fx", "")), ev.r, rc)
 				view3d.comic(CENTER + Vector2(randf_range(-90, 90), -70), String(ev.word), rc, 0.55)
 		"pop":
 			_sfx("boom", randf_range(0.6, 0.75), -9.0, 0.12)
 			if view3d:
 				var pc: Color = ev.color
-				view3d.on_boom(ev.pos, ev.radius, Color(pc.r, pc.g, pc.b, 0.75), String(ev.word))
+				view3d.on_boom(ev.pos, ev.radius, Color(pc.r, pc.g, pc.b, 0.75), String(ev.word), String(ev.get("fx", "")))
+		"drop":
+			if view3d:
+				view3d.on_drop(ev.pos, ev.t, ev.r, ev.color, String(ev.fx))
 		"trip":
 			_sfx("hit", 0.6, -6.0, 0.2)
 			if view3d and randf() < 0.5:
