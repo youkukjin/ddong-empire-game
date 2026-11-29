@@ -1739,7 +1739,7 @@ var skill_up: Dictionary = {}    # {스킬 id: 강화 Lv}
 
 
 static func skill_lv_cost(lv: int) -> int:
-	return 30 + 30 * lv    # 스킬이 많아져서 고레벨 부담을 줄임 (50+50lv → 30+30lv, 5단계 합계 750 → 450)
+	return 20 + 20 * lv    # 똥전을 꾸준히 쓰게 (2026-11-29 사용자): 30+30lv → 20+20lv, 5단계 합계 450 → 300
 
 
 ## 캐릭터마다 무기 수는 같고(6개) 스타일만 달라요. 강화 비용도 같아요.
