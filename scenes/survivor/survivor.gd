@@ -267,7 +267,7 @@ func _play_process(delta: float) -> void:
 	_gag_cd -= delta
 	# 개그: 가끔 뿡! 걸으면 더 자주, 서 있어도 뀌어요 (방귀 똥은 더 자주) (2026-11-28 사용자: "방귀를 어느 순간 안 뀌네")
 	_fart_t -= delta * (1.0 if move.length() > 0.1 or Input.is_anything_pressed() else 0.6)
-	if true:
+	if rules.choices.is_empty():    # 스킬 고르는 동안엔 방귀도 쉬어요 (2026-11-29 사용자)
 		if _fart_t <= 0.0:
 			_fart_t = randf_range(6.0, 12.0) * (0.5 if rules.hero_id == "gassy" else 1.0)
 			if rules.trait_lv("trait_gassy") > 0:
@@ -282,7 +282,7 @@ func _play_process(delta: float) -> void:
 				view3d.on_fart(rules.fart_radius())    # 캐릭터마다 다른 방귀가 닿는 곳까지 퍼져요
 				var fc: Color = view3d.fart_color()
 				view3d.comic(CENTER + Vector2(-80, -40), view3d.fart_word(), fc.lightened(0.25), 0.55)
-	if (rules.rocket > 0.0 or rules.bean > 0.0 or rules.tummy > 0.0) and view3d and Engine.get_process_frames() % 4 == 0:
+	if (rules.rocket > 0.0 or rules.bean > 0.0 or rules.tummy > 0.0) and rules.choices.is_empty() and view3d and Engine.get_process_frames() % 6 == 0:
 		view3d.fart_puff(2.2 if rules.bean > 0.0 else 1.4)    # 아이템 방귀는 길게 남아요
 	_crit_cd -= delta
 	var keys := Vector2(

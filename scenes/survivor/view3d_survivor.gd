@@ -1665,12 +1665,14 @@ func on_fart(radius: float) -> void:
 func fart_puff(life := 0.8) -> void:
 	var back := -Vector3(sin(prince3d.rotation.y), 0, cos(prince3d.rotation.y))
 	var st: Array = FART_STYLE.get(_hero_id, FART_STYLE.prince)
+	var item := life > 0.8    # 아이템 방귀: 오래 남지만 캐릭터를 가리지 않게 뒤로·낮게·옅게 (2026-11-29 사용자 "방귀 때문에 캐릭터가 안 보여")
 	for i in 3:
-		var sz := 0.25 + i * 0.1
+		var sz := 0.22 + i * 0.08
 		var pc: Color = (st[0] as Color).lerp(st[1], i * 0.4)
-		var puff := Kit.sphere(self, 1.0, pc, hero3 + back * (0.5 + i * 0.3) + Vector3(0, 0.3, 0), Vector3.ONE * sz, 0.0, true)
-		puff.material_override = _fx_mat(pc, 0.3)    # 빛을 받는 뭉게 방귀
-		_fx.append({"node": puff, "life": life, "max": life, "kind": "puff", "s": sz * (1.6 if life <= 0.8 else 2.2)})
+		var dist := (0.95 + i * 0.4) if item else (0.5 + i * 0.3)
+		var puff := Kit.sphere(self, 1.0, pc, hero3 + back * dist + Vector3(0, 0.15 if item else 0.3, 0), Vector3.ONE * sz, 0.0, true)
+		puff.material_override = _fx_mat(pc, 0.18 if item else 0.3)    # 빛을 받는 뭉게 방귀
+		_fx.append({"node": puff, "life": life, "max": life, "kind": "puff", "s": sz * (1.25 if item else 1.6)})
 
 
 func on_kill(e: Dictionary) -> void:
