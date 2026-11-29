@@ -256,6 +256,38 @@ func weapon_name(id: String) -> String:
 	return weapon_name_for(hero_id, id)
 
 
+## 결과 창용: [[이름, 피해], ...] 많이 준 순서
+func damage_report() -> Array:
+	var out: Array = []
+	for k in dmg_by:
+		var v: float = dmg_by[k]
+		if v < 1.0:
+			continue
+		var nm := ""
+		match String(k):
+			"god":
+				nm = "각성: " + String(god_info_of().get("short", "각성"))
+			"fart":
+				nm = "장난 방귀"
+			"trait":
+				nm = "고유 특성"
+			"item":
+				nm = "아이템"
+			"etc":
+				nm = "그 밖의 공격"
+			_:
+				nm = weapon_name(k) if WEAPONS.has(k) else "그 밖의 공격"
+		var found := false
+		for r in out:
+			if r[0] == nm:
+				r[1] += v
+				found = true
+		if not found:
+			out.append([nm, v])
+	out.sort_custom(func(a, b): return a[1] > b[1])
+	return out
+
+
 func weapon_desc(id: String) -> String:
 	var d := String(WEAPONS[id].desc)
 	if HERO_WEAPONS.has(hero_id) and HERO_WEAPONS[hero_id].has(id):
@@ -407,6 +439,8 @@ func god_speed() -> float:
 
 ## 각성 중 캐릭터마다 다른 특별한 힘
 func _god_special(delta: float, ev: Array) -> void:
+	_stamp()
+	_src = "god"
 	_god_fx_t -= delta
 	match hero_id:
 		"kid":
@@ -763,6 +797,7 @@ func _move_enemies(delta: float, ev: Array) -> void:
 			ev.append({"type": "hurt", "dmg": taken, "pos": hero})
 			_thorn_burst(ev)
 			if trait_lv("trait_rock") > 0:
+				_src = "trait"
 				damage(e, 20.0 * trait_lv("trait_rock"), ev, 120.0)
 	# 적끼리 살짝 밀어내기 (겹쳐 뭉치지 않게, 가까운 몇 마리만)
 	var n := enemies.size()
@@ -781,6 +816,19 @@ func _move_enemies(delta: float, ev: Array) -> void:
 					b.pos -= push
 
 
+## 스킬마다 준 피해 합계 (결과 창에서 보여줘요. 2026-11-29 사용자: "어느 스킬 데미지를 얼마나 줬는지")
+var dmg_by := {}
+var _src := ""
+
+
+## 지금 피해를 주는 것(스킬 id, god, fart, trait, item)
+func _stamp() -> void:
+	for list in [shots, puddles, bombs]:
+		for o in list:
+			if not o.has("src"):
+				o["src"] = _src
+
+
 func damage(e: Dictionary, amount: float, ev: Array, knock := 0.0) -> void:
 	if e.hp <= 0.0:
 		return
@@ -790,6 +838,8 @@ func damage(e: Dictionary, amount: float, ev: Array, knock := 0.0) -> void:
 	if crit:
 		dmg *= CRIT_MULT
 		knock = maxf(knock, 30.0)
+	var key := _src if _src != "" else "etc"
+	dmg_by[key] = float(dmg_by.get(key, 0.0)) + minf(dmg, float(e.hp))
 	e.hp -= dmg
 	e.flash = 0.12
 	if not e.boss:
@@ -819,6 +869,7 @@ func fart_blast() -> Array:
 	var ev: Array = []
 	var r := 150.0 if hero_id == "gassy" else 110.0
 	var amount := (14.0 if hero_id == "gassy" else 8.0) * (1.0 + trait_lv("trait_gassy"))
+	_src = "fart"
 	for e in enemies:
 		if e.hp > 0.0 and e.pos.distance_to(hero) < r + float(e.radius):
 			damage(e, amount, ev, 45.0)
@@ -876,6 +927,8 @@ func _cool(base: float) -> float:
 
 
 func _ready_weapon(id: String, base: float, delta: float) -> bool:
+	_stamp()
+	_src = id
 	_cd[id] = float(_cd.get(id, 0.0)) - delta
 	if _cd[id] > 0.0:
 		return false
@@ -959,6 +1012,7 @@ func _weapons(delta: float, ev: Array) -> void:
 		b.t -= delta
 		if b.t <= 0.0:
 			bombs.erase(b)
+			_src = String(b.get("src", "bomb"))
 			var br: float = (80.0 + b.lv * 10.0) * area * (1.4 if evolved.has("bomb") else 1.0)
 			# 똥마다 폭탄 맛이 달라요: 물풍선은 넓게 첨벙(느려짐), 방귀 풍선은 냄새 늪이 남고, 바위는 멀리 날려요
 			var bdmg: float = (16.0 + b.lv * 7.0) * (1.5 if evolved.has("bomb") else 1.0)
@@ -1066,7 +1120,9 @@ func _weapons(delta: float, ev: Array) -> void:
 			puddles.append({"pos": at, "r": (70.0 + lv * 8.0) * area, "life": 3.0 + lv * 0.4, "dmg": 4.0 + lv * 3.0, "follow": false})
 		if evo and not puddles.any(func(pd): return pd.follow):
 			puddles.append({"pos": hero, "r": 200.0 * area, "life": 9999.0, "dmg": 10.0 + lv * 3.0, "follow": true})
+	_stamp()
 	for pd in puddles.duplicate():
+		_src = String(pd.get("src", "puddle"))
 		pd.life -= delta
 		if pd.follow:
 			pd.pos = (pd.pos as Vector2).move_toward(hero, 150.0 * delta)
@@ -1391,7 +1447,9 @@ func _strike_pop_col(at: Vector2, r: float, dmg: float, ev: Array, col: Color, w
 
 ## 날아가는 것들 (부메랑, 얼음 조각)
 func _move_shots(delta: float, ev: Array) -> void:
+	_stamp()
 	for sh in shots.duplicate():
+		_src = String(sh.get("src", sh.kind))
 		if sh.kind == "boomerang":
 			sh.t += delta
 			var k: float = sh.t / sh.T
@@ -1452,6 +1510,7 @@ func _thorn_burst(ev: Array) -> void:
 	var lv := lv_of("thorns")
 	if lv <= 0:
 		return
+	_src = "thorns"
 	var r: float = 130.0 * bonus.area
 	for e in enemies:
 		if (e.pos - hero).length() < r + e.radius:
@@ -1695,7 +1754,7 @@ func _bean_tick(delta: float) -> void:
 	_bean_t -= delta
 	if _bean_t <= 0.0:
 		_bean_t = 0.08
-		puddles.append({"pos": hero - facing * 30.0, "r": 46.0 * bonus.area, "life": 2.2, "dmg": 9.0, "follow": false, "color": Color(0.6, 0.85, 0.3, 0.55)})
+		puddles.append({"pos": hero - facing * 30.0, "r": 46.0 * bonus.area, "life": 2.2, "dmg": 9.0, "follow": false, "color": Color(0.6, 0.85, 0.3, 0.55), "src": "item"})
 var rocket := 0.0
 
 
@@ -1709,6 +1768,7 @@ func _rocket_tick(delta: float, ev: Array) -> void:
 	hero = hero.clamp(Vector2(-half, -half), Vector2(half, half))
 	hero = push_out(hero, HERO_RADIUS)
 	for e in enemies:
+		_src = "item"
 		if e.hp > 0.0 and (e.pos - hero).length() < HERO_RADIUS + float(e.radius) + 30.0 and _hit_once(e, "rocket", 0.5):
 			damage(e, 45.0, ev, 0.0 if e.boss else 160.0)
 var tummy := 0.0
@@ -1724,14 +1784,14 @@ func _tummy_tick(delta: float) -> void:
 		_trail_t -= delta
 		if _trail_t <= 0.0:
 			_trail_t = 0.5
-			puddles.append({"pos": hero, "r": 42.0 * bonus.area, "life": 2.0, "dmg": 4.0 + rt * 3.0, "follow": false})
+			puddles.append({"pos": hero, "r": 42.0 * bonus.area, "life": 2.0, "dmg": 4.0 + rt * 3.0, "follow": false, "src": "trait"})
 	if tummy <= 0.0:
 		return
 	tummy = maxf(tummy - delta, 0.0)
 	_tummy_t -= delta
 	if _tummy_t <= 0.0:
 		_tummy_t = 0.3
-		puddles.append({"pos": hero, "r": 48.0 * bonus.area, "life": 2.5, "dmg": 7.0, "follow": false})
+		puddles.append({"pos": hero, "r": 48.0 * bonus.area, "life": 2.5, "dmg": 7.0, "follow": false, "src": "item"})
 
 
 func drop_item(kind: String, pos: Vector2) -> void:

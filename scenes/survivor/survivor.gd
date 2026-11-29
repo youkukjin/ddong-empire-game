@@ -680,7 +680,8 @@ func _show_result() -> void:
 	var lines := "버틴 시간 %s   레벨 %d   물리친 적 %d\n똥전 +%d%s (모은 똥전 %d)" % [time_text(rules.time), rules.level, rules.kills, got, " (2배!)" if _doubled else "", Save.survivor_coins()]
 	if place > 0:
 		lines += "\n순위 %d위!%s" % [place, " 새 기록!" if best else ""]
-	lines += "\n\n" + rank_text(place, rules.stage)
+	lines += "\n\n" + damage_text(rules.damage_report())
+	lines += "\n\n" + rank_text(place, rules.stage, 3)
 	var title := "무한 모드에서 쓰러졌어요!" if win else "쓰러졌어요!"
 	lines = LOSE_GAGS.pick_random() + "\n" + lines
 	if not win:
@@ -710,11 +711,34 @@ func _me_badge() -> Control:
 	return row
 
 
+## 스킬마다 준 피해 (많은 순서로 5개, 2026-11-29 사용자: "어느 스킬 데미지를 얼마나 줬는지")
+static func damage_text(report: Array) -> String:
+	var total := 0.0
+	for r in report:
+		total += float(r[1])
+	var out: Array = ["스킬별 피해 (모두 %s)" % big_num(total)]
+	for i in mini(report.size(), 5):
+		out.append("%d. %s  %s  (%d%%)" % [i + 1, String(report[i][0]), big_num(float(report[i][1])), roundi(100.0 * float(report[i][1]) / maxf(total, 1.0))])
+	if report.is_empty():
+		out.append("아직 아무도 못 때렸어요")
+	return "\n".join(out)
+
+
+## 12345 → 12,345
+static func big_num(v: float) -> String:
+	var t := str(roundi(v))
+	var out := ""
+	while t.length() > 3:
+		out = "," + t.substr(t.length() - 3) + out
+		t = t.substr(0, t.length() - 3)
+	return t + out
+
+
 ## 이 무대 순위표 (5위까지, 캐릭터마다 한 줄, 이번 판은 ▶ 표시)
-static func rank_text(place: int, stage := 0) -> String:
+static func rank_text(place: int, stage := 0, top := 5) -> String:
 	var out: Array = ["%s 순위표" % String(Rules.STAGES[stage].name)]
 	var ranks: Array = Save.survivor_board(stage)
-	for i in mini(ranks.size(), 5):
+	for i in mini(ranks.size(), top):
 		var r: Dictionary = ranks[i]
 		out.append("%s%d위  %s  %s  %s%s" % ["▶ " if i + 1 == place else "", i + 1, String(Rules.HEROES[String(r.hero)].name), time_text(float(r.time)), String(r.get("name", Save.nickname())), "  ★" if r.get("cleared", false) else ""])
 	return "\n".join(out)
