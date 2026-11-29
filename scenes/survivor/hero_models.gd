@@ -325,6 +325,26 @@ class HeroPoop extends Node3D:
 			_body.rotation.x = 0.35
 		else:
 			_body.rotation.x = lerpf(_body.rotation.x, 0.0, minf(delta * 10.0, 1.0))
+		# 대기 연출 (2026-11-29 사용자: 대기 동작을 똥마다 다르게). 가만히 있을 때만 움직여요.
+		var wz := 0.0
+		var wy := 0.0
+		if pose == 0 and not god:
+			match id:
+				"kid":
+					wz = sin(_t * 4.0) * 0.12           # 꼬마: 까딱까딱 장난꾸러기
+				"runny":
+					wz = sin(_t * 9.0) * 0.07           # 설사: 바쁘게 좌우로 흔들
+				"gassy":
+					# 방귀: 가끔 부끄러워서 몸을 움찔 떨어요
+					wz = 0.09 * sin(_t * 40.0) * pow(maxf(sin(_t * 0.9), 0.0), 8.0)
+				"icy":
+					wz = sin(_t * 1.5) * 0.05           # 얼음: 느릿하게 시원하게 흔들
+				"rock":
+					wy = sin(_t * 0.8) * 0.12           # 돌: 묵직하게 좌우로 돌아봐요
+				"prince":
+					wy = sin(_t * 1.2) * 0.25           # 왕자: 으쓱으쓱 뽐내며 돌아봐요
+		_body.rotation.z = lerpf(_body.rotation.z, wz, minf(delta * 8.0, 1.0))
+		_body.rotation.y = lerpf(_body.rotation.y, wy, minf(delta * 8.0, 1.0))
 		visible = blink <= 0.0 or int(_t * 16.0) % 2 == 0
 		_glow.visible = god
 		_god_form.visible = god
