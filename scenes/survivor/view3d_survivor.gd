@@ -380,7 +380,7 @@ func _part(st: SurfaceTool, mesh: Mesh, xf: Transform3D, col: Color) -> void:
 	var arr := mesh.surface_get_arrays(0)
 	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var ns: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
-	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
 	var order: Array = idx if idx.size() > 0 else range(vs.size())
 	for k in order:
 		st.set_color(col)
