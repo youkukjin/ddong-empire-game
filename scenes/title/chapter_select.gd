@@ -55,10 +55,11 @@ func _ready() -> void:
 	var coins := Save.survivor_coins()
 	var best := Save.survivor_best()
 	var stage := mini(Save.survivor_stage(), Save.survivor_stages_open() - 1)
-	var label := "똥제국 서바이버!\n무대 %d: %s" % [stage + 1, SurvivorRules.STAGES[stage].name]
+	var st: Dictionary = SurvivorRules.STAGES[stage]
+	var label := "똥제국 서바이버!\n무대 %d: %s\n%s\n똥전 ×%.1f · 적 세기 ×%.2f" % [stage + 1, st.name, st.get("tip", ""), float(st.get("coin", 1.0)), float(st.mult)]
 	if coins > 0 or best > 0.0:
 		label += "\n(최고 %d:%02d, 똥전 %d)" % [int(best) / 60, int(best) % 60, coins]
-	var surv := Cute.button(label, Vector2(500, 230), 34, Color(1, 0.72, 0.25))
+	var surv := Cute.button(label, Vector2(500, 230), 30, Color(1, 0.72, 0.25))
 	surv.name = "Btn_서바이버"
 	surv.position = Vector2(110, 480)
 	surv.pressed.connect(func() -> void: get_tree().change_scene_to_file(SURVIVOR_SCENE))
@@ -74,25 +75,6 @@ func _ready() -> void:
 			Save.set_survivor_stage(target)
 			get_tree().reload_current_scene())
 		add_child(arrow)
-	# 무대 안내는 하얀 알약 모양 칸에 (2026-11-29 사용자 "UI 귀엽게")
-	var pill := Panel.new()
-	var pill_sb := Cute.round_box(Color(1, 1, 1, 0.92), 20, Color(0.93, 0.8, 0.75), 3)
-	pill_sb.border_width_bottom = 6
-	pill.add_theme_stylebox_override("panel", pill_sb)
-	pill.position = Vector2(150, 704)
-	pill.size = Vector2(420, 46)
-	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(pill)
-	var stage_info := Label.new()
-	# 무대마다 똥전 수급과 적 세기를 적어요 (2026-11-29 사용자: "무대에 설명을 더해, 똥전 수급량")
-	var st: Dictionary = SurvivorRules.STAGES[stage]
-	stage_info.text = "이 무대 똥전 ×%.1f · 적 세기 ×%.2f" % [float(st.get("coin", 1.0)), float(st.mult)]
-	stage_info.position = Vector2(150, 704)
-	stage_info.size = Vector2(420, 46)
-	stage_info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	stage_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Cute.style_label(stage_info, 20, Cute.COCOA)
-	add_child(stage_info)
 	# 똥 대장간은 빼고 캐릭터마다 따로 강해져요 (2026-11-29 사용자: "똥대장간은 빼고 각 캐릭 강하게 하기, 캐릭마다 별도로 렙업")
 	var heroes := Cute.button("캐릭터 고르기 · 강하게", Vector2(660, 150), 36, Cute.MINT)
 	heroes.name = "Btn_캐릭터"
