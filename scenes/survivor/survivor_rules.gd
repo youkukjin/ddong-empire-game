@@ -1715,9 +1715,9 @@ static func _pct(v: float) -> String:
 
 
 ## 캐릭터 Lv 효과 (Lv 1은 그대로, Lv 2부터 한 단계씩)
-## 스킬별 강화 (2026-11-29 사용자: "캐릭터 강하게에서 스킬별 강화도"): 캐릭터마다, 스킬마다 Lv 0~5, Lv마다 그 스킬 피해 +15%
+## 스킬별 강화 (2026-11-29 사용자: "캐릭터 강하게에서 스킬별 강화도"): 캐릭터마다, 스킬마다 Lv 0~5, Lv마다 그 스킬 피해 +5%
 const SKILL_LV_MAX := 5
-const SKILL_DMG_PER := 0.15
+const SKILL_DMG_PER := 0.05    # 2026-11-29 사용자 "15%면 너무 높아 5%로"
 var skill_up: Dictionary = {}    # {스킬 id: 강화 Lv}
 
 

@@ -1,16 +1,19 @@
 extends Control
-## 떨어진 아이템 길잡이: 화면 밖 아이템 쪽 가장자리에 화살표를 보여 줘요.
-## (2026-11-29 사용자: "떨어진 아이템 네비게이션 보여줘")
+## 떨어진 아이템 길잡이: 화면 밖 아이템 쪽 가장자리에 귀여운 말풍선 핀이 떠요.
+## (2026-11-29 사용자: "떨어진 아이템 네비게이션 보여줘", "네비 ui도 바꿔 귀엽게")
 
+const Cute := preload("res://scripts/art/cute.gd")
 const LOOK := {
-	"heal": ["생명", Color(1.0, 0.4, 0.45)],
-	"magnet": ["자석", Color(0.45, 0.7, 1.0)],
-	"bread": ["빵", Color(0.85, 0.6, 0.3)],
-	"rocket": ["로켓", Color(0.65, 0.9, 0.35)],
-	"bean": ["콩", Color(0.55, 0.85, 0.3)],
+	"heal": Color(1.0, 0.55, 0.62),
+	"magnet": Color(0.5, 0.75, 1.0),
+	"bread": Color(1.0, 0.78, 0.45),
+	"rocket": Color(0.62, 0.88, 0.5),
+	"bean": Color(0.6, 0.86, 0.45),
 }
-const EDGE := Rect2(80, 170, 560, 800)    # 화살표가 놓이는 테두리 (위 체력·시간, 아래 피해 글자 피해서)
+const EDGE := Rect2(80, 175, 560, 790)    # 핀이 놓이는 테두리 (위 체력·시간, 아래 피해 글자 피해서)
 const SCREEN := Rect2(0, 0, 720, 1280)
+const R := 34.0
+const OUT := Color(0.43, 0.26, 0.17)
 
 var stage: Node = null
 var _t := 0.0
@@ -30,32 +33,63 @@ func _draw() -> void:
 	if stage == null or stage.rules == null:
 		return
 	var center := EDGE.get_center()
-	var font := get_theme_default_font()
-	var bob := sin(_t * 6.0) * 5.0
+	var i := 0
 	for it in stage.rules.items:
-		var look: Array = LOOK.get(String(it.kind), ["?", Color.WHITE])
+		i += 1
 		var p: Vector2 = stage.world_to_screen(it.pos)
 		if SCREEN.grow(-20).has_point(p):
-			continue    # 화면 안에 보이면 화살표는 필요 없어요
-		var d := (p - center)
+			continue    # 화면 안에 보이면 핀은 필요 없어요
+		var d := p - center
 		if d.length() < 1.0:
 			continue
 		var dir := d.normalized()
 		var k := minf(absf((EDGE.size.x * 0.5) / dir.x) if dir.x != 0.0 else INF, absf((EDGE.size.y * 0.5) / dir.y) if dir.y != 0.0 else INF)
-		var at := center + dir * k - dir * absf(bob)    # 콩콩 뛰며 눈에 띄게
-		var col: Color = look[1]
-		# 화살표 끝 (아이템 쪽)
-		var tip := at + dir * 62.0
-		var side := dir.orthogonal() * 22.0
-		var tri := PackedVector2Array([tip, at + dir * 26.0 + side, at + dir * 26.0 - side])
-		draw_colored_polygon(tri, Color(0.3, 0.13, 0.2))
-		var tri2 := PackedVector2Array([tip - dir * 7.0, at + dir * 29.0 + side * 0.7, at + dir * 29.0 - side * 0.7])
-		draw_colored_polygon(tri2, col)
-		# 동그란 이름표
-		draw_circle(at, 38.0, Color(0.3, 0.13, 0.2))
-		draw_circle(at, 33.0, col)
-		var word: String = look[0]
-		var fs := 28 if word.length() <= 1 else 22
-		var w := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		draw_string_outline(font, at + Vector2(-w * 0.5, fs * 0.35), word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0.3, 0.13, 0.2))
-		draw_string(font, at + Vector2(-w * 0.5, fs * 0.35), word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 0.95))
+		var bob := absf(sin(_t * 5.0 + i)) * 7.0
+		var at := center + dir * (k - bob)
+		var col: Color = LOOK.get(String(it.kind), Color.WHITE)
+		_pin(at, dir, col)
+		_icon(String(it.kind), at, col)
+
+
+## 말풍선 핀: 흰 테두리 동그라미 + 아이템 쪽으로 뾰족한 꼬리
+func _pin(at: Vector2, dir: Vector2, col: Color) -> void:
+	var side := dir.orthogonal()
+	var tail := PackedVector2Array([at + dir * (R + 22.0), at + dir * (R * 0.4) + side * (R * 0.62), at + dir * (R * 0.4) - side * (R * 0.62)])
+	draw_circle(at + Vector2(0, 5), R + 5.0, Color(0.3, 0.12, 0.18, 0.25))    # 그림자
+	var tail_o := PackedVector2Array([at + dir * (R + 30.0), at + dir * (R * 0.3) + side * (R * 0.8), at + dir * (R * 0.3) - side * (R * 0.8)])
+	draw_colored_polygon(tail_o, OUT)
+	draw_circle(at, R + 5.0, OUT)
+	draw_colored_polygon(tail, Color.WHITE)
+	draw_circle(at, R + 2.0, Color.WHITE)
+	draw_circle(at, R - 3.0, col)
+	draw_circle(at + Vector2(-R * 0.35, -R * 0.4), R * 0.18, Color(1, 1, 1, 0.7))    # 반짝
+
+
+## 아이템마다 작은 그림
+func _icon(kind: String, c: Vector2, col: Color) -> void:
+	match kind:
+		"heal":
+			Cute.heart(self, c + Vector2(0, -2), 15.0, Color(0.92, 0.2, 0.3))
+		"magnet":
+			draw_arc(c + Vector2(0, 2), 12.0, PI * 0.0, PI, 16, Color(0.9, 0.2, 0.25), 8.0, true)
+			draw_rect(Rect2(c + Vector2(-16, -10), Vector2(8, 12)), Color(0.9, 0.2, 0.25))
+			draw_rect(Rect2(c + Vector2(8, -10), Vector2(8, 12)), Color(0.9, 0.2, 0.25))
+			draw_rect(Rect2(c + Vector2(-16, -16), Vector2(8, 7)), Color(0.95, 0.95, 0.95))
+			draw_rect(Rect2(c + Vector2(8, -16), Vector2(8, 7)), Color(0.95, 0.95, 0.95))
+		"bread":
+			draw_circle(c + Vector2(0, -3), 15.0, Color(0.8, 0.5, 0.22))
+			draw_rect(Rect2(c + Vector2(-15, -3), Vector2(30, 14)), Color(0.8, 0.5, 0.22))
+			draw_circle(c + Vector2(-5, -6), 3.5, Color(0.45, 0.6, 0.25))    # 곰팡이 점
+			draw_circle(c + Vector2(6, 2), 3.0, Color(0.45, 0.6, 0.25))
+		"bean":
+			draw_set_transform(c, -0.4, Vector2(1.0, 0.72))
+			draw_circle(Vector2.ZERO, 16.0, Color(0.35, 0.65, 0.2))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			Cute.eye(self, c + Vector2(-5, -2), 3.5)
+			Cute.eye(self, c + Vector2(5, -2), 3.5)
+		"rocket":
+			Cute.cloud(self, c + Vector2(0, 0), 15.0, Color(0.45, 0.72, 0.3))
+			Cute.eye(self, c + Vector2(-5, 1), 3.2)
+			Cute.eye(self, c + Vector2(5, 1), 3.2)
+		_:
+			draw_circle(c, 8.0, Color.WHITE)

@@ -12,10 +12,10 @@ const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
 
-const BG := Color(0.17, 0.13, 0.15)
-const SHELF := Color(0.3, 0.21, 0.16)
-const CREAM := Color(0.95, 0.89, 0.76)
-const GOLD := Color(0.85, 0.66, 0.25)
+const BG := Color(1.0, 0.969, 0.91)    # 2026-11-29 사용자 "UI 귀엽고 깔끔하게": 밝은 크림 바탕 (메뉴와 같게)
+const SHELF := Color(1, 1, 1)
+const CREAM := Color(0.43, 0.26, 0.17)    # 글자 (코코아색)
+const GOLD := Color(1.0, 0.72, 0.3)
 
 var coin_label: Label
 var buttons: Dictionary = {}     # id -> Button
@@ -30,18 +30,20 @@ func _ready() -> void:
 	bg.color = BG
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	bg.queue_free()
+	Cute.paper(self)
 	var title := Label.new()
 	title.text = "똥 옷장"
 	title.position = Vector2(0, 20)
 	title.size = Vector2(720, 64)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Cute.style_label(title, 56, GOLD, Color(0.08, 0.05, 0.05), 12)
+	Cute.style_label(title, 56, Color(0.93, 0.42, 0.55), Color(1, 1, 1), 12)
 	add_child(title)
 	coin_label = Label.new()
 	coin_label.position = Vector2(0, 84)
 	coin_label.size = Vector2(720, 44)
 	coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Cute.style_label(coin_label, 32, Color(1, 0.85, 0.35), Color(0.08, 0.05, 0.05), 8)
+	Cute.style_label(coin_label, 32, Color(0.88, 0.55, 0.1), Color(1, 1, 1), 8)
 	add_child(coin_label)
 	hid = Save.survivor_hero()
 	if not Save.hero_unlocked(hid, int(Rules.HEROES.get(hid, {"cost": 0}).cost)):
@@ -55,7 +57,7 @@ func _ready() -> void:
 	name_l.position = Vector2(0, 300)
 	name_l.size = Vector2(720, 36)
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Cute.style_label(name_l, 26, Color(0.7, 1, 0.65), Color(0.08, 0.05, 0.05), 6)
+	Cute.style_label(name_l, 26, Color(0.2, 0.6, 0.25), Color(1, 1, 1), 6)
 	add_child(name_l)
 	var open_heroes: Array = []
 	for h in Rules.HEROES:
@@ -155,7 +157,7 @@ func _refresh() -> void:
 			Cute.style_button(b, GOLD, 22)
 		else:
 			b.text = "%d 똥전" % int(e.cost)
-			Cute.style_button(b, GOLD if Save.survivor_coins() >= int(e.cost) else Color(0.5, 0.45, 0.42), 22)
+			Cute.style_button(b, GOLD if Save.survivor_coins() >= int(e.cost) else Color(0.78, 0.75, 0.72), 22)
 		row.queue_redraw()
 	if hero:
 		HeroModels.apply_gear(hero, {"equip": current_equip()})
@@ -203,12 +205,12 @@ class EquipRow extends Control:
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = SHELF if not worn else SHELF.lerp(Color(0.4, 0.75, 0.55), 0.3)
 		sb.set_corner_radius_all(12)
-		sb.border_color = Color(0.45, 0.33, 0.24) if not worn else Color(0.45, 0.85, 0.6)
+		sb.border_color = Color(0.93, 0.85, 0.8) if not worn else Color(0.45, 0.85, 0.6)
 		sb.set_border_width_all(3)
 		draw_style_box(sb, Rect2(Vector2.ZERO, size))
 		var e: Dictionary = Rules.EQUIP[id]
 		var mine := String(e.get("hero", "")) != ""
-		var nc := Color(1, 0.85, 0.4) if mine else CREAM    # 이 똥 전용 장비는 금색 이름
-		draw_string_outline(FONT, Vector2(16, 34), String(e.name), HORIZONTAL_ALIGNMENT_LEFT, 200, 25, 5, Color(0.08, 0.05, 0.05))
+		var nc := Color(0.88, 0.55, 0.1) if mine else CREAM    # 이 똥 전용 장비는 금색 이름
+		draw_string_outline(FONT, Vector2(16, 34), String(e.name), HORIZONTAL_ALIGNMENT_LEFT, 200, 25, 5, Color(1, 1, 1))
 		draw_string(FONT, Vector2(16, 34), String(e.name), HORIZONTAL_ALIGNMENT_LEFT, 200, 25, nc)
-		draw_string(FONT, Vector2(222, 32), String(e.desc), HORIZONTAL_ALIGNMENT_LEFT, 280, 18, Color(0.7, 0.9, 0.85))
+		draw_string(FONT, Vector2(222, 32), String(e.desc), HORIZONTAL_ALIGNMENT_LEFT, 280, 18, Color(0.2, 0.55, 0.5))

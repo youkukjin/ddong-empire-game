@@ -45,27 +45,32 @@ static func button(text: String, min_size: Vector2, font_size: int, color := CAR
 static func style_button(btn: Button, color: Color, font_size := 0) -> void:
 	if font_size > 0:
 		btn.add_theme_font_size_override("font_size", font_size)
-	for s in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
+	# 2026-11-29 사용자 "UI 귀엽고 깔끔하게": 흰 글자에 진한 테두리로 또렷하게
+	for s in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		btn.add_theme_color_override(s, Color.WHITE)
-	btn.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0))
-	btn.add_theme_constant_override("outline_size", 0)
-	btn.add_theme_color_override("font_shadow_color", Color(color.darkened(0.5), 0.55))
+	btn.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.85))
+	btn.add_theme_color_override("font_outline_color", color.darkened(0.55))
+	var fs := font_size if font_size > 0 else 24
+	btn.add_theme_constant_override("outline_size", clampi(int(fs * 0.24), 3, 11))
+	btn.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 	btn.add_theme_constant_override("shadow_offset_x", 0)
-	btn.add_theme_constant_override("shadow_offset_y", 2)
+	btn.add_theme_constant_override("shadow_offset_y", 0)
 	var r := int(clampf(btn.custom_minimum_size.y * 0.5, 18, 48))
 	btn.add_theme_stylebox_override("normal", _jelly(color, r, false))
 	btn.add_theme_stylebox_override("hover", _jelly(color.lightened(0.08), r, false))
 	btn.add_theme_stylebox_override("focus", _jelly(color.lightened(0.08), r, false))
 	btn.add_theme_stylebox_override("pressed", _jelly(color.darkened(0.08), r, true))
-	btn.add_theme_stylebox_override("disabled", _jelly(LOCKED, r, false))
+	var off := _jelly(LOCKED, r, false)
+	btn.add_theme_stylebox_override("disabled", off)
 
 
 static func _jelly(color: Color, radius: int, pressed: bool) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = color
 	s.set_corner_radius_all(radius)
-	s.border_color = color.darkened(0.22)
-	s.border_width_bottom = 3 if pressed else 8
+	s.border_color = color.darkened(0.3)
+	s.set_border_width_all(3)    # 둥근 테두리로 또렷하게
+	s.border_width_bottom = 4 if pressed else 9
 	s.shadow_color = Color(0.2, 0.1, 0.15, 0.18 if pressed else 0.28)
 	s.shadow_size = 4 if pressed else 10
 	s.shadow_offset = Vector2(0, 3 if pressed else 8)
@@ -248,4 +253,30 @@ class Paper extends Control:
 				draw_circle(Vector2(x, y), 6, Color(CREAM_DOT, 0.55))
 				x += step
 			y += step * 0.8
+			row += 1
+
+
+## 크림 바탕 + 물방울 무늬 (메뉴 화면들이 같은 바탕을 써요)
+static func paper(parent: Node) -> void:
+	var bg := ColorRect.new()
+	bg.color = CREAM
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(bg)
+	var d := Dots.new()
+	d.set_anchors_preset(Control.PRESET_FULL_RECT)
+	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(d)
+
+
+class Dots extends Control:
+	func _draw() -> void:
+		var row := 0
+		var y := 30.0
+		while y < size.y + 90.0:
+			var x := 30.0 + (45.0 if row % 2 == 1 else 0.0)
+			while x < size.x + 90.0:
+				draw_circle(Vector2(x, y), 9, Color(1.0, 0.89, 0.84))
+				x += 90.0
+			y += 72.0
 			row += 1

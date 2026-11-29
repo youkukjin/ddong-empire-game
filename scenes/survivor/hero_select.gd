@@ -14,10 +14,10 @@ const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
 
-const BG := Color(0.17, 0.13, 0.15)
-const SHELF := Color(0.3, 0.21, 0.16)
-const CREAM := Color(0.95, 0.89, 0.76)
-const GOLD := Color(0.85, 0.66, 0.25)
+const BG := Color(1.0, 0.969, 0.91)    # 2026-11-29 사용자 "UI 귀엽고 깔끔하게": 밝은 크림 바탕 (메뉴와 같게)
+const SHELF := Color(1, 1, 1)
+const CREAM := Color(0.43, 0.26, 0.17)    # 글자 (코코아색)
+const GOLD := Color(1.0, 0.72, 0.3)
 
 var coin_label: Label
 var buttons: Dictionary = {}
@@ -36,18 +36,20 @@ func _ready() -> void:
 	bg.color = BG
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	bg.queue_free()
+	Cute.paper(self)
 	var title := Label.new()
 	title.text = "캐릭터 고르기"
 	title.position = Vector2(0, 20)
 	title.size = Vector2(720, 70)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Cute.style_label(title, 56, GOLD, Color(0.08, 0.05, 0.05), 12)
+	Cute.style_label(title, 56, Color(0.93, 0.42, 0.55), Color(1, 1, 1), 12)
 	add_child(title)
 	coin_label = Label.new()
 	coin_label.position = Vector2(0, 88)
 	coin_label.size = Vector2(720, 46)
 	coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Cute.style_label(coin_label, 34, Color(1, 0.85, 0.35), Color(0.08, 0.05, 0.05), 8)
+	Cute.style_label(coin_label, 34, Color(0.88, 0.55, 0.1), Color(1, 1, 1), 8)
 	add_child(coin_label)
 	# 예전 똥 대장간에 쓴 똥전은 한 번 돌려줘요 (대장간은 빠졌어요)
 	var back_coins := Save.refund_forge(_forge_costs())
@@ -70,7 +72,7 @@ func _ready() -> void:
 	_note.position = Vector2(0, 1110)
 	_note.size = Vector2(720, 44)
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Cute.style_label(_note, 24, Color(0.7, 1, 0.7), Color(0.08, 0.05, 0.05), 6)
+	Cute.style_label(_note, 24, Color(0.2, 0.6, 0.25), Color(1, 1, 1), 6)
 	add_child(_note)
 	if back_coins > 0:
 		_note.text = "똥 대장간이 없어져서 똥전 %d을 돌려받았어요!" % back_coins
@@ -93,21 +95,21 @@ func _row(id: String, pos: Vector2) -> void:
 	row.size = Vector2(688, 150)
 	add_child(row)
 	row.add_child(_hero_view(id, Vector2(150, 150)))
-	var b := Cute.button("", Vector2(150, 48), 22, GOLD)
+	var b := Cute.button("", Vector2(150, 48), 24, GOLD)
 	b.name = "Hero_" + id
 	b.position = Vector2(528, 98)
 	b.pressed.connect(_pick.bind(id))
 	row.add_child(b)
 	buttons[id] = b
 	# 강하게: 이 캐릭터만 Lv이 올라요
-	var up := Cute.button("", Vector2(150, 48), 16, Color(0.55, 0.8, 0.45))
+	var up := Cute.button("", Vector2(150, 48), 18, Color(0.55, 0.8, 0.45))
 	up.name = "Up_" + id
 	up.position = Vector2(528, 2)
 	up.pressed.connect(_level_up.bind(id))
 	row.add_child(up)
 	lv_buttons[id] = up
 	# 스킬 강화: 이 캐릭터 스킬마다 따로 (2026-11-29 사용자)
-	var sk := Cute.button("스킬 강화", Vector2(150, 44), 19, Color(0.5, 0.7, 1.0))
+	var sk := Cute.button("스킬 강화", Vector2(150, 44), 22, Color(0.5, 0.7, 1.0))
 	sk.name = "Skill_" + id
 	sk.position = Vector2(528, 52)
 	sk.pressed.connect(_open_skills.bind(id))
@@ -213,7 +215,7 @@ func _open_skills(id: String) -> void:
 	add_child(root)
 	_panel = root
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.6)
+	dim.color = Color(0.2, 0.12, 0.2, 0.45)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	root.add_child(dim)
@@ -232,14 +234,14 @@ func _open_skills(id: String) -> void:
 	title.position = Vector2(0, 14)
 	title.size = Vector2(672, 56)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Cute.style_label(title, 40, GOLD, Color(0.08, 0.05, 0.05), 10)
+	Cute.style_label(title, 40, Color(0.93, 0.42, 0.55), Color(1, 1, 1), 10)
 	box.add_child(title)
 	var sub := Label.new()
 	sub.name = "Coins"
 	sub.position = Vector2(0, 70)
 	sub.size = Vector2(672, 36)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Cute.style_label(sub, 24, Color(1, 0.85, 0.35), Color(0.08, 0.05, 0.05), 6)
+	Cute.style_label(sub, 24, Color(0.88, 0.55, 0.1), Color(1, 1, 1), 6)
 	box.add_child(sub)
 	var kit: Array = Rules.kit_of(id)
 	var rh: float = minf(123.0, 740.0 / kit.size())
@@ -251,7 +253,7 @@ func _open_skills(id: String) -> void:
 		nm.position = Vector2(22, y)
 		nm.size = Vector2(330, rh - 6)
 		nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		Cute.style_label(nm, 26 if rh > 90 else 21, CREAM, Color(0.08, 0.05, 0.05), 6)
+		Cute.style_label(nm, 26 if rh > 90 else 21, CREAM, Color(1, 1, 1), 6)
 		box.add_child(nm)
 		var b := Cute.button("", Vector2(250, rh - 12), 27 if rh > 90 else 20, Color(0.5, 0.7, 1.0))
 		b.name = "SkUp_" + sid
@@ -323,32 +325,32 @@ class HeroRow extends Control:
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = SHELF if not chosen else SHELF.lerp(GOLD, 0.25)
 		sb.set_corner_radius_all(16)
-		sb.border_color = GOLD if chosen else Color(0.45, 0.33, 0.24)
+		sb.border_color = GOLD if chosen else Color(0.93, 0.85, 0.8)
 		sb.set_border_width_all(4 if chosen else 3)
-		sb.shadow_color = Color(0, 0, 0, 0.4)
+		sb.shadow_color = Color(0.4, 0.2, 0.2, 0.15)
 		sb.shadow_size = 6
 		sb.shadow_offset = Vector2(0, 4)
 		draw_style_box(sb, Rect2(Vector2.ZERO, size))
 		var h: Dictionary = Rules.HEROES[id]
 		var x := 158.0
 		var name_col := CREAM if not locked else CREAM.darkened(0.4)
-		draw_string_outline(FONT, Vector2(x, 42), String(h.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, 6, Color(0.08, 0.05, 0.05))
+		draw_string_outline(FONT, Vector2(x, 42), String(h.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, 6, Color(1, 1, 1))
 		draw_string(FONT, Vector2(x, 42), String(h.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, name_col)
 		if not locked:
 			var nw := FONT.get_string_size(String(h.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
-			draw_string(FONT, Vector2(x + nw + 8, 42), "Lv%d" % level, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.6, 1, 0.55))
+			draw_string(FONT, Vector2(x + nw + 8, 42), "Lv%d" % level, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.25, 0.65, 0.25))
 		var wname: String = Rules.weapon_name_for(id, String(h.weapon))
 		var lv_hp := float(Rules.HERO_GROWTH.get(id, {}).get("hp", 0.0)) * (level - 1)
 		draw_string(FONT, Vector2(x + 190, 40), "체력 %d  이동 %d%%" % [int(float(h.hp) + lv_hp), int(float(h.speed) * 100.0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 21, CREAM.darkened(0.2))
-		draw_string(FONT, Vector2(x, 78), "무기: %s · 각성: %s" % [wname, Rules.GOD_INFO[id].name], HORIZONTAL_ALIGNMENT_LEFT, 380, 20, Color(1, 0.8, 0.45))
-		draw_string(FONT, Vector2(x, 110), String(h.skill), HORIZONTAL_ALIGNMENT_LEFT, 360, 21, Color(0.7, 0.9, 0.85))
+		draw_string(FONT, Vector2(x, 78), "무기: %s · 각성: %s" % [wname, Rules.GOD_INFO[id].name], HORIZONTAL_ALIGNMENT_LEFT, 380, 20, Color(0.85, 0.45, 0.1))
+		draw_string(FONT, Vector2(x, 110), String(h.skill), HORIZONTAL_ALIGNMENT_LEFT, 360, 21, Color(0.2, 0.55, 0.5))
 		# 레벨업에서 나오는 무기 (캐릭터마다 달라요)
 		if Rules.HERO_KITS.has(id):
 			var names: Array = []
 			for w in Rules.HERO_KITS[id]:
 				names.append(Rules.weapon_name_for(id, String(w)))
-			draw_string(FONT, Vector2(x, 138), "얻는 무기: " + " · ".join(names), HORIZONTAL_ALIGNMENT_LEFT, 380, 17, CREAM.darkened(0.3))
+			draw_string(FONT, Vector2(x, 138), "얻는 무기: " + " · ".join(names), HORIZONTAL_ALIGNMENT_LEFT, 362, 17, CREAM.darkened(0.3))
 		else:
-			draw_string(FONT, Vector2(x, 138), "얻는 무기: 12개 전부!", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(1, 0.85, 0.35))
+			draw_string(FONT, Vector2(x, 138), "얻는 무기: 12개 전부!", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(0.88, 0.55, 0.1))
 		if locked:
-			draw_string(FONT, Vector2(538, 50), "잠겨 있어요", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 0.6, 0.5))
+			draw_string(FONT, Vector2(538, 50), "잠겨 있어요", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.88, 0.32, 0.32))

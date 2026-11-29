@@ -89,18 +89,28 @@ func _intro_pages() -> Array:
 # ------------------------------------------------------------------ 화면 위 표시
 
 func _build_hud() -> void:
-	xp_bar = _bar(Vector2(0, 0), Vector2(720, 16), Color(1, 0.8, 0.2))
-	hud_bar(Vector2(14, 26), Vector2(330, 84))
-	hp_bar = _bar(Vector2(28, 40), Vector2(300, 24), Color(0.95, 0.3, 0.3))
-	info_label = hud_label(Vector2(28, 66), 26)
-	hp_text = hud_label(Vector2(28, 36), 22)
-	hp_text.size = Vector2(300, 30)
+	# 2026-11-29 사용자 "UI 귀엽고 깔끔하게": 흰 둥근 카드 + 코코아 글자
+	xp_bar = _bar(Vector2(10, 6), Vector2(700, 16), Color(1, 0.82, 0.3))
+	_hud_card(Vector2(12, 30), Vector2(340, 88))
+	var hearts := HudHeart.new()
+	hearts.position = Vector2(42, 56)
+	hud_root.add_child(hearts)
+	hp_bar = _bar(Vector2(72, 42), Vector2(266, 28), Color(1, 0.45, 0.52))
+	hp_text = hud_label(Vector2(72, 40), 21)
+	hp_text.size = Vector2(266, 30)
 	hp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	time_label = hud_label(Vector2(380, 30), 54)
-	time_label.size = Vector2(220, 64)
+	hp_text.add_theme_constant_override("outline_size", 6)
+	hp_text.add_theme_color_override("font_outline_color", Color(0.6, 0.15, 0.25))
+	info_label = hud_label(Vector2(30, 76), 25, Cute.COCOA)
+	info_label.add_theme_constant_override("outline_size", 0)
+	_hud_card(Vector2(392, 30), Vector2(196, 70))
+	time_label = hud_label(Vector2(380, 30), 50, Cute.COCOA)
+	time_label.size = Vector2(220, 66)
 	time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	time_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	time_label.add_theme_constant_override("outline_size", 0)
 	# 최고 기록 (2026-11-28 사용자: "점점 강해져서 시간을 늘리는 게 목표")
-	best_label = hud_label(Vector2(380, 88), 22, Color(1, 0.85, 0.4))
+	best_label = hud_label(Vector2(380, 102), 22, Color(1, 0.85, 0.4))
 	best_label.size = Vector2(220, 28)
 	best_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_best_time = Save.survivor_best()
@@ -152,6 +162,36 @@ func _build_hud() -> void:
 	_refresh_hud()
 
 
+## 화면 위 흰 둥근 카드
+func _hud_card(pos: Vector2, size: Vector2) -> Panel:
+	var p := Panel.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 0.98, 0.94, 0.92)
+	sb.set_corner_radius_all(26)
+	sb.set_border_width_all(3)
+	sb.border_width_bottom = 6
+	sb.border_color = Color(0.93, 0.8, 0.75)
+	sb.shadow_color = Color(0.2, 0.05, 0.15, 0.25)
+	sb.shadow_size = 6
+	sb.shadow_offset = Vector2(0, 4)
+	sb.anti_aliasing = true
+	p.add_theme_stylebox_override("panel", sb)
+	p.position = pos
+	p.size = size
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_root.add_child(p)
+	return p
+
+
+class HudHeart extends Control:
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		var Cute2 = load("res://scripts/art/cute.gd")
+		Cute2.heart(self, Vector2.ZERO + Vector2(0, -2), 21.0, Color(0.43, 0.26, 0.17), false)
+		Cute2.heart(self, Vector2(0, -2), 17.0, Color(1, 0.4, 0.5))
+
+
 func _bar(pos: Vector2, size: Vector2, color: Color) -> ProgressBar:
 	var b := ProgressBar.new()
 	b.position = pos
@@ -159,11 +199,18 @@ func _bar(pos: Vector2, size: Vector2, color: Color) -> ProgressBar:
 	b.show_percentage = false
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.1, 0.05, 0.08, 0.75)
+	bg.bg_color = Color(0.43, 0.26, 0.17, 0.35)
 	bg.set_corner_radius_all(int(size.y / 2))
+	bg.set_border_width_all(3)
+	bg.border_color = Color(0.43, 0.26, 0.17, 0.9)
+	bg.anti_aliasing = true
 	var fg := StyleBoxFlat.new()
 	fg.bg_color = color
 	fg.set_corner_radius_all(int(size.y / 2))
+	fg.set_border_width_all(3)
+	fg.border_color = Color(0.43, 0.26, 0.17, 0.9)
+	fg.border_width_bottom = 5    # 아래가 살짝 두꺼워 통통해 보여요
+	fg.anti_aliasing = true
 	b.add_theme_stylebox_override("background", bg)
 	b.add_theme_stylebox_override("fill", fg)
 	hud_root.add_child(b)

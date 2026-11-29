@@ -240,7 +240,7 @@ func _run() -> void:
 	esk.hp = 9999.0
 	rsu._src = "banana"
 	rsu.damage(esk, 10.0, evsk)
-	check(absf((9999.0 - esk.hp) - plain * 1.3) < 0.01, "바나나 강화 Lv 2: 피해 +30%% (%.1f / %.1f)" % [9999.0 - esk.hp, plain])
+	check(absf((9999.0 - esk.hp) - plain * 1.1) < 0.01, "바나나 강화 Lv 2: 피해 +10%% (%.1f / %.1f)" % [9999.0 - esk.hp, plain])
 	Save.set_value("coins", 0, "survivor")
 	Save.set_value("sk_runny_banana", 0, "survivor")
 
