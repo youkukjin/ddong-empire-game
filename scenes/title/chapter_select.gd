@@ -116,10 +116,13 @@ func _story_hero_view(stage_idx: int) -> Control:
 		var gy := sz.y * 0.68
 		var wall: Color = (st.wall as Color)
 		var dark := wall.darkened(0.3)
+		var ground_c: Color = st.ground
+		scene.draw_rect(Rect2(0, gy, sz.x, sz.y - gy), ground_c)
 		match stage_idx:
 			0:
+				# 성 안 마당: 벽돌 담, 성벽 톱니, 돌 바닥, 빨간 깃발
 				scene.draw_rect(Rect2(0, 0, sz.x, gy), wall)
-				var bh := sz.y * 0.07
+				var bh := sz.y * 0.065
 				var row := 0
 				var y := 0.0
 				while y < gy:
@@ -130,20 +133,60 @@ func _story_hero_view(stage_idx: int) -> Control:
 						x += bw
 					y += bh
 					row += 1
-			1:
-				for i in 6:
-					var tx := sz.x * (0.08 + i * 0.18)
-					scene.draw_colored_polygon(PackedVector2Array([Vector2(tx, gy - sz.y * 0.42), Vector2(tx - sz.x * 0.09, gy), Vector2(tx + sz.x * 0.09, gy)]), st.wall.darkened(0.1))
-			2:
 				for i in 9:
-					var ix := sz.x * (0.05 + i * 0.11)
-					var ih := sz.y * (0.12 + float(i % 3) * 0.06)
-					scene.draw_colored_polygon(PackedVector2Array([Vector2(ix - sz.x * 0.02, 0), Vector2(ix + sz.x * 0.02, 0), Vector2(ix, ih)]), Color(0.9, 0.97, 1.0))
-			3:
+					scene.draw_rect(Rect2(sz.x * i / 9.0 + 4, 0, sz.x / 18.0, sz.y * 0.05), wall.lightened(0.15))
+				for fx in [0.2, 0.8]:
+					scene.draw_rect(Rect2(sz.x * fx, sz.y * 0.14, 3, sz.y * 0.26), Color(0.35, 0.3, 0.3))
+					scene.draw_colored_polygon(PackedVector2Array([Vector2(sz.x * fx + 3, sz.y * 0.14), Vector2(sz.x * fx + 34, sz.y * 0.18), Vector2(sz.x * fx + 3, sz.y * 0.22)]), Color(0.85, 0.12, 0.15))
+				for i in 6:
+					var ux := sz.x * (0.04 + i * 0.17)
+					scene.draw_line(Vector2(ux, gy + 6), Vector2(ux + sz.x * 0.1, gy + 6), ground_c.lightened(0.18), 2.0)
+			1:
+				# 방귀 숲: 뒤 나무 두 겹, 풀, 버섯
+				scene.draw_rect(Rect2(0, 0, sz.x, gy), wall.lightened(0.1))
+				for i in 9:
+					var tx := sz.x * (0.03 + i * 0.12)
+					scene.draw_colored_polygon(PackedVector2Array([Vector2(tx, gy - sz.y * 0.5), Vector2(tx - sz.x * 0.1, gy), Vector2(tx + sz.x * 0.1, gy)]), wall.darkened(0.2))
+				for i in 6:
+					var tx2 := sz.x * (0.08 + i * 0.18)
+					scene.draw_colored_polygon(PackedVector2Array([Vector2(tx2, gy - sz.y * 0.36), Vector2(tx2 - sz.x * 0.08, gy), Vector2(tx2 + sz.x * 0.08, gy)]), wall.darkened(0.05))
+					scene.draw_rect(Rect2(tx2 - 4, gy - 2, 8, sz.y * 0.06), Color(0.3, 0.18, 0.1))
+				for i in 14:
+					var gx := sz.x * (0.02 + i * 0.07)
+					var gyy := gy + sz.y * (0.05 + float(i % 3) * 0.08)
+					scene.draw_colored_polygon(PackedVector2Array([Vector2(gx - 5, gyy), Vector2(gx, gyy - 12), Vector2(gx + 5, gyy)]), Color(0.42, 0.62, 0.22))
+				for mx in [0.12, 0.7]:
+					scene.draw_rect(Rect2(sz.x * mx - 2, gy + 18, 4, 12), Color(0.95, 0.92, 0.85))
+					scene.draw_colored_polygon(PackedVector2Array([Vector2(sz.x * mx - 9, gy + 20), Vector2(sz.x * mx, gy + 4), Vector2(sz.x * mx + 9, gy + 20)]), Color(0.85, 0.2, 0.2))
+			2:
+				# 얼음 동굴: 고드름, 얼음 결정, 반짝이는 바닥 줄
+				scene.draw_rect(Rect2(0, 0, sz.x, gy), wall)
+				for i in 12:
+					var ix := sz.x * (0.02 + i * 0.085)
+					var ih := sz.y * (0.1 + float(i % 4) * 0.05)
+					scene.draw_colored_polygon(PackedVector2Array([Vector2(ix - sz.x * 0.02, 0), Vector2(ix + sz.x * 0.02, 0), Vector2(ix, ih)]), Color(0.92, 0.98, 1.0, 0.9))
+				for i in 6:
+					var cx := sz.x * (0.1 + i * 0.16)
+					var cy := sz.y * (0.3 + float(i % 2) * 0.1)
+					scene.draw_colored_polygon(PackedVector2Array([Vector2(cx, cy - 12), Vector2(cx + 8, cy), Vector2(cx, cy + 12), Vector2(cx - 8, cy)]), Color(0.85, 0.96, 1.0, 0.8))
 				for i in 5:
-					var lx := sz.x * (0.1 + i * 0.2)
-					scene.draw_rect(Rect2(lx, gy - 4, sz.x * 0.12, 8), Color(1, 0.55, 0.1))
-		scene.draw_rect(Rect2(0, gy, sz.x, sz.y - gy), st.ground)
+					var sy := gy + sz.y * (0.06 + i * 0.05)
+					scene.draw_line(Vector2(sz.x * 0.05, sy), Vector2(sz.x * 0.95, sy), Color(1, 1, 1, 0.45), 2.0)
+			3:
+				# 화산: 갈라진 바닥, 용암 웅덩이, 검은 연기 구름
+				scene.draw_rect(Rect2(0, 0, sz.x, gy), wall)
+				for i in 4:
+					var smx := sz.x * (0.15 + i * 0.25)
+					scene.draw_circle(Vector2(smx, sz.y * 0.12), sz.y * 0.05, Color(0.2, 0.15, 0.15, 0.7))
+					scene.draw_circle(Vector2(smx + 22, sz.y * 0.1), sz.y * 0.04, Color(0.2, 0.15, 0.15, 0.7))
+				for i in 3:
+					var lx := sz.x * (0.12 + i * 0.3)
+					var ly := gy + 14
+					scene.draw_colored_polygon(PackedVector2Array([Vector2(lx - 40, ly), Vector2(lx, ly - 10), Vector2(lx + 40, ly), Vector2(lx, ly + 8)]), Color(1, 0.45, 0.1))
+					scene.draw_colored_polygon(PackedVector2Array([Vector2(lx - 20, ly), Vector2(lx, ly - 5), Vector2(lx + 20, ly)]), Color(1, 0.8, 0.3))
+				for i in 4:
+					var cy2 := gy + sz.y * (0.1 + i * 0.07)
+					scene.draw_line(Vector2(sz.x * (0.1 + i * 0.2), cy2), Vector2(sz.x * (0.25 + i * 0.2), cy2 + 8), Color(0.9, 0.35, 0.1, 0.8), 2.0)
 		)
 	holder.add_child(scene)
 	var box := SubViewportContainer.new()
