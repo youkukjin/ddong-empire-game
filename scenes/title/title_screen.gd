@@ -181,6 +181,8 @@ func _add_mode_buttons() -> void:
 	parent.add_child(survivor_button)
 	parent.move_child(survivor_button, start_button.get_index())
 	survivor_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(SURVIVOR_LOBBY))
+	# 자리 바꿈 (2026-11-29 사용자: "서바이버 모드와 스토리모드 자리 바꿔줘"): 서바이버가 위, 스토리가 아래
+	parent.move_child(survivor_button, story_button.get_index())
 
 
 func _on_story_pressed(n: int) -> void:
