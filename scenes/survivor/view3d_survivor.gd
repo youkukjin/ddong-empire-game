@@ -2053,23 +2053,8 @@ func sync(rules, delta: float) -> void:
 	rkm.visible_instance_count = rk
 	for look in _looks:
 		_looks[look].multimesh.visible_instance_count = look_n.get(look, 0)
-	# 빛무리: 날아가는 스킬마다 제 색으로 은은하게 빛나요
-	var hm: MultiMesh = _halos.multimesh
-	var hn := 0
-	for i in sn:
-		var hs: Dictionary = rules.shots[i]
-		if hs.kind == "boomerang" or hs.kind == "boulder" or hn >= hm.instance_count:
-			continue
-		var hlook: String = hs.get("look", "")
-		if hlook != "":
-			continue    # 종이비행기·사탕처럼 모양이 있는 건 둥근 빛무리 없이 (2026-11-29 사용자: "종이비행기 원형 구체도 같이 보이네")
-		var size: float = LOOK_SIZE[hlook] * clampf(float(hs.r) / 13.0, 0.85, 1.5) if LOOK_SIZE.has(hlook) else float(hs.r) * K * 2.4
-		size = clampf(size * 1.3, 0.42, 1.8)
-		var hc: Color = hs.get("color", Color(0.75, 0.97, 1.0))
-		var pulse := 1.0 + sin(_t * 14.0 + i) * 0.08
-		_put(hm, hn, Basis.from_scale(Vector3(size, size * 0.7, size) * pulse), to3(hs.pos, 0.55), Color(hc.lightened(0.2), 0.3))
-		hn += 1
-	hm.visible_instance_count = hn
+	# 빛무리(둥근 하얀 구체)는 모두 없앴어요 (2026-11-29 사용자: "스킬에 동그란 하얀 거 없애 달라니깐")
+	_halos.multimesh.visible_instance_count = 0
 	# 부메랑: 빙글빙글 도는 ㄱ자 똥 부메랑 + 꼬리 바람
 	var bmm: MultiMesh = _boomers.multimesh
 	var bn := 0
