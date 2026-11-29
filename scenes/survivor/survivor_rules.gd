@@ -873,7 +873,7 @@ func fart_blast() -> Array:
 	_src = "fart"
 	for e in enemies:
 		if e.hp > 0.0 and e.pos.distance_to(hero) < r + float(e.radius):
-			damage(e, amount, ev, 45.0)
+			damage(e, amount, ev, 70.0)
 	return ev
 
 
@@ -1027,7 +1027,7 @@ func _weapons(delta: float, ev: Array) -> void:
 					bknock = 110.0
 					bdmg *= 1.15
 				"gassy":
-					puddles.append({"pos": b.pos, "r": br * 0.8, "life": 3.0, "dmg": 5.0 + b.lv * 2.0, "follow": false, "color": Color(0.55, 0.85, 0.3, 0.5)})
+					puddles.append({"pos": b.pos, "r": br * 0.8, "life": 3.0, "dmg": 5.0 + b.lv * 2.0, "follow": false, "color": Color(0.55, 0.85, 0.3, 0.5), "push": 25.0})
 			for e in enemies:
 				if (e.pos - b.pos).length() < br + e.radius:
 					damage(e, bdmg, ev, bknock)
@@ -1093,7 +1093,7 @@ func _weapons(delta: float, ev: Array) -> void:
 		var r := cloud_radius()
 		for e in enemies:
 			if (e.pos - hero).length() < r + e.radius:
-				damage(e, (3.0 + lv * 2.0) * (2.2 if evo else 1.0), ev)
+				damage(e, (3.0 + lv * 2.0) * (2.2 if evo else 1.0), ev, 0.0 if e.boss else 14.0)    # 방귀 구름도 살짝 밀어요 (2026-11-29 사용자: "방구 범위공격에 약간 밀려났으면")
 				_slow(e, 0.7 if not evo else 0.45, 0.6)
 	# 번개 똥: 아무 적에게나 번개
 	lv = lv_of("lightning")
@@ -1153,7 +1153,7 @@ func _weapons(delta: float, ev: Array) -> void:
 			if (e.pos - pd.pos).length() < pd.r + e.radius * 0.5:
 				_slow(e, float(pd.get("freeze", 0.5)), 0.3)
 				if _hit_once(e, "puddle", 0.4):
-					damage(e, pd.dmg, ev)
+					damage(e, pd.dmg, ev, 0.0 if e.boss else float(pd.get("push", 0.0)))    # 방귀 웅덩이는 살짝 밀어내요
 	# 얼음 똥: 사방으로 얼음 조각
 	lv = lv_of("ice")
 	if lv > 0 and _ready_weapon("ice", 2.4 - lv * 0.15, delta):
@@ -1776,7 +1776,7 @@ func _bean_tick(delta: float) -> void:
 	_bean_t -= delta
 	if _bean_t <= 0.0:
 		_bean_t = 0.08
-		puddles.append({"pos": hero - facing * 30.0, "r": 46.0 * bonus.area, "life": 2.2, "dmg": 9.0, "follow": false, "color": Color(0.6, 0.85, 0.3, 0.55), "src": "item"})
+		puddles.append({"pos": hero - facing * 30.0, "r": 46.0 * bonus.area, "life": 2.2, "dmg": 9.0, "follow": false, "color": Color(0.6, 0.85, 0.3, 0.55), "src": "item", "push": 30.0})
 var rocket := 0.0
 
 
@@ -1813,7 +1813,7 @@ func _tummy_tick(delta: float) -> void:
 	_tummy_t -= delta
 	if _tummy_t <= 0.0:
 		_tummy_t = 0.3
-		puddles.append({"pos": hero, "r": 48.0 * bonus.area, "life": 2.5, "dmg": 7.0, "follow": false, "src": "item"})
+		puddles.append({"pos": hero, "r": 48.0 * bonus.area, "life": 2.5, "dmg": 7.0, "follow": false, "src": "item", "push": 30.0})
 
 
 func drop_item(kind: String, pos: Vector2) -> void:
