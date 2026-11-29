@@ -6,6 +6,7 @@ extends RefCounted
 
 const Kit := preload("res://scripts/view3d/kit3d.gd")
 const HeroModels := preload("res://scenes/survivor/hero_models.gd")
+const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 
 const POOP := Color(0.56, 0.33, 0.15)
 const GOLD := Color(0.9, 0.68, 0.2)
@@ -44,7 +45,93 @@ static func make_view(id: String, size: Vector2, spin := 0.6) -> SubViewportCont
 	pivot.speed = spin
 	vp.add_child(pivot)
 	build(pivot, id)
+	var hid := hero_of(id)
+	if hid != "":
+		pivot.scale = Vector3.ONE * 0.8    # 배지 안에 쏙 들어가게
+		_badge(vp, hid)
 	return box
+
+
+## 이 스킬을 가진 캐릭터 (캐릭터 전용 스킬만, 겹치지 않아요)
+static func hero_of(id: String) -> String:
+	for hid in Rules.HERO_KITS:
+		if Rules.HERO_KITS[hid].has(id):
+			return String(hid)
+	return ""
+
+
+## 캐릭터 전용 스킬 뒤의 둥근 배지 (2026-11-29 사용자: "케릭마다 특별한 스킬, 다른 케릭과 다르게, 고유 특성 확실히").
+## 똥마다 바탕색과 둘레 장식이 달라요: 쪼꼬미 새싹·장난감 구슬, 쌩쌩이 땀방울 셋·바람 줄,
+## 뿌웅이 방귀 뭉게, 꽁꽁이 얼음 가시, 우직돌 돌덩이·이끼, 금똥왕 금테와 왕관.
+static func _badge(vp: Node, hid: String) -> void:
+	var holder := Node3D.new()
+	holder.position = Vector3(0, -0.12, -0.85)
+	holder.rotation.x = -0.24    # 카메라 쪽으로 살짝 들어요
+	vp.add_child(holder)
+	var bg := Color(1, 0.86, 0.45)
+	var rim := Color(0.95, 0.55, 0.6)
+	match hid:
+		"runny":
+			bg = Color(1, 0.78, 0.35)
+			rim = Color(0.35, 0.65, 1.0)
+		"gassy":
+			bg = Color(0.62, 0.78, 0.35)
+			rim = Color(0.35, 0.5, 0.18)
+		"icy":
+			bg = Color(0.7, 0.9, 1.0)
+			rim = Color(0.95, 1.0, 1.0)
+		"rock":
+			bg = Color(0.62, 0.6, 0.58)
+			rim = Color(0.38, 0.36, 0.35)
+		"prince":
+			bg = Color(0.5, 0.28, 0.65)
+			rim = Color(1.0, 0.78, 0.2)
+	var disc := Kit.cylinder(holder, 1.0, 1.0, 0.08, bg, Vector3.ZERO, 0.0, false)
+	disc.rotation.x = PI / 2.0
+	var ring := Kit.torus(holder, 0.92, 1.04, rim, Vector3(0, 0, 0.03), 0.3 if hid == "prince" else 0.0)
+	ring.rotation.x = PI / 2.0
+	match hid:
+		"kid":
+			# 새싹 한 쌍 + 장난감 구슬 셋
+			Kit.cylinder(holder, 0.03, 0.03, 0.22, Color(0.3, 0.6, 0.25), Vector3(0, 1.08, 0.08))
+			for sx in [-1.0, 1.0]:
+				var leaf := Kit.sphere(holder, 0.11, Color(0.4, 0.78, 0.3), Vector3(sx * 0.11, 1.2, 0.08), Vector3(1.4, 0.45, 0.8))
+				leaf.rotation.z = sx * 0.45
+			for k in 3:
+				var a := PI * 1.15 + k * 0.32
+				var cols := [Color(0.95, 0.3, 0.3), Color(0.3, 0.6, 1.0), Color(0.35, 0.8, 0.35)]
+				Kit.sphere(holder, 0.1, cols[k], Vector3(cos(a), sin(a), 0.1) * 0.98)
+		"runny":
+			# 이마에 맺힌 듯 땀방울 셋 + 쌩 바람 줄 셋
+			for d in [Vector3(0.62, 0.78, 0.12), Vector3(0.82, 0.55, 0.12), Vector3(0.95, 0.28, 0.12)]:
+				Kit.sphere(holder, 0.1, Color(0.6, 0.88, 1.0), d, Vector3(0.75, 1.3, 0.75), 0.4)
+			for k in 3:
+				Kit.box(holder, Vector3(0.36 - k * 0.07, 0.05, 0.04), Color(1, 1, 1), Vector3(-0.95 + k * 0.04, -0.2 + k * 0.2, 0.12))
+		"gassy":
+			# 둘레에 방귀 뭉게 다섯
+			for k in 5:
+				var a := PI * 0.1 + k * 0.42
+				Kit.sphere(holder, 0.15 + (k % 2) * 0.04, Color(0.55, 0.85, 0.3), Vector3(cos(a), -sin(a), 0.08) * 0.98)
+		"icy":
+			# 바깥으로 뾰족한 얼음 가시 여덟
+			for k in 8:
+				var a := TAU * k / 8.0
+				var dir := Vector3(cos(a), sin(a), 0)
+				Kit.spike(holder, 0.06, 0.22, Color(0.88, 0.98, 1.0), dir * 1.0, dir)
+		"rock":
+			# 울퉁불퉁 돌덩이 테두리 + 이끼
+			for k in 7:
+				var a := TAU * k / 7.0 + 0.2
+				var b := Kit.box(holder, Vector3(0.2, 0.17, 0.12), Color(0.45, 0.43, 0.42), Vector3(cos(a), sin(a), 0.06) * 1.0)
+				b.rotation.z = a
+			Kit.sphere(holder, 0.22, Color(0.35, 0.55, 0.22), Vector3(0, 1.0, 0.06), Vector3(1.4, 0.45, 0.6))
+		"prince":
+			# 위에 금왕관 (보석 셋)
+			Kit.cylinder(holder, 0.26, 0.22, 0.16, Color(1, 0.78, 0.2), Vector3(0, 1.08, 0.08), 0.6)
+			for k in 3:
+				var x := -0.17 + k * 0.17
+				Kit.spike(holder, 0.06, 0.16, Color(1, 0.78, 0.2), Vector3(x, 1.18, 0.08), Vector3.UP)
+				Kit.sphere(holder, 0.04, [Color(0.9, 0.1, 0.2), Color(0.2, 0.5, 1.0), Color(0.2, 0.8, 0.3)][k], Vector3(x, 1.08, 0.2), Vector3.ONE, 1.0, false)
 
 
 class Spinner extends Node3D:
