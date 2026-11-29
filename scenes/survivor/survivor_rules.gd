@@ -1606,6 +1606,8 @@ func chain_balls() -> Array:
 	var count := 1 + int(lv >= 2) + int(lv >= 4)
 	if evolved.has("chain"):
 		count = 5
+	# 금왕관(개수 +1)을 고르면 철퇴도 한 개씩 늘어나요 (2026-11-29 사용자: "왕관 늘릴때 철퇴는 안늘어")
+	count += int(passives.get("crown", 0))
 	var r: float = (110.0 + lv * 8.0) * bonus.area
 	for i in count:
 		var a := chain_angle + TAU * i / count

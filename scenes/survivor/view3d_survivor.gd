@@ -1041,19 +1041,21 @@ func on_fist_slam(radius: float, evo: bool) -> void:
 	fist.position = hero3 + Vector3(0, 4.2, 0)
 	add_child(fist)
 	var skin := Color(0.82, 0.48, 0.2)
-	# 팔목 (얇게 위로)
-	Kit.cylinder(fist, 0.28, 0.34, 2.0, skin, Vector3(0, 1.1, 0))
-	# 손등: 네모난 주먹 덩어리
-	Kit.box(fist, Vector3(1.7, 1.25, 1.3), skin, Vector3.ZERO)
-	# 손가락 네 개: 앞면에 가로로 나란히 튀어나온 마디 (크게 보이게)
+	# 팔목: 살짝 굵은 팔뚝 + 소매 띠
+	Kit.cylinder(fist, 0.36, 0.44, 2.2, skin, Vector3(0, 1.2, 0))
+	Kit.cylinder(fist, 0.46, 0.46, 0.3, Color(0.35, 0.25, 0.2), Vector3(0, 0.35, 0))
+	# 주먹 덩어리: 둥근 근육질 손바닥 (네모 상자 대신 둥근 덩어리)
+	Kit.sphere(fist, 0.95, skin, Vector3(0, 0.1, 0.1), Vector3(1.2, 1.0, 0.95))
+	# 손가락 네 개: 앞면에 가로로 나란히 둥근 마디 (주먹 쥔 모양)
+	var knuckle := skin.lightened(0.16)
 	for k in 4:
-		var fing := Kit.cylinder(fist, 0.26, 0.26, 0.9, skin.lightened(0.14), Vector3(-0.6 + k * 0.4, 0.0, 1.0))
-		fing.rotation.x = PI / 2.0
-		Kit.sphere(fist, 0.26, skin.lightened(0.14), Vector3(-0.6 + k * 0.4, 0.0, 1.45), Vector3.ONE)
-	# 엄지: 옆으로 튀어나온 짧은 손가락
-	var thumb := Kit.cylinder(fist, 0.2, 0.2, 0.7, skin, Vector3(0.98, -0.2, 0.3))
-	thumb.rotation.z = PI / 2.0
-	thumb.rotation.y = -0.4
+		var kx := -0.66 + k * 0.44
+		Kit.sphere(fist, 0.34, knuckle, Vector3(kx, 0.05, 0.92), Vector3(1.0, 1.0, 0.8))
+		# 손가락 사이 골(어두운 홈)으로 마디를 구분
+		if k < 3:
+			Kit.box(fist, Vector3(0.05, 0.5, 0.12), skin.darkened(0.25), Vector3(kx + 0.22, 0.05, 1.12))
+	# 엄지: 옆에서 주먹을 감싸는 둥근 엄지
+	Kit.sphere(fist, 0.36, skin, Vector3(0.95, -0.05, 0.45), Vector3(0.8, 1.0, 1.0))
 	var tw := create_tween()
 	tw.tween_property(fist, "position", hero3 + Vector3(0, 0.7, 0), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_property(fist, "scale", Vector3(1.35, 0.6, 1.35), 0.06)
