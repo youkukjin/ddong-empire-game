@@ -192,7 +192,7 @@ func _refresh_hud() -> void:
 	if god_info.visible:
 		god_info.modulate.a = 0.75 + sin(Time.get_ticks_msec() * 0.008) * 0.25
 	if rules.god_left > 0.0:
-		god_button.text = "신 %d" % int(ceil(rules.god_left))
+		god_button.text = "%s %d" % [String(rules.god_info_of().get("short", "각성")), int(ceil(rules.god_left))]    # 똥마다 각성 이름 (꼬마똥은 왕똥)
 	elif ready:
 		god_button.text = "각성!"
 	else:
@@ -414,7 +414,7 @@ func _on_event(ev: Dictionary) -> void:
 			if view3d:
 				view3d.on_bhit(ev.pos, ev.evolved)
 		"endless":
-			_sfx("roar", 0.8, 0.0)
+			_sfx("roar", 0.8, -10.0)
 			impact(CENTER + Vector2(0, -240), "무한 모드!", Color(1, 0.4, 0.35), 2.0)
 			if Save.clear_survivor_stage(rules.stage, Rules.STAGES.size()) and view3d:
 				view3d.comic(CENTER + Vector2(0, 60), "새 무대 열림: " + String(Rules.STAGES[rules.stage + 1].name), Color(0.6, 1, 0.6), 0.9)
@@ -447,9 +447,10 @@ func _on_event(ev: Dictionary) -> void:
 			if randf() < 0.5:
 				_sfx("fart", 1.3, -6.0)
 		"boss":
-			_sfx("roar", 1.0, 0.0)
-			if ev.text != "":
-				impact(CENTER + Vector2(0, -260), ev.text, Color(1, 0.35, 0.35), 1.6)
+			# 보스 등장은 작은 으르렁 한 번만, 쾅 소리 없이 글자만 (2026-11-29 사용자: "적들이 몰려올때 등장 소리가 너무 크다니깐")
+			_sfx("roar", 1.0, -14.0, 1.0)
+			if ev.text != "" and view3d:
+				view3d.impact(CENTER + Vector2(0, -260), ev.text, Color(1, 0.35, 0.35), 1.6)
 
 
 ## 왕자 머리 위에 -2, +25 같은 숫자가 톡 튀어 올라요

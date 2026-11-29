@@ -194,17 +194,17 @@ func _init(seed_value := -1) -> void:
 ## 고를 수 있는 똥 캐릭터 (2026-11-28 사용자: "초반에는 약한 똥들, 똥 왕자는 똥전으로 해금, 왕자 능력이 제일 좋게").
 ## 캐릭터마다 체력, 이동 속도, 시작 무기, 특기가 달라요. cost 0이면 처음부터 열려 있어요.
 const HEROES := {
-	"kid": {"name": "꼬마 똥", "hp": 70.0, "speed": 1.0, "weapon": "slingshot", "cost": 0,
+	"kid": {"name": "꼬마 똥", "short": "왕똥", "hp": 70.0, "speed": 1.0, "weapon": "slingshot", "cost": 0,
 		"skill": "무럭무럭: 경험치 +15%", "desc": "작고 약하지만 쑥쑥 자라요"},
-	"runny": {"name": "설사 똥", "hp": 55.0, "speed": 1.3, "weapon": "spray", "cost": 0,
+	"runny": {"name": "설사 똥", "short": "폭주", "hp": 55.0, "speed": 1.3, "weapon": "spray", "cost": 0,
 		"skill": "후다닥: 이동 속도 +30%", "desc": "제일 빠르지만 몸이 약해요"},
-	"gassy": {"name": "방귀 똥", "hp": 80.0, "speed": 0.95, "weapon": "stink", "cost": 300,
+	"gassy": {"name": "방귀 똥", "short": "방귀", "hp": 80.0, "speed": 0.95, "weapon": "stink", "cost": 300,
 		"skill": "뿡뿡: 공격 범위 +20%", "desc": "둘레를 지독한 방귀로 감싸요"},
-	"icy": {"name": "얼음 똥", "hp": 75.0, "speed": 1.0, "weapon": "snowball", "cost": 500,
+	"icy": {"name": "얼음 똥", "short": "얼음", "hp": 75.0, "speed": 1.0, "weapon": "snowball", "cost": 500,
 		"skill": "꽁꽁: 공격 속도 +10%", "desc": "얼음 조각으로 적을 얼려요"},
-	"rock": {"name": "돌 똥", "hp": 130.0, "speed": 0.85, "weapon": "boulder", "cost": 800,
+	"rock": {"name": "돌 똥", "short": "거인", "hp": 130.0, "speed": 0.85, "weapon": "boulder", "cost": 800,
 		"skill": "단단: 방어력 +15%", "desc": "튼튼해요! 스토리를 끝까지 깨도 열려요"},
-	"prince": {"name": "똥 왕자", "hp": 120.0, "speed": 1.1, "weapon": "sword", "cost": 2000,
+	"prince": {"name": "똥 왕자", "short": "신", "hp": 120.0, "speed": 1.1, "weapon": "sword", "cost": 2000,
 		"skill": "왕의 힘: 공격력+25%, 크리티컬+8%, 각성 빨리", "desc": "철퇴도 들고 시작! 똥 제국에서 가장 강해요"},
 }
 ## 캐릭터마다 레벨업 카드에 나오는 무기가 달라요 (2026-11-28 사용자: "케릭터마다 스킬이 달라야").
@@ -376,12 +376,12 @@ func damage_mult() -> float:
 
 ## 캐릭터마다 각성이 달라요 (2026-11-28 사용자: "각성효과도 다 다르게"). 모두 7초 동안 안 아파요.
 const GOD_INFO := {
-	"kid": {"name": "왕똥 변신!", "desc": "몸이 커져요, 구슬이 날아와요"},
-	"runny": {"name": "설사 폭주!", "desc": "엄청 빨라지고, 지나간 자리에 웅덩이"},
-	"gassy": {"name": "방귀 핵폭탄!", "desc": "1초마다 큰 방귀가 터져 적을 날려요"},
-	"icy": {"name": "꽁꽁 얼음 왕국!", "desc": "화면의 적이 전부 얼어서 못 움직여요"},
-	"rock": {"name": "돌 거인!", "desc": "몸이 커지고, 부딪힌 적이 튕겨 나가요"},
-	"prince": {"name": "똥의 신!", "desc": "공격력 2배, 공격 속도 UP, 이동 속도 UP"},
+	"kid": {"name": "왕똥 변신!", "short": "왕똥", "desc": "몸이 커져요, 구슬이 날아와요"},
+	"runny": {"name": "설사 폭주!", "short": "폭주", "desc": "엄청 빨라지고, 지나간 자리에 웅덩이"},
+	"gassy": {"name": "방귀 핵폭탄!", "short": "방귀", "desc": "1초마다 큰 방귀가 터져 적을 날려요"},
+	"icy": {"name": "꽁꽁 얼음 왕국!", "short": "얼음", "desc": "화면의 적이 전부 얼어서 못 움직여요"},
+	"rock": {"name": "돌 거인!", "short": "거인", "desc": "몸이 커지고, 부딪힌 적이 튕겨 나가요"},
+	"prince": {"name": "똥의 신!", "short": "신", "desc": "공격력 2배, 공격 속도 UP, 이동 속도 UP"},
 }
 var _god_fx_t := 0.0
 
@@ -607,7 +607,7 @@ func _spawn(delta: float, ev: Array) -> void:
 		ev.append({"type": "boss", "enemy": d, "text": String(STAGES[stage].boss_line)})
 	# 포위 공격: 1분 30초부터 1분마다 똥 무사들이 빙 둘러싸요 (도망만 다니면 갇혀요)
 	_ring_t += delta
-	if time >= 60.0 and _ring_t >= 45.0:
+	if time >= 80.0 and _ring_t >= 45.0:    # 중간 보스(1분마다)와 같은 때 몰려오지 않게
 		_ring_t = 0.0
 		var cnt := mini(18 + int(pace()) * 3, 48)
 		for i in cnt:
