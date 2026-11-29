@@ -27,8 +27,12 @@ func _run() -> void:
 	check(Session.chapter_checkpoint.get(5, "") == "boss" and Session.has_checkpoint and Session.checkpoint_time_left == 77.0, "중간 저장이 기기에 남아서 다시 켜도 불러와요")
 
 	title = await open_scene("res://scenes/title/title_screen.tscn")
-	check(title.story_button.text.contains("4장부터 이어하기") and title.start_button.visible and title.start_button.text == "처음부터", "기록이 있으면 스토리 모드가 4장부터 이어해요")
+	check(title.story_button.text.contains("4장부터 이어하기") and not title.start_button.visible, "기록이 있으면 스토리 모드가 4장부터 이어해요, 처음 화면엔 '처음부터'가 없어요")
 	title.story_button.pressed.emit()
+	await frames(2)
+	var menu: Node = title.get_node_or_null("StoryMenu")
+	check(menu != null and menu.find_child("Btn_처음부터", true, false) != null, "스토리 모드 안에 '처음부터'가 있어요")
+	(menu.find_child("Btn_이어하기", true, false) as Button).pressed.emit()
 	await frames(3)
 	check(current_scene.name == "StoryBook" and current_scene.chapter == 4, "이어하기를 누르면 4장 이야기책이 열려요")
 	check(Save.last_chapter() == 4, "하던 장이 기록돼요")
