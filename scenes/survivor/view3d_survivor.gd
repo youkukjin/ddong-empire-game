@@ -1887,6 +1887,8 @@ func sync(rules, delta: float) -> void:
 		if hs.kind == "boomerang" or hs.kind == "boulder" or hn >= hm.instance_count:
 			continue
 		var hlook: String = hs.get("look", "")
+		if hlook != "":
+			continue    # 종이비행기·사탕처럼 모양이 있는 건 둥근 빛무리 없이 (2026-11-29 사용자: "종이비행기 원형 구체도 같이 보이네")
 		var size: float = LOOK_SIZE[hlook] * clampf(float(hs.r) / 13.0, 0.85, 1.5) if LOOK_SIZE.has(hlook) else float(hs.r) * K * 2.4
 		size = clampf(size * 1.3, 0.42, 1.8)
 		var hc: Color = hs.get("color", Color(0.75, 0.97, 1.0))
