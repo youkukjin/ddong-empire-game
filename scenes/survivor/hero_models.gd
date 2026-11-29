@@ -229,7 +229,8 @@ class HeroPoop extends Node3D:
 				# 땀방울과 꽉 쥔 입, 흘러내린 자국
 				Kit.sphere(_body, 0.08, Color(0.6, 0.85, 1.0), Vector3(0.45 * s, face_y + 0.2, 0.35), Vector3(0.8, 1.3, 0.8), 0.3)
 				Kit.box(_body, Vector3(0.22, 0.05, 0.05), Color(0.2, 0.05, 0.04), Vector3(0, face_y - 0.2, 0.6 * s), 0.0, false)
-				for k in 3:
+				# 오리발 사이의 동그란 덩어리는 빼요 (2026-11-29 사용자 질문: 어린이 게임이라 성적 연상 모양은 없애요). 바깥 두 개만 남겨요
+				for k in [0, 2]:
 					Kit.sphere(_body, 0.12, _col, Vector3(-0.5 + k * 0.5, 0.05, 0.6) * s, Vector3(1, 0.4, 1.6))
 			"gassy":
 				# 둘레에 초록 방귀 뭉치, 볼 빵빵
