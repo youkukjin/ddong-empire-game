@@ -181,6 +181,7 @@ var god_gauge := 0.0
 var boss_spawned := false
 var mid_spawned := false
 var boss_defeated := false
+var knock_instant := false             # 시험용: 밀려나는 적을 바로 옮겨요
 var endless := false                 # 대마왕을 물리치면 무한 모드: 적이 점점 세져요
 var _mid_index := 0
 var _endless_boss_t := 0.0
@@ -410,7 +411,8 @@ func overtime() -> float:
 
 func xp_needed() -> int:
 	# 레벨이 오를수록 훨씬 많이 필요해요 (2026-11-28 사용자: "경험치 너무 빨리 올라, 렙업 할 때마다 양을 늘려")
-	return 5 + (level - 1) * 6 + int(pow(level - 1, 1.65))    # 조금 빠르게 (2026-11-29 사용자: "렙업이 살짝 느려")
+	# 조금 빠르게 (2026-11-29 사용자: "렙업이 살짝 느려"), 그 뒤 10% 더 많이 (2026-11-29 사용자: "레벨업 10% 늘려")
+	return int(round((5 + (level - 1) * 6 + int(pow(level - 1, 1.65))) * 1.1))
 
 
 func minute() -> int:
@@ -446,6 +448,21 @@ func god_info_of(id := "") -> Dictionary:
 
 func god_dmg() -> float:
 	return GOD_DMG if hero_id == "prince" else 1.5
+
+
+## 밀려나는 적: 순간이동하지 않고 미끄러지듯 날아가요 (2026-11-29 사용자: "돌똥 적이 부딪치면 튕겨 나가는게 안보이네")
+## 밀리는 거리 = 속도 / KNOCK_DECAY. 크게 밀리면 붕 떠서 뒤로 넘어가는 모습도 보여요(bump_t).
+const KNOCK_DECAY := 9.0
+const BUMP_TIME := 0.4
+
+
+func _push(e: Dictionary, v: Vector2) -> void:
+	if knock_instant:
+		e.pos += v
+		return
+	e.kv = (e.get("kv", Vector2.ZERO) as Vector2) + v * KNOCK_DECAY
+	if v.length() >= 60.0:
+		e.bump_t = BUMP_TIME
 
 
 func god_speed() -> float:
@@ -796,6 +813,13 @@ func _move_enemies(delta: float, ev: Array) -> void:
 	for e in enemies:
 		e.flash = maxf(float(e.flash) - delta, 0.0)
 		e.trip_t = maxf(float(e.get("trip_t", 0.0)) - delta, 0.0)
+		e.bump_t = maxf(float(e.get("bump_t", 0.0)) - delta, 0.0)
+		var kv: Vector2 = e.get("kv", Vector2.ZERO)
+		if kv.length_squared() > 100.0:
+			e.pos += kv * delta
+			e.kv = kv * exp(-KNOCK_DECAY * delta)
+		elif kv != Vector2.ZERO:
+			e.kv = Vector2.ZERO
 		if e.trip_t <= 0.0 and float(e.get("trip_dmg", 0.0)) > 0.0:    # 바나나: 버둥거림이 끝나면 쿵 아파요
 			var keep_src := _src
 			_src = "banana"
@@ -852,6 +876,10 @@ func _move_enemies(delta: float, ev: Array) -> void:
 		# 너무 멀리 떨어진 적은 앞쪽으로 다시 데려와요
 		if d > 1500.0 and not e.boss:
 			e.pos = _edge_point()
+		# 돌 똥은 단단해서 부딪힌 적이 퉁! 튕겨 나가요 (2026-11-29 사용자: "돌똥 적이 부딪치면 튕겨 나가는게 안보이네")
+		if hero_id == "rock" and not e.boss and d < e.radius + HERO_RADIUS + 4.0 and _hit_once(e, "bonk", 0.6):
+			_push(e, (e.pos - hero).normalized() * 90.0)
+			ev.append({"type": "bonk", "pos": e.pos})
 		if d < e.radius + HERO_RADIUS and invuln <= 0.0 and god_left <= 0.0:
 			var guard: float = (bonus.armor + (0.15 if evolved.has("thorns") else 0.0)) / (1.0 + overtime() * 0.5)    # 무한 모드에선 갑옷이 점점 덜 막아요
 			var taken: float = e.dmg * maxf(0.4, 1.0 - guard)
@@ -953,8 +981,7 @@ func damage(e: Dictionary, amount: float, ev: Array, knock := 0.0) -> void:
 	if trait_lv("trait_icy") > 0 and not e.boss:
 		_slow(e, maxf(0.65 - 0.1 * trait_lv("trait_icy"), 0.35), 0.8)
 	if knock > 0.0 and not e.boss:
-		var dir: Vector2 = (e.pos - hero).normalized()
-		e.pos += dir * knock
+		_push(e, (e.pos - hero).normalized() * knock)
 	ev.append({"type": "hit", "enemy": e, "dmg": dmg, "boss": e.boss, "crit": crit})
 
 

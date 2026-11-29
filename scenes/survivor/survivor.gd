@@ -30,6 +30,7 @@ const KILL_GAGS := ["뽀직!", "으악 냄새!", "엄마~!", "꾸에엑", "내 �
 const HURT_GAGS := ["아야 내 엉덩이!", "똥꼬 아파!", "으앙!", "냄새나!", "반칙이야!"]
 const LOSE_GAGS := ["똥꼬에 힘이 빠졌어요...", "변기로 휘리릭~", "잠깐 화장실 다녀올게요!", "으앙, 물 내려가요~"]
 var _crit_cd := 0.0
+var _hurt_flash_cd := 0.0
 var _shown_level := 1
 
 var joy: Control
@@ -340,6 +341,7 @@ func _play_process(delta: float) -> void:
 	if (rules.rocket > 0.0 or rules.bean > 0.0 or rules.tummy > 0.0) and rules.choices.is_empty() and view3d and Engine.get_process_frames() % 6 == 0:
 		view3d.fart_puff(2.2 if rules.bean > 0.0 else 1.4)    # 아이템 방귀는 길게 남아요
 	_crit_cd -= delta
+	_hurt_flash_cd -= delta
 	var keys := Vector2(
 		float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
 		float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)))
@@ -532,9 +534,16 @@ func _on_event(ev: Dictionary) -> void:
 			if view3d and _gag_cd <= 0.0 and randf() < 0.3:
 				_gag_cd = 1.2
 				view3d.comic(CENTER + Vector2(60, -170), HURT_GAGS.pick_random(), Color(1, 0.7, 0.7), 0.6)
-			shake(5.0)
-			if view3d:
-				view3d.flash(Color(1, 0.2, 0.2), 0.25)
+			# 맞을 때 흔들림과 빨간 번쩍임은 가끔, 약하게 (2026-11-29 사용자: "빨간 화면이 너무 많이 나오네", "너무 많이 흔들리네")
+			if _hurt_flash_cd <= 0.0:
+				_hurt_flash_cd = 1.2
+				shake(2.5)
+				if view3d:
+					view3d.flash(Color(1, 0.2, 0.2), 0.12)
+		"bonk":
+			_sfx("boom", randf_range(0.7, 0.85), -12.0, 0.15)
+			if view3d and randf() < 0.5:
+				view3d.comic(view3d.screen_of(ev.pos), "퉁!", Color(0.85, 0.8, 0.72), 0.5)
 		"levelup":
 			_sfx("power", 1.2, -3.0)
 			if randf() < 0.5:

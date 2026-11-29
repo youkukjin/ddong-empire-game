@@ -67,6 +67,7 @@ var ST: Dictionary = Rules.STAGES[0]     # 지금 무대 (바닥, 벽, 장식, �
 
 func _init() -> void:
 	ST = Rules.STAGES[Rules.current_stage]
+	shake_scale = 0.5    # 2026-11-29 사용자: "화면이 너무 많이 흔들리네 살짝 줄여줘"
 	comic_scale = 0.55    # 2026-11-28 사용자: "임팩트 글자 크기가 너무 커"
 	pitch_deg = 46.0   # 너무 위에서 보면 얼굴이 안 보여요 (2026-11-28 사용자: "더 캐릭 잘 보이게 낮춰")
 	fov_deg = 40.0
@@ -622,6 +623,13 @@ func _sync_enemies(rules) -> void:
 			else:    # 벌러덩 누워서 움찔움찔 버둥거려요 (2026-11-29 사용자: "바로 사라지지 말고 좀 움찔")
 				rot = rot * Basis(Vector3.FORWARD, PI * 0.5 + sin(_t * 38.0 + e.id) * 0.28)
 				hop = absf(sin(_t * 26.0 + e.id)) * 0.08
+		elif float(e.get("bump_t", 0.0)) > 0.0:    # 세게 밀린 적: 붕 떠서 뒤로 젖혀지며 날아가요
+			var kb := 1.0 - float(e.bump_t) / Rules.BUMP_TIME
+			var away: Vector2 = (e.pos - _hero_pos()).normalized()
+			var tilt_axis := Vector3(away.y, 0, -away.x)
+			if tilt_axis.length_squared() > 0.001:
+				rot = Basis(tilt_axis.normalized(), sin(kb * PI) * 1.1) * rot
+			hop = sin(kb * PI) * 0.7
 		var look: Dictionary = ENEMY_LOOKS.get(String(ST.props), ENEMY_LOOKS.yard)
 		var ki := 1 if e.kind == "runner" else (2 if e.kind == "brute" else 0)
 		var col: Color = look.body[ki]
