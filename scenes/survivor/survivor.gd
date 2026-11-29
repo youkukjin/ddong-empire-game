@@ -507,7 +507,12 @@ func _on_event(ev: Dictionary) -> void:
 			if Save.clear_survivor_stage(rules.stage, Rules.STAGES.size()) and view3d:
 				view3d.comic(CENTER + Vector2(0, 60), "새 무대 열림: " + String(Rules.STAGES[rules.stage + 1].name), Color(0.6, 1, 0.6), 0.9)
 			if view3d:
-				view3d.comic(CENTER + Vector2(0, -100), "똥 폭풍! 적이 점점 세지고 체력이 줄어요!", Color(1, 0.85, 0.4), 0.7)
+				view3d.comic(CENTER + Vector2(0, -100), "적이 점점 세져요! 8분부터 똥 폭풍!", Color(1, 0.85, 0.4), 0.7)
+		"storm":
+			_sfx("roar", 0.7, -12.0)
+			impact(CENTER + Vector2(0, -240), "똥 폭풍!", Color(0.75, 0.5, 0.25), 1.6)
+			if view3d:
+				view3d.comic(CENTER + Vector2(0, -100), "이제 가만히 있어도 체력이 줄어요!", Color(1, 0.85, 0.4), 0.7)
 		"surround":
 			# 포위되면 소리 없이 글자만 (2026-11-29 사용자 두 번째: "포위될 때 사운드가 너무 커")
 			if view3d:

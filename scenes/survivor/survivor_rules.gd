@@ -15,6 +15,10 @@ const MAGNET := 140.0                 # 구슬을 끌어오는 거리
 const ENEMY_CAP := 150
 const MID_BOSS_TIME := 120.0          # 두 번째 중간 보스 시간
 const BOSS_TIME := 300.0
+## 똥 폭풍(가만히 있어도 체력이 줄어요)은 8분부터 (2026-11-29 사용자: "똥폭풍은 8분부터")
+const STORM_TIME := 480.0
+## 아이템 똥 나오는 확률 배수 (2026-11-29 사용자: "아이템 나오는거 10%만 상승")
+const ITEM_RATE := 1.1
 ## 중간 보스는 1분마다 한 마리씩, 5분에는 대마왕 (2026-11-28 사용자: "중간 보스는 1분마다 한 마리씩", "5분 뒤에는 중간 보스 안 나오게").
 ## 1분 박쥐, 2분 골렘, 3분 드래곤, 4분 무사 대장, 5분 대마왕. 모습과 이름은 무대마다 달라요(STAGE_BOSSES).
 const MID_BOSSES := [
@@ -397,6 +401,9 @@ func power_mult() -> float:
 
 
 ## 5분이 지나고 몇 분 더 버텼는지
+var _storm_said := false
+
+
 func overtime() -> float:
 	return maxf(time - BOSS_TIME, 0.0) / 60.0
 
@@ -544,8 +551,12 @@ func tick(delta: float, move: Vector2) -> Array:
 	var ot := overtime()
 	hp = minf(max_hp, hp + (REGEN + bonus.regen) / (1.0 + ot * 0.8) * delta)
 	# 무한 모드의 똥 폭풍: 가만히 있어도 체력이 점점 더 빨리 줄어요 (갑옷도 소용없어요)
-	if ot > 0.0 and god_left <= 0.0:
-		hp -= max_hp * 0.0035 * pow(ot, 1.7) * delta
+	var st := maxf(time - STORM_TIME, 0.0) / 60.0
+	if st > 0.0 and not _storm_said:
+		_storm_said = true
+		ev.append({"type": "storm"})
+	if st > 0.0 and god_left <= 0.0:
+		hp -= max_hp * 0.0035 * pow(st, 1.7) * delta
 	god_left = maxf(god_left - delta, 0.0)
 	# 왕자 움직이기
 	if move.length() > 0.05:
@@ -936,7 +947,7 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 	if not e.boss and value == 1 and rng.randf() < 0.03 * (bonus.luck - 1.0):
 		gems[gems.size() - 1].value = 5
 	# 아주 가끔 아이템 똥이 떨어져요. 행운을 올리면 살짝 더 자주 (2026-11-28 사용자: "아이템 잘 안 나오게, 행운 늘리면 확률 살짝")
-	var lf: float = 1.0 + (bonus.luck - 1.0) * 0.5
+	var lf: float = (1.0 + (bonus.luck - 1.0) * 0.5) * ITEM_RATE
 	if e.boss or rng.randf() < 0.0018 * lf:
 		drop_item("heal", e.pos + Vector2(18, 0))
 	if (e.boss and e.kind != "bat") or rng.randf() < 0.0006 * lf:
