@@ -727,7 +727,7 @@ func _watch_revive_ad() -> void:
 			view3d.on_god_wave(420.0))
 
 
-## 끝난 뒤 광고 보고 똥전 +50% (2026-11-29 사용자: 2배는 너무 많음)
+## 끝난 뒤 광고 보고 똥전 더 받기 (2026-11-29 사용자: 2배는 너무 많음)
 func _watch_double_ad(earned: int) -> void:
 	clear_overlay()
 	Ads.show_rewarded(self, "double_coins", func(ok: bool) -> void:
@@ -781,7 +781,7 @@ func _show_result() -> void:
 		lines += "\n팁: 멈추지 말고 빙글빙글 돌면서 구슬을 모아요"
 	var buttons: Array = []
 	if earned > 0 and not _doubled:
-		buttons.append(["광고 보고 똥전 +50%", _watch_double_ad.bind(earned)])
+		buttons.append(["광고 보고 똥전 더 받기", _watch_double_ad.bind(earned)])
 	show_panel(title, lines, buttons + [
 		["다시 하기", restart],
 		["캐릭터 강하게", func() -> void: get_tree().change_scene_to_file(HERO_SCENE)],

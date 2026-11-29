@@ -83,7 +83,7 @@ func _run() -> void:
 	s.rules.hp = 0.0
 	await frames(3)
 	check(s.phase == s.Phase.RESULT and s.find_overlay_button("다시 하기") != null, "이어하기는 한 번뿐, 다시 쓰러지면 결과 창")
-	check(s.find_overlay_button("광고 보고 똥전 +50%") != null, "결과 창에 광고 보고 똥전 +50%")
+	check(s.find_overlay_button("광고 보고 똥전 더 받기") != null, "결과 창에 광고 보고 똥전 더 받기")
 	check(Save.survivor_coins() > 0 and Save.survivor_best() > 300.0 and Save.survivor_ranks().size() == 1, "똥전과 기록, 순위가 남아요")
 
 	# 다시 하기 → 지면 결과 창
