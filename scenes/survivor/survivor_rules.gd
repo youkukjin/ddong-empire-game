@@ -1938,9 +1938,8 @@ func _tummy_tick(delta: float) -> void:
 		return
 	tummy = maxf(tummy - delta, 0.0)
 	_tummy_t -= delta
-	if _tummy_t <= 0.0:
-		_tummy_t = 0.3
-		puddles.append({"pos": hero, "r": 48.0 * bonus.area, "life": 2.5, "dmg": 7.0, "follow": false, "src": "item", "push": 30.0})
+	# 2026-11-29 사용자: 썩은 빵 배탈에서 바닥 장판이 아직 깔림 → 바닥 웅덩이는 더 만들지 않아요 (장난 방귀 뿡!만 남김)
+	_tummy_t = 0.3
 
 
 func drop_item(kind: String, pos: Vector2) -> void:
