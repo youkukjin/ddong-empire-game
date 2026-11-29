@@ -1034,6 +1034,26 @@ func on_slam(radius: float, col := Color(1, 0.8, 0.3, 0.8)) -> void:
 	burst(hero3 + Vector3(0, 0.3, 0), Color(0.6, 0.5, 0.45), 10, 1.0)
 
 
+## 근육 주먹: 커다란 주먹이 하늘에서 쾅 내리쳐요 (2026-11-29 사용자: "근육 주먹이 안 보여"). 진화하면 주황빛.
+func on_fist_slam(radius: float, evo: bool) -> void:
+	on_slam(radius, Color(1.0, 0.55, 0.2) if evo else Color(1.0, 0.8, 0.3))
+	var fist := Node3D.new()
+	fist.position = hero3 + Vector3(0, 4.2, 0)
+	add_child(fist)
+	var skin := Color(0.82, 0.48, 0.2)
+	Kit.cylinder(fist, 0.3, 0.3, 2.0, skin, Vector3(0, 1.0, 0))
+	Kit.sphere(fist, 1.0, skin, Vector3.ZERO, Vector3(1.1, 0.9, 1.0))
+	for k in 4:
+		Kit.sphere(fist, 0.32, skin.lightened(0.15), Vector3(-0.48 + k * 0.32, -0.1, 0.9), Vector3.ONE)
+	var tw := create_tween()
+	tw.tween_property(fist, "position", hero3 + Vector3(0, 0.7, 0), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(fist, "scale", Vector3(1.35, 0.6, 1.35), 0.06)
+	tw.tween_property(fist, "scale", Vector3.ONE, 0.1)
+	tw.tween_interval(0.2)
+	tw.tween_property(fist, "scale", Vector3.ZERO, 0.18)
+	tw.tween_callback(fist.queue_free)
+
+
 ## 줄넘기: 양손 손잡이를 쥔 채 분홍 줄 고리가 빙글빙글 휘돌아요 (2026-11-29 사용자: "줄넘기 임팩트가 원형인데 다른 스킬과 똑같지 않나")
 func on_rope(radius: float, col := Color(1, 0.45, 0.7)) -> void:
 	var R := radius * K

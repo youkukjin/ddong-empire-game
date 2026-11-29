@@ -464,7 +464,7 @@ func _on_event(ev: Dictionary) -> void:
 		"slam":
 			impact(CENTER, "쾅!", Color(1, 0.8, 0.25), 0.9)
 			if view3d:
-				view3d.on_slam(ev.radius)
+				view3d.on_fist_slam(ev.radius, bool(ev.get("evolved", false)))
 		"boom":
 			_sfx("boom", randf_range(0.9, 1.15), -6.0)
 			if view3d:
