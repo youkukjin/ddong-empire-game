@@ -217,6 +217,8 @@ const HERO_KITS := {
 	"gassy": ["stink", "mine", "gasball", "twister", "bombard", "beans"],
 	"icy": ["snowball", "frost", "icicle", "shard", "blizzard", "iceway"],
 	"rock": ["boulder", "quake", "gravel", "stomp", "spikes", "meteor"],
+	# 똥 왕자도 6개 (2026-11-29 사용자: 캐릭터마다 무기 수는 같고 스타일만 다르게). 기본 무기 중 왕자에게 맞는 6개
+	"prince": ["sword", "chain", "fist", "bomb", "beam", "lightning"],
 }
 ## 캐릭터마다 나오는 능력치 카드도 달라요 (8개씩, 똥 왕자만 11개 전부). 진화 짝은 꼭 들어 있어요.
 const HERO_PASSIVES := {
@@ -512,9 +514,7 @@ func choose(i: int) -> void:
 	var c: Dictionary = choices[i]
 	match c.kind:
 		"weapon":
-			# 똥 왕자는 무기가 12개라 한 번에 두 단계씩 올라가요 (2026-11-29 사용자: 게임 중 스킬 렙업이 힘들다)
-			var step := 2 if hero_id == "prince" and int(weapons.get(c.id, 0)) > 0 else 1
-			weapons[c.id] = mini(int(weapons.get(c.id, 0)) + step, MAX_LEVEL)
+			weapons[c.id] = int(weapons.get(c.id, 0)) + 1
 		"evolve":
 			evolved[c.id] = true
 		"passive":
@@ -1742,10 +1742,9 @@ static func skill_lv_cost(lv: int) -> int:
 	return 30 + 30 * lv    # 스킬이 많아져서 고레벨 부담을 줄임 (50+50lv → 30+30lv, 5단계 합계 750 → 450)
 
 
-## 똥 왕자는 무기 12개라 강화가 많이 드니, 강화 비용을 60%로 (2026-11-29 사용자: "12개를 강화하기 힘들다")
-static func skill_cost_of(hid: String, lv: int) -> int:
-	var base := skill_lv_cost(lv)
-	return int(round(base * 0.6)) if hid == "prince" else base
+## 캐릭터마다 무기 수는 같고(6개) 스타일만 달라요. 강화 비용도 같아요.
+static func skill_cost_of(_hid: String, lv: int) -> int:
+	return skill_lv_cost(lv)
 
 
 static func kit_of(hid: String) -> Array:
@@ -2014,9 +2013,6 @@ func make_choices() -> Array:
 		elif lv > 0 and lv < MAX_LEVEL:
 			pool.append({"kind": "weapon", "id": id, "name": weapon_name(id), "level": lv + 1, "title": "%s Lv%d" % [weapon_name(id), lv + 1], "desc": weapon_desc(id)})
 			pool.append(pool[pool.size() - 1])   # 가진 무기 강화가 조금 더 자주 나와요
-			if hero_id == "prince" and lv > 0:    # 똥 왕자: 무기가 많으니 주력 무기 강화가 훨씬 자주 나와요 (2026-11-29 사용자)
-				pool.append(pool[pool.size() - 1])
-				pool.append(pool[pool.size() - 1])
 	var pkit: Array = HERO_PASSIVES.get(hero_id, PASSIVES.keys())
 	for id in PASSIVES:
 		var pl := int(passives.get(id, 0))

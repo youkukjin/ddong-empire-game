@@ -86,6 +86,8 @@ func _run() -> void:
 	var seen_w := {}
 	var dup := false
 	for hid in Rules.HERO_KITS:
+		if hid == "prince":
+			continue    # 왕자는 기본 무기 6개 (기본 무기는 모두의 공통 무기라 겹침 검사에서 뺌)
 		for w in Rules.HERO_KITS[hid]:
 			dup = dup or seen_w.has(w) or Rules.BASE_WEAPONS.has(w)
 			seen_w[w] = true
