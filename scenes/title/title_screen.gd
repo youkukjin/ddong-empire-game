@@ -103,14 +103,84 @@ func _on_start_pressed(hard: bool) -> void:
 	get_tree().change_scene_to_file(Chapters.scene(1))
 
 
-## 제목이 살짝 통통 튀는 효과예요. 보기 좋게 천천히 움직여요.
+## 귀여운 제목 (2026-11-29 사용자: "제목 글자를 좀 더 귀엽게, 너무 밋밋해").
+## 한 가지 노란 색에 두꺼운 초코 테두리, 살짝 기울여서 하나씩 통통 튀어요.
+const TITLE_COLOR := Color(1.0, 0.8, 0.22)    # 한 가지 색: 노란 꿀색 (2026-11-29 사용자: "알록달록은 빼고")
+var _title_chars: Array[Label] = []
+
+
 func _play_title_bounce() -> void:
-	title_label.pivot_offset = title_label.size / 2.0
-	var tween := create_tween().set_loops()
-	tween.tween_property(title_label, "scale", Vector2(1.05, 1.05), 0.8) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(title_label, "scale", Vector2.ONE, 0.8) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	title_label.modulate.a = 0.0    # 원래 제목 글은 자리만 지키고, 귀여운 글자를 위에 올려요
+	var box := Control.new()
+	box.name = "CuteTitle"
+	box.position = Vector2(0, 60)
+	box.size = Vector2(720, 170)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(box)
+	var chars := ["똥", "제", "국", "의", "위", "기"]
+	var sizes := [112, 88, 88, 88, 100, 100]
+	var xs := [88, 192, 282, 372, 506, 616]
+	for i in chars.size():
+		var l := Label.new()
+		l.text = chars[i]
+		var ls := LabelSettings.new()
+		ls.font_size = sizes[i]
+		ls.font_color = TITLE_COLOR
+		ls.outline_size = 16
+		ls.outline_color = Color(0.36, 0.17, 0.06)
+		ls.shadow_size = 0
+		ls.shadow_color = Color(0.12, 0.04, 0.02, 0.9)
+		ls.shadow_offset = Vector2(0, 9)
+		l.label_settings = ls
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.size = Vector2(130, 150)
+		l.position = Vector2(xs[i] - 65, 10 + (0 if i % 2 == 0 else 12))
+		l.pivot_offset = l.size / 2.0
+		l.rotation = deg_to_rad(-7.0 if i % 2 == 0 else 6.0)
+		# 스티커처럼 바깥에 하얀 두꺼운 테두리를 한 겹 더 (어두운 밤하늘에서도 또렷하게)
+		var back := Label.new()
+		back.text = chars[i]
+		var bs := LabelSettings.new()
+		bs.font_size = sizes[i]
+		bs.font_color = Color(1, 0.98, 0.9)
+		bs.outline_size = 40
+		bs.outline_color = Color(1, 0.98, 0.9)
+		bs.shadow_size = 1
+		bs.shadow_color = Color(0, 0, 0, 0.55)
+		bs.shadow_offset = Vector2(0, 10)
+		back.label_settings = bs
+		back.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		back.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		back.size = l.size
+		back.show_behind_parent = true
+		l.add_child(back)
+		box.add_child(l)
+		# 반짝이는 하이라이트: 같은 글자를 밝게 겹쳐 위쪽만 살짝 보이게
+		var hi := Label.new()
+		hi.text = chars[i]
+		var hs := LabelSettings.new()
+		hs.font_size = sizes[i]
+		hs.font_color = Color(1, 1, 1, 0.0)
+		hs.outline_size = 6
+		hs.outline_color = TITLE_COLOR.lightened(0.55)
+		hi.label_settings = hs
+		hi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hi.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		hi.size = l.size
+		hi.position = Vector2(-3, -4)
+		l.add_child(hi)
+		_title_chars.append(l)
+		# 하나씩 차례로 통통
+		var base_y := l.position.y
+		var tw := create_tween().set_loops()
+		tw.tween_interval(i * 0.12)
+		tw.tween_property(l, "position:y", base_y - 16.0, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(l, "scale", Vector2(0.94, 1.08), 0.25)
+		tw.tween_property(l, "position:y", base_y, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(l, "scale", Vector2(1.08, 0.93), 0.15)
+		tw.tween_property(l, "scale", Vector2.ONE, 0.15)
+		tw.tween_interval(1.6 - i * 0.12)
 
 
 var _t := 0.0
