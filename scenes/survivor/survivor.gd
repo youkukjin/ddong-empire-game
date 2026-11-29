@@ -743,6 +743,11 @@ func _finish(win: bool) -> void:
 	god_button.visible = false
 	var earned: int = rules.earned_coins()
 	var best: bool = Save.record_survivor(earned, rules.time, win)
+	# 스킬별 한 판 최고 피해를 기록해요 (강화창에 보여줘요, 2026-11-29 사용자 "스킬강화창에 데미지들을 표현해줘")
+	for k in rules.dmg_by:
+		var dk := "dbest_%s_%s" % [rules.hero_id, String(k)]
+		if float(rules.dmg_by[k]) > float(Save.get_value(dk, 0, "survivor")):
+			Save.set_value(dk, int(rules.dmg_by[k]), "survivor")
 	var entry := {"time": rules.time, "level": rules.level, "kills": rules.kills, "cleared": win,
 		"name": Save.nickname(), "country": Save.country(), "hero": rules.hero_id, "stage": rules.stage,
 		"date": Time.get_date_string_from_system()}

@@ -253,7 +253,7 @@ func _open_skills(id: String) -> void:
 		nm.position = Vector2(22, y)
 		nm.size = Vector2(330, rh - 6)
 		nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		Cute.style_label(nm, 26 if rh > 90 else 21, CREAM, Color(1, 1, 1), 6)
+		Cute.style_label(nm, 22 if rh > 90 else 19, CREAM, Color(1, 1, 1), 5)
 		box.add_child(nm)
 		var b := Cute.button("", Vector2(250, rh - 12), 27 if rh > 90 else 20, Color(0.5, 0.7, 1.0))
 		b.name = "SkUp_" + sid
@@ -282,7 +282,9 @@ func _refresh_skills() -> void:
 	for sid in Rules.kit_of(_panel_hero):
 		var lv := Save.skill_level(_panel_hero, String(sid))
 		var nm: Label = box.get_node("Name_" + String(sid))
-		nm.text = "%s\nLv %d/%d  피해 +%d%%" % [Rules.weapon_name_for(_panel_hero, String(sid)), lv, Rules.SKILL_LV_MAX, roundi(lv * Rules.SKILL_DMG_PER * 100.0)]
+		var best := int(Save.get_value("dbest_%s_%s" % [_panel_hero, String(sid)], 0, "survivor"))
+		var best_t := ("한 판 최고 피해 %s" % _comma(best)) if best > 0 else "아직 안 써 봤어요"
+		nm.text = "%s\n강화 Lv %d/%d (피해 +%d%%)\n%s" % [Rules.weapon_name_for(_panel_hero, String(sid)), lv, Rules.SKILL_LV_MAX, roundi(lv * Rules.SKILL_DMG_PER * 100.0), best_t]
 		var b: Button = box.get_node("SkUp_" + String(sid))
 		if lv >= Rules.SKILL_LV_MAX:
 			b.text = "최고!"
@@ -290,6 +292,19 @@ func _refresh_skills() -> void:
 		else:
 			b.text = "강화  %d 똥전" % Rules.skill_lv_cost(lv)
 			b.disabled = Save.survivor_coins() < Rules.skill_lv_cost(lv)
+
+
+## 숫자에 쉼표 (12345 → 12,345)
+func _comma(n: int) -> String:
+	var t := str(n)
+	var out := ""
+	var cnt := 0
+	for i in range(t.length() - 1, -1, -1):
+		out = t[i] + out
+		cnt += 1
+		if cnt % 3 == 0 and i > 0:
+			out = "," + out
+	return out
 
 
 func _skill_up(sid: String) -> void:

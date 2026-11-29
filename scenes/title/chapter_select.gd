@@ -65,7 +65,7 @@ func _ready() -> void:
 	add_child(surv)
 	# 무대 바꾸기 (열린 무대만)
 	for side in [-1, 1]:
-		var arrow := Cute.button("◀" if side < 0 else "▶", Vector2(70, 230), 36, Color(0.95, 0.6, 0.2))
+		var arrow := Cute.button("◀" if side < 0 else "▶", Vector2(70, 230), 40, Color(0.98, 0.7, 0.35))
 		arrow.name = "Btn_무대" + ("앞" if side < 0 else "뒤")
 		arrow.position = Vector2(30 if side < 0 else 620, 480)
 		var target: int = stage + int(side)
@@ -74,12 +74,22 @@ func _ready() -> void:
 			Save.set_survivor_stage(target)
 			get_tree().reload_current_scene())
 		add_child(arrow)
+	# 무대 안내는 하얀 알약 모양 칸에 (2026-11-29 사용자 "UI 귀엽게")
+	var pill := Panel.new()
+	var pill_sb := Cute.round_box(Color(1, 1, 1, 0.92), 20, Color(0.93, 0.8, 0.75), 3)
+	pill_sb.border_width_bottom = 6
+	pill.add_theme_stylebox_override("panel", pill_sb)
+	pill.position = Vector2(150, 704)
+	pill.size = Vector2(420, 46)
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(pill)
 	var stage_info := Label.new()
-	stage_info.text = "열린 무대 %d / %d  (대마왕을 물리치면 다음 무대)" % [Save.survivor_stages_open(), SurvivorRules.STAGES.size()]
-	stage_info.position = Vector2(0, 712)
-	stage_info.size = Vector2(720, 30)
+	stage_info.text = "열린 무대 %d / %d  · 대마왕을 물리치면 다음 무대" % [Save.survivor_stages_open(), SurvivorRules.STAGES.size()]
+	stage_info.position = Vector2(150, 704)
+	stage_info.size = Vector2(420, 46)
+	stage_info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	stage_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Cute.style_label(stage_info, 22, Cute.COCOA)
+	Cute.style_label(stage_info, 20, Cute.COCOA)
 	add_child(stage_info)
 	# 똥 대장간은 빼고 캐릭터마다 따로 강해져요 (2026-11-29 사용자: "똥대장간은 빼고 각 캐릭 강하게 하기, 캐릭마다 별도로 렙업")
 	var heroes := Cute.button("캐릭터 고르기 · 강하게", Vector2(660, 150), 36, Cute.MINT)
