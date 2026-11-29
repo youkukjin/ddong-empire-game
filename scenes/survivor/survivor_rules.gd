@@ -164,6 +164,7 @@ var shots: Array = []                # 날아가는 것 {kind, pos, vel, life, r
 var puddles: Array = []              # {pos, r, life, dmg}
 var drops: Array = []                # 하늘에서 떨어지는 것 {pos, t, r, dmg, color, word, fx}: 떨어지는 게 보이고 땅에 닿으면 펑
 var evolved := {}                    # 진화한 무기 이름 -> true
+var evo_fx: Array = []               # 진화한 무기가 쏠 때마다 쌓여요 (2026-11-29 사용자: 진화하면 임팩트도 바뀌게). 화면이 가져가요
 var xp_frac := 0.0
 var flies: Array = []                # {pos, target_id}
 var choices: Array = []              # 레벨업 카드 (비어 있지 않으면 멈춰서 골라야 해요)
@@ -511,7 +512,9 @@ func choose(i: int) -> void:
 	var c: Dictionary = choices[i]
 	match c.kind:
 		"weapon":
-			weapons[c.id] = int(weapons.get(c.id, 0)) + 1
+			# 똥 왕자는 무기가 12개라 한 번에 두 단계씩 올라가요 (2026-11-29 사용자: 게임 중 스킬 렙업이 힘들다)
+			var step := 2 if hero_id == "prince" and int(weapons.get(c.id, 0)) > 0 else 1
+			weapons[c.id] = mini(int(weapons.get(c.id, 0)) + step, MAX_LEVEL)
 		"evolve":
 			evolved[c.id] = true
 		"passive":
@@ -961,6 +964,8 @@ func _ready_weapon(id: String, base: float, delta: float) -> bool:
 	if _cd[id] > 0.0:
 		return false
 	_cd[id] = _cool(maxf(base, 0.15))
+	if evolved.has(id):
+		evo_fx.append({"id": id, "pos": hero})    # 진화 무기는 전용 연출
 	return true
 
 
@@ -1737,6 +1742,12 @@ static func skill_lv_cost(lv: int) -> int:
 	return 30 + 30 * lv    # 스킬이 많아져서 고레벨 부담을 줄임 (50+50lv → 30+30lv, 5단계 합계 750 → 450)
 
 
+## 똥 왕자는 무기 12개라 강화가 많이 드니, 강화 비용을 60%로 (2026-11-29 사용자: "12개를 강화하기 힘들다")
+static func skill_cost_of(hid: String, lv: int) -> int:
+	var base := skill_lv_cost(lv)
+	return int(round(base * 0.6)) if hid == "prince" else base
+
+
 static func kit_of(hid: String) -> Array:
 	return HERO_KITS.get(hid, WEAPONS.keys())
 
@@ -2003,6 +2014,9 @@ func make_choices() -> Array:
 		elif lv > 0 and lv < MAX_LEVEL:
 			pool.append({"kind": "weapon", "id": id, "name": weapon_name(id), "level": lv + 1, "title": "%s Lv%d" % [weapon_name(id), lv + 1], "desc": weapon_desc(id)})
 			pool.append(pool[pool.size() - 1])   # 가진 무기 강화가 조금 더 자주 나와요
+			if hero_id == "prince" and lv > 0:    # 똥 왕자: 무기가 많으니 주력 무기 강화가 훨씬 자주 나와요 (2026-11-29 사용자)
+				pool.append(pool[pool.size() - 1])
+				pool.append(pool[pool.size() - 1])
 	var pkit: Array = HERO_PASSIVES.get(hero_id, PASSIVES.keys())
 	for id in PASSIVES:
 		var pl := int(passives.get(id, 0))

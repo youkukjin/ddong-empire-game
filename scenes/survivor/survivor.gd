@@ -347,6 +347,10 @@ func _play_process(delta: float) -> void:
 	var events: Array = rules.tick(delta, dir)
 	for ev in events:
 		_on_event(ev)
+	if view3d and not rules.evo_fx.is_empty():
+		for f in rules.evo_fx.slice(0, 4):    # 한 프레임에 너무 많이 그리지 않아요
+			view3d.evo_fire(f.pos, String(f.id))
+	rules.evo_fx.clear()
 	if view3d:
 		view3d.sync(rules, delta)
 	_refresh_hud()

@@ -1671,6 +1671,39 @@ func on_fart(radius: float) -> void:
 		shake(0.06, 0.12)
 
 
+## 진화한 무기가 쏠 때 전용 연출 (2026-11-29 사용자: 진화하면 임팩트도 진화에 맞게)
+## 무기마다 색과 모양이 달라요. 금색 링이 퍼지고, 무기 색 조각이 흩날려요.
+const EVO_COL := {
+	"stink": Color(0.55, 1.0, 0.3), "mine": Color(0.45, 0.85, 0.3), "gasball": Color(0.6, 0.95, 0.4),
+	"candy": Color(1, 0.5, 0.8), "rope": Color(1, 0.85, 0.3), "plane": Color(0.95, 0.95, 1.0),
+	"flush": Color(0.4, 0.75, 1.0), "geyser": Color(0.95, 0.75, 0.25), "plunger": Color(1, 0.3, 0.3),
+	"snowball": Color(0.9, 0.97, 1.0), "frost": Color(0.6, 0.9, 1.0), "icicle": Color(0.75, 0.95, 1.0),
+	"boulder": Color(0.55, 0.45, 0.35), "quake": Color(0.75, 0.55, 0.3), "stomp": Color(0.7, 0.5, 0.3),
+}
+
+
+func evo_fire(pos2: Vector2, id: String) -> void:
+	var col: Color = EVO_COL.get(id, Color(1.0, 0.85, 0.3))
+	var p := to3(pos2, 0.5)
+	# 금빛 진화 링: 무기 색으로 퍼져요
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.8
+	tm.outer_radius = 1.0
+	ring.mesh = tm
+	ring.material_override = _fx_mat(col.lerp(Color(1, 0.9, 0.4), 0.5), 2.0)
+	ring.position = p
+	add_child(ring)
+	_fx.append({"node": ring, "life": 0.35, "max": 0.35, "kind": "ring_at", "r": 1.6})
+	# 흩날리는 조각: 무기 색 반짝이
+	for k in 6:
+		var a := TAU * k / 6.0 + randf() * 0.4
+		var bit := Kit.sphere(self, 0.1, col, p + Vector3(0, 0.3, 0), Vector3.ONE, 1.8, false)
+		_debris.append({"node": bit, "v": Vector3(cos(a), 1.2, sin(a)) * 3.2, "life": randf_range(0.35, 0.6)})
+	if randf() < 0.3:
+		comic(screen_of(pos2) + Vector2(0, -60), "진화!", Color(1, 0.9, 0.3), 0.5)
+
+
 func fart_puff(life := 0.8) -> void:
 	var back := -Vector3(sin(prince3d.rotation.y), 0, cos(prince3d.rotation.y))
 	var st: Array = FART_STYLE.get(_hero_id, FART_STYLE.prince)

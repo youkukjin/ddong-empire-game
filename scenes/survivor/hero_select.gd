@@ -299,8 +299,8 @@ func _refresh_skills() -> void:
 			b.text = "최고!"
 			b.disabled = true
 		else:
-			b.text = "강화  %d 똥전" % Rules.skill_lv_cost(lv)
-			b.disabled = Save.survivor_coins() < Rules.skill_lv_cost(lv)
+			b.text = "강화  %d 똥전" % Rules.skill_cost_of(_panel_hero, lv)
+			b.disabled = Save.survivor_coins() < Rules.skill_cost_of(_panel_hero, lv)
 
 
 ## 똥 옷장을 이 창 위에 띄워요 (캐릭터 고르기에서 바로 옷을 골라요)
@@ -330,7 +330,7 @@ func _comma(n: int) -> String:
 
 func _skill_up(sid: String) -> void:
 	var lv := Save.skill_level(_panel_hero, sid)
-	if lv >= Rules.SKILL_LV_MAX or not Save.level_up_skill(_panel_hero, sid, Rules.skill_lv_cost(lv)):
+	if lv >= Rules.SKILL_LV_MAX or not Save.level_up_skill(_panel_hero, sid, Rules.skill_cost_of(_panel_hero, lv)):
 		Sound.play("hurt", 1.3, -6.0)
 		return
 	Sound.play("build", 1.2, -2.0)
