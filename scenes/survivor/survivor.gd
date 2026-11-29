@@ -727,12 +727,12 @@ func _watch_revive_ad() -> void:
 			view3d.on_god_wave(420.0))
 
 
-## 끝난 뒤 광고 보고 똥전 2배
+## 끝난 뒤 광고 보고 똥전 +50% (2026-11-29 사용자: 2배는 너무 많음)
 func _watch_double_ad(earned: int) -> void:
 	clear_overlay()
 	Ads.show_rewarded(self, "double_coins", func(ok: bool) -> void:
 		if ok:
-			Save.record_survivor(earned, 0.0, false)
+			Save.record_survivor(int(earned * 0.5), 0.0, false)    # 광고 보너스는 절반만 더
 			_doubled = true
 		_show_result())
 
@@ -769,8 +769,8 @@ func _show_result() -> void:
 	var earned: int = _result.earned
 	var best: bool = _result.best
 	var place: int = _result.place
-	var got := earned * (2 if _doubled else 1)
-	var lines := "버틴 시간 %s   레벨 %d   물리친 적 %d\n똥전 +%d%s (모은 똥전 %d)" % [time_text(rules.time), rules.level, rules.kills, got, " (2배!)" if _doubled else "", Save.survivor_coins()]
+	var got := earned + (int(earned * 0.5) if _doubled else 0)
+	var lines := "버틴 시간 %s   레벨 %d   물리친 적 %d\n똥전 +%d%s (모은 똥전 %d)" % [time_text(rules.time), rules.level, rules.kills, got, " (광고 +50%!)" if _doubled else "", Save.survivor_coins()]
 	if place > 0:
 		lines += "\n순위 %d위!%s" % [place, " 새 기록!" if best else ""]
 	lines += "\n\n" + damage_text(rules.damage_report())
@@ -781,7 +781,7 @@ func _show_result() -> void:
 		lines += "\n팁: 멈추지 말고 빙글빙글 돌면서 구슬을 모아요"
 	var buttons: Array = []
 	if earned > 0 and not _doubled:
-		buttons.append(["광고 보고 똥전 2배", _watch_double_ad.bind(earned)])
+		buttons.append(["광고 보고 똥전 +50%", _watch_double_ad.bind(earned)])
 	show_panel(title, lines, buttons + [
 		["다시 하기", restart],
 		["캐릭터 강하게", func() -> void: get_tree().change_scene_to_file(HERO_SCENE)],
