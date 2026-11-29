@@ -1016,6 +1016,7 @@ func _weapons(delta: float, ev: Array) -> void:
 	if lv > 0:
 		var evo := evolved.has("chain")
 		chain_angle += delta * (2.6 + lv * 0.3) * (1.6 if evo else 1.0)
+		_src = "chain"    # 피해 기록에 '사슬 철퇴'로 남기기 (없으면 앞 무기 이름으로 잘못 남아요)
 		for b in chain_balls():
 			for e in enemies:
 				if (e.pos - b).length() < e.radius + 26.0 * area and _hit_once(e, "chain", 0.45):

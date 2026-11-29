@@ -1907,7 +1907,8 @@ func sync(rules, delta: float) -> void:
 		_swing_left -= delta
 		if _swing_left <= 0.0:
 			prince3d.pose = Prince3D.Pose.IDLE
-	prince3d.blink = rules.invuln
+	# 방귀 로켓을 타는 동안(invuln 유지)에는 깜빡이지 않아요 (2026-11-29 사용자: "미사일 먹으면 캐릭터가 사라짐")
+	prince3d.blink = 0.0 if rules.rocket > 0.0 else rules.invuln
 	prince3d.god = rules.god_left > 0.0
 	# 꼬마 똥 각성: 왕똥으로 크게 변신 / 돌 똥 각성: 조금 커져요
 	var god_big := 1.0
