@@ -1125,7 +1125,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		var n := (3 + lv / 2 + amount) * (2 if evo else 1)
 		for k in n:
 			var c := Color.from_hsv(rng.randf(), 0.75, 1.0)
-			_shoot("marble", hero, Vector2.from_angle(rng.randf() * TAU), 420.0, 1.0 * area, 12.0 * area, (7.0 + lv * 3.0) * (1.4 if evo else 1.0), 3, c, {"knock": 20.0})
+			_shoot("marble", hero, Vector2.from_angle(rng.randf() * TAU), 420.0, 1.0 * area, 12.0 * area, (7.0 + lv * 3.0) * (1.4 if evo else 1.0), 3, c, {"knock": 20.0, "word": "통!"})
 		ev.append({"type": "ice"})
 	# 똥 새총: 가까운 적을 세게
 	lv = lv_of("slingshot")
@@ -1135,7 +1135,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			var t := _nearest(650.0, k)
 			if t.is_empty():
 				break
-			_shoot("pebble", hero, (t.pos - hero).normalized(), 760.0, 0.9, 14.0 * area, 22.0 + lv * 9.0, 1, Color(0.55, 0.33, 0.15), {"knock": 40.0, "pop": evo})
+			_shoot("pebble", hero, (t.pos - hero).normalized(), 760.0, 0.9, 14.0 * area, 22.0 + lv * 9.0, 1, Color(0.55, 0.33, 0.15), {"knock": 40.0, "pop": evo, "word": "딱!"})
 	# 바나나 껍질: 지나간 자리에, 밟으면 꽈당
 	lv = lv_of("banana")
 	if lv > 0 and _ready_weapon("banana", 1.4 - lv * 0.12, delta):
@@ -1151,7 +1151,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		var n := 5 + lv + amount * 2 + (8 if evo else 0)
 		for k in n:
 			var dir := Vector2.from_angle(back.angle() + rng.randf_range(-0.6, 0.6)) if not evo else Vector2.from_angle(TAU * k / n)
-			_shoot("drop", hero, dir, rng.randf_range(300.0, 420.0), 0.55 * area, 13.0 * area, 6.0 + lv * 3.0, 2, Color(0.6, 0.4, 0.12), {"freeze": 0.6})
+			_shoot("drop", hero, dir, rng.randf_range(300.0, 420.0), 0.55 * area, 13.0 * area, 6.0 + lv * 3.0, 2, Color(0.6, 0.4, 0.12), {"freeze": 0.6, "word": "찰싹!"})
 		ev.append({"type": "spray"})
 	# 방귀 폭발: 몸에서 뿌웅!
 	lv = lv_of("stink")
@@ -1180,7 +1180,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		var evo := evolved.has("snowball")
 		for k in (1 + amount + (2 if evo else 0)):
 			var dir := facing.rotated((k - (amount + (2 if evo else 0)) * 0.5) * 0.5)
-			_shoot("snow", hero, dir, 260.0, 2.2, 18.0 * area, 14.0 + lv * 6.0, 99, Color(0.95, 0.98, 1.0), {"grow": 12.0 * area, "freeze": 0.5, "knock": 30.0})
+			_shoot("snow", hero, dir, 260.0, 2.2, 18.0 * area, 14.0 + lv * 6.0, 99, Color(0.95, 0.98, 1.0), {"grow": 12.0 * area, "freeze": 0.5, "knock": 30.0, "word": "퍽!"})
 	# 꽁꽁 파동: 둘레를 얼려요
 	lv = lv_of("frost")
 	if lv > 0 and _ready_weapon("frost", 4.0 - lv * 0.3, delta):
@@ -1198,7 +1198,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		var n := 1 + amount + (2 if evo else 0)
 		for k in n:
 			var dir := facing.rotated((k - (n - 1) * 0.5) * 0.6)
-			_shoot("boulder", hero, dir, 230.0, 2.6, 28.0 * area, 24.0 + lv * 9.0, 99, Color(0.4, 0.32, 0.26), {"knock": 90.0})
+			_shoot("boulder", hero, dir, 230.0, 2.6, 28.0 * area, 24.0 + lv * 9.0, 99, Color(0.4, 0.32, 0.26), {"knock": 90.0, "word": "쿵!"})
 	# 쿵쿵 지진: 적 밑에서 땅이 솟아요
 	lv = lv_of("quake")
 	if lv > 0 and _ready_weapon("quake", 2.2 - lv * 0.15, delta):
@@ -1228,12 +1228,12 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		for k in (2 + lv / 2 + amount + (3 if evo else 0)):
 			var t := _nearest(700.0, k)
 			var dir: Vector2 = facing.rotated(rng.randf_range(-0.5, 0.5)) if t.is_empty() else (t.pos - hero).normalized()
-			_shoot("pebble", hero, dir, 520.0, 1.4, 13.0 * area, 12.0 + lv * 5.0, 3 if evo else 1, Color(1, 1, 1), {"knock": 15.0})
+			_shoot("pebble", hero, dir, 520.0, 1.4, 13.0 * area, 12.0 + lv * 5.0, 3 if evo else 1, Color(1, 1, 1), {"knock": 15.0, "word": "슝!"})
 	lv = lv_of("squirt")
 	if lv > 0 and _ready_weapon("squirt", 0.35 - lv * 0.02, delta):
 		evo = evolved.has("squirt")
 		for k in (1 + amount / 2 + (1 if evo else 0)):
-			_shoot("drop", hero, facing.rotated(rng.randf_range(-0.12, 0.12)), 620.0, 0.6 * (1.6 if evo else 1.0), (11.0 if not evo else 17.0) * area, 6.0 + lv * 2.5, 2, Color(0.3, 0.65, 1.0), {"knock": 25.0})
+			_shoot("drop", hero, facing.rotated(rng.randf_range(-0.12, 0.12)), 620.0, 0.6 * (1.6 if evo else 1.0), (11.0 if not evo else 17.0) * area, 6.0 + lv * 2.5, 2, Color(0.3, 0.65, 1.0), {"knock": 25.0, "word": "철썩!"})
 	lv = lv_of("candy")
 	if lv > 0 and _ready_weapon("candy", 1.6 - lv * 0.1, delta):
 		evo = evolved.has("candy")
@@ -1276,7 +1276,7 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			var t := _nearest(600.0, k)
 			if t.is_empty():
 				break
-			_shoot("pebble", hero, (t.pos - hero).normalized(), 640.0, 1.0, 16.0 * area, 20.0 + lv * 8.0, 1, Color(0.85, 0.15, 0.15), {"knock": -120.0, "pop": evo})
+			_shoot("plunger", hero, (t.pos - hero).normalized(), 640.0, 1.0, 16.0 * area, 20.0 + lv * 8.0, 1, Color(0.85, 0.15, 0.15), {"knock": -120.0, "pop": evo, "word": "뽁!"})
 	lv = lv_of("geyser")
 	if lv > 0 and _ready_weapon("geyser", 2.0 - lv * 0.12, delta):
 		evo = evolved.has("geyser")
@@ -1294,12 +1294,12 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 	if lv > 0 and _ready_weapon("gasball", 1.8 - lv * 0.12, delta):
 		evo = evolved.has("gasball")
 		for k in (1 + amount + (2 if evo else 0)):
-			_shoot("marble", hero, Vector2.from_angle(rng.randf() * TAU), 120.0, 4.0, (18.0 if not evo else 26.0) * area, 25.0 + lv * 9.0, 1, Color(0.55, 0.85, 0.3), {"pop": true})
+			_shoot("marble", hero, Vector2.from_angle(rng.randf() * TAU), 120.0, 4.0, (18.0 if not evo else 26.0) * area, 25.0 + lv * 9.0, 1, Color(0.55, 0.85, 0.3), {"pop": true, "word": "푸슉!"})
 	lv = lv_of("twister")
 	if lv > 0 and _ready_weapon("twister", 3.0 - lv * 0.2, delta):
 		evo = evolved.has("twister")
 		for k in (1 + amount / 2 + (1 if evo else 0)):
-			_shoot("twist", hero, facing.rotated(k * 0.8 - 0.4 * (amount / 2 + (1 if evo else 0))), 150.0, 3.5, (30.0 if not evo else 42.0) * area, 7.0 + lv * 3.0, 99, Color(0.6, 0.8, 0.35), {"knock": 40.0, "freeze": 0.6})
+			_shoot("twist", hero, facing.rotated(k * 0.8 - 0.4 * (amount / 2 + (1 if evo else 0))), 150.0, 3.5, (30.0 if not evo else 42.0) * area, 7.0 + lv * 3.0, 99, Color(0.6, 0.8, 0.35), {"knock": 40.0, "freeze": 0.6, "word": "휘잉!"})
 	lv = lv_of("bombard")
 	if lv > 0 and _ready_weapon("bombard", 1.5 - lv * 0.1, delta):
 		evo = evolved.has("bombard")
@@ -1311,7 +1311,7 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		evo = evolved.has("beans")
 		var n := (5 + lv + amount * 2) * (2 if evo else 1)
 		for k in n:
-			_shoot("pebble", hero, facing.rotated((k - (n - 1) * 0.5) * 0.12), 560.0, 0.7, 9.0 * area, 7.0 + lv * 2.5, 1, Color(0.45, 0.7, 0.2), {"knock": 20.0})
+			_shoot("pebble", hero, facing.rotated((k - (n - 1) * 0.5) * 0.12), 560.0, 0.7, 9.0 * area, 7.0 + lv * 2.5, 1, Color(0.45, 0.7, 0.2), {"knock": 20.0, "word": "따닥!"})
 	# --- 얼음 똥
 	lv = lv_of("icicle")
 	if lv > 0 and _ready_weapon("icicle", 1.4 - lv * 0.08, delta):
@@ -1330,13 +1330,13 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		var n := (8 if evo else 4) + amount
 		var spin := time * 0.7
 		for k in n:
-			_shoot("pebble", hero, Vector2.from_angle(spin + TAU * k / n), 700.0, 0.9, 11.0 * area, 13.0 + lv * 6.0, 4, Color(0.6, 0.9, 1.0), {"freeze": 0.4})
+			_shoot("pebble", hero, Vector2.from_angle(spin + TAU * k / n), 700.0, 0.9, 11.0 * area, 13.0 + lv * 6.0, 4, Color(0.6, 0.9, 1.0), {"freeze": 0.4, "word": "쨍!"})
 	lv = lv_of("blizzard")
 	if lv > 0 and _ready_weapon("blizzard", 1.6 - lv * 0.1, delta):
 		evo = evolved.has("blizzard")
 		var n := (8 + lv * 2 + amount * 2) * (2 if evo else 1)
 		for k in n:
-			_shoot("drop", hero, Vector2.from_angle(time * 2.0 + TAU * k / n), 260.0, 1.4, 10.0 * area, 5.0 + lv * 2.5, 2, Color(0.95, 0.98, 1.0), {"freeze": 0.5})
+			_shoot("drop", hero, Vector2.from_angle(time * 2.0 + TAU * k / n), 260.0, 1.4, 10.0 * area, 5.0 + lv * 2.5, 2, Color(0.95, 0.98, 1.0), {"freeze": 0.5, "word": "사각!"})
 	lv = lv_of("iceway")
 	if lv > 0 and _ready_weapon("iceway", 0.4, delta):
 		evo = evolved.has("iceway")
@@ -1349,7 +1349,7 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			var t := _nearest(600.0, k)
 			if t.is_empty():
 				break
-			_shoot("pebble", hero, (t.pos - hero).normalized().rotated(rng.randf_range(-0.1, 0.1)), 600.0, 0.9, 12.0 * area, 12.0 + lv * 5.0, 1, Color(0.5, 0.48, 0.45), {"knock": 50.0})
+			_shoot("pebble", hero, (t.pos - hero).normalized().rotated(rng.randf_range(-0.1, 0.1)), 600.0, 0.9, 12.0 * area, 12.0 + lv * 5.0, 1, Color(0.5, 0.48, 0.45), {"knock": 50.0, "word": "퍽!"})
 	lv = lv_of("stomp")
 	if lv > 0 and _ready_weapon("stomp", 3.0 - lv * 0.2, delta):
 		evo = evolved.has("stomp")
@@ -1419,6 +1419,8 @@ func _move_shots(delta: float, ev: Array) -> void:
 						ev.append({"type": "ice_hit", "pos": e.pos, "evo": evolved.has("ice")})
 					elif sh.get("pop", false):
 						_strike_pop(e.pos, 70.0, sh.dmg * 0.6, ev)
+					if sh.kind != "ice":
+						ev.append({"type": "shot_hit", "pos": e.pos, "color": sh.color, "word": String(sh.get("word", "")), "big": sh.kind == "plunger" or sh.kind == "boulder"})
 					sh.pierce -= 1
 					if sh.pierce <= 0:
 						shots.erase(sh)

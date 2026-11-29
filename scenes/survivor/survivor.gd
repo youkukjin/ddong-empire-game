@@ -401,6 +401,12 @@ func _on_event(ev: Dictionary) -> void:
 				_sfx("coin", randf_range(1.7, 2.0), -8.0)
 			if view3d:
 				view3d.on_ice_hit(ev.pos, ev.evo)
+		"shot_hit":
+			if _hit_sound_cd <= 0.0:
+				_hit_sound_cd = 0.07
+				_sfx("hit", randf_range(0.9, 1.3) if not ev.big else randf_range(0.6, 0.75), -9.0 if not ev.big else -5.0)
+			if view3d:
+				view3d.on_shot_hit(ev.pos, ev.color, ev.word, ev.big)
 		"bhit":
 			if _hit_sound_cd <= 0.0:
 				_hit_sound_cd = 0.07

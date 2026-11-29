@@ -992,6 +992,28 @@ func on_ice_hit(pos: Vector2, evo: bool) -> void:
 	shake(0.03, 0.06)
 
 
+## 던지는 스킬이 맞은 순간: 스킬 색 조각 + 작은 3D 고리 + 가끔 의성어 (2026-11-29 사용자: "뚫어뻥 같은 스킬 임팩트가 없네")
+var _shot_hit_cd := 0.0
+func on_shot_hit(pos: Vector2, col: Color, word: String, big: bool) -> void:
+	if _debris.size() < 90:
+		burst(to3(pos, 0.5), col.lightened(0.15), 6 if big else 4, 0.9 if big else 0.7)
+	if _shot_hit_cd > _t:
+		return
+	_shot_hit_cd = _t + 0.05
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.6
+	tm.outer_radius = 1.0
+	ring.mesh = tm
+	ring.material_override = _fx_mat(Color(col.r, col.g, col.b, 0.85).lightened(0.2), 1.8)
+	ring.position = to3(pos, 0.2)
+	add_child(ring)
+	_fx.append({"node": ring, "life": 0.22, "max": 0.22, "kind": "ring_at", "r": (60.0 if big else 38.0) * K})
+	if word != "" and randf() < (0.45 if big else 0.25):
+		comic(screen_of(pos), word, col.lightened(0.35), 0.6 if big else 0.5)
+	shake(0.04 if big else 0.02, 0.07)
+
+
 func on_bhit(pos: Vector2, evo: bool) -> void:
 	if _debris.size() < 90:
 		burst(to3(pos, 0.5), Color(1, 0.8, 0.3) if evo else Color(0.7, 0.45, 0.2), 5, 0.9)
@@ -1273,6 +1295,8 @@ func sync(rules, delta: float) -> void:
 				"twist":    # 방귀 회오리: 길쭉하게 빙글빙글
 					var tw := r * 1.1
 					_put(sm, i, Basis(Vector3.UP, _t * 14.0) * Basis.from_scale(Vector3(tw * 1.0, tw * 2.0, tw * 1.0)), to3(sh.pos, tw * 1.0), scol)
+				"plunger":    # 뚫어뻥: 납작하고 넓은 빨간 고무컵이 앞으로
+					_put(sm, i, Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, 1.2) * Basis.from_scale(Vector3(r * 1.5, r * 0.7, r * 1.5)), to3(sh.pos, 0.6), scol)
 				"pebble", "drop":
 					_put(sm, i, Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(r * 0.8, r * 0.8, r * 1.3)), to3(sh.pos, 0.5), scol)
 				_:
