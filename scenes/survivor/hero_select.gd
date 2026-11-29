@@ -52,12 +52,6 @@ func _ready() -> void:
 	coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(coin_label, 34, Color(0.88, 0.55, 0.1), Color(1, 1, 1), 8)
 	add_child(coin_label)
-	# 똥 옷장도 여기서 바로 (2026-11-29 사용자: "똥옷장도 캐릭터창에서 고를 수 있게")
-	var wardrobe_btn := Cute.button("똥 옷장", Vector2(170, 50), 26, Color(0.75, 0.55, 0.85))
-	wardrobe_btn.name = "Btn_옷장"
-	wardrobe_btn.position = Vector2(530, 88)
-	wardrobe_btn.pressed.connect(_open_wardrobe.bind(Save.survivor_hero()))
-	add_child(wardrobe_btn)
 	# 예전 똥 대장간에 쓴 똥전은 한 번 돌려줘요 (대장간은 빠졌어요)
 	var back_coins := Save.refund_forge(_forge_costs())
 	var y := 140.0
@@ -122,6 +116,12 @@ func _row(id: String, pos: Vector2) -> void:
 	sk.pressed.connect(_open_skills.bind(id))
 	row.add_child(sk)
 	skill_buttons[id] = sk
+	# 옷장: 스킬 강화처럼 이 캐릭터마다 따로 (2026-11-29 사용자 "서로의 옷장 따로 스킬처럼")
+	var wd := Cute.button("옷장", Vector2(142, 36), 20, Color(0.75, 0.55, 0.85))
+	wd.name = "Wardrobe_" + id
+	wd.position = Vector2(4, 112)
+	wd.pressed.connect(_open_wardrobe.bind(id))
+	row.add_child(wd)
 	rows[id] = row
 
 
