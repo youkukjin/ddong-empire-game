@@ -512,7 +512,7 @@ func choose(i: int) -> void:
 			passives[c.id] = int(passives.get(c.id, 0)) + 1
 			_apply_passive(c.id)
 		"coins":
-			coins += 10
+			coins += 25
 		"trait":
 			_apply_trait(c.id)
 	choices = []
@@ -917,7 +917,7 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 	if rng.randf() < 0.0015 * lf:
 		drop_item("bean", e.pos + Vector2(-18, -18))
 	if e.boss:
-		coins += 100 if e.kind == "demon" else 20
+		coins += 150 if e.kind == "demon" else 30
 		if e.kind != "demon":
 			pending_traits += 1
 	if e.kind == "demon" and not boss_defeated:
@@ -1965,7 +1965,7 @@ func make_choices() -> Array:
 			continue
 		out.append(c)
 	while out.size() < 3:
-		out.append({"kind": "coins", "id": "coins", "name": "똥전 주머니", "level": 0, "title": "똥전 주머니", "desc": "똥전 +10"})
+		out.append({"kind": "coins", "id": "coins", "name": "똥전 주머니", "level": 0, "title": "똥전 주머니", "desc": "똥전 +25"})
 	return out
 
 
@@ -2012,5 +2012,6 @@ func _apply_passive(id: String) -> void:
 
 ## 이번 판에 받은 똥전 (판이 끝날 때 기기에 더해요)
 func earned_coins() -> int:
-	# 한 판에 너무 많이 모이지 않게 (2026-11-28 사용자: "한 판에 똥전 너무 많이")
-	return int((coins + kills / 25 + minute() * 3) * stage_mult())
+	# 2026-11-28 "한 판에 똥전 너무 많이" 뒤 2026-11-29 "똥전 수급은 사용할 수 있게" → 중간쯤:
+	# 3분 버틴 판 약 100, 5분 대마왕까지 약 350 (캐릭터 Lv 2는 80, 장비 100~900)
+	return int((coins + kills / 12 + minute() * 8) * stage_mult())
