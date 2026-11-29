@@ -1243,7 +1243,9 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			var t := _nearest(600.0, rng.randi() % 6)
 			if t.is_empty():
 				break
-			_strike_pop_col(t.pos, (65.0 + lv * 5.0) * area, 18.0 + lv * 7.0, ev, Color.from_hsv(rng.randf(), 0.6, 1.0), "팡!")
+			# 알록달록 사탕이 날아가서 맞으면 팡! 터져요 (2026-11-29 사용자: "사탕 스킬이 안 보여")
+			var cc := Color.from_hsv(rng.randf(), 0.6, 1.0)
+			_shoot("candy", hero, (t.pos - hero).normalized(), 480.0, 1.2, 14.0 * area, 6.0 + lv * 2.0, 1, cc, {"look": "candy", "word": "팡!", "candy_r": (65.0 + lv * 5.0) * area, "candy_dmg": 18.0 + lv * 7.0})
 	lv = lv_of("rope")
 	if lv > 0 and _ready_weapon("rope", (1.8 - lv * 0.1) * (0.6 if evolved.has("rope") else 1.0), delta):
 		evo = evolved.has("rope")
@@ -1419,6 +1421,8 @@ func _move_shots(delta: float, ev: Array) -> void:
 						_slow(e, sh.freeze, 1.5)
 					if sh.kind == "ice":
 						ev.append({"type": "ice_hit", "pos": e.pos, "evo": evolved.has("ice")})
+					elif sh.has("candy_r"):
+						_strike_pop_col(e.pos, float(sh.candy_r), float(sh.candy_dmg), ev, sh.color, "팡!")
 					elif sh.get("pop", false):
 						_strike_pop(e.pos, 70.0, sh.dmg * 0.6, ev)
 					if sh.kind != "ice":

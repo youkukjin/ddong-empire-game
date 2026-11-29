@@ -96,7 +96,7 @@ func _ready() -> void:
 	rock_mesh.rings = 4
 	_rocks = _multimesh(rock_mesh, _vertex_color_mat(), true)
 	_boomers = _multimesh(_boomerang_mesh(), _vertex_color_mat(), true)
-	for look in ["plane", "drop", "plunger", "bean", "shard", "flake", "pebble"]:
+	for look in ["plane", "drop", "plunger", "bean", "shard", "flake", "pebble", "candy"]:
 		var lm: ShaderMaterial = _vertex_color_mat()
 		if look == "plane":
 			lm.next_pass = null    # 얇은 종이는 바깥 테두리를 그리면 까맣게 덮여요
@@ -338,7 +338,7 @@ var _looks := {}
 ## 색을 꼭짓점에 굽는 모양(종이비행기·뚫어뻥)은 흰색으로, 나머지는 스킬 색으로 칠해요
 const BAKED_LOOKS := ["plane", "plunger"]
 ## 화면에서 보이는 길이 (3D 단위, 똥 왕자 키가 약 1)
-const LOOK_SIZE := {"plane": 0.62, "drop": 0.42, "plunger": 0.62, "bean": 0.34, "shard": 0.5, "flake": 0.5, "pebble": 0.4}
+const LOOK_SIZE := {"plane": 0.62, "drop": 0.42, "plunger": 0.62, "bean": 0.34, "shard": 0.5, "flake": 0.5, "pebble": 0.4, "candy": 0.6}
 
 
 func _part(st: SurfaceTool, mesh: Mesh, xf: Transform3D, col: Color) -> void:
@@ -424,6 +424,18 @@ func _look_mesh(look: String) -> Mesh:
 			c.radius = 0.16
 			c.height = 0.32
 			_part(st, c, Transform3D(), W)
+		"candy":    # 사탕: 동그란 알 + 양쪽으로 비틀어 묶은 포장지
+			var ball := SphereMesh.new()
+			ball.radius = 0.22
+			ball.height = 0.44
+			_part(st, ball, Transform3D(), W)
+			var wr := CylinderMesh.new()
+			wr.top_radius = 0.0
+			wr.bottom_radius = 0.18
+			wr.height = 0.3
+			wr.radial_segments = 6
+			_part(st, wr, Transform3D(Basis(Vector3.FORWARD, PI / 2.0), Vector3(0.33, 0, 0)), W.darkened(0.15))
+			_part(st, wr, Transform3D(Basis(Vector3.FORWARD, -PI / 2.0), Vector3(-0.33, 0, 0)), W.darkened(0.15))
 		_:    # 돌멩이: 울퉁불퉁 각진 돌
 			var rk := SphereMesh.new()
 			rk.radial_segments = 6
@@ -1395,6 +1407,8 @@ func sync(rules, delta: float) -> void:
 				match look:
 					"flake", "pebble":
 						lb = lb * Basis(Vector3.RIGHT, _t * 8.0 + i)    # 빙글빙글 굴러가요
+					"candy":
+						lb = Basis(Vector3.UP, _t * 9.0 + i) * Basis(Vector3.RIGHT, 0.5)    # 빙글빙글 돌며 날아가요
 					"bean", "shard":
 						lb = lb * Basis(Vector3.FORWARD, _t * 10.0 + i)
 					"plane":
