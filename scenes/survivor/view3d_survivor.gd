@@ -1218,6 +1218,9 @@ func sync(rules, delta: float) -> void:
 					var rr := r * (1.9 if sh.kind == "marble" else 2.4)
 					var hop := absf(sin(_t * 9.0 + i)) * 0.6 if sh.kind == "marble" else 0.0    # 구슬은 통통 튀어요
 					_put(sm, i, Basis(Vector3.RIGHT, _t * 10.0) * Basis.from_scale(Vector3.ONE * rr * 2.0), to3(sh.pos, rr + 0.05 + hop), scol)
+				"twist":    # 방귀 회오리: 길쭉하게 빙글빙글
+					var tw := r * 1.1
+					_put(sm, i, Basis(Vector3.UP, _t * 14.0) * Basis.from_scale(Vector3(tw * 1.6, tw * 3.2, tw * 1.6)), to3(sh.pos, tw * 1.5), scol)
 				"pebble", "drop":
 					_put(sm, i, Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(r * 0.8, r * 0.8, r * 1.3)), to3(sh.pos, 0.5), scol)
 				_:

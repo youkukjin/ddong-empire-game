@@ -82,7 +82,14 @@ func _run() -> void:
 		r9.choices = []
 	check(seen.has("beam") and seen.has("bolt") and r9.shots.size() + r9.puddles.size() > 0 or seen.has("ice"), "광선, 번개, 얼음, 웅덩이가 나와요")
 	check(r9.cloud_radius() > 0.0, "방귀 구름이 둘레에 있어요")
-	check(Rules.WEAPONS.size() == 22 and Rules.BASE_WEAPONS.size() == 12 and Rules.PASSIVES.size() == 11, "무기 22개(기본 12 + 똥마다 새 스킬 10), 능력치 11개")
+	check(Rules.WEAPONS.size() == 42 and Rules.BASE_WEAPONS.size() == 12 and Rules.PASSIVES.size() == 11, "무기 42개(왕자 기본 12 + 똥마다 자기만의 스킬 6개씩 30), 능력치 11개")
+	var seen_w := {}
+	var dup := false
+	for hid in Rules.HERO_KITS:
+		for w in Rules.HERO_KITS[hid]:
+			dup = dup or seen_w.has(w) or Rules.BASE_WEAPONS.has(w)
+			seen_w[w] = true
+	check(not dup, "똥마다 스킬 6개가 모두 달라요 (겹치는 스킬 없음)")
 	var r10 = Rules.new(14)
 	r10.weapons = {"sword": 5}
 	r10.passives = {"dumbbell": 1}
@@ -299,7 +306,7 @@ func _run() -> void:
 		rr.tick(0.05, Vector2.RIGHT)
 	check(rr.puddles.size() >= 1, "주르륵 똥 특성: 지나간 자리에 웅덩이")
 	# 새 스킬 10개가 모두 적을 아프게 해요
-	for wid in ["marbles", "slingshot", "banana", "spray", "stink", "mine", "snowball", "frost", "boulder", "quake"]:
+	for wid in ["marbles", "slingshot", "banana", "spray", "stink", "mine", "snowball", "frost", "boulder", "quake", "plane", "squirt", "candy", "rope", "flush", "plunger", "geyser", "gasball", "twister", "bombard", "beans", "icicle", "shard", "blizzard", "gravel", "stomp", "spikes", "meteor"]:
 		var rw = Rules.new(40)
 		rw.weapons = {wid: 3}
 		rw.hp = 1e9

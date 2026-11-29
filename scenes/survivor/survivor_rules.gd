@@ -95,6 +95,32 @@ const WEAPONS := {
 	"frost": {"name": "꽁꽁 파동", "desc": "둘레 적을 잠깐 꽁꽁 얼려요", "pair": "book", "evo": "얼음 왕국", "evo_desc": "더 넓게, 더 오래 얼려요"},
 	"boulder": {"name": "굴러가는 바위", "desc": "커다란 바위가 데굴데굴 다 밀어버려요", "pair": "heart", "evo": "산사태", "evo_desc": "바위가 세 개씩 굴러가요"},
 	"quake": {"name": "쿵쿵 지진", "desc": "적 밑에서 땅이 쿵! 솟아올라요", "pair": "armor", "evo": "대지진", "evo_desc": "더 많이, 더 세게 쿵쿵"},
+	# ---- 똥마다 6개 모두 그 똥만의 스킬 (2026-11-29 사용자: "캐릭터마다 스킬트리가 비슷해, 전혀 색다르게 각각 개성에 맞게")
+	# 꼬마 똥: 장난감과 놀이
+	"plane": {"name": "종이비행기", "desc": "여러 적에게 슝슝 날아가 꽂혀요", "pair": "book", "evo": "종이 편대", "evo_desc": "비행기가 잔뜩, 꿰뚫고 날아가요"},
+	"squirt": {"name": "물총 놀이", "desc": "앞으로 물을 쏴쏴 빠르게 쏴요", "pair": "magnet", "evo": "소방차 물대포", "evo_desc": "물줄기가 굵고 길어져요"},
+	"candy": {"name": "사탕 폭탄", "desc": "알록달록 사탕이 적 위에서 팡!", "pair": "cape", "evo": "사탕 비", "evo_desc": "사탕이 비처럼 팡팡팡"},
+	"rope": {"name": "줄넘기", "desc": "휙휙! 둘레를 줄로 후려쳐요", "pair": "heart", "evo": "쌩쌩 이단뛰기", "evo_desc": "두 번씩 넓게 휙휙"},
+	# 설사 똥: 물과 화장실
+	"flush": {"name": "변기 물 내림", "desc": "쏴아! 적들을 소용돌이로 빨아들여요", "pair": "book", "evo": "대왕 변기", "evo_desc": "더 넓게 빨아들이고 세게 쏴아"},
+	"slide": {"name": "미끌 설사길", "desc": "지나간 길이 미끌미끌, 밟으면 꽈당", "pair": "luck", "evo": "설사 썰매장", "evo_desc": "길이 넓고 오래 남아요"},
+	"plunger": {"name": "뚫어뻥 발사", "desc": "뽁! 맞은 적을 내 쪽으로 끌어와요", "pair": "magnet", "evo": "황금 뚫어뻥", "evo_desc": "세 발씩, 맞으면 쾅"},
+	"geyser": {"name": "설사 간헐천", "desc": "적 밑에서 설사가 철퍽! 솟아요", "pair": "heart", "evo": "설사 대분출", "evo_desc": "여러 곳에서 크게 솟아요"},
+	# 방귀 똥: 냄새와 가스
+	"gasball": {"name": "방귀 풍선", "desc": "둥둥 떠가다 닿으면 뻥 터져요", "pair": "magnet", "evo": "방귀 열기구", "evo_desc": "커다란 풍선이 여러 개"},
+	"twister": {"name": "방귀 회오리", "desc": "커다란 회오리가 천천히 쓸고 가요", "pair": "milk", "evo": "냄새 태풍", "evo_desc": "회오리가 커지고 여러 개"},
+	"bombard": {"name": "냄새 폭격", "desc": "하늘에서 방귀탄이 뿡뿡 떨어져요", "pair": "book", "evo": "방귀 융단폭격", "evo_desc": "더 많이 떨어져요"},
+	"beans": {"name": "콩알탄", "desc": "콩알을 부채꼴로 와르르 쏴요", "pair": "heart", "evo": "콩 기관총", "evo_desc": "콩알이 두 배"},
+	# 얼음 똥: 얼음과 눈
+	"icicle": {"name": "고드름 비", "desc": "하늘에서 고드름이 쨍! 꽂혀 얼려요", "pair": "luck", "evo": "고드름 폭풍", "evo_desc": "고드름이 잔뜩, 꽁꽁"},
+	"shard": {"name": "얼음 송곳", "desc": "네 방향으로 얼음 송곳이 꿰뚫어요", "pair": "dumbbell", "evo": "얼음 별", "evo_desc": "여덟 방향으로 쏴요"},
+	"blizzard": {"name": "눈보라", "desc": "눈송이가 빙글빙글 퍼져 나가요", "pair": "magnet", "evo": "대설", "evo_desc": "눈송이가 두 배"},
+	"iceway": {"name": "꽁꽁 빙판길", "desc": "지나간 길이 얼어서 적이 꽁꽁", "pair": "armor", "evo": "얼음 궁전", "evo_desc": "빙판이 넓고 오래 남아요"},
+	# 돌 똥: 바위와 땅
+	"gravel": {"name": "자갈 던지기", "desc": "가까운 적에게 자갈을 퍽퍽", "pair": "power", "evo": "자갈 폭풍", "evo_desc": "자갈이 다섯 개씩"},
+	"stomp": {"name": "쿵쾅 발구르기", "desc": "쿵쾅! 둘레 적을 멀리 밀어내요", "pair": "dumbbell", "evo": "거인 발구르기", "evo_desc": "더 넓게, 잠깐 기절"},
+	"spikes": {"name": "돌가시 길", "desc": "앞으로 돌가시가 뾰족뾰족 솟아요", "pair": "cape", "evo": "돌가시 산맥", "evo_desc": "세 줄로 솟아요"},
+	"meteor": {"name": "운석 떨구기", "desc": "가끔 커다란 운석이 콰광!", "pair": "milk", "evo": "운석 비", "evo_desc": "운석이 세 개씩"},
 }
 const BASE_WEAPONS := ["sword", "chain", "fist", "bomb", "flies", "beam", "boomerang", "cloud", "lightning", "thorns", "puddle", "ice"]
 ## 능력치 11개 (한 판에 6개까지)
@@ -184,11 +210,11 @@ const HEROES := {
 ## 캐릭터마다 레벨업 카드에 나오는 무기가 달라요 (2026-11-28 사용자: "케릭터마다 스킬이 달라야").
 ## 똥 왕자만 12개 전부 나와요.
 const HERO_KITS := {
-	"kid": ["marbles", "slingshot", "bomb", "boomerang", "lightning", "fist"],
-	"runny": ["banana", "spray", "flies", "puddle", "cloud", "boomerang"],
-	"gassy": ["stink", "mine", "cloud", "beam", "bomb", "flies"],
-	"icy": ["snowball", "frost", "ice", "lightning", "sword", "thorns"],
-	"rock": ["boulder", "quake", "fist", "thorns", "chain", "bomb"],
+	"kid": ["marbles", "slingshot", "plane", "squirt", "candy", "rope"],
+	"runny": ["banana", "spray", "flush", "slide", "plunger", "geyser"],
+	"gassy": ["stink", "mine", "gasball", "twister", "bombard", "beans"],
+	"icy": ["snowball", "frost", "icicle", "shard", "blizzard", "iceway"],
+	"rock": ["boulder", "quake", "gravel", "stomp", "spikes", "meteor"],
 }
 ## 캐릭터마다 나오는 능력치 카드도 달라요 (8개씩, 똥 왕자만 11개 전부). 진화 짝은 꼭 들어 있어요.
 const HERO_PASSIVES := {
@@ -1065,7 +1091,7 @@ func _weapons(delta: float, ev: Array) -> void:
 			continue
 		for e in enemies:
 			if (e.pos - pd.pos).length() < pd.r + e.radius * 0.5:
-				_slow(e, 0.5, 0.3)
+				_slow(e, float(pd.get("freeze", 0.5)), 0.3)
 				if _hit_once(e, "puddle", 0.4):
 					damage(e, pd.dmg, ev)
 	# 얼음 똥: 사방으로 얼음 조각
@@ -1187,6 +1213,176 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 					damage(e, (20.0 + lv * 8.0) * (1.4 if evo else 1.0), ev)
 					_slow(e, 0.2, 0.5)
 			ev.append({"type": "pop", "pos": t.pos, "radius": r, "color": Color(0.6, 0.45, 0.3), "word": "쿵!"})
+
+	_unique_weapons(delta, ev, area, amount)
+
+
+## 똥마다 하나뿐인 스킬 4개씩 더 (2026-11-29)
+func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
+	var lv: int
+	var evo: bool
+	# --- 꼬마 똥
+	lv = lv_of("plane")
+	if lv > 0 and _ready_weapon("plane", 1.3 - lv * 0.08, delta):
+		evo = evolved.has("plane")
+		for k in (2 + lv / 2 + amount + (3 if evo else 0)):
+			var t := _nearest(700.0, k)
+			var dir: Vector2 = facing.rotated(rng.randf_range(-0.5, 0.5)) if t.is_empty() else (t.pos - hero).normalized()
+			_shoot("pebble", hero, dir, 520.0, 1.4, 13.0 * area, 12.0 + lv * 5.0, 3 if evo else 1, Color(1, 1, 1), {"knock": 15.0})
+	lv = lv_of("squirt")
+	if lv > 0 and _ready_weapon("squirt", 0.35 - lv * 0.02, delta):
+		evo = evolved.has("squirt")
+		for k in (1 + amount / 2 + (1 if evo else 0)):
+			_shoot("drop", hero, facing.rotated(rng.randf_range(-0.12, 0.12)), 620.0, 0.6 * (1.6 if evo else 1.0), (11.0 if not evo else 17.0) * area, 6.0 + lv * 2.5, 2, Color(0.3, 0.65, 1.0), {"knock": 25.0})
+	lv = lv_of("candy")
+	if lv > 0 and _ready_weapon("candy", 1.6 - lv * 0.1, delta):
+		evo = evolved.has("candy")
+		for k in (1 + lv / 2 + amount + (3 if evo else 0)):
+			var t := _nearest(600.0, rng.randi() % 6)
+			if t.is_empty():
+				break
+			_strike_pop_col(t.pos, (65.0 + lv * 5.0) * area, 18.0 + lv * 7.0, ev, Color.from_hsv(rng.randf(), 0.6, 1.0), "팡!")
+	lv = lv_of("rope")
+	if lv > 0 and _ready_weapon("rope", (1.8 - lv * 0.1) * (0.6 if evolved.has("rope") else 1.0), delta):
+		evo = evolved.has("rope")
+		var rr := (120.0 + lv * 12.0) * area * (1.3 if evo else 1.0)
+		for e in enemies:
+			if e.pos.distance_to(hero) < rr + e.radius:
+				damage(e, 10.0 + lv * 5.0, ev, 70.0)
+		ev.append({"type": "ring", "r": rr, "color": Color(1, 0.45, 0.7), "word": "휙휙!"})
+	# --- 설사 똥
+	lv = lv_of("flush")
+	if lv > 0 and _ready_weapon("flush", 3.0 - lv * 0.2, delta):
+		evo = evolved.has("flush")
+		var t := _nearest(500.0, 0)
+		if not t.is_empty():
+			var c: Vector2 = t.pos
+			var rr := (130.0 + lv * 12.0) * area * (1.4 if evo else 1.0)
+			for e in enemies:
+				var d: Vector2 = c - e.pos
+				if d.length() < rr + e.radius:
+					if not e.boss:
+						e.pos += d * 0.7    # 소용돌이 가운데로 쏙
+					damage(e, (12.0 + lv * 6.0) * (1.5 if evo else 1.0), ev)
+			ev.append({"type": "pop", "pos": c, "radius": rr * 0.7, "color": Color(0.35, 0.7, 1.0), "word": "쏴아!"})
+	lv = lv_of("slide")
+	if lv > 0 and _ready_weapon("slide", 0.35, delta):
+		evo = evolved.has("slide")
+		puddles.append({"pos": hero, "r": (26.0 + lv * 3.0) * area * (1.5 if evo else 1.0), "life": 2.5 + lv * 0.4 + (3.0 if evo else 0.0), "dmg": 5.0 + lv * 3.0, "follow": false, "color": Color(0.7, 0.5, 0.2, 0.95), "trip": true})
+	lv = lv_of("plunger")
+	if lv > 0 and _ready_weapon("plunger", 1.5 - lv * 0.1, delta):
+		evo = evolved.has("plunger")
+		for k in (1 + amount + (2 if evo else 0)):
+			var t := _nearest(600.0, k)
+			if t.is_empty():
+				break
+			_shoot("pebble", hero, (t.pos - hero).normalized(), 640.0, 1.0, 16.0 * area, 20.0 + lv * 8.0, 1, Color(0.85, 0.15, 0.15), {"knock": -120.0, "pop": evo})
+	lv = lv_of("geyser")
+	if lv > 0 and _ready_weapon("geyser", 2.0 - lv * 0.12, delta):
+		evo = evolved.has("geyser")
+		for k in (1 + lv / 2 + amount + (3 if evo else 0)):
+			var t := _nearest(550.0, rng.randi() % 8)
+			if t.is_empty():
+				break
+			for e in enemies:
+				if (e.pos - t.pos).length() < 55.0 * area + e.radius:
+					damage(e, 16.0 + lv * 7.0, ev)
+					_slow(e, 0.3, 0.8)
+			ev.append({"type": "pop", "pos": t.pos, "radius": 55.0 * area, "color": Color(0.65, 0.45, 0.15), "word": "철퍽!"})
+	# --- 방귀 똥
+	lv = lv_of("gasball")
+	if lv > 0 and _ready_weapon("gasball", 1.8 - lv * 0.12, delta):
+		evo = evolved.has("gasball")
+		for k in (1 + amount + (2 if evo else 0)):
+			_shoot("marble", hero, Vector2.from_angle(rng.randf() * TAU), 120.0, 4.0, (22.0 if not evo else 34.0) * area, 25.0 + lv * 9.0, 1, Color(0.55, 0.85, 0.3), {"pop": true})
+	lv = lv_of("twister")
+	if lv > 0 and _ready_weapon("twister", 3.0 - lv * 0.2, delta):
+		evo = evolved.has("twister")
+		for k in (1 + amount / 2 + (1 if evo else 0)):
+			_shoot("twist", hero, facing.rotated(k * 0.8 - 0.4 * (amount / 2 + (1 if evo else 0))), 150.0, 3.5, (40.0 if not evo else 55.0) * area, 7.0 + lv * 3.0, 99, Color(0.6, 0.8, 0.35), {"knock": 40.0, "freeze": 0.6})
+	lv = lv_of("bombard")
+	if lv > 0 and _ready_weapon("bombard", 1.5 - lv * 0.1, delta):
+		evo = evolved.has("bombard")
+		for k in (2 + lv / 2 + amount + (3 if evo else 0)):
+			var at := hero + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(80.0, 380.0)
+			_strike_pop_col(at, 60.0 * area, 15.0 + lv * 6.0, ev, Color(0.7, 0.85, 0.25), "뿡!")
+	lv = lv_of("beans")
+	if lv > 0 and _ready_weapon("beans", 1.1 - lv * 0.07, delta):
+		evo = evolved.has("beans")
+		var n := (5 + lv + amount * 2) * (2 if evo else 1)
+		for k in n:
+			_shoot("pebble", hero, facing.rotated((k - (n - 1) * 0.5) * 0.12), 560.0, 0.7, 9.0 * area, 7.0 + lv * 2.5, 1, Color(0.45, 0.7, 0.2), {"knock": 20.0})
+	# --- 얼음 똥
+	lv = lv_of("icicle")
+	if lv > 0 and _ready_weapon("icicle", 1.4 - lv * 0.08, delta):
+		evo = evolved.has("icicle")
+		for k in (2 + lv / 2 + amount + (3 if evo else 0)):
+			var t := _nearest(550.0, rng.randi() % 8)
+			var at: Vector2 = hero + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(80.0, 300.0) if t.is_empty() else t.pos
+			for e in enemies:
+				if (e.pos - at).length() < 40.0 * area + e.radius:
+					damage(e, 14.0 + lv * 6.0, ev)
+					_slow(e, 0.0, 0.6 if not evo else 1.2)
+			ev.append({"type": "pop", "pos": at, "radius": 40.0 * area, "color": Color(0.7, 0.92, 1.0), "word": "쨍!"})
+	lv = lv_of("shard")
+	if lv > 0 and _ready_weapon("shard", 1.2 - lv * 0.07, delta):
+		evo = evolved.has("shard")
+		var n := (8 if evo else 4) + amount
+		var spin := time * 0.7
+		for k in n:
+			_shoot("pebble", hero, Vector2.from_angle(spin + TAU * k / n), 700.0, 0.9, 11.0 * area, 13.0 + lv * 6.0, 4, Color(0.6, 0.9, 1.0), {"freeze": 0.4})
+	lv = lv_of("blizzard")
+	if lv > 0 and _ready_weapon("blizzard", 1.6 - lv * 0.1, delta):
+		evo = evolved.has("blizzard")
+		var n := (8 + lv * 2 + amount * 2) * (2 if evo else 1)
+		for k in n:
+			_shoot("drop", hero, Vector2.from_angle(time * 2.0 + TAU * k / n), 260.0, 1.4, 10.0 * area, 5.0 + lv * 2.5, 2, Color(0.95, 0.98, 1.0), {"freeze": 0.5})
+	lv = lv_of("iceway")
+	if lv > 0 and _ready_weapon("iceway", 0.4, delta):
+		evo = evolved.has("iceway")
+		puddles.append({"pos": hero, "r": (30.0 + lv * 3.0) * area * (1.5 if evo else 1.0), "life": 3.0 + lv * 0.4 + (3.0 if evo else 0.0), "dmg": 4.0 + lv * 2.5, "follow": false, "color": Color(0.7, 0.92, 1.0, 0.95), "freeze": 0.2})
+	# --- 돌 똥
+	lv = lv_of("gravel")
+	if lv > 0 and _ready_weapon("gravel", 0.9 - lv * 0.05, delta):
+		evo = evolved.has("gravel")
+		for k in ((5 if evo else 2) + amount):
+			var t := _nearest(600.0, k)
+			if t.is_empty():
+				break
+			_shoot("pebble", hero, (t.pos - hero).normalized().rotated(rng.randf_range(-0.1, 0.1)), 600.0, 0.9, 12.0 * area, 12.0 + lv * 5.0, 1, Color(0.5, 0.48, 0.45), {"knock": 50.0})
+	lv = lv_of("stomp")
+	if lv > 0 and _ready_weapon("stomp", 3.0 - lv * 0.2, delta):
+		evo = evolved.has("stomp")
+		var rr := (160.0 + lv * 14.0) * area * (1.3 if evo else 1.0)
+		for e in enemies:
+			if e.pos.distance_to(hero) < rr + e.radius:
+				damage(e, 14.0 + lv * 6.0, ev, 0.0 if e.boss else 200.0)
+				if evo:
+					_slow(e, 0.0, 0.8)
+		ev.append({"type": "ring", "r": rr, "color": Color(0.6, 0.5, 0.4), "word": "쿵쾅!"})
+	lv = lv_of("spikes")
+	if lv > 0 and _ready_weapon("spikes", 2.0 - lv * 0.12, delta):
+		evo = evolved.has("spikes")
+		for line in ([-0.5, 0.0, 0.5] if evo else [0.0]):
+			var d := facing.rotated(line)
+			for k in (4 + lv / 2):
+				var at := hero + d * (70.0 + k * 70.0)
+				_strike_pop_col(at, 42.0 * area, 14.0 + lv * 6.0, ev, Color(0.55, 0.5, 0.45), "뾰족!")
+	lv = lv_of("meteor")
+	if lv > 0 and _ready_weapon("meteor", 4.5 - lv * 0.3, delta):
+		evo = evolved.has("meteor")
+		for k in ((3 if evo else 1) + amount / 2):
+			var t := _nearest(700.0, rng.randi() % 5)
+			var at: Vector2 = hero + Vector2.from_angle(rng.randf() * TAU) * 250.0 if t.is_empty() else t.pos
+			_strike_pop_col(at, (120.0 + lv * 10.0) * area, 45.0 + lv * 18.0, ev, Color(1, 0.5, 0.15), "콰광!")
+
+
+## 한 곳에 펑! (색과 글자를 골라요)
+func _strike_pop_col(at: Vector2, r: float, dmg: float, ev: Array, col: Color, word: String) -> void:
+	for e in enemies.duplicate():
+		if e.hp > 0.0 and (e.pos - at).length() < r + e.radius:
+			damage(e, dmg, ev, 30.0)
+	ev.append({"type": "pop", "pos": at, "radius": r, "color": col, "word": word})
 
 
 ## 날아가는 것들 (부메랑, 얼음 조각)

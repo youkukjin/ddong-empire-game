@@ -162,6 +162,77 @@ static func build(p: Node3D, id: String) -> void:
 			var cp := Kit.prism(p, Vector3(1.1, 1.2, 0.12), Color(0.75, 0.15, 0.2), Vector3(0, -0.15, 0))
 			cp.rotation.x = 0.15
 			Kit.torus(p, 0.15, 0.28, GOLD, Vector3(0, 0.5, 0.05))
+		"plane":
+			var pl := Kit.prism(p, Vector3(1.2, 0.5, 0.9), Color(1, 1, 1), Vector3(0, 0, 0))
+			pl.rotation = Vector3(0.3, 0.6, PI)
+			Kit.box(p, Vector3(0.05, 0.3, 0.8), Color(0.85, 0.85, 0.9), Vector3(0, -0.1, 0)).rotation.y = 0.6
+		"squirt":
+			Kit.box(p, Vector3(0.8, 0.3, 0.25), Color(0.3, 0.6, 1.0), Vector3(-0.1, 0.1, 0))
+			Kit.box(p, Vector3(0.2, 0.5, 0.22), Color(1, 0.8, 0.2), Vector3(-0.35, -0.25, 0))
+			for k in 3:
+				Kit.sphere(p, 0.1 - k * 0.02, Color(0.5, 0.8, 1.0), Vector3(0.45 + k * 0.2, 0.15, 0), Vector3.ONE, 0.6)
+		"candy":
+			Kit.sphere(p, 0.4, Color(1, 0.4, 0.7), Vector3.ZERO, Vector3(1, 1, 0.8), 0.3)
+			for sx in [-1.0, 1.0]:
+				Kit.spike(p, 0.25, 0.35, Color(1, 0.4, 0.7), Vector3(sx * 0.45, 0, 0), Vector3(-sx, 0, 0))
+			Kit.torus(p, 0.15, 0.25, Color(1, 1, 1), Vector3(0, 0, 0.3)).rotation.x = PI / 2
+		"rope":
+			Kit.torus(p, 0.5, 0.6, Color(1, 0.45, 0.7), Vector3(0, 0, 0)).rotation.x = PI / 2
+			for sx in [-1.0, 1.0]:
+				Kit.capsule(p, 0.1, 0.4, Color(0.95, 0.85, 0.3), Vector3(sx * 0.6, -0.45, 0))
+		"flush":
+			Kit.cylinder(p, 0.5, 0.35, 0.4, Color(0.95, 0.95, 1.0), Vector3(0, -0.2, 0))
+			Kit.torus(p, 0.3, 0.5, Color(0.9, 0.92, 1.0), Vector3(0, 0.05, 0))
+			Kit.cylinder(p, 0.32, 0.32, 0.04, Color(0.35, 0.7, 1.0), Vector3(0, 0.02, 0), 0.8)
+		"slide":
+			var sl := Kit.box(p, Vector3(1.2, 0.08, 0.5), Color(0.7, 0.5, 0.2), Vector3(0, 0, 0))
+			sl.rotation.z = 0.4
+			Kit.sphere(p, 0.18, POOP, Vector3(0.3, 0.3, 0.1))
+		"plunger":
+			Kit.cylinder(p, 0.05, 0.05, 0.9, WOOD, Vector3(0, 0.25, 0))
+			Kit.sphere(p, 0.35, Color(0.85, 0.15, 0.15), Vector3(0, -0.3, 0), Vector3(1, 0.6, 1))
+		"geyser":
+			Kit.cylinder(p, 0.15, 0.35, 0.9, Color(0.65, 0.45, 0.15), Vector3(0, -0.1, 0))
+			for k in 4:
+				Kit.sphere(p, 0.15, Color(0.7, 0.5, 0.2), Vector3(cos(k * 1.6) * 0.35, 0.45 + k * 0.05, sin(k * 1.6) * 0.2))
+		"gasball":
+			Kit.sphere(p, 0.45, Color(0.55, 0.85, 0.3), Vector3(0, 0.15, 0), Vector3(1, 1.15, 1), 0.3)
+			Kit.cylinder(p, 0.01, 0.01, 0.6, Color(0.9, 0.9, 0.9), Vector3(0, -0.6, 0))
+		"twister":
+			for k in 5:
+				Kit.torus(p, 0.15 + k * 0.08, 0.22 + k * 0.08, Color(0.6, 0.8, 0.35), Vector3(k * 0.04, -0.5 + k * 0.25, 0))
+		"bombard":
+			for k in 3:
+				Kit.sphere(p, 0.2, Color(0.7, 0.85, 0.25), Vector3(-0.35 + k * 0.35, 0.3 - (k % 2) * 0.3, 0), Vector3(0.8, 1.2, 0.8), 0.3)
+				Kit.spike(p, 0.1, 0.2, Color(0.4, 0.5, 0.2), Vector3(-0.35 + k * 0.35, 0.55 - (k % 2) * 0.3, 0), Vector3.UP)
+		"beans":
+			for k in 5:
+				Kit.sphere(p, 0.14, Color(0.45, 0.7, 0.2), Vector3(-0.5 + k * 0.25, sin(k) * 0.2, 0), Vector3(1.3, 0.8, 0.8))
+		"icicle":
+			for k in 3:
+				Kit.spike(p, 0.14, 0.8, Color(0.7, 0.92, 1.0), Vector3(-0.35 + k * 0.35, 0.4, 0), Vector3.DOWN).material_override = Kit.mat(Color(0.7, 0.92, 1.0), 0.6)
+		"shard":
+			for k in 4:
+				Kit.spike(p, 0.1, 0.55, Color(0.6, 0.9, 1.0), Vector3.ZERO, Vector3(cos(k * PI / 2), sin(k * PI / 2), 0))
+		"blizzard":
+			for k in 6:
+				var a := k * TAU / 6.0
+				Kit.box(p, Vector3(0.7, 0.07, 0.07), Color(0.95, 0.98, 1.0), Vector3.ZERO, 0.5).rotation.z = a / 2.0
+		"iceway":
+			Kit.cylinder(p, 0.6, 0.6, 0.08, Color(0.7, 0.92, 1.0), Vector3(0, -0.3, 0), 0.4)
+			Kit.spike(p, 0.08, 0.3, Color(0.85, 0.97, 1.0), Vector3(0.2, -0.25, 0.2), Vector3.UP)
+		"gravel":
+			for k in 4:
+				Kit.sphere(p, 0.18 + (k % 2) * 0.05, Color(0.5, 0.48, 0.45), Vector3(-0.3 + (k % 2) * 0.4, -0.2 + (k / 2) * 0.4, 0), Vector3(1.2, 0.9, 1))
+		"stomp":
+			Kit.sphere(p, 0.35, Color(0.52, 0.5, 0.52), Vector3(0, 0.1, 0), Vector3(1.3, 0.7, 1.6))
+			Kit.torus(p, 0.5, 0.6, Color(0.6, 0.5, 0.4), Vector3(0, -0.3, 0))
+		"spikes":
+			for k in 3:
+				Kit.spike(p, 0.16, 0.5 + k * 0.15, Color(0.55, 0.5, 0.45), Vector3(-0.4 + k * 0.4, -0.45, 0), Vector3.UP)
+		"meteor":
+			Kit.sphere(p, 0.35, Color(0.4, 0.3, 0.25), Vector3(0.15, -0.1, 0))
+			Kit.spike(p, 0.3, 0.8, Color(1, 0.5, 0.15), Vector3(-0.2, 0.3, 0), Vector3(-0.7, 1, 0), false).material_override = Kit.mat(Color(1, 0.5, 0.15), 2.0)
 		"marbles":
 			var mc := [Color(0.95, 0.25, 0.3), Color(0.25, 0.6, 1.0), Color(1, 0.85, 0.2), Color(0.35, 0.85, 0.4), Color(0.75, 0.4, 0.95)]
 			for i in 5:
