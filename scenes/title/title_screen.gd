@@ -1,12 +1,13 @@
 extends Control
 ## 타이틀 화면: 게임 제목과 시작 버튼을 보여줘요.
 ## 시작하기를 누르면 1장 '등장' 스테이지로 가요.
-## "장 고르기"를 누르면 열린 장을 골라서 할 수 있어요.
+## "상점"은 나중에 물건을 팔 자리예요 (지금은 준비 중).
 ## 배경은 3D 무대예요 (제안): 불타는 밤 마을, 거대한 보라색 가시 드래곤, 검을 치켜든 3D 똥 왕자.
 
 const Sound := preload("res://scripts/audio/sound.gd")
 const STAGE_SCENE := "res://scenes/chapter1/stage1.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
+const SHOP_SCENE := "res://scenes/title/shop.tscn"
 const SURVIVOR_LOBBY := "res://scenes/title/chapter_select.tscn"
 const SurvivorRules := preload("res://scenes/survivor/survivor_rules.gd")
 const Session := preload("res://scripts/game_session.gd")
@@ -59,8 +60,11 @@ func _ready() -> void:
 	start_button.pressed.connect(_on_start_pressed.bind(false))
 	hard_button.pressed.connect(_on_start_pressed.bind(true))
 	hard_button.visible = false    # 어려움 모드는 없앴어요 (2026-11-28 사용자 요청)
-	select_button.text = "장 고르기"
-	select_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(SELECT_SCENE))
+	# 장 고르기는 빼고 그 자리에 상점 (2026-11-29 사용자: "장고르기는 삭제하고 나중을 위한 상점 탭")
+	select_button.text = "상점"
+	select_button.name = "ShopButton"
+	Cute.style_button(select_button, Color(1, 0.55, 0.5), 26)
+	select_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(SHOP_SCENE))
 	_play_title_bounce()
 
 
