@@ -766,6 +766,7 @@ const DOT_TICK := 0.5    # 0.5초마다 아파요
 func _move_enemies(delta: float, ev: Array) -> void:
 	for e in enemies:
 		e.flash = maxf(float(e.flash) - delta, 0.0)
+		e.trip_t = maxf(float(e.get("trip_t", 0.0)) - delta, 0.0)
 		if time < float(e.get("dot_until", 0.0)):    # 묻은 설사: 조금씩 계속 아파요
 			e.dot_t = float(e.get("dot_t", 0.0)) - delta
 			if e.dot_t <= 0.0 and e.hp > 0.0:
@@ -1167,6 +1168,8 @@ func _weapons(delta: float, ev: Array) -> void:
 				if not e.boss and (e.pos - pd.pos).length() < pd.r + e.radius * 0.5:
 					damage(e, pd.dmg, ev, float(pd.get("knock", 0.0)))    # 꽈당! 뒤로 날아가요
 					_slow(e, 0.0, 1.2)
+					e.flash = 0.4    # 맞은 적이 번쩍
+					e.trip_t = 0.5    # 넘어진 동안 뱅글뱅글 (view에서 보여요)
 					if pd.get("splash", false):    # 바나나 폭풍: 날아간 적이 옆 적과 쾅
 						for o in enemies:
 							if o != e and o.pos.distance_to(e.pos) < 90.0:
@@ -1238,7 +1241,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		for k in (1 + amount / 2 + (2 if evo else 0)):
 			var t := _nearest(420.0, k)
 			var at: Vector2 = (t.pos + (hero - t.pos).normalized() * 75.0) if not t.is_empty() else hero + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(60.0, 160.0)
-			puddles.append({"pos": at, "r": 34.0 * area, "life": 6.0, "dmg": (16.0 + lv * 7.0) * (1.6 if evo else 1.0), "follow": false, "color": Color(1.0, 0.88, 0.2, 0.95), "trip": true, "knock": 190.0, "splash": evo, "arm": 0.4, "from": hero})    # arm: 날아가는 동안은 안 밟혀요 (2026-11-29 사용자 "바나나 껍질 뭔가 버그" → 껍질이 보이기도 전에 밟혀 사라졌어요)
+			puddles.append({"pos": at, "r": 34.0 * area, "life": 6.0, "dmg": (16.0 + lv * 7.0) * (1.6 if evo else 1.0), "follow": false, "color": Color(1.0, 0.88, 0.2, 0.95), "trip": true, "knock": 300.0, "splash": evo, "arm": 0.4, "from": hero})    # arm: 날아가는 동안은 안 밟혀요 (2026-11-29 사용자 "바나나 껍질 뭔가 버그" → 껍질이 보이기도 전에 밟혀 사라졌어요)
 	# 설사 분수: 뒤로 뿜어요 (진화: 사방)
 	lv = lv_of("spray")
 	if lv > 0 and _ready_weapon("spray", 0.9 - lv * 0.05, delta):

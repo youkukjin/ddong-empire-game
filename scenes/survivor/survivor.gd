@@ -425,8 +425,9 @@ func _on_event(ev: Dictionary) -> void:
 				view3d.burst(view3d.to3(ev.pos, 0.5), Color(0.55, 0.38, 0.1), 2, 0.5)
 		"trip":
 			_sfx("hit", 0.6, -6.0, 0.2)
-			if view3d and randf() < 0.5:
-				view3d.comic(world_to_screen(ev.pos) + Vector2(0, -40), ["꽈당!", "미끌!", "으앗!"].pick_random(), Color(1, 0.9, 0.3), 0.5)
+			if view3d:
+				view3d.burst(view3d.to3(ev.pos, 0.6), Color(1.0, 0.88, 0.2), 12, 1.2)    # 바나나 노랑 조각이 팡
+				view3d.comic(world_to_screen(ev.pos) + Vector2(0, -40), ["꽈당!", "미끌!", "으앗!"].pick_random(), Color(1, 0.9, 0.3), 0.6)
 		"spray":
 			_sfx("fart", randf_range(1.3, 1.5), -12.0, 0.4)
 		"god_fart":

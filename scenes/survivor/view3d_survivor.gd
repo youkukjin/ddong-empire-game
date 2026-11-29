@@ -587,6 +587,12 @@ func _sync_enemies(rules) -> void:
 		var s: float = e.radius * 3.2 * K / 1.4
 		var bob := absf(sin(_t * 9.0 + e.id)) * 0.08
 		var rot := Basis(Vector3.UP, yaw)
+		var tt := float(e.get("trip_t", 0.0))    # 바나나에 넘어진 적: 뒤로 뱅글 돌고 통통 튀어요
+		var hop := 0.0
+		if tt > 0.0:
+			var kt := 1.0 - tt / 0.5
+			rot = rot * Basis(Vector3.FORWARD, kt * TAU * 2.0)
+			hop = sin(kt * PI) * 0.9
 		var look: Dictionary = ENEMY_LOOKS.get(String(ST.props), ENEMY_LOOKS.yard)
 		var ki := 1 if e.kind == "runner" else (2 if e.kind == "brute" else 0)
 		var col: Color = look.body[ki]
@@ -598,7 +604,7 @@ func _sync_enemies(rules) -> void:
 		if e.flash > 0.0:
 			col = Color(1, 1, 1)
 			hcol = Color(1, 1, 1)
-		var base := p + Vector3(0, bob, 0) * s
+		var base := p + Vector3(0, bob + hop, 0) * s
 		for ti in 3:
 			var t: Array = TIERS[ti]
 			_put(body, n * 3 + ti, rot * Basis.from_scale(Vector3(t[0], t[0] * t[2], t[0] * 0.9) * s), base + Vector3(0, t[1], 0) * s, col)
