@@ -23,23 +23,44 @@ func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	match code:
 		"KR":
+			# 태극기: 흰 바탕, 가운데 태극(위 빨강·아래 파랑, 작은 점 두 개 S자), 네 모서리 괘
 			draw_rect(r, Color(1, 1, 1))
 			var c := Vector2(w * 0.5, h * 0.5)
-			var rad := h * 0.24
-			draw_circle(c, rad, Color(0.0, 0.2, 0.6))
-			# 위쪽 반은 빨강 (태극 무늬를 쉽게)
+			var rad := h * 0.22
+			var red := Color(0.8, 0.05, 0.15)
+			var blue := Color(0.0, 0.2, 0.6)
+			draw_circle(c, rad, blue)
+			# 위쪽 반원은 빨강
 			var pts := PackedVector2Array()
-			for i in 17:
-				var a := PI + PI * i / 16.0
+			for i in 33:
+				var a := PI + PI * i / 32.0
 				pts.append(c + Vector2(cos(a), sin(a)) * rad)
-			draw_colored_polygon(pts, Color(0.8, 0.05, 0.15))
-			draw_circle(c + Vector2(-rad * 0.5, 0), rad * 0.5, Color(0.8, 0.05, 0.15))
-			draw_circle(c + Vector2(rad * 0.5, 0), rad * 0.5, Color(0.0, 0.2, 0.6))
-			for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-				var bc: Vector2 = c + Vector2(corner.x * w * 0.33, corner.y * h * 0.3)
+			draw_colored_polygon(pts, red)
+			# S자 작은 점: 위 빨강 안에는 파란 점, 아래 파랑 안에는 빨간 점
+			draw_circle(c + Vector2(0, -rad * 0.5), rad * 0.5, blue)
+			draw_circle(c + Vector2(0, rad * 0.5), rad * 0.5, red)
+			# 괘: 건(━━━) 왼쪽 위, 리(━ ━ ━ 가운데 끊김) 오른쪽 위, 감(-- 가운데 이어짐) 왼쪽 아래, 곤(-- -- --) 오른쪽 아래
+			var bar_len := w * 0.12
+			var bar_w := maxf(h * 0.028, 1.0)
+			var gap := h * 0.045
+			var patterns := {
+				Vector2(-1, -1): [true, true, true],
+				Vector2(1, -1): [true, false, true],
+				Vector2(-1, 1): [false, true, false],
+				Vector2(1, 1): [false, false, false],
+			}
+			for corner in patterns:
+				var bc: Vector2 = c + Vector2(corner.x * w * 0.3, corner.y * h * 0.3)
+				var solid: Array = patterns[corner]
 				for k in 3:
-					var off := Vector2(0, (k - 1) * h * 0.06)
-					draw_line(bc + off - Vector2(w * 0.06, 0), bc + off + Vector2(w * 0.06, 0), Color(0, 0, 0), maxf(h * 0.035, 1.0))
+					var y: float = bc.y + (k - 1) * gap * 2.0
+					var x0: float = bc.x - bar_len * 0.5
+					var x1: float = bc.x + bar_len * 0.5
+					if solid[k]:
+						draw_line(Vector2(x0, y), Vector2(x1, y), Color(0, 0, 0), bar_w)
+					else:
+						draw_line(Vector2(x0, y), Vector2(x0 + bar_len * 0.42, y), Color(0, 0, 0), bar_w)
+						draw_line(Vector2(x1 - bar_len * 0.42, y), Vector2(x1, y), Color(0, 0, 0), bar_w)
 		"US":
 			for i in 7:
 				draw_rect(Rect2(0, h * i / 6.5, w, h / 13.0), Color(0.75, 0.1, 0.15))

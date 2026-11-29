@@ -14,6 +14,7 @@ const WARDROBE_SCENE := "res://scenes/survivor/wardrobe.tscn"
 const FlagIcon := preload("res://scripts/art/flag_icon.gd")
 const Cute := preload("res://scripts/art/cute.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
+const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 
 
 func _ready() -> void:
@@ -27,25 +28,14 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(title, 58, Cute.PINK.darkened(0.15), Color.WHITE, 12)
 	add_child(title)
-	# 이야기: 1~8장을 한 칸으로 (2026-11-28 사용자: "1~8장까지 보이게 하지 말고 한 칸으로 진행 사항 알 수 있게")
-	var cleared := 0
-	var stars_total := 0
-	for n in range(1, Chapters.COUNT + 1):
-		if Save.best_stars(n) > 0:
-			cleared += 1
-		stars_total += Save.best_stars(n)
-	var next := Save.continue_chapter(Chapters.COUNT)
-	var dots := ""
-	for n in range(1, Chapters.COUNT + 1):
-		dots += "●" if Save.best_stars(n) > 0 else ("◎" if n == next else "○")
-	var story_text := "이야기\n%d장 %s\n%s   %d/%d장  ★%d" % [next, Chapters.title(next), dots, cleared, Chapters.COUNT, stars_total]
-	if cleared >= Chapters.COUNT:
-		story_text = "이야기 (다 깼어요!)\n다시 보기: %d장 %s\n%s   ★%d" % [next, Chapters.title(next), dots, stars_total]
-	var story := Cute.button(story_text, Vector2(660, 300), 34, Cute.PEACH)
-	story.name = "Btn_이야기"
+	# 서바이버 화면 맨 위 칸: 이야기(스토리 모드는 따로 있어요) 대신 고른 똥을 지금 무대 색 배경 위에 크게
+	# (2026-11-29 사용자: "이야기는 빼고 여기에 내가 고른 캐릭터", "배경은 무대와 컨셉 맞추고")
+	var story := Cute.button("", Vector2(660, 300), 34, Cute.PEACH)
+	story.name = "Btn_캐릭터"
 	story.position = Vector2(30, 140)
-	story.pressed.connect(_open.bind(next))
+	story.pressed.connect(func() -> void: get_tree().change_scene_to_file(HERO_SCENE))
 	add_child(story)
+	story.add_child(_story_hero_view(clampi(Save.survivor_stage(), 0, SurvivorRules.STAGES.size() - 1)))
 	var back := Cute.button("← 처음으로", Vector2(260, 76), 30, Cute.CARAMEL)
 	back.name = "Btn_처음으로"
 	back.position = Vector2(230, 1160)
@@ -103,3 +93,45 @@ func _open(n: int) -> void:
 	Session.clear_checkpoint()
 	get_tree().change_scene_to_file(Chapters.scene(n))
 
+
+## 이야기 칸 안의 3D 똥 (고른 똥, 무대 색 배경)
+func _story_hero_view(stage_idx: int) -> Control:
+	var st: Dictionary = SurvivorRules.STAGES[stage_idx]
+	var holder := Control.new()
+	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bg := ColorRect.new()
+	bg.color = (st.ground as Color).lightened(0.25)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(bg)
+	var box := SubViewportContainer.new()
+	box.stretch = true
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.offset_bottom = -64.0
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(box)
+	var vp := SubViewport.new()
+	vp.own_world_3d = true
+	vp.transparent_bg = true
+	vp.msaa_3d = Viewport.MSAA_4X
+	box.add_child(vp)
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.background_mode = Environment.BG_CLEAR_COLOR
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.environment.ambient_light_color = Color(0.85, 0.82, 0.78)
+	env.environment.ambient_light_energy = 0.6
+	vp.add_child(env)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-40, -30, 0)
+	vp.add_child(sun)
+	var cam := Camera3D.new()
+	cam.fov = 30.0
+	cam.position = Vector3(0, 0.9, 5.2)
+	cam.rotation_degrees = Vector3(-6, 0, 0)
+	vp.add_child(cam)
+	var hero: Node3D = HeroModels.make(Save.survivor_hero())
+	hero.scale = Vector3.ONE * 1.25
+	vp.add_child(hero)
+	return holder
