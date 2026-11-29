@@ -22,6 +22,9 @@ const GOLD := Color(0.85, 0.66, 0.25)
 var coin_label: Label
 var buttons: Dictionary = {}
 var lv_buttons: Dictionary = {}
+var skill_buttons: Dictionary = {}
+var _panel: Control = null
+var _panel_hero := ""
 var _note: Label
 var rows: Dictionary = {}
 
@@ -90,19 +93,26 @@ func _row(id: String, pos: Vector2) -> void:
 	row.size = Vector2(688, 150)
 	add_child(row)
 	row.add_child(_hero_view(id, Vector2(150, 150)))
-	var b := Cute.button("", Vector2(150, 70), 24, GOLD)
+	var b := Cute.button("", Vector2(150, 48), 22, GOLD)
 	b.name = "Hero_" + id
-	b.position = Vector2(528, 74)
+	b.position = Vector2(528, 98)
 	b.pressed.connect(_pick.bind(id))
 	row.add_child(b)
 	buttons[id] = b
 	# 강하게: 이 캐릭터만 Lv이 올라요
-	var up := Cute.button("", Vector2(150, 62), 19, Color(0.55, 0.8, 0.45))
+	var up := Cute.button("", Vector2(150, 48), 16, Color(0.55, 0.8, 0.45))
 	up.name = "Up_" + id
-	up.position = Vector2(528, 8)
+	up.position = Vector2(528, 2)
 	up.pressed.connect(_level_up.bind(id))
 	row.add_child(up)
 	lv_buttons[id] = up
+	# 스킬 강화: 이 캐릭터 스킬마다 따로 (2026-11-29 사용자)
+	var sk := Cute.button("스킬 강화", Vector2(150, 44), 19, Color(0.5, 0.7, 1.0))
+	sk.name = "Skill_" + id
+	sk.position = Vector2(528, 52)
+	sk.pressed.connect(_open_skills.bind(id))
+	row.add_child(sk)
+	skill_buttons[id] = sk
 	rows[id] = row
 
 
@@ -156,11 +166,12 @@ func _refresh() -> void:
 		var up: Button = lv_buttons[id]
 		var lv := Save.hero_level(id)
 		up.visible = open
+		skill_buttons[id].visible = open
 		if lv >= Rules.HERO_LV_MAX:
 			up.text = "Lv %d 최고!" % lv
 			up.disabled = true
 		else:
-			up.text = "강하게! Lv%d\n%d 똥전" % [lv + 1, Rules.hero_lv_cost(lv)]
+			up.text = "강하게 Lv%d\n%d 똥전" % [lv + 1, Rules.hero_lv_cost(lv)]
 			up.disabled = Save.survivor_coins() < Rules.hero_lv_cost(lv)
 		row.chosen = id == cur
 		row.queue_redraw()
@@ -188,6 +199,107 @@ func _level_up(id: String) -> void:
 	tw.tween_property(row, "scale", Vector2(1.03, 1.03), 0.08)
 	tw.tween_property(row, "scale", Vector2.ONE, 0.12)
 	_refresh()
+
+
+## 스킬 강화 창: 이 캐릭터가 얻는 스킬마다 Lv 0~5, Lv마다 그 스킬 피해 +15%
+func _open_skills(id: String) -> void:
+	if _panel:
+		_panel.queue_free()
+	_panel_hero = id
+	Sound.play("click", 1.1, -6.0)
+	var root := Control.new()
+	root.name = "SkillPanel"
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(root)
+	_panel = root
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(dim)
+	var box := Panel.new()
+	box.position = Vector2(24, 120)
+	box.size = Vector2(672, 1020)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = SHELF
+	sb.set_corner_radius_all(22)
+	sb.border_color = GOLD
+	sb.set_border_width_all(5)
+	box.add_theme_stylebox_override("panel", sb)
+	root.add_child(box)
+	var title := Label.new()
+	title.text = "%s 스킬 강화" % String(Rules.HEROES[id].name)
+	title.position = Vector2(0, 14)
+	title.size = Vector2(672, 56)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(title, 40, GOLD, Color(0.08, 0.05, 0.05), 10)
+	box.add_child(title)
+	var sub := Label.new()
+	sub.name = "Coins"
+	sub.position = Vector2(0, 70)
+	sub.size = Vector2(672, 36)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(sub, 24, Color(1, 0.85, 0.35), Color(0.08, 0.05, 0.05), 6)
+	box.add_child(sub)
+	var kit: Array = Rules.kit_of(id)
+	var rh: float = minf(123.0, 740.0 / kit.size())
+	for i in kit.size():
+		var sid := String(kit[i])
+		var y := 112.0 + i * rh
+		var nm := Label.new()
+		nm.name = "Name_" + sid
+		nm.position = Vector2(22, y)
+		nm.size = Vector2(330, rh - 6)
+		nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		Cute.style_label(nm, 26 if rh > 90 else 21, CREAM, Color(0.08, 0.05, 0.05), 6)
+		box.add_child(nm)
+		var b := Cute.button("", Vector2(250, rh - 12), 27 if rh > 90 else 20, Color(0.5, 0.7, 1.0))
+		b.name = "SkUp_" + sid
+		b.position = Vector2(400, y + 3)
+		b.pressed.connect(_skill_up.bind(sid))
+		box.add_child(b)
+	var close := Cute.button("닫기", Vector2(300, 80), 32, Cute.CARAMEL)
+	close.name = "Btn_닫기"
+	close.position = Vector2(186, 870)
+	close.pressed.connect(func() -> void:
+		Sound.play("click", 0.9, -6.0)
+		_panel.queue_free()
+		_panel = null
+		_refresh())
+	box.add_child(close)
+	move_child(_note, -1)    # 강화 알림 글자는 창 위에 보여요
+	_note.text = "스킬마다 똥전으로 강화해요"
+	_refresh_skills()
+
+
+func _refresh_skills() -> void:
+	if _panel == null:
+		return
+	var box: Node = _panel.get_child(1)
+	(box.get_node("Coins") as Label).text = "똥전 %d   (강화 Lv마다 그 스킬 피해 +%d%%)" % [Save.survivor_coins(), roundi(Rules.SKILL_DMG_PER * 100.0)]
+	for sid in Rules.kit_of(_panel_hero):
+		var lv := Save.skill_level(_panel_hero, String(sid))
+		var nm: Label = box.get_node("Name_" + String(sid))
+		nm.text = "%s\nLv %d/%d  피해 +%d%%" % [Rules.weapon_name_for(_panel_hero, String(sid)), lv, Rules.SKILL_LV_MAX, roundi(lv * Rules.SKILL_DMG_PER * 100.0)]
+		var b: Button = box.get_node("SkUp_" + String(sid))
+		if lv >= Rules.SKILL_LV_MAX:
+			b.text = "최고!"
+			b.disabled = true
+		else:
+			b.text = "강화  %d 똥전" % Rules.skill_lv_cost(lv)
+			b.disabled = Save.survivor_coins() < Rules.skill_lv_cost(lv)
+
+
+func _skill_up(sid: String) -> void:
+	var lv := Save.skill_level(_panel_hero, sid)
+	if lv >= Rules.SKILL_LV_MAX or not Save.level_up_skill(_panel_hero, sid, Rules.skill_lv_cost(lv)):
+		Sound.play("hurt", 1.3, -6.0)
+		return
+	Sound.play("build", 1.2, -2.0)
+	Sound.play("coin", 1.2, -6.0)
+	_note.text = "%s Lv %d! 피해 +%d%%" % [Rules.weapon_name_for(_panel_hero, sid), lv + 1, roundi((lv + 1) * Rules.SKILL_DMG_PER * 100.0)]
+	_refresh_skills()
+	coin_label.text = "똥전 %d" % Save.survivor_coins()
 
 
 func _pick(id: String) -> void:

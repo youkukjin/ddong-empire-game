@@ -14,6 +14,7 @@ const Ads := preload("res://scripts/ads.gd")
 const FlagIcon := preload("res://scripts/art/flag_icon.gd")
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const HERO_SCENE := "res://scenes/survivor/hero_select.tscn"
+const ItemNav := preload("res://scenes/survivor/item_nav.gd")
 const CENTER := Vector2(360, 640)    # 세로 화면 가운데
 const JOY_R := 90.0
 
@@ -64,6 +65,10 @@ func _setup() -> void:
 		hid = "kid"
 	rules.set_hero(hid)
 	rules.apply_hero_level(Save.hero_level(hid))    # 캐릭터마다 따로 올린 Lv
+	var sk := {}
+	for sid in Rules.kit_of(hid):
+		sk[sid] = Save.skill_level(hid, sid)
+	rules.apply_skill_levels(sk)    # 스킬별 강화
 	var eq: Array = []
 	for slot in Rules.EQUIP_SLOTS:
 		var eid := Save.equipped(slot, hid)
@@ -137,6 +142,9 @@ func _build_hud() -> void:
 	skills_label.size = Vector2(480, 110)
 	skills_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	skills_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	var nav := ItemNav.new()    # 떨어진 아이템 길잡이 화살표
+	nav.stage = self
+	hud_root.add_child(nav)
 	joy = Joystick.new()
 	joy.set_anchors_preset(Control.PRESET_FULL_RECT)
 	joy.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -365,6 +373,9 @@ func _on_event(ev: Dictionary) -> void:
 		"drop":
 			if view3d:
 				view3d.on_drop(ev.pos, ev.t, ev.r, ev.color, String(ev.fx))
+		"dot":    # 설사 묻은 적: 부글부글 거품
+			if view3d and randf() < 0.35:
+				view3d.burst(view3d.to3(ev.pos, 0.5), Color(0.55, 0.38, 0.1), 2, 0.5)
 		"trip":
 			_sfx("hit", 0.6, -6.0, 0.2)
 			if view3d and randf() < 0.5:

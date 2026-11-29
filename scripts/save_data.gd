@@ -183,6 +183,19 @@ static func hero_level(hid: String) -> int:
 	return maxi(1, int(get_value("hero_lv_" + hid, 1, "survivor")))
 
 
+## 스킬 강화 Lv (캐릭터마다, 스킬마다 따로)
+static func skill_level(hid: String, sid: String) -> int:
+	return int(get_value("sk_%s_%s" % [hid, sid], 0, "survivor"))
+
+
+static func level_up_skill(hid: String, sid: String, cost: int) -> bool:
+	if survivor_coins() < cost:
+		return false
+	set_value("coins", survivor_coins() - cost, "survivor")
+	set_value("sk_%s_%s" % [hid, sid], skill_level(hid, sid) + 1, "survivor")
+	return true
+
+
 ## 똥전이 충분하면 빼고 Lv을 하나 올려요. 올렸으면 true.
 static func level_up_hero(hid: String, cost: int) -> bool:
 	if survivor_coins() < cost:

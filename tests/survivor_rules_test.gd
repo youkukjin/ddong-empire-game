@@ -224,6 +224,54 @@ func _run() -> void:
 	Save.set_value("coins", 0, "survivor")
 	Save.set_value("hero_lv_kid", 1, "survivor")
 
+	# 스킬별 강화: 캐릭터·스킬마다 따로, 그 스킬 피해만 세져요
+	Save.set_value("coins", 500, "survivor")
+	check(Save.skill_level("runny", "banana") == 0 and Save.level_up_skill("runny", "banana", Rules.skill_lv_cost(0)) and Save.skill_level("runny", "banana") == 1 and Save.skill_level("kid", "banana") == 0 and Save.skill_level("runny", "slide") == 0, "설사 똥 바나나만 강화 Lv 1")
+	var rsu = Rules.new(6)
+	rsu.set_hero("runny")
+	rsu.crit_bonus = -5.0
+	rsu.apply_skill_levels({"banana": 2})
+	var esk: Dictionary = rsu.spawn_enemy("warrior", rsu.hero + Vector2(300, 0))
+	esk.hp = 9999.0
+	var evsk: Array = []
+	rsu._src = "spray"
+	rsu.damage(esk, 10.0, evsk)
+	var plain: float = 9999.0 - esk.hp
+	esk.hp = 9999.0
+	rsu._src = "banana"
+	rsu.damage(esk, 10.0, evsk)
+	check(absf((9999.0 - esk.hp) - plain * 1.3) < 0.01, "바나나 강화 Lv 2: 피해 +30%% (%.1f / %.1f)" % [9999.0 - esk.hp, plain])
+	Save.set_value("coins", 0, "survivor")
+	Save.set_value("sk_runny_banana", 0, "survivor")
+
+	# 설사똥: 부글 설사길은 묻으면 계속 아프고(도트), 바나나는 밟으면 꽈당 날아가요
+	var rdt = Rules.new(7)
+	rdt.set_hero("runny")
+	rdt.weapons = {"slide": 1}
+	var edt: Dictionary = rdt.spawn_enemy("warrior", rdt.hero + Vector2(10, 0))
+	edt.speed = 0.0
+	edt.hp = 9999.0
+	for i in 10:
+		rdt.tick(0.1, Vector2.ZERO)
+	check(float(edt.get("dot_until", 0.0)) > rdt.time, "설사길을 밟으면 설사가 묻어요")
+	edt.pos = rdt.hero + Vector2(900, 0)
+	var hp_before: float = edt.hp
+	for i in 20:
+		rdt.tick(0.1, Vector2.ZERO)
+	check(edt.hp < hp_before and float(rdt.dmg_by.get("slide", 0.0)) > 0.0, "길을 벗어나도 묻은 설사로 계속 아파요 (%.0f)" % (hp_before - edt.hp))
+	var rban = Rules.new(8)
+	rban.set_hero("runny")
+	rban.weapons = {"banana": 1}
+	var ebn: Dictionary = rban.spawn_enemy("warrior", rban.hero + Vector2(250, 0))
+	ebn.speed = 0.0
+	ebn.hp = 9999.0
+	rban.tick(0.05, Vector2.ZERO)
+	var peel_near := false
+	for pd in rban.puddles:
+		if pd.get("trip", false) and pd.pos.distance_to(ebn.pos) < 60.0:
+			peel_near = true
+	check(peel_near, "바나나 껍질은 적 발밑에 던져요")
+
 	# 레벨업은 체력을 채우지 않고, 아이템 똥이 채워줘요
 	var ri = Rules.new(4)
 	ri.weapons = {}
@@ -257,12 +305,12 @@ func _run() -> void:
 
 	# 캐릭터마다 레벨업 카드 무기와 각성이 달라요
 	for hid in Rules.HERO_KITS:
-		var rk = Rules.new(31)
-		rk.set_hero(hid)
+		var rsk = Rules.new(31)
+		rsk.set_hero(hid)
 		var bad := false
 		for k in 40:
-			for c in rk.make_choices():
-				if c.kind == "weapon" and int(rk.weapons.get(c.id, 0)) == 0 and not Rules.HERO_KITS[hid].has(c.id):
+			for c in rsk.make_choices():
+				if c.kind == "weapon" and int(rsk.weapons.get(c.id, 0)) == 0 and not Rules.HERO_KITS[hid].has(c.id):
 					bad = true
 		check(not bad, "%s 레벨업 카드엔 자기 무기만 나와요" % hid)
 	var rg = Rules.new(32)
