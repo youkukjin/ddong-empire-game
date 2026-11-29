@@ -279,8 +279,9 @@ func _play_process(delta: float) -> void:
 				_on_event(fev)
 			if view3d:
 				view3d.fart_puff()
-				view3d.on_ring_fx("stink", rules.fart_radius(), Color(0.6, 0.9, 0.3))    # 방귀가 닿는 곳까지 초록 뭉치가 퍼져요
-				view3d.comic(CENTER + Vector2(-80, -40), ["뿡!", "뿌웅~", "뽀옹!", "푸쉬익"].pick_random(), Color(0.7, 0.9, 0.4), 0.5)
+				view3d.on_fart(rules.fart_radius())    # 캐릭터마다 다른 방귀가 닿는 곳까지 퍼져요
+				var fc: Color = view3d.fart_color()
+				view3d.comic(CENTER + Vector2(-80, -40), view3d.fart_word(), fc.lightened(0.25), 0.55)
 	if (rules.rocket > 0.0 or rules.bean > 0.0) and view3d and Engine.get_process_frames() % 4 == 0:
 		view3d.fart_puff()
 	_crit_cd -= delta

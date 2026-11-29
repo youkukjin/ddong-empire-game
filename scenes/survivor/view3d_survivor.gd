@@ -1596,11 +1596,78 @@ func _hero_pos() -> Vector2:
 
 
 ## 개그: 엉덩이 뒤로 초록 방귀 뭉치 뿡!
+## 캐릭터마다 다른 장난 방귀 (2026-11-29 사용자: "기본 방구들 케릭 특성에 맞게 이펙트 다르게")
+## [뭉치 색 두 가지, 같이 튀는 것, 의성어]
+const FART_STYLE := {
+	"kid": [Color(1.0, 0.62, 0.8), Color(0.75, 0.9, 1.0), "bubble", ["뽀옹!", "뿡!", "뿌웅~"]],
+	"runny": [Color(0.72, 0.52, 0.2), Color(0.85, 0.72, 0.3), "drip", ["뿌지직!", "부륵!", "철퍽 뿡!"]],
+	"gassy": [Color(0.45, 0.72, 0.2), Color(0.62, 0.82, 0.25), "skull", ["뿌우우웅!!", "부와앙!", "푸쉬이익!"]],
+	"icy": [Color(0.75, 0.92, 1.0), Color(0.95, 0.98, 1.0), "flake", ["뽀드득 뿡!", "쌩~ 뿡!", "후우웅~"]],
+	"rock": [Color(0.6, 0.55, 0.5), Color(0.72, 0.62, 0.48), "pebble", ["쿠르릉 뿡!", "퉁!", "덜컹 뿡!"]],
+	"prince": [Color(1.0, 0.82, 0.3), Color(0.55, 0.78, 0.3), "star", ["뿌앙~!", "왕방귀!", "뿡빠라밤!"]],
+}
+
+
+func fart_color() -> Color:
+	return FART_STYLE.get(_hero_id, FART_STYLE.prince)[0]
+
+
+func fart_word() -> String:
+	return (FART_STYLE.get(_hero_id, FART_STYLE.prince)[3] as Array).pick_random()
+
+
+## 장난 방귀가 둘레로 퍼져요: 캐릭터마다 색과 같이 튀는 것이 달라요
+func on_fart(radius: float) -> void:
+	var st: Array = FART_STYLE.get(_hero_id, FART_STYLE.prince)
+	var r := radius * K
+	var n := 14 if _hero_id == "gassy" else 10
+	for k in n:
+		var d := Vector3(cos(k * TAU / n), 0, sin(k * TAU / n))
+		var c: Color = st[0] if k % 2 else st[1]
+		var puff := Kit.sphere(self, 1.0, c, hero3, Vector3.ONE * 0.3, 0.0, true)
+		puff.material_override = _fx_mat(c, 0.25)
+		_fx.append({"node": puff, "life": 0.6, "max": 0.6, "kind": "puff_out", "dir": d, "r": r * 0.9, "s": 0.34 if _hero_id == "gassy" else 0.26})
+	var p := hero3 + Vector3(0, 0.5, 0)
+	for i in 10:
+		var v := Vector3(randf_range(-1, 1), randf_range(0.6, 1.6), randf_range(-1, 1)).normalized() * randf_range(3.0, 6.5)
+		var bit: MeshInstance3D
+		match String(st[2]):
+			"bubble":    # 꼬마: 비눗방울 같은 동글동글
+				bit = Kit.sphere(self, randf_range(0.1, 0.18), [Color(1, 0.7, 0.9), Color(0.7, 0.9, 1), Color(1, 1, 0.75)][i % 3], p, Vector3.ONE, 0.8, false)
+				v *= 0.5
+			"drip":    # 설사: 누런 방울이 튀어요
+				bit = Kit.sphere(self, 0.1, st[0], p, Vector3(1, 1.4, 1), 0.2, false)
+				v.y *= 1.3
+			"skull":    # 방귀: 진한 초록 독구름 덩어리
+				bit = Kit.sphere(self, 0.2, Color(0.35, 0.55, 0.15), p, Vector3.ONE, 0.2, false)
+				v *= 0.45
+			"flake":    # 얼음: 눈송이 조각
+				bit = Kit.box(self, Vector3(0.22, 0.03, 0.06), Color(0.9, 0.97, 1.0), p, 0.9, false)
+				bit.rotation = Vector3(randf() * TAU, randf() * TAU, 0)
+			"pebble":    # 돌: 돌 부스러기
+				var m := SphereMesh.new()
+				m.radius = 0.1
+				m.height = 0.16
+				m.radial_segments = 5
+				m.rings = 3
+				bit = MeshInstance3D.new()
+				bit.mesh = m
+				bit.material_override = Kit.mat(Color(0.5, 0.47, 0.44))
+				bit.position = p
+				add_child(bit)
+			_:    # 왕자: 반짝 금가루
+				bit = Kit.sphere(self, 0.08, Color(1, 0.88, 0.35), p, Vector3.ONE, 2.0, false)
+		_debris.append({"node": bit, "v": v, "life": randf_range(0.4, 0.7)})
+	if _hero_id == "gassy" or _hero_id == "rock":
+		shake(0.06, 0.12)
+
+
 func fart_puff() -> void:
 	var back := -Vector3(sin(prince3d.rotation.y), 0, cos(prince3d.rotation.y))
+	var st: Array = FART_STYLE.get(_hero_id, FART_STYLE.prince)
 	for i in 3:
 		var sz := 0.25 + i * 0.1
-		var pc := Color(0.45, 0.7, 0.2).lerp(Color(0.6, 0.55, 0.2), i * 0.3)
+		var pc: Color = (st[0] as Color).lerp(st[1], i * 0.4)
 		var puff := Kit.sphere(self, 1.0, pc, hero3 + back * (0.5 + i * 0.3) + Vector3(0, 0.3, 0), Vector3.ONE * sz, 0.0, true)
 		puff.material_override = _fx_mat(pc, 0.3)    # 빛을 받는 뭉게 방귀
 		_fx.append({"node": puff, "life": 0.8, "max": 0.8, "kind": "puff", "s": sz * 1.6})
