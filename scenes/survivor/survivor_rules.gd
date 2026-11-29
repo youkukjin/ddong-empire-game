@@ -904,11 +904,12 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 		drop_item("heal", e.pos + Vector2(18, 0))
 	if (e.boss and e.kind != "bat") or rng.randf() < 0.0006 * lf:
 		drop_item("magnet", e.pos + Vector2(-18, 0))
-	if rng.randf() < 0.0007 * lf:
+	# 방귀 아이템(썩은 빵·방귀 로켓·방귀 콩)은 더 자주 (2026-11-29 사용자: "방구와 관련된 템은 더 나와도 됨", 약 2.5배)
+	if rng.randf() < 0.0018 * lf:
 		drop_item("bread", e.pos + Vector2(0, 18))
-	if rng.randf() < 0.0006 * lf:
+	if rng.randf() < 0.0015 * lf:
 		drop_item("rocket", e.pos + Vector2(0, -18))
-	if rng.randf() < 0.0006 * lf:
+	if rng.randf() < 0.0015 * lf:
 		drop_item("bean", e.pos + Vector2(-18, -18))
 	if e.boss:
 		coins += 100 if e.kind == "demon" else 20
