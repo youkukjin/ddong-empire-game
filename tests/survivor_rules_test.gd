@@ -440,5 +440,5 @@ func _run() -> void:
 	Save.set_equipped("hat", "")
 	Save.set_value("hero_rock", false, "survivor")
 	var u8: Dictionary = Save.record_chapter_win(8, 3)
-	check(u8.get("hero_new", false) and Save.hero_unlocked("rock", 800) and not Save.hero_unlocked("prince", 2000), "스토리 8장을 깨면 돌 똥이 열려요 (똥 왕자는 똥전으로만)")
+	check(u8.get("hero_new", false) and Save.hero_unlocked("rock", 1000) and not Save.hero_unlocked("prince", 2500), "스토리 8장을 깨면 돌 똥이 열려요 (똥 왕자는 똥전으로만)")
 	Save.set_value("hero_rock", false, "survivor")
