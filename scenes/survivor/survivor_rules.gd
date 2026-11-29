@@ -338,6 +338,7 @@ func set_hero(id: String) -> void:
 			bonus.dmg += 0.2    # 2026-11-29 사용자 "설사똥은 꼬마똥보다 데미지가 덜 들어가" → 시작 공격력 +20%
 		"gassy":
 			bonus.area += 0.2
+			bonus.dmg += 0.2    # 2026-11-29 사용자 "방구똥은 방구 데미지가 기본적으로 강했으면" → 시작 공격력 +20% (설사똥과 같게)
 		"icy":
 			bonus.cool -= 0.1
 		"rock":
