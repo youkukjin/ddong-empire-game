@@ -620,9 +620,11 @@ func _finish(win: bool) -> void:
 	god_button.visible = false
 	var earned: int = rules.earned_coins()
 	var best: bool = Save.record_survivor(earned, rules.time, win)
-	var place: int = Save.add_survivor_rank({"time": rules.time, "level": rules.level, "kills": rules.kills, "cleared": win,
-		"name": Save.nickname(), "country": Save.country(),
-		"date": Time.get_date_string_from_system()})
+	var entry := {"time": rules.time, "level": rules.level, "kills": rules.kills, "cleared": win,
+		"name": Save.nickname(), "country": Save.country(), "hero": rules.hero_id, "stage": rules.stage,
+		"date": Time.get_date_string_from_system()}
+	Save.add_survivor_rank(entry)
+	var place: int = Save.board_place(entry)
 	Sound.jingle(win or place == 1)
 	if view3d:
 		view3d.sync(rules, 0.0)
@@ -639,7 +641,7 @@ func _show_result() -> void:
 	var lines := "버틴 시간 %s   레벨 %d   물리친 적 %d\n똥전 +%d%s (모은 똥전 %d)" % [time_text(rules.time), rules.level, rules.kills, got, " (2배!)" if _doubled else "", Save.survivor_coins()]
 	if place > 0:
 		lines += "\n순위 %d위!%s" % [place, " 새 기록!" if best else ""]
-	lines += "\n\n" + rank_text(place)
+	lines += "\n\n" + rank_text(place, rules.stage)
 	var title := "무한 모드에서 쓰러졌어요!" if win else "쓰러졌어요!"
 	lines = LOSE_GAGS.pick_random() + "\n" + lines
 	if not win:
@@ -669,13 +671,13 @@ func _me_badge() -> Control:
 	return row
 
 
-## 순위표 (5위까지, 이번 판은 ▶ 표시)
-static func rank_text(place: int) -> String:
-	var out: Array = ["순위표"]
-	var ranks: Array = Save.survivor_ranks()
+## 이 무대 순위표 (5위까지, 캐릭터마다 한 줄, 이번 판은 ▶ 표시)
+static func rank_text(place: int, stage := 0) -> String:
+	var out: Array = ["%s 순위표" % String(Rules.STAGES[stage].name)]
+	var ranks: Array = Save.survivor_board(stage)
 	for i in mini(ranks.size(), 5):
 		var r: Dictionary = ranks[i]
-		out.append("%s%d위  %s  %s  Lv%d%s" % ["▶ " if i + 1 == place else "", i + 1, String(r.get("name", Save.nickname())), time_text(float(r.time)), int(r.level), "  (대마왕 ★)" if r.get("cleared", false) else ""])
+		out.append("%s%d위  %s  %s  %s%s" % ["▶ " if i + 1 == place else "", i + 1, String(Rules.HEROES[String(r.hero)].name), time_text(float(r.time)), String(r.get("name", Save.nickname())), "  ★" if r.get("cleared", false) else ""])
 	return "\n".join(out)
 
 

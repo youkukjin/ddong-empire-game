@@ -1,0 +1,155 @@
+extends Control
+## 순위표 (2026-11-29 사용자: "처음 화면에서 순위표, 어떤 캐릭으로 몇 분 버텼는지, 같은 무대 같은 캐릭은 한 번만").
+## 서바이버 무대마다, 캐릭터마다 가장 오래 버틴 기록 한 줄씩 보여 줘요. 지금은 이 기기의 기록이에요.
+
+const Sound := preload("res://scripts/audio/sound.gd")
+const Save := preload("res://scripts/save_data.gd")
+const Cute := preload("res://scripts/art/cute.gd")
+const ScreenMode := preload("res://scripts/screen_mode.gd")
+const FlagIcon := preload("res://scripts/art/flag_icon.gd")
+const Rules := preload("res://scenes/survivor/survivor_rules.gd")
+const StageBase := preload("res://scripts/stage_base.gd")
+const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
+const MEDALS := [Color(1, 0.8, 0.2), Color(0.78, 0.8, 0.85), Color(0.85, 0.55, 0.3)]
+
+var stage := 0
+var stage_label: Label
+var list: VBoxContainer
+
+
+func _ready() -> void:
+	ScreenMode.portrait(get_tree())
+	Sound.ensure()
+	stage = Save.survivor_stage()
+	var bg := ColorRect.new()
+	bg.color = Cute.CREAM
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	var title := Label.new()
+	title.text = "순위표"
+	title.position = Vector2(0, 40)
+	title.size = Vector2(720, 80)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(title, 64, Color(0.9, 0.6, 0.15), Color.WHITE, 12)
+	add_child(title)
+	# 무대 고르기 ◀ 이름 ▶
+	var prev := Cute.button("◀", Vector2(90, 80), 36, Cute.CARAMEL)
+	prev.name = "Btn_이전무대"
+	prev.position = Vector2(40, 140)
+	prev.pressed.connect(_shift.bind(-1))
+	add_child(prev)
+	var next := Cute.button("▶", Vector2(90, 80), 36, Cute.CARAMEL)
+	next.name = "Btn_다음무대"
+	next.position = Vector2(590, 140)
+	next.pressed.connect(_shift.bind(1))
+	add_child(next)
+	stage_label = Label.new()
+	stage_label.name = "StageName"
+	stage_label.position = Vector2(140, 140)
+	stage_label.size = Vector2(440, 80)
+	stage_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stage_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	Cute.style_label(stage_label, 38, Cute.COCOA)
+	add_child(stage_label)
+	var head := Label.new()
+	head.text = "캐릭터마다 가장 오래 버틴 기록"
+	head.position = Vector2(0, 230)
+	head.size = Vector2(720, 40)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(head, 26, Color(0.55, 0.42, 0.32))
+	add_child(head)
+	list = VBoxContainer.new()
+	list.name = "List"
+	list.position = Vector2(40, 290)
+	list.size = Vector2(640, 800)
+	list.add_theme_constant_override("separation", 14)
+	add_child(list)
+	var back := Cute.button("처음으로", Vector2(300, 96), 36, Cute.PINK)
+	back.name = "Btn_처음으로"
+	back.position = Vector2(210, 1140)
+	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(TITLE_SCENE))
+	add_child(back)
+	_fill()
+
+
+func _shift(d: int) -> void:
+	stage = posmod(stage + d, Rules.STAGES.size())
+	_fill()
+
+
+func _fill() -> void:
+	stage_label.text = String(Rules.STAGES[stage].name)
+	for c in list.get_children():
+		c.queue_free()
+	var board: Array = Save.survivor_board(stage)
+	if board.is_empty():
+		var empty := Label.new()
+		empty.text = "아직 기록이 없어요.\n서바이버 모드에서 버텨 봐요!"
+		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		empty.custom_minimum_size = Vector2(640, 200)
+		empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		Cute.style_label(empty, 32, Color(0.55, 0.42, 0.32))
+		list.add_child(empty)
+		return
+	for i in board.size():
+		list.add_child(_row(i + 1, board[i]))
+
+
+func _row(place: int, r: Dictionary) -> Control:
+	var p := PanelContainer.new()
+	p.custom_minimum_size = Vector2(640, 104)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color.WHITE if place > 3 else MEDALS[place - 1].lightened(0.7)
+	sb.set_corner_radius_all(20)
+	sb.border_color = Color(0.75, 0.6, 0.45) if place > 3 else MEDALS[place - 1].darkened(0.1)
+	sb.set_border_width_all(5)
+	sb.content_margin_left = 18
+	sb.content_margin_right = 18
+	sb.content_margin_top = 10
+	sb.content_margin_bottom = 10
+	p.add_theme_stylebox_override("panel", sb)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	p.add_child(row)
+	var num := Label.new()
+	num.text = "%d" % place
+	num.custom_minimum_size = Vector2(56, 0)
+	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	Cute.style_label(num, 44, Color(0.35, 0.2, 0.1) if place > 3 else MEDALS[place - 1].darkened(0.35))
+	row.add_child(num)
+	var mid := VBoxContainer.new()
+	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mid.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(mid)
+	var hero := Label.new()
+	var hid := String(r.get("hero", "prince"))
+	hero.text = String(Rules.HEROES[hid].name) if Rules.HEROES.has(hid) else hid
+	Cute.style_label(hero, 32, Cute.COCOA)
+	mid.add_child(hero)
+	var who := HBoxContainer.new()
+	who.add_theme_constant_override("separation", 8)
+	mid.add_child(who)
+	var f := FlagIcon.new(String(r.get("country", "KR")))
+	f.custom_minimum_size = Vector2(36, 24)
+	f.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	who.add_child(f)
+	var nm := Label.new()
+	nm.text = "%s   Lv%d" % [String(r.get("name", Save.nickname())), int(r.get("level", 1))]
+	Cute.style_label(nm, 22, Color(0.5, 0.38, 0.3))
+	who.add_child(nm)
+	var right := VBoxContainer.new()
+	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(right)
+	var t := Label.new()
+	t.text = StageBase.time_text(float(r.time))
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	Cute.style_label(t, 40, Color(0.85, 0.4, 0.2))
+	right.add_child(t)
+	if r.get("cleared", false):
+		var star := Label.new()
+		star.text = "대마왕 처치 ★"
+		star.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		Cute.style_label(star, 20, Color(0.8, 0.55, 0.1))
+		right.add_child(star)
+	return p
