@@ -23,44 +23,49 @@ func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	match code:
 		"KR":
-			# 태극기: 흰 바탕, 가운데 태극(위 빨강·아래 파랑, 작은 점 두 개 S자), 네 모서리 괘
+			# 태극기 (규격대로, 2026-11-29 사용자: "제대로 만들어"): 흰 바탕, 태극 지름 = 세로의 1/2,
+			# 태극과 괘는 깃발 대각선 방향으로 기울어요. 빨강이 위, 파랑이 아래.
+			# 괘: 건(왼쪽 위, 막대 셋), 곤(오른쪽 아래, 끊긴 막대 셋), 감(오른쪽 위, 끊김·이어짐·끊김), 리(왼쪽 아래, 이어짐·끊김·이어짐)
 			draw_rect(r, Color(1, 1, 1))
 			var c := Vector2(w * 0.5, h * 0.5)
-			var rad := h * 0.22
-			var red := Color(0.8, 0.05, 0.15)
-			var blue := Color(0.0, 0.2, 0.6)
+			var dia := minf(h * 0.5, w / 3.0)
+			var rad := dia * 0.5
+			var red := Color(0.8, 0.05, 0.2)
+			var blue := Color(0.0, 0.2, 0.55)
+			var th := atan2(h, w)
+			var d := Vector2(cos(th), sin(th))    # 왼쪽 위에서 오른쪽 아래로
 			draw_circle(c, rad, blue)
-			# 위쪽 반원은 빨강
-			var pts := PackedVector2Array()
-			for i in 33:
-				var a := PI + PI * i / 32.0
-				pts.append(c + Vector2(cos(a), sin(a)) * rad)
+			var pts := PackedVector2Array([c])
+			for i in 41:
+				var a2 := th + PI + PI * i / 40.0
+				pts.append(c + Vector2(cos(a2), sin(a2)) * rad)
 			draw_colored_polygon(pts, red)
-			# S자 작은 점: 위 빨강 안에는 파란 점, 아래 파랑 안에는 빨간 점
-			draw_circle(c + Vector2(0, -rad * 0.5), rad * 0.5, blue)
-			draw_circle(c + Vector2(0, rad * 0.5), rad * 0.5, red)
-			# 괘: 건(━━━) 왼쪽 위, 리(━ ━ ━ 가운데 끊김) 오른쪽 위, 감(-- 가운데 이어짐) 왼쪽 아래, 곤(-- -- --) 오른쪽 아래
-			var bar_len := w * 0.12
-			var bar_w := maxf(h * 0.028, 1.0)
-			var gap := h * 0.045
-			var patterns := {
-				Vector2(-1, -1): [true, true, true],
-				Vector2(1, -1): [true, false, true],
-				Vector2(-1, 1): [false, true, false],
-				Vector2(1, 1): [false, false, false],
-			}
-			for corner in patterns:
-				var bc: Vector2 = c + Vector2(corner.x * w * 0.3, corner.y * h * 0.3)
-				var solid: Array = patterns[corner]
+			draw_circle(c - d * rad * 0.5, rad * 0.5, red)
+			draw_circle(c + d * rad * 0.5, rad * 0.5, blue)
+			var bar_len := dia * 0.5
+			var bar_w := maxf(dia / 12.0, 1.0)
+			var gap := maxf(dia / 24.0, 1.0)
+			var dist := dia * 0.75 + bar_w * 1.5 + gap
+			var black := Color(0, 0, 0)
+			var corners := [
+				[Vector2(-d.x, -d.y), [true, true, true]],     # 건
+				[Vector2(d.x, d.y), [false, false, false]],    # 곤
+				[Vector2(d.x, -d.y), [false, true, false]],    # 감
+				[Vector2(-d.x, d.y), [true, false, true]],     # 리
+			]
+			for cn in corners:
+				var u: Vector2 = cn[0]
+				var solid: Array = cn[1]
+				draw_set_transform(c + u * dist, u.angle())
 				for k in 3:
-					var y: float = bc.y + (k - 1) * gap * 2.0
-					var x0: float = bc.x - bar_len * 0.5
-					var x1: float = bc.x + bar_len * 0.5
+					var x := (k - 1) * (bar_w + gap)
 					if solid[k]:
-						draw_line(Vector2(x0, y), Vector2(x1, y), Color(0, 0, 0), bar_w)
+						draw_rect(Rect2(x - bar_w * 0.5, -bar_len * 0.5, bar_w, bar_len), black)
 					else:
-						draw_line(Vector2(x0, y), Vector2(x0 + bar_len * 0.42, y), Color(0, 0, 0), bar_w)
-						draw_line(Vector2(x1 - bar_len * 0.42, y), Vector2(x1, y), Color(0, 0, 0), bar_w)
+						var half := (bar_len - gap) * 0.5
+						draw_rect(Rect2(x - bar_w * 0.5, -bar_len * 0.5, bar_w, half), black)
+						draw_rect(Rect2(x - bar_w * 0.5, gap * 0.5, bar_w, half), black)
+			draw_set_transform(Vector2.ZERO, 0.0)
 		"US":
 			for i in 7:
 				draw_rect(Rect2(0, h * i / 6.5, w, h / 13.0), Color(0.75, 0.1, 0.15))
