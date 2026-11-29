@@ -52,6 +52,11 @@ func _ready() -> void:
 	coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(coin_label, 34, Color(0.88, 0.55, 0.1), Color(1, 1, 1), 8)
 	add_child(coin_label)
+	# 시험용 비밀 버튼 (2026-11-29 사용자 "내 캐릭터 똥전 가득 채워봐"): 똥전 글자를 빠르게 5번 톡톡 누르면 똥전이 가득 차요.
+	# 구글 플레이에 올리기 전에 지워야 해요 (CHEAT_COINS = false).
+	if CHEAT_COINS:
+		coin_label.mouse_filter = Control.MOUSE_FILTER_STOP
+		coin_label.gui_input.connect(_on_coin_tap)
 	# 예전 똥 대장간에 쓴 똥전은 한 번 돌려줘요 (대장간은 빠졌어요)
 	var back_coins := Save.refund_forge(_forge_costs())
 	var y := 140.0
@@ -157,6 +162,25 @@ func _hero_view(id: String, size: Vector2) -> SubViewportContainer:
 	tw.tween_property(hero, "rotation:y", 0.3, 1.8).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(hero, "rotation:y", -0.3, 1.8).set_trans(Tween.TRANS_SINE)
 	return box
+
+
+const CHEAT_COINS := true
+const CHEAT_FULL := 9999999
+var _coin_taps: Array = []
+
+
+func _on_coin_tap(ev: InputEvent) -> void:
+	# 마우스 누름도 터치로 바뀌어 들어와요 (emulate_touch_from_mouse), 그래서 터치만 세요
+	if not (ev is InputEventScreenTouch and ev.pressed):
+		return
+	var now := Time.get_ticks_msec()
+	_coin_taps.append(now)
+	_coin_taps = _coin_taps.filter(func(t): return now - int(t) < 2000)
+	if _coin_taps.size() >= 5:
+		_coin_taps.clear()
+		Save.set_value("coins", maxi(CHEAT_FULL, Save.survivor_coins()), "survivor")
+		_note.text = "시험용: 똥전을 가득 채웠어요!"
+		_refresh()
 
 
 func _cost(id: String) -> int:
