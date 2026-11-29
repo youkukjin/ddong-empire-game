@@ -421,10 +421,9 @@ func _on_event(ev: Dictionary) -> void:
 			if view3d:
 				view3d.comic(CENTER + Vector2(0, -100), "똥 폭풍! 적이 점점 세지고 체력이 줄어요!", Color(1, 0.85, 0.4), 0.7)
 		"surround":
-			# 포위 소리는 작게, 쾅 소리 없이 글자만 (2026-11-29 사용자: "포위될 때 소리가 너무 커")
-			_sfx("roar", 1.3, -24.0, 1.0)
+			# 포위되면 소리 없이 글자만 (2026-11-29 사용자 두 번째: "포위될 때 사운드가 너무 커")
 			if view3d:
-				view3d.impact(CENTER + Vector2(0, -260), "포위됐어요! 뚫고 나가요!", Color(1, 0.55, 0.35), 1.0)
+				view3d.comic(CENTER + Vector2(0, -260), "포위됐어요! 뚫고 나가요!", Color(1, 0.55, 0.35), 0.8)
 		"dash":
 			_sfx("roar", 1.4, -15.0, 0.6)
 		"heal":
@@ -435,7 +434,7 @@ func _on_event(ev: Dictionary) -> void:
 		"gem":
 			_sfx("coin", randf_range(1.0, 1.3), -14.0)
 		"hurt":
-			_sfx("hurt", 1.0, -6.0, 0.25)
+			_sfx("hurt", 1.0, -13.0, 0.6)    # 여럿에게 둘러싸여 맞아도 시끄럽지 않게
 			_hurt_number(-float(ev.dmg), Color(1, 0.3, 0.25))
 			if view3d and _gag_cd <= 0.0 and randf() < 0.3:
 				_gag_cd = 1.2

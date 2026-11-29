@@ -14,6 +14,7 @@ const MRATE := 16000         # 배경음 (가볍게)
 const SFX_DB := -3.0
 const MUSIC_DB := -11.0
 const VOICES := 10
+const Save := preload("res://scripts/save_data.gd")
 
 static var _inst: Node = null
 static var _sfx_cache := {}
@@ -46,6 +47,39 @@ static func ensure() -> Node:
 	_inst.name = "Sound"
 	tree.root.add_child.call_deferred(_inst)
 	return _inst
+
+
+## 소리 크기 설정 (0~1). 처음 화면의 '소리 설정'에서 바꿔요 (2026-11-29 사용자 요청)
+static func music_volume() -> float:
+	return float(Save.get_value("music", 0.8, "sound"))
+
+
+static func sfx_volume() -> float:
+	return float(Save.get_value("sfx", 0.8, "sound"))
+
+
+static func set_volumes(music: float, sfx: float) -> void:
+	Save.set_value("music", clampf(music, 0.0, 1.0), "sound")
+	Save.set_value("sfx", clampf(sfx, 0.0, 1.0), "sound")
+	apply_volumes()
+
+
+static func _bus(bus_name: String) -> int:
+	var i := AudioServer.get_bus_index(bus_name)
+	if i < 0:
+		AudioServer.add_bus()
+		i = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(i, bus_name)
+		AudioServer.set_bus_send(i, "Master")
+	return i
+
+
+static func apply_volumes() -> void:
+	for pair in [["Music", music_volume()], ["SFX", sfx_volume()]]:
+		var i := _bus(pair[0])
+		var v: float = pair[1]
+		AudioServer.set_bus_mute(i, v <= 0.01)
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(v, 0.01)))
 
 
 static func play(sfx_name: String, pitch := 1.0, db := 0.0) -> void:
@@ -116,14 +150,17 @@ static func _has(text: String, words: Array) -> bool:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	apply_volumes()
 	_rng.randomize()
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()
 		p.volume_db = SFX_DB
+		p.bus = "SFX"
 		add_child(p)
 		_players.append(p)
 	_music = AudioStreamPlayer.new()
 	_music.volume_db = MUSIC_DB
+	_music.bus = "Music"
 	add_child(_music)
 	get_tree().node_added.connect(_on_node_added)
 	for b in get_tree().root.find_children("*", "BaseButton", true, false):
@@ -177,6 +214,7 @@ func _play(sfx_name: String, pitch: float, db: float) -> void:
 	if sfx_name in ["fart", "levelup", "power", "boss"]:
 		if _vip == null:
 			_vip = AudioStreamPlayer.new()
+			_vip.bus = "SFX"
 			add_child(_vip)
 		p = _vip
 	for q in _players:

@@ -50,6 +50,10 @@ func _ready() -> void:
 	vb.add_child(row)
 	for b in [start_button, select_button]:
 		b.reparent(row)
+	var sound_btn := Cute.button("소리 설정", Vector2(180, 60), 24, Color(0.6, 0.75, 1.0))
+	sound_btn.name = "Btn_소리설정"
+	sound_btn.pressed.connect(_open_sound_settings)
+	row.add_child(sound_btn)
 	start_button.text = "처음부터"
 	start_button.visible = Save.has_progress()
 	start_button.pressed.connect(_on_start_pressed.bind(false))
@@ -58,6 +62,90 @@ func _ready() -> void:
 	select_button.text = "장 고르기"
 	select_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(SELECT_SCENE))
 	_play_title_bounce()
+
+
+## 소리 설정 창: 배경음과 효과음 크기를 따로 (2026-11-29 사용자: "초반 설정에서 소리 조정이 가능했으면")
+var _sound_panel: Control = null
+
+
+func _open_sound_settings() -> void:
+	if _sound_panel and is_instance_valid(_sound_panel):
+		_sound_panel.visible = true
+		return
+	var shade := ColorRect.new()
+	shade.name = "SoundSettings"
+	shade.color = Color(0, 0, 0, 0.55)
+	shade.size = Vector2(720, 1280)
+	add_child(shade)
+	_sound_panel = shade
+	var box := PanelContainer.new()
+	box.position = Vector2(80, 380)
+	box.size = Vector2(560, 440)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 0.97, 0.9)
+	sb.set_corner_radius_all(26)
+	sb.border_color = Color(0.45, 0.3, 0.2)
+	sb.set_border_width_all(6)
+	sb.set_content_margin_all(30)
+	box.add_theme_stylebox_override("panel", sb)
+	shade.add_child(box)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 18)
+	box.add_child(col)
+	var head := Label.new()
+	head.text = "소리 설정"
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(head, 40, Color(0.35, 0.2, 0.12))
+	col.add_child(head)
+	for item in [["배경음", Sound.music_volume(), "Music"], ["효과음", Sound.sfx_volume(), "SFX"]]:
+		var lab := Label.new()
+		lab.text = String(item[0])
+		Cute.style_label(lab, 30, Color(0.35, 0.2, 0.12))
+		col.add_child(lab)
+		var sl := HSlider.new()
+		sl.name = "Slider_" + String(item[2])
+		sl.min_value = 0.0
+		sl.max_value = 1.0
+		sl.step = 0.05
+		sl.value = float(item[1])
+		sl.custom_minimum_size = Vector2(480, 56)
+		# 아이도 잡기 쉽게 굵은 막대와 큰 동그라미
+		var track := StyleBoxFlat.new()
+		track.bg_color = Color(0.85, 0.75, 0.62)
+		track.set_corner_radius_all(12)
+		track.content_margin_top = 12
+		track.content_margin_bottom = 12
+		var fill := track.duplicate() as StyleBoxFlat
+		fill.bg_color = Color(1, 0.6, 0.3)
+		sl.add_theme_stylebox_override("slider", track)
+		sl.add_theme_stylebox_override("grabber_area", fill)
+		sl.add_theme_stylebox_override("grabber_area_highlight", fill)
+		var knob := GradientTexture2D.new()
+		knob.width = 48
+		knob.height = 48
+		knob.fill = GradientTexture2D.FILL_RADIAL
+		knob.fill_from = Vector2(0.5, 0.5)
+		knob.fill_to = Vector2(1.0, 0.5)
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 0.95, 0.85))
+		g.set_color(1, Color(1, 0.95, 0.85, 0.0))
+		g.add_point(0.78, Color(0.55, 0.35, 0.2))
+		g.add_point(0.8, Color(0.55, 0.35, 0.2, 0.0))
+		knob.gradient = g
+		sl.add_theme_icon_override("grabber", knob)
+		sl.add_theme_icon_override("grabber_highlight", knob)
+		col.add_child(sl)
+		sl.value_changed.connect(func(_v: float) -> void:
+			var m: HSlider = col.get_node("Slider_Music")
+			var f: HSlider = col.get_node("Slider_SFX")
+			Sound.set_volumes(m.value, f.value)
+			if item[2] == "SFX":
+				Sound.play("coin"))
+	var close := Cute.button("닫기", Vector2(220, 70), 30, Cute.PINK)
+	close.name = "Btn_닫기"
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close.pressed.connect(func() -> void: shade.visible = false)
+	col.add_child(close)
 
 
 var story_button: Button = null
