@@ -84,7 +84,9 @@ func _ready() -> void:
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(pill)
 	var stage_info := Label.new()
-	stage_info.text = "열린 무대 %d / %d  · 대마왕을 물리치면 다음 무대" % [Save.survivor_stages_open(), SurvivorRules.STAGES.size()]
+	# 무대마다 똥전 수급과 적 세기를 적어요 (2026-11-29 사용자: "무대에 설명을 더해, 똥전 수급량")
+	var st: Dictionary = SurvivorRules.STAGES[stage]
+	stage_info.text = "이 무대 똥전 ×%.1f · 적 세기 ×%.2f" % [float(st.get("coin", 1.0)), float(st.mult)]
 	stage_info.position = Vector2(150, 704)
 	stage_info.size = Vector2(420, 46)
 	stage_info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
