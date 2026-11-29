@@ -4,6 +4,7 @@ extends Control
 
 const Sound := preload("res://scripts/audio/sound.gd")
 const Save := preload("res://scripts/save_data.gd")
+const Icon3D := preload("res://scenes/survivor/icon3d.gd")
 const Cute := preload("res://scripts/art/cute.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
@@ -279,16 +280,22 @@ func _open_skills(id: String) -> void:
 	for i in kit.size():
 		var sid := String(kit[i])
 		var y := 112.0 + i * rh
+		# 스킬 3D 그림 (2026-11-29 사용자: "스킬 강화창에 스킬 이미지도 넣어")
+		var ic := rh - 8.0
+		var icon := Icon3D.make_view(sid, Vector2(ic, ic), 0.5)
+		icon.name = "Icon_" + sid
+		icon.position = Vector2(12, y + 2)
+		box.add_child(icon)
 		var nm := Label.new()
 		nm.name = "Name_" + sid
-		nm.position = Vector2(22, y)
-		nm.size = Vector2(330, rh - 6)
+		nm.position = Vector2(20 + ic, y)
+		nm.size = Vector2(418 - ic, rh - 6)
 		nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		Cute.style_label(nm, 22 if rh > 90 else 19, CREAM, Color(1, 1, 1), 5)
+		Cute.style_label(nm, 20 if rh > 90 else 17, CREAM, Color(1, 1, 1), 5)
 		box.add_child(nm)
-		var b := Cute.button("", Vector2(250, rh - 12), 27 if rh > 90 else 20, Color(0.5, 0.7, 1.0))
+		var b := Cute.button("", Vector2(222, rh - 12), 24 if rh > 90 else 19, Color(0.5, 0.7, 1.0))
 		b.name = "SkUp_" + sid
-		b.position = Vector2(400, y + 3)
+		b.position = Vector2(440, y + 3)
 		b.pressed.connect(_skill_up.bind(sid))
 		box.add_child(b)
 	var close := Cute.button("닫기", Vector2(300, 80), 32, Cute.CARAMEL)
@@ -324,7 +331,7 @@ func _refresh_skills() -> void:
 			b.text = "최고!"
 			b.disabled = true
 		else:
-			b.text = "강화  %d 똥전" % Rules.skill_cost_of(_panel_hero, lv)
+			b.text = "강화\n%s 똥전" % _comma(Rules.skill_cost_of(_panel_hero, lv))
 			b.disabled = Save.survivor_coins() < Rules.skill_cost_of(_panel_hero, lv)
 
 
