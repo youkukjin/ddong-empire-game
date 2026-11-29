@@ -73,7 +73,7 @@ const MAX_PASSIVES := 6
 ## 무기 12개. pair: 이 무기가 Lv5이고 짝 능력치를 가지면 진화 카드가 나와요.
 const WEAPONS := {
 	"sword": {"name": "검", "desc": "앞을 반달 모양으로 베어요", "pair": "dumbbell", "evo": "천둥 대검", "evo_desc": "사방을 크게 베고 번개가 쳐요"},
-	"chain": {"name": "사슬 철퇴", "desc": "왕자 둘레를 빙글빙글 돌아요", "pair": "swift", "evo": "회오리 철퇴", "evo_desc": "철퇴 5개가 아주 빠르게 돌아요"},
+	"chain": {"name": "사슬 철퇴", "desc": "왕자 둘레를 철퇴가 빙글빙글 돌아요. 닿은 적에게 피해를 줘요", "pair": "swift", "evo": "회오리 철퇴", "evo_desc": "철퇴 5개가 아주 빠르게 돌아요"},
 	"fist": {"name": "근육 주먹", "desc": "가끔 땅을 쾅! 둘레를 밀어내요", "pair": "heart", "evo": "거인 주먹", "evo_desc": "더 넓게 쾅! 적이 잠깐 멈춰요"},
 	"bomb": {"name": "똥폭탄", "desc": "가까운 적에게 던지면 펑!", "pair": "power", "evo": "똥화산", "evo_desc": "폭탄이 비처럼 쏟아져요"},
 	"flies": {"name": "똥파리 떼", "desc": "알아서 적을 찾아가 물어요", "pair": "magnet", "evo": "말벌 군단", "evo_desc": "파리 16마리가 세게 쏘아요"},
@@ -1599,6 +1599,32 @@ func cloud_radius() -> float:
 
 
 ## 사슬 철퇴 공들의 자리
+## 사슬 철퇴 강화 설명 (2026-11-29 사용자: "빙글빙글 돌아요? 자세히, 피해가 얼마나 오르는지")
+func chain_text(lv: int) -> String:
+	var n := 1 + int(lv >= 2) + int(lv >= 4) + int(passives.get("crown", 0))
+	return "철퇴 %d개가 왕자 둘레를 빙글빙글 돌아요 (레벨 %d)\n닿은 적에게 피해 %d씩 (레벨마다 +4)\n레벨 2, 4에서 철퇴가 1개씩 늘어요. 금왕관이 있으면 1개 더" % [n, lv, 7 + lv * 4]
+
+
+## 무기별 피해 (코드의 피해식과 같아요): [기본 피해, 레벨마다 늘어나는 피해]
+const DMG_LINE := {
+	"sword": [10, 5], "chain": [7, 4], "fist": [20, 10], "beam": [15, 8], "boomerang": [12, 6],
+	"cloud": [3, 2], "thorns": [4, 3], "puddle": [4, 3], "ice": [8, 4], "stink": [14, 7],
+	"mine": [30, 12], "boulder": [20, 8], "quake": [20, 8], "plane": [10, 5], "geyser": [16, 7],
+	"stomp": [14, 6], "icicle": [14, 6],
+}
+
+
+## 업그레이드 카드 설명: 레벨에 따라 피해가 얼마나 오르는지 적어요 (2026-11-29 사용자: "자세히, 피해가 얼마나 오르는지")
+func upgrade_text(id: String, lv: int) -> String:
+	if id == "chain":
+		return chain_text(lv)
+	var base := weapon_desc(id)
+	if not DMG_LINE.has(id):
+		return base + "\n레벨이 오를수록 더 세게 아파요"
+	var d: Array = DMG_LINE[id]
+	return "%s\n피해 %d (레벨 %d), 레벨마다 +%d" % [base, int(d[0]) + int(d[1]) * lv, lv, int(d[1])]
+
+
 func chain_balls() -> Array:
 	var lv := int(weapons.get("chain", 0))
 	var out: Array = []
@@ -2013,9 +2039,9 @@ func make_choices() -> Array:
 		if lv == 0 and not kit.has(id):
 			continue
 		if lv == 0 and weapons.size() < MAX_WEAPONS:
-			pool.append({"kind": "weapon", "id": id, "name": weapon_name(id), "level": 1, "title": "새 무기: " + weapon_name(id), "desc": weapon_desc(id)})
+			pool.append({"kind": "weapon", "id": id, "name": weapon_name(id), "level": 1, "title": "새 무기: " + weapon_name(id), "desc": upgrade_text(id, 1)})
 		elif lv > 0 and lv < MAX_LEVEL:
-			pool.append({"kind": "weapon", "id": id, "name": weapon_name(id), "level": lv + 1, "title": "%s Lv%d" % [weapon_name(id), lv + 1], "desc": weapon_desc(id)})
+			pool.append({"kind": "weapon", "id": id, "name": weapon_name(id), "level": lv + 1, "title": "%s Lv%d" % [weapon_name(id), lv + 1], "desc": upgrade_text(id, lv + 1)})
 			pool.append(pool[pool.size() - 1])   # 가진 무기 강화가 조금 더 자주 나와요
 	var pkit: Array = HERO_PASSIVES.get(hero_id, PASSIVES.keys())
 	for id in PASSIVES:
