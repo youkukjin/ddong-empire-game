@@ -542,9 +542,13 @@ func _show_cards() -> void:
 	row.add_theme_constant_override("separation", 26)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	dim.add_child(row)
+	_card_nodes.clear()
+	_card_sel = 0
 	for i in rules.choices.size():
 		var c: Dictionary = rules.choices[i]
 		var b := SkillCard.new(c, int(c.get("level", 0)), int(c.get("max", Rules.MAX_LEVEL)))
+		b.selected = i == 0
+		_card_nodes.append(b)
 		b.name = "Card%d" % i
 		b.pressed.connect(choose_card.bind(i))
 		row.add_child(b)
@@ -555,9 +559,43 @@ func _show_cards() -> void:
 		tw.tween_property(b, "modulate:a", 1.0, 0.15)
 
 
+## 웹·키보드: 위아래(W/S)로 카드를 고르고 스페이스바나 엔터로 정해요 (2026-11-29 사용자 요청)
+var _card_nodes: Array = []
+var _card_sel := 0
+
+
+func _input(event: InputEvent) -> void:
+	if rules == null or rules.choices.is_empty() or _card_nodes.is_empty():
+		return
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var k: int = event.keycode
+	if k in [KEY_UP, KEY_W]:
+		_select_card(_card_sel - 1)
+	elif k in [KEY_DOWN, KEY_S]:
+		_select_card(_card_sel + 1)
+	elif k in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+		get_viewport().set_input_as_handled()
+		choose_card(_card_sel)
+		return
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func _select_card(i: int) -> void:
+	_card_sel = posmod(i, _card_nodes.size())
+	for j in _card_nodes.size():
+		if is_instance_valid(_card_nodes[j]):
+			_card_nodes[j].selected = j == _card_sel
+			_card_nodes[j].queue_redraw()
+	Sound.play("swing", 1.5, -10.0)
+
+
 func choose_card(i: int) -> void:
 	if rules.choices.is_empty():
 		return
+	_card_nodes.clear()
 	var c: Dictionary = rules.choices[i]
 	rules.choose(i)
 	clear_overlay()
