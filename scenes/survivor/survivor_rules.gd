@@ -1734,7 +1734,7 @@ var skill_up: Dictionary = {}    # {스킬 id: 강화 Lv}
 
 
 static func skill_lv_cost(lv: int) -> int:
-	return 50 + 50 * lv
+	return 30 + 30 * lv    # 스킬이 많아져서 고레벨 부담을 줄임 (50+50lv → 30+30lv, 5단계 합계 750 → 450)
 
 
 static func kit_of(hid: String) -> Array:

@@ -12,6 +12,7 @@ const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 const SHORT := {"sword": "검", "chain": "철퇴", "fist": "주먹", "bomb": "폭탄", "flies": "파리", "beam": "광선", "boomerang": "부메랑", "cloud": "방귀", "lightning": "번개", "thorns": "가시", "puddle": "웅덩이", "ice": "얼음"}
 const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
+const WARDROBE_SCENE := "res://scenes/survivor/wardrobe.tscn"
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
 
 const BG := Color(1.0, 0.969, 0.91)    # 2026-11-29 사용자 "UI 귀엽고 깔끔하게": 밝은 크림 바탕 (메뉴와 같게)
@@ -51,6 +52,12 @@ func _ready() -> void:
 	coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(coin_label, 34, Color(0.88, 0.55, 0.1), Color(1, 1, 1), 8)
 	add_child(coin_label)
+	# 똥 옷장도 여기서 바로 (2026-11-29 사용자: "똥옷장도 캐릭터창에서 고를 수 있게")
+	var wardrobe_btn := Cute.button("똥 옷장", Vector2(170, 50), 26, Color(0.75, 0.55, 0.85))
+	wardrobe_btn.name = "Btn_옷장"
+	wardrobe_btn.position = Vector2(530, 88)
+	wardrobe_btn.pressed.connect(_open_wardrobe.bind(Save.survivor_hero()))
+	add_child(wardrobe_btn)
 	# 예전 똥 대장간에 쓴 똥전은 한 번 돌려줘요 (대장간은 빠졌어요)
 	var back_coins := Save.refund_forge(_forge_costs())
 	var y := 140.0
@@ -294,6 +301,18 @@ func _refresh_skills() -> void:
 		else:
 			b.text = "강화  %d 똥전" % Rules.skill_lv_cost(lv)
 			b.disabled = Save.survivor_coins() < Rules.skill_lv_cost(lv)
+
+
+## 똥 옷장을 이 창 위에 띄워요 (캐릭터 고르기에서 바로 옷을 골라요)
+func _open_wardrobe(hid: String) -> void:
+	var w: Control = load(WARDROBE_SCENE).instantiate()
+	w.overlay = true
+	w.target_hero = hid
+	w.closed.connect(_refresh)
+	w.switch_hero.connect(func(to: String) -> void:
+		w.queue_free()
+		_open_wardrobe(to))
+	add_child(w)
 
 
 ## 숫자에 쉼표 (12345 → 12,345)

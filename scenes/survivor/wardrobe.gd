@@ -21,10 +21,16 @@ var coin_label: Label
 var buttons: Dictionary = {}     # id -> Button
 var hero: Node3D
 var hid := "kid"
+## 캐릭터 고르기 창 안에 띄울 때 (2026-11-29 사용자: "똥옷장도 캐릭터창에서 고를 수 있게")
+var overlay := false
+var target_hero := ""
+signal closed
+signal switch_hero(to_id: String)
 
 
 func _ready() -> void:
-	ScreenMode.portrait(get_tree())
+	if not overlay:
+		ScreenMode.portrait(get_tree())
 	Sound.ensure()
 	var bg := ColorRect.new()
 	bg.color = BG
@@ -45,7 +51,7 @@ func _ready() -> void:
 	coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(coin_label, 32, Color(0.88, 0.55, 0.1), Color(1, 1, 1), 8)
 	add_child(coin_label)
-	hid = Save.survivor_hero()
+	hid = target_hero if target_hero != "" else Save.survivor_hero()
 	if not Save.hero_unlocked(hid, int(Rules.HEROES.get(hid, {"cost": 0}).cost)):
 		hid = "kid"
 	var view := _hero_view(Vector2(210, 210))
@@ -70,8 +76,11 @@ func _ready() -> void:
 		arrow.disabled = open_heroes.size() < 2
 		var to: String = open_heroes[posmod(open_heroes.find(hid) + int(side), maxi(open_heroes.size(), 1))] if not open_heroes.is_empty() else hid
 		arrow.pressed.connect(func() -> void:
-			Save.set_survivor_hero(to)
-			get_tree().reload_current_scene())
+			if overlay:
+				switch_hero.emit(to)    # 창 안에서 캐릭터만 바꿔요
+			else:
+				Save.set_survivor_hero(to)
+				get_tree().reload_current_scene())
 		add_child(arrow)
 	var y := 338.0
 	for slot in Rules.EQUIP_SLOTS:
@@ -95,7 +104,12 @@ func _ready() -> void:
 	var back := Cute.button("뒤로", Vector2(260, 90), 30, Cute.CARAMEL)
 	back.name = "Btn_뒤로"
 	back.position = Vector2(440, 1170)
-	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(SELECT_SCENE))
+	back.pressed.connect(func() -> void:
+		if overlay:
+			closed.emit()
+			queue_free()
+		else:
+			get_tree().change_scene_to_file(SELECT_SCENE))
 	add_child(back)
 	_refresh()
 
