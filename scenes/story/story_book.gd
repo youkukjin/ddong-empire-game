@@ -1,6 +1,6 @@
 extends Control
-## 스토리 모드 그림 이야기책 (2026-11-28 사용자: "스토리 모드 세로 전용으로 쉽게, 대충 스토리만 알 수 있게").
-## 장마다: 그림 위 이야기 몇 쪽 → 화면을 톡톡 하는 쉬운 한 가지 → 마무리 이야기 → 다음 장.
+## 스토리 모드 그림 이야기책 (2026-11-28 사용자: "스토리 모드 세로 전용으로 쉽게").
+## 장마다: 동화책 그림 쪽들 → 화면을 톡톡 하는 쉬운 한 가지 → 마무리 쪽들(그림) → 다음 장.
 ## 3D 그림은 처음 화면과 같은 크레용 3D예요. 지는 일은 없어요.
 
 const Sound := preload("res://scripts/audio/sound.gd")
@@ -16,40 +16,74 @@ const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
 
 const POOP := Color(0.56, 0.33, 0.15)
 
-## 장마다 이야기. task: 톡톡 할 일 (prompt, 몇 번, 톡 할 때 글자)
+## 장마다 이야기. 동화책 그림(assets/book)을 한 장씩 보여 주며 그림 속 장면 그대로 읽어 줘요
+## (2026-11-29 사용자: "스토리 모드 너무 스킵했다, 동화책 내용과 똑같이").
+## 쪽: 글만 있으면 String, 그림이 있으면 [그림 이름, 글]. task: 톡톡 할 일 (prompt, 몇 번, 톡 할 때 글자)
 const BOOK := {
 	1: {"scene": "village", "sky": [Color(0.04, 0.02, 0.1), Color(0.45, 0.08, 0.15)],
-		"intro": ["똥 제국의 마을은 평화로웠어요.", "그런데 어느 밤, 가시 머리의 보라색 똥 드래곤이 나타나 마을에 불을 뿜었어요!"],
+		"intro": [
+			["cover", "똥 제국에 큰일이 났어요!"],
+			["cover", "날카로운 이빨이 가득한 똥 드래곤이\n백성들을 덥석 삼키려고 해요!"],
+			["night", "초승달이 뜬 깜깜한 밤이었어요.\n가시 머리의 보라색 똥 드래곤이 나타났어요."],
+			["night", "드래곤이 보라색 숨을 후우 뿜자\n집들이 활활 불타올랐어요."],
+			["night", "둥근 지붕 아래 숨은 백성들이 소리쳤어요.\n\"끼야아악!\""],
+			"그때 왕관을 쓴 똥 왕자가 달려왔어요.\n\"내가 막을게!\""],
 		"task": ["드래곤의 빛나는 코를 톡톡! 쫓아내요", 6, "톡!"],
 		"outro": ["드래곤이 깜짝 놀라 날아갔어요.\n똥 왕자는 다짐했어요. \"꼭 물리칠 거야!\""]},
 	2: {"scene": "training", "sky": [Color(0.35, 0.6, 0.95), Color(0.95, 0.85, 0.6)],
-		"intro": ["드래곤을 이기려면 먼저 준비해야 해요.", "힘도 기르고, 검과 사슬 무기도 익혀요."],
+		"intro": [
+			["training", "똥 왕자는 드래곤을 물리치려고\n준비를 시작했어요."],
+			["training", "마을 길가에서 무거운 아령을 번쩍 들고,\n검을 휘두르고, 사슬 무기도 휙휙 돌렸어요."],
+			["training", "벽에는 엑스 표를 친 드래곤 그림을 붙였어요.\n\"꼭 이길 거야!\""]],
 		"task": ["톡톡 눌러 아령을 들어요!", 8, "영차!"],
-		"outro": ["일주일 동안 열심히 준비했어요.\n이제 드래곤을 찾으러 가요!"]},
+		"outro": ["열심히 준비했어요.\n이제 드래곤을 찾으러 가요!"]},
 	3: {"scene": "cave", "sky": [Color(0.05, 0.04, 0.06), Color(0.2, 0.14, 0.12)],
-		"intro": ["마을 근처에 수상한 구멍이 있었어요.", "구불구불 어두운 굴 어딘가에 드래곤의 본거지가 있을 거예요."],
+		"intro": [
+			["hole", "까만 도로 한가운데에\n동그란 구멍이 뚫려 있었어요."],
+			["hole", "똥 왕자는 검을 들고\n구멍 속으로 풍덩 뛰어들었어요!"],
+			["hole", "그때 옆 구멍에서 보라색 둥근 것이 튀어나왔어요.\n\"뾰이잉!!\""]],
 		"task": ["반짝이는 돌을 톡톡! 길을 밝혀요", 6, "반짝!"],
-		"outro": ["굴 끝에서 드래곤의 본거지가 보였어요.\n그런데 단단한 성벽이 막고 있었어요."]},
+		"outro": ["어두운 굴 끝에서 드래곤의 본거지가 보였어요.\n그런데 단단한 성벽이 막고 있었어요."]},
 	4: {"scene": "wall", "sky": [Color(0.12, 0.05, 0.1), Color(0.5, 0.15, 0.12)],
-		"intro": ["본거지 아래를 벽돌 성벽이 막고 있었어요.", "사슬 무기의 초록 소용돌이로 부숴요!"],
+		"intro": [
+			["wall", "굴 끝에는 벽돌로 쌓은 높은 성벽이 있었어요.\n하늘에는 동그란 검은 벌레들이 윙윙 날아다녔어요."],
+			["wall", "똥 왕자가 팔의 무기를 쭉 뻗자\n초록 소용돌이가 뿜어져 나왔어요."],
+			["wall", "콰지직! 성벽이 와르르 무너졌어요."],
+			["wall", "무너진 벽 너머에서\n보라색 망토의 똥 대마왕과 무사들이 기다리고 있었어요."]],
 		"task": ["성벽을 톡톡! 벽돌을 부숴요", 8, "콰지직!"],
-		"outro": ["성벽에 구멍이 뚫렸어요!\n그런데 그 뒤에 똥 무사들과 똥 대마왕이 있었어요."]},
+		"outro": ["성벽에 큰 구멍이 뚫렸어요!\n이제 대마왕과 싸울 차례예요."]},
 	5: {"scene": "demon", "sky": [Color(0.1, 0.03, 0.12), Color(0.45, 0.1, 0.25)],
-		"intro": ["뿔 달린 똥 대마왕이 앞을 막았어요.", "\"여기는 못 지나간다!\""],
+		"intro": [
+			["demon", "별 모양 마법진 아래,\n보라색 망토를 두른 똥 대마왕이 나타났어요."],
+			["demon", "방패를 든 똥 무사들이 앞을 막았어요.\n\"여기는 못 지나간다!\""],
+			["demon", "똥 왕자는 사슬 무기를 휘두르며 돌진했어요.\n탕!"]],
 		"task": ["대마왕을 톡톡! 검으로 쳐요", 8, "챙!"],
-		"outro": ["대마왕이 쓰러졌어요!\n그때 보라색 광선이 콰앙! 드래곤이었어요.", "지친 왕자는 물러났어요.\n\"더 강해져서 다시 올 거야!\""]},
+		"outro": [
+			["beam", "그때 하늘에서 보라색 광선이 쏟아졌어요!"],
+			["beam", "\"크아아아악!!\"\n드래곤의 광선에 똥 왕자가 휘말렸어요."],
+			["beam", "똥 왕자는 겨우 빠져나왔어요.\n\"더 강해져서 다시 올 거야!\""]]},
 	6: {"scene": "training", "sky": [Color(0.95, 0.55, 0.35), Color(0.98, 0.85, 0.55)],
-		"intro": ["똥 왕자는 일주일 동안 더 강해지기로 했어요.", "백성도 돕고, 무기도 강화하고, 아령도 더 무겁게!"],
+		"intro": ["똥 왕자는 일주일 동안 더 강해지기로 했어요.", "아령도 더 무겁게, 훈련도 더 열심히!"],
 		"task": ["톡톡 눌러 더 강해져요!", 10, "힘!"],
-		"outro": ["팔이 우람해졌어요!\n이제 드래곤과 다시 싸울 시간이에요."]},
+		"outro": [
+			["fist", "드디어 다시 맞선 날!\n파란 가시 머리의 드래곤이 나타났어요."],
+			["fist", "빨간 날개를 펄럭이며 대마왕도 덤벼들었어요.\n하늘에는 별 모양 마법진이 빛났어요."],
+			["fist", "똥 왕자의 우람해진 팔이\n드래곤을 향해 쾅! 주먹을 날렸어요."]]},
 	7: {"scene": "dragon", "sky": [Color(0.08, 0.02, 0.12), Color(0.6, 0.15, 0.2)],
-		"intro": ["똥 드래곤과 마지막 싸움이에요!", "가슴의 빛나는 비늘이 약점이에요."],
+		"intro": [
+			["fists", "드래곤과의 마지막 싸움이에요!"],
+			["fists", "갈색 주먹이 하나, 둘, 셋!\n보라색 드래곤을 마구 때렸어요. 슉!"],
+			"가슴의 빛나는 비늘이 약점이에요."],
 		"task": ["드래곤 가슴을 톡톡! 힘껏 쳐요", 12, "콰앙!"],
-		"outro": ["드래곤이 쓰러졌어요!", "하늘에서 금빛 기둥이 내려왔어요.\n똥 왕자는 똥의 신이 되었어요!"]},
+		"outro": [
+			["crown", "드래곤이 쓰러졌어요.\n바닥에는 똥 왕자의 왕관이 떨어져 있었어요."],
+			["crown", "그 순간 빨간 초승달 뿔이 솟은\n커다란 모습이 하늘로 날아올랐어요."],
+			["deity", "똥 왕자가 똥의 신으로 깨어난 거예요!"],
+			["deity", "똥의 신은 드래곤을 완전히 물리쳤어요."]]},
 	8: {"scene": "peace", "sky": [Color(0.45, 0.7, 1.0), Color(1.0, 0.85, 0.6)],
 		"intro": ["드래곤이 사라지고 아침이 왔어요.", "부서진 집을 함께 고쳐요!"],
 		"task": ["집을 톡톡! 뚝딱 고쳐요", 8, "뚝딱!"],
-		"outro": ["백성들이 집으로 돌아갔어요.\n똥 제국은 다시 평화를 찾았어요!", "끝\n\n\"똥제국의 위기\"를 끝까지 봐 줘서 고마워요!"]},
+		"outro": ["백성들이 집으로 돌아갔어요.\n똥 제국은 다시 평화를 찾았어요!", ["cover", "끝\n\n\"똥제국의 위기\"를 끝까지 봐 줘서 고마워요!"]]},
 }
 
 var chapter := 1
@@ -61,6 +95,8 @@ var panel: PanelContainer
 var text_label: Label
 var next_button: Button
 var progress_label: Label
+var pic_layer: Control
+var pic_rect: TextureRect
 var _pages: Array = []
 var _page := 0
 var _after: Callable
@@ -98,6 +134,38 @@ func _build_ui() -> void:
 	progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(progress_label, 36, Color(1, 0.85, 0.3), Color(0.1, 0.05, 0.05), 10)
 	add_child(progress_label)
+	# 동화책 그림: 3D 위에 액자처럼 크게
+	pic_layer = Control.new()
+	pic_layer.name = "BookPicture"
+	pic_layer.position = Vector2.ZERO
+	pic_layer.size = Vector2(720, 1280)
+	pic_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic_layer.visible = false
+	add_child(pic_layer)
+	var dim := ColorRect.new()
+	dim.color = Color(0.12, 0.07, 0.05, 0.92)
+	dim.size = Vector2(720, 1280)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic_layer.add_child(dim)
+	var frame := Panel.new()
+	frame.position = Vector2(40, 108)
+	frame.size = Vector2(640, 780)
+	var fs := StyleBoxFlat.new()
+	fs.bg_color = Color(1, 0.97, 0.9)
+	fs.set_corner_radius_all(18)
+	fs.border_color = Color(0.55, 0.38, 0.22)
+	fs.set_border_width_all(8)
+	frame.add_theme_stylebox_override("panel", fs)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic_layer.add_child(frame)
+	pic_rect = TextureRect.new()
+	pic_rect.position = Vector2(54, 122)
+	pic_rect.size = Vector2(612, 752)
+	pic_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic_layer.add_child(pic_rect)
+	move_child(pic_layer, top.get_index())    # 장 제목은 그림 위에 보여요
 	panel = PanelContainer.new()
 	panel.position = Vector2(30, 900)
 	panel.size = Vector2(660, 256)
@@ -138,15 +206,29 @@ func _show_pages(pages: Array, after: Callable) -> void:
 	panel.visible = true
 	next_button.visible = true
 	progress_label.text = ""
-	text_label.text = String(_pages[0])
+	_show_page()
+
+
+## 한 쪽 보여 주기: [그림, 글]이면 동화책 그림을 크게, 글만 있으면 3D 장면 위에 글
+func _show_page() -> void:
+	var pg = _pages[_page]
+	if pg is Array:
+		var tex := load("res://assets/book/%s.jpg" % String(pg[0])) as Texture2D
+		pic_rect.texture = tex
+		pic_layer.visible = tex != null
+		text_label.text = String(pg[1])
+	else:
+		pic_layer.visible = false
+		text_label.text = String(pg)
 
 
 func _next_page() -> void:
 	Sound.play("swing", 1.3, -8.0)
 	_page += 1
 	if _page < _pages.size():
-		text_label.text = String(_pages[_page])
+		_show_page()
 	else:
+		pic_layer.visible = false
 		_after.call()
 
 
@@ -157,6 +239,7 @@ func _start_task() -> void:
 	_need = int(task[1])
 	_taps = 0
 	_tapping = true
+	pic_layer.visible = false
 	next_button.visible = false
 	text_label.text = String(task[0])
 	_update_progress()
