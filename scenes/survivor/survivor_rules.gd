@@ -331,6 +331,8 @@ func set_hero(id: String) -> void:
 	match id:
 		"kid":
 			bonus.xp += 0.15
+		"runny":
+			bonus.dmg += 0.2    # 2026-11-29 사용자 "설사똥은 꼬마똥보다 데미지가 덜 들어가" → 시작 공격력 +20%
 		"gassy":
 			bonus.area += 0.2
 		"icy":
@@ -1692,7 +1694,7 @@ func _apply_trait(id: String) -> void:
 const HERO_LV_MAX := 20
 const HERO_GROWTH := {
 	"kid": {"hp": 4.0, "dmg": 0.03, "xp": 0.02},
-	"runny": {"hp": 4.0, "dmg": 0.025, "speed": 0.015},
+	"runny": {"hp": 4.0, "dmg": 0.03, "speed": 0.015},
 	"gassy": {"hp": 5.0, "dmg": 0.025, "area": 0.015},
 	"icy": {"hp": 4.0, "dmg": 0.025, "crit": 0.006},
 	"rock": {"hp": 7.0, "dmg": 0.02, "armor": 0.01},
