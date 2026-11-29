@@ -283,8 +283,10 @@ func _refresh_skills() -> void:
 		var lv := Save.skill_level(_panel_hero, String(sid))
 		var nm: Label = box.get_node("Name_" + String(sid))
 		var best := int(Save.get_value("dbest_%s_%s" % [_panel_hero, String(sid)], 0, "survivor"))
-		var best_t := ("한 판 최고 피해 %s" % _comma(best)) if best > 0 else "아직 안 써 봤어요"
-		nm.text = "%s\n강화 Lv %d/%d (피해 +%d%%)\n%s" % [Rules.weapon_name_for(_panel_hero, String(sid)), lv, Rules.SKILL_LV_MAX, roundi(lv * Rules.SKILL_DMG_PER * 100.0), best_t]
+		# 전투력 = 한 판 최고 피해 × 강화 보너스 (2026-11-29 사용자: "스킬 전투력이 안 보여")
+		var power := int(round(best * (1.0 + lv * Rules.SKILL_DMG_PER)))
+		var best_t := ("한 판 최고 피해 %s" % _comma(best)) if best > 0 else "아직 안 써 봤어요 (전투력 0)"
+		nm.text = "%s\n★ 전투력 %s · 강화 Lv %d/%d\n%s" % [Rules.weapon_name_for(_panel_hero, String(sid)), _comma(power), lv, Rules.SKILL_LV_MAX, best_t]
 		var b: Button = box.get_node("SkUp_" + String(sid))
 		if lv >= Rules.SKILL_LV_MAX:
 			b.text = "최고!"
