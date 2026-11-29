@@ -39,10 +39,15 @@ func _draw() -> void:
 		var p: Vector2 = stage.world_to_screen(it.pos)
 		if SCREEN.grow(-20).has_point(p):
 			continue    # 화면 안에 보이면 핀은 필요 없어요
-		var d := p - center
-		if d.length() < 1.0:
-			continue
-		var dir := d.normalized()
+		# 방향은 캐릭터 기준 3D 방향을 화면에 그대로 옮겨요 (카메라 뒤·가까운 곳에서 화면 좌표가 뒤집히는 버그 방지)
+		var hero_p: Vector2 = stage.world_to_screen(stage.rules.hero)
+		var dir := (p - hero_p).normalized() if (p - hero_p).length() > 0.5 else Vector2.UP
+		if stage.view3d != null and stage.view3d.camera != null:
+			var dw: Vector2 = (it.pos - stage.rules.hero).normalized()
+			var a0: Vector2 = stage.world_to_screen(stage.rules.hero)
+			var a1: Vector2 = stage.world_to_screen(stage.rules.hero + dw * 80.0)
+			if (a1 - a0).length() > 0.5:
+				dir = (a1 - a0).normalized()
 		var k := minf(absf((EDGE.size.x * 0.5) / dir.x) if dir.x != 0.0 else INF, absf((EDGE.size.y * 0.5) / dir.y) if dir.y != 0.0 else INF)
 		var bob := absf(sin(_t * 5.0 + i)) * 7.0
 		var at := center + dir * (k - bob)
