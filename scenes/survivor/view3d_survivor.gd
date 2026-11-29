@@ -108,12 +108,12 @@ func _ready() -> void:
 	halo_mesh.radial_segments = 16
 	halo_mesh.rings = 8
 	_halos = _multimesh(halo_mesh, halo_mat, false)
-	for look in ["plane", "drop", "plunger", "bean", "shard", "flake", "pebble", "candy"]:
+	for look in ["plane", "drop", "plunger", "bean", "shard", "flake", "pebble", "candy", "tornado", "balloon", "poopshot"]:
 		var lm: ShaderMaterial = _vertex_color_mat()
 		if look == "plane":
 			lm.next_pass = null    # 얇은 종이는 바깥 테두리를 그리면 까맣게 덮여요
 			lm.set_shader_parameter("rim_amount", 0.6)
-		_looks[look] = _multimesh(_icon_mesh(ICON_LOOKS[look]) if ICON_LOOKS.has(look) else _look_mesh(look), lm, true)
+		_looks[look] = _multimesh(_icon_mesh(ICON_LOOKS[look], not look in UPRIGHT_LOOKS) if ICON_LOOKS.has(look) else _look_mesh(look), lm, true)
 	# 방귀 구름 (반투명 초록 공)
 	_cloud = MeshInstance3D.new()
 	_cloud.mesh = SphereMesh.new()
@@ -368,12 +368,14 @@ func _vertex_color_mat(unshaded := false) -> Material:
 ## 작은 투사체를 한눈에 알아보게 제 모양으로 (2026-11-29 사용자: "작아서 종이비행기인지 구분이 안 돼")
 var _looks := {}
 ## 색을 꼭짓점에 굽는 모양(종이비행기·뚫어뻥)은 흰색으로, 나머지는 스킬 색으로 칠해요
-const BAKED_LOOKS := ["plane", "plunger", "candy", "shard", "flake"]
+const BAKED_LOOKS := ["plane", "plunger", "candy", "shard", "flake", "tornado", "balloon", "poopshot"]
 ## 스킬 카드 그림과 똑같은 모양으로 날아가는 것 (2026-11-29 사용자: "스킬에 나와있는게 날라 갔으면")
-const ICON_LOOKS := {"candy": "candy", "shard": "shard", "flake": "blizzard"}
+const ICON_LOOKS := {"candy": "candy", "shard": "shard", "flake": "blizzard", "tornado": "twister", "balloon": "gasball", "poopshot": "poopshot"}
+## 눕히지 않고 서 있는 모양 (회오리·풍선·똥은 세워서 날아가요)
+const UPRIGHT_LOOKS := ["tornado", "balloon", "poopshot"]
 ## 화면에서 보이는 길이 (3D 단위, 똥 왕자 키가 약 1)
 ## 2026-11-29 사용자 "투사체가 확실히 보였으면": 작은 것(물방울·콩·얼음·눈송이·돌)을 조금 키우고 둘레에 빛무리를 둘러요
-const LOOK_SIZE := {"plane": 0.66, "drop": 0.5, "plunger": 0.66, "bean": 0.44, "shard": 0.6, "flake": 0.6, "pebble": 0.48, "candy": 0.64}
+const LOOK_SIZE := {"plane": 0.66, "drop": 0.5, "plunger": 0.66, "bean": 0.44, "shard": 0.6, "flake": 0.6, "pebble": 0.48, "candy": 0.64, "tornado": 1.15, "balloon": 0.85, "poopshot": 0.5}
 
 
 func _part(st: SurfaceTool, mesh: Mesh, xf: Transform3D, col: Color) -> void:
@@ -399,21 +401,21 @@ func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Color) -> vo
 
 
 ## 스킬 카드의 3D 그림(Icon3D)을 한 덩어리 모양으로 구워요. 카드 앞면이 하늘을 보게 눕히고 길이 1로 맞춰요.
-func _icon_mesh(id: String) -> Mesh:
+func _icon_mesh(id: String, lay := true) -> Mesh:
 	var root := Node3D.new()
 	Icon3D.build(root, id)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var lay := Basis(Vector3.RIGHT, -PI / 2.0)
+	var lay_b := Basis(Vector3.RIGHT, -PI / 2.0) if lay else Basis()
 	var parts: Array = []
-	_collect_parts(root, Transform3D(lay, Vector3.ZERO), parts)
+	_collect_parts(root, Transform3D(lay_b, Vector3.ZERO), parts)
 	var aabb := AABB()
 	var first := true
 	for pr in parts:
 		var box: AABB = pr[1] * pr[0].mesh.get_aabb()
 		aabb = box if first else aabb.merge(box)
 		first = false
-	var span := maxf(aabb.size.x, aabb.size.z)
+	var span := maxf(aabb.size.x, aabb.size.z) if lay else aabb.get_longest_axis_size()
 	var k := 1.0 / span if span > 0.01 else 1.0
 	var fit := Transform3D(Basis.from_scale(Vector3.ONE * k), -aabb.get_center() * k)
 	for pr in parts:
@@ -1206,6 +1208,38 @@ func _build_floor_skill(h: Node3D, style: String, col: Color) -> void:
 
 
 ## 입체 효과용 재료: 빛을 받는 크레용 3D + 살짝 빛나요 (2026-11-28 사용자: "스킬 이펙트를 3D처럼")
+## 만화 구름 뭉치 하나: 큰 공 가운데 + 둘레 작은 공 넷 + 위 혹 하나 (2026-11-29 사용자: "방구면 구름 모양", "죄다 동그래")
+## 하나짜리 모양이든 여러 공 뭉치든 같이 흐려져요
+func _fade(node: Node3D, t: float) -> void:
+	if node is GeometryInstance3D:
+		(node as GeometryInstance3D).transparency = t
+	for c in node.get_children():
+		if c is GeometryInstance3D:
+			(c as GeometryInstance3D).transparency = t
+
+
+func _cloud_node(col: Color, pos: Vector3) -> Node3D:
+	var n := Node3D.new()
+	n.position = pos
+	add_child(n)
+	var m := _fx_mat(col, 0.25)
+	var ml := _fx_mat(col.lightened(0.18), 0.25)
+	for t in [[0.0, 0.1, 0.0, 0.85], [0.75, 0.0, 0.1, 0.6], [-0.72, 0.02, -0.05, 0.62], [0.1, 0.0, 0.62, 0.58], [-0.1, 0.0, -0.6, 0.56], [0.25, 0.62, 0.1, 0.55]]:
+		var b := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = t[3]
+		sm.height = t[3] * 2.0
+		sm.radial_segments = 16
+		sm.rings = 8
+		b.mesh = sm
+		b.material_override = ml if t[1] > 0.5 else m
+		b.position = Vector3(t[0], t[1], t[2])
+		n.add_child(b)
+	n.rotation.y = randf() * TAU
+	n.scale = Vector3.ONE * 0.3
+	return n
+
+
 func _fx_mat(col: Color, glow := 1.0) -> Material:
 	return Kit.mat(Color(col.r, col.g, col.b), glow * 0.45, 0.5, false, true)
 
@@ -1523,9 +1557,7 @@ func _pop_fx(fx: String, pos: Vector2, radius: float, col: Color) -> void:
 		"bombard":
 			for k in 6:
 				var d := Vector3(cos(k * TAU / 6.0), 0, sin(k * TAU / 6.0))
-				var puff := Kit.sphere(self, 1.0, Color(0.5, 0.72, 0.26), p + Vector3(0, 0.3, 0), Vector3.ONE * 0.3, 0.0, true)
-				puff.material_override = _fx_mat(Color(0.5, 0.72, 0.26), 0.25)
-				puff.position = p
+				var puff := _cloud_node(Color(0.5, 0.72, 0.26), p)
 				_fx.append({"node": puff, "life": 0.55, "max": 0.55, "kind": "puff_at", "dir": d, "r": r * 1.0, "s": 0.2, "from": p})
 			shake(0.05, 0.1)
 		"icicle":
@@ -1581,8 +1613,7 @@ func _pop_fx(fx: String, pos: Vector2, radius: float, col: Color) -> void:
 			for k in 7:
 				var d := Vector3(cos(k * TAU / 7.0), 0, sin(k * TAU / 7.0))
 				var c := Color(0.5, 0.72, 0.26) if k % 2 else Color(0.62, 0.8, 0.32)
-				var puff := Kit.sphere(self, 1.0, c, p, Vector3.ONE * 0.3, 0.0, true)
-				puff.material_override = _fx_mat(c, 0.25)
+				var puff := _cloud_node(c, p)
 				_fx.append({"node": puff, "life": 0.55, "max": 0.55, "kind": "puff_at", "dir": d, "r": r * 0.9, "s": 0.22, "from": p})
 		"flush":    # 변기 물 소용돌이
 			var w := Node3D.new()
@@ -1622,8 +1653,7 @@ func on_ring_fx(fx: String, radius: float, col: Color) -> void:
 			for k in 12:
 				var d := Vector3(cos(k * TAU / 12.0), 0, sin(k * TAU / 12.0))
 				var c := Color(0.48, 0.68, 0.24) if k % 2 else Color(0.58, 0.76, 0.3)
-				var puff := Kit.sphere(self, 1.0, c, hero3, Vector3.ONE * 0.3, 0.0, true)
-				puff.material_override = _fx_mat(c, 0.25)
+				var puff := _cloud_node(c, hero3)
 				_fx.append({"node": puff, "life": 0.6, "max": 0.6, "kind": "puff_out", "dir": d, "r": r * 0.9, "s": 0.28})
 		"frost":
 			for k in 14:
@@ -1695,8 +1725,7 @@ func on_fart(radius: float) -> void:
 	for k in n:
 		var d := Vector3(cos(k * TAU / n), 0, sin(k * TAU / n))
 		var c: Color = st[0] if k % 2 else st[1]
-		var puff := Kit.sphere(self, 1.0, c, hero3, Vector3.ONE * 0.3, 0.0, true)
-		puff.material_override = _fx_mat(c, 0.25)
+		var puff := _cloud_node(c, hero3)
 		_fx.append({"node": puff, "life": 0.6, "max": 0.6, "kind": "puff_out", "dir": d, "r": r * 0.9, "s": 0.34 if _hero_id == "gassy" else 0.26})
 	var p := hero3 + Vector3(0, 0.5, 0)
 	for i in 10:
@@ -1896,13 +1925,13 @@ func _step_fx(delta: float) -> void:
 				var ka: float = 1.0 - (1.0 - k) * (1.0 - k)
 				node.position = (f.from as Vector3) + Vector3(0, 0.3 + ka * 0.3, 0) + f.dir * f.r * ka
 				node.scale = Vector3.ONE * f.s * (0.6 + ka)
-				(node as GeometryInstance3D).transparency = maxf(k - 0.45, 0.0) / 0.55
+				_fade(node, maxf(k - 0.45, 0.0) / 0.55)
 				continue
 			"puff_out":    # 방귀 뭉치가 둘레로 확 퍼져요
 				var ko: float = 1.0 - (1.0 - k) * (1.0 - k)
 				node.position = hero3 + Vector3(0, 0.35 + ko * 0.25, 0) + f.dir * f.r * ko
 				node.scale = Vector3.ONE * f.s * (0.6 + ko * 0.9)
-				(node as GeometryInstance3D).transparency = maxf(k - 0.45, 0.0) / 0.55
+				_fade(node, maxf(k - 0.45, 0.0) / 0.55)
 				continue
 		var gi := node as GeometryInstance3D
 		if gi:
@@ -2021,6 +2050,12 @@ func sync(rules, delta: float) -> void:
 						lb = lb * Basis(Vector3.FORWARD, _t * 10.0 + i)
 					"plane":
 						lb = lb * Basis(Vector3.FORWARD, sin(_t * 6.0 + i) * 0.35)    # 살랑살랑 흔들리며 날아요
+					"tornado":
+						lb = Basis(Vector3.UP, _t * 12.0 + i)    # 빙글빙글 도는 회오리
+					"balloon":
+						lb = Basis(Vector3.UP, sin(_t * 3.0 + i) * 0.6) * Basis(Vector3.FORWARD, sin(_t * 4.0 + i) * 0.15)    # 둥실둥실 흔들
+					"poopshot":
+						lb = lb * Basis(Vector3.RIGHT, _t * 10.0 + i)    # 데굴데굴
 				_put(lmm, ln, lb * Basis.from_scale(Vector3.ONE * ls), to3(sh.pos, 0.55 + ls * 0.3), Color.WHITE if look in BAKED_LOOKS else sh.get("color", Color.WHITE))
 				look_n[look] = ln + 1
 			continue
@@ -2129,7 +2164,7 @@ func sync(rules, delta: float) -> void:
 					_puddles[i].scale = Vector3(pr, 1.0, pr) * (1.0 + sin(_t * 3.0 + i) * 0.03)
 	# 방귀 구름
 	var cr: float = rules.cloud_radius() * K
-	_cloud.visible = cr > 0.0
+	_cloud.visible = false    # 반투명 둥근 공은 빼고 둘레 구름 뭉치만 (2026-11-29 사용자: "죄다 동그래")
 	_cloud_ring.visible = cr > 0.0
 	for i in _cloud_puffs.size():
 		_cloud_puffs[i].visible = cr > 0.0

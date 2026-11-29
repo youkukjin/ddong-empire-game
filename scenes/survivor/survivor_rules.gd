@@ -1318,7 +1318,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			var t := _nearest(650.0, k)
 			if t.is_empty():
 				break
-			_shoot("pebble", hero, (t.pos - hero).normalized(), 760.0, 0.9, 14.0 * area, 22.0 + lv * 9.0, 1, Color(0.55, 0.33, 0.15), {"knock": 40.0, "pop": evo, "word": "딱!", "look": "pebble"})
+			_shoot("pebble", hero, (t.pos - hero).normalized(), 760.0, 0.9, 14.0 * area, 22.0 + lv * 9.0, 1, Color(0.55, 0.33, 0.15), {"knock": 40.0, "pop": evo, "word": "딱!", "look": "poopshot"})
 	# 바나나 껍질: 지나간 자리에, 밟으면 꽈당
 	lv = lv_of("banana")
 	if lv > 0 and _ready_weapon("banana", 1.4 - lv * 0.12, delta):
@@ -1482,12 +1482,12 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 	if lv > 0 and _ready_weapon("gasball", 1.8 - lv * 0.12, delta):
 		evo = evolved.has("gasball")
 		for k in (1 + amount + (2 if evo else 0)):
-			_shoot("marble", hero, Vector2.from_angle(rng.randf() * TAU), 120.0, 4.0, (18.0 if not evo else 26.0) * area, 25.0 + lv * 9.0, 1, Color(0.55, 0.85, 0.3), {"pop": true, "word": "푸슉!"})
+			_shoot("marble", hero, Vector2.from_angle(rng.randf() * TAU), 120.0, 4.0, (18.0 if not evo else 26.0) * area, 25.0 + lv * 9.0, 1, Color(0.55, 0.85, 0.3), {"pop": true, "word": "푸슉!", "look": "balloon", "src": "gasball"})
 	lv = lv_of("twister")
 	if lv > 0 and _ready_weapon("twister", 3.0 - lv * 0.2, delta):
 		evo = evolved.has("twister")
 		for k in (1 + amount / 2 + (1 if evo else 0)):
-			_shoot("twist", hero, facing.rotated(k * 0.8 - 0.4 * (amount / 2 + (1 if evo else 0))), 150.0, 3.5, (30.0 if not evo else 42.0) * area, 12.0 + lv * 5.0, 99, Color(0.6, 0.8, 0.35), {"knock": 40.0, "freeze": 0.6, "word": "휘잉!", "src": "twister"})
+			_shoot("twist", hero, facing.rotated(k * 0.8 - 0.4 * (amount / 2 + (1 if evo else 0))), 150.0, 3.5, (30.0 if not evo else 42.0) * area, 12.0 + lv * 5.0, 99, Color(0.6, 0.8, 0.35), {"knock": 40.0, "freeze": 0.6, "word": "휘잉!", "src": "twister", "look": "tornado"})
 	lv = lv_of("bombard")
 	if lv > 0 and _ready_weapon("bombard", 1.5 - lv * 0.1, delta):
 		evo = evolved.has("bombard")

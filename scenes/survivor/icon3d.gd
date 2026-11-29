@@ -792,6 +792,10 @@ static func build(p: Node3D, id: String) -> void:
 			for i in 4:
 				Kit.cylinder(p, 0.4, 0.4, 0.12, GOLD, Vector3(i * 0.05, -0.5 + i * 0.14, 0), 0.3)
 			Kit.cylinder(p, 0.4, 0.4, 0.12, GOLD, Vector3(0.5, 0.0, 0.1), 0.3).rotation.x = PI / 2
+		"poopshot":    # 새총 총알: 눈 달린 작은 똥 (날아가는 모양)
+			_poop(p, 0.8, POOP, Vector3(0, -0.5, 0))
+			for sx in [-1.0, 1.0]:
+				Kit.sphere(p, 0.09, Color(1, 1, 1), Vector3(sx * 0.17, 0.0, 0.42))
 		"trait_kid", "trait_runny", "trait_gassy", "trait_icy", "trait_rock", "trait_prince":
 			# 캐릭터 특성: 그 똥 캐릭터 모형 + 반짝이 별
 			var h := HeroModels.make(id.trim_prefix("trait_"))
