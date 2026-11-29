@@ -255,7 +255,7 @@ func _run() -> void:
 	edt.hp = 9999.0
 	for i in 10:
 		rdt.tick(0.1, Vector2.ZERO)
-	check(float(edt.get("dot_until", 0.0)) > rdt.time, "설사길을 밟으면 설사가 묻어요")
+	check(edt.has("soaks") and edt.soaks.has("slide"), "설사길을 밟으면 설사가 묻어요")
 	edt.pos = rdt.hero + Vector2(900, 0)
 	var hp_before: float = edt.hp
 	for i in 20:
@@ -279,6 +279,49 @@ func _run() -> void:
 		if pd.get("trip", false) and float(pd.get("arm", 0.0)) <= 0.0:
 			trips += 1
 	check(ebn.hp < 9999.0 or trips > 0, "던진 껍질은 날아가 다 떨어진 뒤에 밟혀요")
+
+	# 쌩쌩이 리뉴얼: 스킬로 때리면 그 스킬 설사가 묻어 계속 아파요 (2026-11-29 사용자 "도트 데미지 최적화")
+	var rso = Rules.new(9)
+	rso.set_hero("runny")
+	var eso: Dictionary = rso.spawn_enemy("warrior", rso.hero + Vector2(300, 0))
+	eso.hp = 9999.0
+	rso._src = "geyser"
+	rso.damage(eso, 20.0, [])
+	rso._src = "spray"
+	rso.damage(eso, 20.0, [])
+	check(eso.soaks.has("geyser") and eso.soaks.has("spray"), "쌩쌩이: 스킬마다 설사가 따로 묻어 쌓여요")
+	var hp_so: float = eso.hp
+	rso.dmg_by.clear()
+	for i in 20:
+		rso._move_enemies(0.1, [])
+		rso.time += 0.1
+	check(eso.hp < hp_so and float(rso.dmg_by.get("geyser", 0.0)) > 0.0 and float(rso.dmg_by.get("spray", 0.0)) > 0.0, "묻은 설사 피해는 묻힌 스킬 기록으로 남아요")
+	# 뿌웅이 리뉴얼: 냄새가 밴 적은 모든 공격에 더 아파요
+	var rst = Rules.new(9)
+	rst.set_hero("gassy")
+	var est: Dictionary = rst.spawn_enemy("warrior", rst.hero + Vector2(300, 0))
+	est.hp = 9999.0
+	rst.crit_bonus = -1.0
+	rst._src = "stink"
+	for i in 6:
+		rst.damage(est, 1.0, [])
+	var h0: float = est.hp
+	rst._src = "etc"
+	rst.damage(est, 100.0, [])
+	check(rst.stink_of(est) == Rules.STINK_MAX and h0 - est.hp > 100.0 * rst.damage_mult() * 1.5, "뿌웅이: 냄새가 꽉 밴 적은 모든 공격에 +60%% (%.0f)" % (h0 - est.hp))
+	# 바나나: 꽈당 넘어져 버둥거린 뒤에 아파요
+	var rtr = Rules.new(9)
+	rtr.set_hero("runny")
+	rtr.weapons = {}
+	var etr: Dictionary = rtr.spawn_enemy("warrior", rtr.hero + Vector2(300, 0))
+	etr.speed = 0.0
+	etr.hp = 5.0
+	rtr.puddles.append({"pos": etr.pos, "r": 30.0, "life": 5.0, "dmg": 50.0, "follow": false, "trip": true, "knock": 0.0, "arm": 0.0})
+	rtr.tick(0.05, Vector2.ZERO)
+	var alive_after_step: bool = rtr.enemies.has(etr)
+	for i in 20:
+		rtr.tick(0.05, Vector2.ZERO)
+	check(alive_after_step and not rtr.enemies.has(etr), "바나나: 밟자마자 안 사라지고 버둥거린 뒤에 쓰러져요")
 
 	# 레벨업은 체력을 채우지 않고, 아이템 똥이 채워줘요
 	var ri = Rules.new(4)

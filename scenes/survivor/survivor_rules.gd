@@ -207,9 +207,9 @@ const HEROES := {
 	"kid": {"name": "쪼꼬미 (꼬마 똥)", "short": "왕똥", "hp": 70.0, "speed": 1.0, "weapon": "slingshot", "cost": 0,
 		"skill": "무럭무럭: 경험치 +15%", "desc": "작고 약하지만 쑥쑥 자라요"},
 	"runny": {"name": "쌩쌩이 (설사 똥)", "short": "폭주", "hp": 55.0, "speed": 1.3, "weapon": "spray", "cost": 0,
-		"skill": "후다닥: 이동 속도 +30%", "desc": "제일 빠르지만 몸이 약해요"},
+		"skill": "설사 묻히기: 때린 적이 4초 동안 계속 아파요", "desc": "빠르고, 스킬마다 설사가 따로 묻어 쌓여요"},
 	"gassy": {"name": "뿌웅이 (방귀 똥)", "short": "방귀", "hp": 80.0, "speed": 0.95, "weapon": "stink", "cost": 400,
-		"skill": "뿡뿡: 공격 범위 +20%", "desc": "둘레를 지독한 방귀로 감싸요"},
+		"skill": "냄새 배기: 냄새 밴 적은 모든 공격에 더 아파요", "desc": "방귀로 적을 약하게 만들어요 (공격 범위 +20%)"},
 	"icy": {"name": "꽁꽁이 (얼음 똥)", "short": "얼음", "hp": 75.0, "speed": 1.0, "weapon": "snowball", "cost": 650,
 		"skill": "꽁꽁: 공격 속도 +10%", "desc": "얼음 조각으로 적을 얼려요"},
 	"rock": {"name": "우직돌 (돌 똥)", "short": "거인", "hp": 130.0, "speed": 0.85, "weapon": "boulder", "cost": 1000,
@@ -787,6 +787,7 @@ func _edge_point() -> Vector2:
 	return q.clamp(Vector2(-half, -half), Vector2(half, half))
 
 
+const TRIP_TIME := 0.7    # 바나나에 꽈당 넘어져 버둥거리는 시간
 const DOT_TIME := 3.0    # 설사가 묻어 있는 시간
 const DOT_TICK := 0.5    # 0.5초마다 아파요
 
@@ -795,15 +796,34 @@ func _move_enemies(delta: float, ev: Array) -> void:
 	for e in enemies:
 		e.flash = maxf(float(e.flash) - delta, 0.0)
 		e.trip_t = maxf(float(e.get("trip_t", 0.0)) - delta, 0.0)
-		if time < float(e.get("dot_until", 0.0)):    # 묻은 설사: 조금씩 계속 아파요
+		if e.trip_t <= 0.0 and float(e.get("trip_dmg", 0.0)) > 0.0:    # 바나나: 버둥거림이 끝나면 쿵 아파요
+			var keep_src := _src
+			_src = "banana"
+			var td := float(e.trip_dmg)
+			e.trip_dmg = 0.0
+			damage(e, td, ev)
+			_src = keep_src
+		if e.has("soaks") and e.hp > 0.0:    # 묻은 설사: 스킬마다 따로 조금씩 계속 아파요
 			e.dot_t = float(e.get("dot_t", 0.0)) - delta
-			if e.dot_t <= 0.0 and e.hp > 0.0:
+			if e.dot_t <= 0.0:
 				e.dot_t = DOT_TICK
 				var keep := _src
-				_src = "slide"
-				damage(e, float(e.dot) * DOT_TICK, ev)
+				var any := false
+				_in_dot = true
+				for src in e.soaks.keys():
+					var sk: Array = e.soaks[src]
+					if time >= float(sk[1]):
+						e.soaks.erase(src)
+						continue
+					_src = String(src)
+					damage(e, float(sk[0]) * DOT_TICK, ev)
+					any = true
+				_in_dot = false
 				_src = keep
-				ev.append({"type": "dot", "pos": e.pos})
+				if any:
+					ev.append({"type": "dot", "pos": e.pos})
+				if e.soaks.is_empty():
+					e.erase("soaks")
 		var to: Vector2 = hero - e.pos
 		var d := to.length()
 		var spd: float = e.speed
@@ -872,10 +892,43 @@ func _stamp() -> void:
 				o["src"] = _src
 
 
+## 쌩쌩이: 스킬로 때리면 설사가 묻어 SOAK_TIME 동안 계속 아파요. 스킬마다 따로 묻어서 여러 스킬이면 겹쳐 쌓여요.
+const SOAK_TIME := 4.0
+const SOAK_FRAC := 0.3    # 1초에 때린 피해의 30%씩 (4초면 120%)
+## 뿌웅이: 스킬로 때리면 냄새가 배요. 한 겹마다 모든 공격에 +STINK_PER, 최대 STINK_MAX겹
+const STINK_PER := 0.06
+const STINK_MAX := 10
+const STINK_TIME := 4.0
+var _in_dot := false
+
+
+func _soak(e: Dictionary, src: String, dps: float, dur := SOAK_TIME) -> void:
+	if not e.has("soaks"):
+		e.soaks = {}
+	var cur: Array = e.soaks.get(src, [0.0, 0.0, 0.0])
+	e.soaks[src] = [maxf(float(cur[0]) if time < float(cur[1]) else 0.0, dps), maxf(float(cur[1]), time + dur), float(cur[2])]
+
+
+func _stink(e: Dictionary, n: int) -> void:
+	if time > float(e.get("stink_until", 0.0)):
+		e.stink = 0
+	e.stink = mini(int(e.get("stink", 0)) + n, STINK_MAX)
+	e.stink_until = time + STINK_TIME
+
+
+func stink_of(e: Dictionary) -> int:
+	return int(e.get("stink", 0)) if time < float(e.get("stink_until", 0.0)) else 0
+
+
 func damage(e: Dictionary, amount: float, ev: Array, knock := 0.0) -> void:
 	if e.hp <= 0.0:
 		return
-	var dmg := amount * damage_mult()
+	var dmg := amount * damage_mult() * (1.0 + STINK_PER * stink_of(e))
+	if not _in_dot and HERO_KITS.has(hero_id) and HERO_KITS[hero_id].has(_src):
+		if hero_id == "runny":
+			_soak(e, _src, amount * SOAK_FRAC * (1.0 + 0.25 * trait_lv("trait_runny")))
+		elif hero_id == "gassy":
+			_stink(e, 2 if _src == "stink" or _src == "twister" else 1)
 	# 크리티컬: 가끔 2.5배로 아프게! (행운, 매운 똥 특성이면 더 자주)
 	var crit := rng.randf() < crit_chance()
 	if crit:
@@ -1197,10 +1250,13 @@ func _weapons(delta: float, ev: Array) -> void:
 				continue
 			for e in enemies:
 				if not e.boss and (e.pos - pd.pos).length() < pd.r + e.radius * 0.5:
-					damage(e, pd.dmg, ev, float(pd.get("knock", 0.0)))    # 꽈당! 뒤로 날아가요
+					# 꽈당! 뒤로 날아가 넘어져 버둥거린 뒤에 아파요 (2026-11-29 사용자: "바나나 맞고 바로 사라지지 말고 좀 움찔거리자")
+					if not e.boss:
+						e.pos += (e.pos - hero).normalized() * float(pd.get("knock", 0.0))
 					_slow(e, 0.0, 1.2)
 					e.flash = 0.4    # 맞은 적이 번쩍
-					e.trip_t = 0.5    # 넘어진 동안 뱅글뱅글 (view에서 보여요)
+					e.trip_t = TRIP_TIME    # 넘어진 동안 뱅글뱅글 버둥버둥 (view에서 보여요)
+					e.trip_dmg = float(e.get("trip_dmg", 0.0)) + float(pd.dmg)
 					if pd.get("splash", false):    # 바나나 폭풍: 날아간 적이 옆 적과 쾅
 						for o in enemies:
 							if o != e and o.pos.distance_to(e.pos) < 90.0:
@@ -1212,8 +1268,7 @@ func _weapons(delta: float, ev: Array) -> void:
 		if pd.has("dot"):
 			for e in enemies:
 				if (e.pos - pd.pos).length() < pd.r + e.radius * 0.5:
-					e.dot = maxf(float(e.get("dot", 0.0)), float(pd.dot))
-					e.dot_until = time + DOT_TIME
+					_soak(e, String(pd.get("src", "slide")), float(pd.dot) * (1.0 + 0.25 * trait_lv("trait_runny")), DOT_TIME)
 			continue
 		for e in enemies:
 			if (e.pos - pd.pos).length() < pd.r + e.radius * 0.5:
@@ -1432,7 +1487,7 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 	if lv > 0 and _ready_weapon("twister", 3.0 - lv * 0.2, delta):
 		evo = evolved.has("twister")
 		for k in (1 + amount / 2 + (1 if evo else 0)):
-			_shoot("twist", hero, facing.rotated(k * 0.8 - 0.4 * (amount / 2 + (1 if evo else 0))), 150.0, 3.5, (30.0 if not evo else 42.0) * area, 7.0 + lv * 3.0, 99, Color(0.6, 0.8, 0.35), {"knock": 40.0, "freeze": 0.6, "word": "휘잉!"})
+			_shoot("twist", hero, facing.rotated(k * 0.8 - 0.4 * (amount / 2 + (1 if evo else 0))), 150.0, 3.5, (30.0 if not evo else 42.0) * area, 12.0 + lv * 5.0, 99, Color(0.6, 0.8, 0.35), {"knock": 40.0, "freeze": 0.6, "word": "휘잉!", "src": "twister"})
 	lv = lv_of("bombard")
 	if lv > 0 and _ready_weapon("bombard", 1.5 - lv * 0.1, delta):
 		evo = evolved.has("bombard")
@@ -1631,13 +1686,26 @@ const DMG_LINE := {
 	"spray": [6, 3], "stink": [14, 7], "mine": [30, 12], "snowball": [14, 6], "frost": [8, 4],
 	"boulder": [24, 9], "quake": [20, 8], "plane": [12, 5], "squirt": [6, 2], "candy": [6, 2],
 	"rope": [10, 5], "plunger": [20, 8], "flush": [12, 6], "slide": [7, 4], "geyser": [16, 7],
-	"twister": [7, 3], "bombard": [15, 6], "beans": [7, 2], "icicle": [14, 6], "shard": [13, 6],
+	"twister": [12, 5], "bombard": [15, 6], "beans": [7, 2], "icicle": [14, 6], "shard": [13, 6],
 	"blizzard": [5, 2], "iceway": [4, 2], "stomp": [14, 6], "meteor": [45, 18],
 	"gasball": [25, 9], "gravel": [12, 5], "spikes": [14, 6],
 }
 
 
 ## 업그레이드 카드 설명: 레벨에 따라 피해가 얼마나 오르는지 적어요 (2026-11-29 사용자: "자세히, 피해가 얼마나 오르는지")
+## 강화창 전투력: 판 기록이 없어도 보이게, 스킬 피해 공식으로 계산해요 (2026-11-29 사용자: "데미지를 만들어서 스킬창에 두라니깐")
+## = 판에서 최고 레벨일 때 한 방 피해 × 강화 보너스 × 10
+static func skill_power(id: String, up_lv: int) -> int:
+	var d: Array = DMG_LINE.get(id, [10, 4])
+	var hit := float(d[0]) + float(d[1]) * MAX_LEVEL
+	return int(round(hit * (1.0 + SKILL_DMG_PER * up_lv) * 10.0))
+
+
+static func skill_hit(id: String, up_lv: int) -> int:
+	var d: Array = DMG_LINE.get(id, [10, 4])
+	return int(round((float(d[0]) + float(d[1]) * MAX_LEVEL) * (1.0 + SKILL_DMG_PER * up_lv)))
+
+
 func upgrade_text(id: String, lv: int) -> String:
 	if id == "chain":
 		return chain_text(lv)

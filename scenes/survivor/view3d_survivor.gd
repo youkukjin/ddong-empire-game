@@ -612,9 +612,14 @@ func _sync_enemies(rules) -> void:
 		var tt := float(e.get("trip_t", 0.0))    # 바나나에 넘어진 적: 뒤로 뱅글 돌고 통통 튀어요
 		var hop := 0.0
 		if tt > 0.0:
-			var kt := 1.0 - tt / 0.5
-			rot = rot * Basis(Vector3.FORWARD, kt * TAU * 2.0)
-			hop = sin(kt * PI) * 0.9
+			var kt := 1.0 - tt / Rules.TRIP_TIME
+			if kt < 0.57:    # 뒤로 뱅글뱅글 날아가요
+				var kf := kt / 0.57
+				rot = rot * Basis(Vector3.FORWARD, kf * TAU * 2.0)
+				hop = sin(kf * PI) * 0.9
+			else:    # 벌러덩 누워서 움찔움찔 버둥거려요 (2026-11-29 사용자: "바로 사라지지 말고 좀 움찔")
+				rot = rot * Basis(Vector3.FORWARD, PI * 0.5 + sin(_t * 38.0 + e.id) * 0.28)
+				hop = absf(sin(_t * 26.0 + e.id)) * 0.08
 		var look: Dictionary = ENEMY_LOOKS.get(String(ST.props), ENEMY_LOOKS.yard)
 		var ki := 1 if e.kind == "runner" else (2 if e.kind == "brute" else 0)
 		var col: Color = look.body[ki]

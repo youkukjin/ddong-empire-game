@@ -320,11 +320,9 @@ func _refresh_skills() -> void:
 	for sid in Rules.kit_of(_panel_hero):
 		var lv := Save.skill_level(_panel_hero, String(sid))
 		var nm: Label = box.get_node("Name_" + String(sid))
-		var best := int(Save.get_value("dbest_%s_%s" % [_panel_hero, String(sid)], 0, "survivor"))
-		# 전투력 = 한 판 최고 피해 × 강화 보너스 (2026-11-29 사용자: "스킬 전투력이 안 보여")
-		var power := int(round(best * (1.0 + lv * Rules.SKILL_DMG_PER)))
-		# 지금 이 스킬이 주는 피해 보너스 (강화 Lv마다 +5%)
-		var best_t := "지금 피해 +%d%%" % roundi(lv * Rules.SKILL_DMG_PER * 100.0)
+		# 전투력은 스킬 피해 공식으로 계산 (판 기록이 없어도 0이 아니에요, 2026-11-29 사용자)
+		var power := Rules.skill_power(String(sid), lv)
+		var best_t := "한 방 피해 %d (피해 +%d%%)" % [Rules.skill_hit(String(sid), lv), roundi(lv * Rules.SKILL_DMG_PER * 100.0)]
 		nm.text = "%s\n★ 전투력 %s · 강화 Lv %d/%d\n%s" % [Rules.weapon_name_for(_panel_hero, String(sid)), _comma(power), lv, Rules.SKILL_LV_MAX, best_t]
 		var b: Button = box.get_node("SkUp_" + String(sid))
 		if lv >= Rules.SKILL_LV_MAX:
@@ -367,9 +365,8 @@ func _skill_up(sid: String) -> void:
 		return
 	Sound.play("build", 1.2, -2.0)
 	Sound.play("coin", 1.2, -6.0)
-	var best := int(Save.get_value("dbest_%s_%s" % [_panel_hero, sid], 0, "survivor"))
-	var before := int(round(best * (1.0 + lv * Rules.SKILL_DMG_PER)))
-	var after := int(round(best * (1.0 + (lv + 1) * Rules.SKILL_DMG_PER)))
+	var before := Rules.skill_power(sid, lv)
+	var after := Rules.skill_power(sid, lv + 1)
 	_note.text = "%s 강화! 전투력 %s → %s" % [Rules.weapon_name_for(_panel_hero, sid), _comma(before), _comma(after)]
 	_refresh_skills()
 	coin_label.text = "똥전 %d" % Save.survivor_coins()
