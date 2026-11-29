@@ -65,8 +65,7 @@ func _ready() -> void:
 	select_button.name = "ShopButton"
 	Cute.style_button(select_button, Color(1, 0.55, 0.5), 26)
 	select_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(SHOP_SCENE))
-	# 상점은 일단 숨겨요 (2026-11-29 사용자: "상점은 일단 빼두자"). 화면(shop.tscn)은 나중을 위해 남겨 둬요.
-	select_button.visible = false
+	select_button.visible = false    # 상점은 일단 뺐어요 (2026-11-29 사용자: "상점은 일단 빼두자")
 	_play_title_bounce()
 
 
