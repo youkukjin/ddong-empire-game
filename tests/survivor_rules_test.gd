@@ -202,6 +202,25 @@ func _run() -> void:
 	rs2.set_stage(0)
 	check(Save.survivor_stages_open() == 1 and Save.clear_survivor_stage(0, Rules.STAGES.size()) and Save.survivor_stages_open() == 2, "대마왕을 물리치면 다음 무대가 열려요")
 	Save.set_value("stages_open", 1, "survivor")
+	# 무대 6·7 (2026-11-30): 7곳, 갈수록 세지고 똥전도 많아요. 5분 보스는 똥 드래곤
+	check(Rules.STAGES.size() == 7, "서바이버 무대는 7곳")
+	for si in range(1, Rules.STAGES.size()):
+		check(float(Rules.STAGES[si].mult) > float(Rules.STAGES[si - 1].mult) and float(Rules.STAGES[si].coin) > float(Rules.STAGES[si - 1].coin), "무대 %d가 앞 무대보다 세고 똥전이 많아요" % (si + 1))
+	var rs6 = Rules.new(1)
+	rs6.set_stage(5)
+	var drs6: Dictionary = rs6.spawn_enemy("demon", Vector2(500, 0))
+	check(rs6.is_dragon_stage() and rs6.boss_name("demon") == "더 세진 똥 드래곤" and drs6.has("dash"), "6번 무대 마지막 보스는 더 세진 똥 드래곤 (돌진)")
+	var rs7 = Rules.new(1)
+	rs7.set_stage(6)
+	var drs7: Dictionary = rs7.spawn_enemy("demon", Vector2(500, 0))
+	check(drs7.hp > drs6.hp and rs7.is_last_stage() and not rs6.is_last_stage(), "7번 무대 드래곤이 더 세고 마지막 무대예요")
+	rs7.god_gauge = 0.0
+	drs7.hp = 1.0
+	rs7._on_kill(drs7, [])
+	check(rs7.boss_defeated and rs7.god_gauge >= 1.0, "7번 무대 드래곤을 물리치면 똥의 신 각성 게이지가 꽉 차요")
+	check(Save.clear_survivor_stage(5, Rules.STAGES.size()) and Save.survivor_stages_open() == 7 and not Save.clear_survivor_stage(6, Rules.STAGES.size()), "6번 무대를 깨면 7번이 열리고, 7번이 끝")
+	Save.set_value("stages_open", 1, "survivor")
+	Rules.current_stage = 0
 
 	# 똥 대장간
 	Save.set_value("coins", 100, "survivor")

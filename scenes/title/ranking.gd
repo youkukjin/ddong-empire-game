@@ -152,7 +152,7 @@ func _row(place: int, r: Dictionary) -> Control:
 	right.add_child(t)
 	if r.get("cleared", false):
 		var star := Label.new()
-		star.text = "대마왕 처치 ★"
+		star.text = ("드래곤" if String(Rules.STAGES[stage].get("final", "")) != "" else "대마왕") + " 처치 ★"
 		star.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		Cute.style_label(star, 20, Color(0.8, 0.55, 0.1))
 		right.add_child(star)

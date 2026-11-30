@@ -471,6 +471,8 @@ const MUSIC := {
 	"icecave": {"tune": "icecave", "bpm": 92, "root": 50, "seed": 7, "lead": "bell", "minor": false},
 	"volcano": {"tune": "volcano", "bpm": 136, "root": 43, "seed": 8, "lead": "square", "minor": true},
 	"lair": {"tune": "volcano", "bpm": 120, "root": 41, "seed": 11, "lead": "bell", "minor": true},    # 드래곤 본거지 (제안): 화산 곡을 낮고 느리게
+	"nest": {"tune": "volcano", "bpm": 144, "root": 40, "seed": 12, "lead": "square", "minor": true},    # 드래곤 재도전 둥지 (제안): 화산 곡을 더 빠르게
+	"altar": {"tune": "happy", "bpm": 112, "root": 52, "seed": 13, "lead": "bell", "minor": false},    # 똥의 신 제단 (제안): 처음 곡을 높고 밝게
 	"title": {"bpm": 104, "root": 50, "scale": [0, 2, 3, 5, 7, 8, 10], "prog": [0, 5, 3, 4],
 		"kick": "x...x...x...x.x.", "snare": "....x.......x...", "hat": "..x...x...x...x.",
 		"bass": "x..x..x.x..x..x.", "lead": "x...x.x.x...x...", "wave": 2, "seed": 3, "boom": true},

@@ -60,6 +60,19 @@ const STAGE_BOSSES := [
 		"golem": ["보석 똥 골렘", "보석 똥 골렘: 반짝반짝... 내 보석 건드리지 마!", Color(0.5, 0.4, 0.75)],
 		"wyrm": ["아기 가시 드래곤", "아기 가시 드래곤: 엄마 드래곤한테 이를 거야!", Color(0.55, 0.25, 0.85)],
 		"captain": ["드래곤 기사 대장", "드래곤 기사 대장: 본거지는 한 발짝도 못 들어온다!", Color(0.3, 0.18, 0.45)]},
+	# 6번 무대 드래곤 재도전 둥지 (2026-11-30 주인님 "7장까지 추가", 원작 6장 재도전·2차 보스). 중간 보스 이름과 대사는 제안.
+	# "demon" 자리에는 대마왕 대신 더 세진 똥 드래곤이 나와요 (원작 6장)
+	{"bat": ["둥지 지킴이 박쥐", "둥지 지킴이 박쥐: 드래곤 님 둥지에 오지 마!", Color(0.45, 0.3, 0.6)],
+		"golem": ["나뭇가지 똥 골렘", "나뭇가지 똥 골렘: 우지끈... 둥지 수리 중이야!", Color(0.5, 0.36, 0.22)],
+		"wyrm": ["꼬마 드래곤 형님", "꼬마 드래곤 형님: 동생 울린 게 너지!", Color(0.45, 0.22, 0.8)],
+		"captain": ["드래곤 근위대장", "드래곤 근위대장: 일주일 동안 나도 연습했다!", Color(0.28, 0.15, 0.42)],
+		"demon": ["더 세진 똥 드래곤", "", Color(0, 0, 0, 0)]},
+	# 7번 무대 똥의 신 제단 (원작 7장 각성과 결말). 마지막 똥 드래곤을 물리치면 똥의 신으로 각성해요.
+	{"bat": ["황금 박쥐", "황금 박쥐: 반짝반짝 눈부셔!", Color(1.0, 0.78, 0.25)],
+		"golem": ["황금 똥 골렘", "황금 똥 골렘: 나는 제단을 지키는 똥이다!", Color(0.85, 0.65, 0.2)],
+		"wyrm": ["그림자 드래곤", "그림자 드래곤: 빛이 너무 밝아! 눈부셔!", Color(0.25, 0.15, 0.35)],
+		"captain": ["제단 수호 대장", "제단 수호 대장: 똥의 신이 되려면 나를 넘어라!", Color(0.6, 0.45, 0.15)],
+		"demon": ["마지막 똥 드래곤", "", Color(0, 0, 0, 0)]},
 ]
 const BOSS_NAMES := {"bat": "똥 박쥐 왕", "captain": "똥 무사 대장", "golem": "바위 똥 골렘", "wyrm": "꼬마 보라 드래곤", "demon": "똥 대마왕"}
 
@@ -681,6 +694,9 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 			e.dmg = 16.0
 			e.radius = 64.0
 			e.boss = true
+			if is_dragon_stage():    # 6·7번 무대: 똥 드래곤은 가끔 확 날아서 덮쳐요
+				e.radius = 72.0
+				e.dash = 4.0
 	var pm := power_mult() * stage_mult()
 	e.hp *= pm * Remote.num("enemy_hp_mult") * (Remote.boss_hp_mult(kind) if e.boss else 1.0)
 	e.dmg *= sqrt(stage_mult()) * power_mult() * Remote.num("enemy_dmg_mult")
@@ -756,6 +772,13 @@ const STAGES := [
 	# 2026-11-29 사용자 "5장도 만들어두고"(서바이버 다섯 번째 무대, 제안): 원작의 드래곤 본거지. 화산보다 한 단계 세요.
 	{"name": "드래곤 본거지", "mult": 2.6, "coin": 1.7, "tip": "보라 드래곤의 보물 동굴, 제일 세요", "ground": Color(0.22, 0.15, 0.28), "wall": Color(0.28, 0.18, 0.36), "fog": Color(0.14, 0.05, 0.2),
 		"tint": Color(1.0, 0.85, 1.2), "props": "lair", "bricks": 0.0, "music": "lair", "boss_line": "똥 대마왕: 드래곤아! 내 황금 똥 보물을 지켜라!"},
+	# 2026-11-30 주인님 "7장까지 추가 작업 해둬"(비공개 테스트에서 해 보기). 무대 6·7은 원작 6장(재도전)·7장(각성과 결말).
+	# final: 5분 보스가 대마왕 대신 똥 드래곤이에요 (원작 6·7장 2차 보스). 둥지·제단 장식은 제안.
+	{"name": "드래곤 재도전 둥지", "mult": 3.1, "coin": 1.9, "tip": "일주일 뒤, 더 세진 똥 드래곤이 기다려요", "ground": Color(0.34, 0.25, 0.19), "wall": Color(0.36, 0.24, 0.16), "fog": Color(0.18, 0.08, 0.14),
+		"tint": Color(1.1, 0.9, 1.05), "props": "nest", "bricks": 0.0, "music": "nest", "final": "dragon", "boss_line": "똥 드래곤: 일주일 기다렸다! 이번엔 안 진다!"},
+	{"name": "똥의 신 제단", "mult": 3.7, "coin": 2.2, "tip": "마지막 무대, 똥의 신으로 각성해요", "ground": Color(0.5, 0.42, 0.3), "wall": Color(0.62, 0.5, 0.28), "fog": Color(0.24, 0.17, 0.06),
+		"tint": Color(1.15, 1.05, 0.8), "props": "altar", "bricks": 0.6, "music": "altar", "final": "dragon_final", "god": 1.3,
+		"boss_line": "똥 드래곤: 마지막 싸움이다! 크아아앙!"},
 ]
 static var current_stage := 0
 var stage := 0
@@ -764,6 +787,16 @@ var stage := 0
 func set_stage(i: int) -> void:
 	stage = clampi(i, 0, STAGES.size() - 1)
 	current_stage = stage
+
+
+## 6·7번 무대처럼 마지막 보스가 대마왕 대신 똥 드래곤인지
+func is_dragon_stage() -> bool:
+	return String(STAGES[stage].get("final", "")) != ""
+
+
+## 마지막 무대인지 (드래곤을 물리치면 똥의 신 각성)
+func is_last_stage() -> bool:
+	return stage == STAGES.size() - 1
 
 
 func stage_mult() -> float:
@@ -1050,7 +1083,7 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 	enemies.erase(e)
 	kills += 1
 	if god_left <= 0.0:    # 각성 중에 물리친 적은 게이지에 안 쳐요
-		god_gauge = minf(god_gauge + (8.0 if e.boss else 1.0) * god_rate / GOD_KILLS, 1.0)
+		god_gauge = minf(god_gauge + (8.0 if e.boss else 1.0) * god_rate * float(STAGES[stage].get("god", 1.0)) / GOD_KILLS, 1.0)
 	var value := 1
 	match e.kind:
 		"brute":
@@ -1084,6 +1117,9 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 		boss_defeated = true
 		endless = true
 		ev.append({"type": "endless"})
+		if is_last_stage():    # 원작 7장: 드래곤을 완전히 물리치고 똥의 신으로 각성! 게이지를 꽉 채워 줘요
+			god_gauge = 1.0
+			ev.append({"type": "god_ending"})
 	ev.append({"type": "kill", "enemy": e})
 
 

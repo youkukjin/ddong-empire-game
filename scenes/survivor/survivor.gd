@@ -84,7 +84,7 @@ func _setup() -> void:
 
 func _intro_pages() -> Array:
 	return [
-		"똥제국 서바이버\n\n%s에 똥 무사들이 끝없이 몰려와요!\n1분 40초마다 중간 보스, 5분을 버티면 똥 대마왕이 나타나요." % String(Rules.STAGES[rules.stage].name),
+		"똥제국 서바이버\n\n%s에 똥 무사들이 끝없이 몰려와요!\n1분 40초마다 중간 보스, 5분을 버티면 %s이 나타나요." % [String(Rules.STAGES[rules.stage].name), rules.boss_name("demon")],
 		"어떻게 할까요?\n\n• 손가락으로 화면을 끌면 그쪽으로 걸어요\n• 공격은 내 똥이 알아서 해요\n• 적이 떨어뜨린 똥 구슬을 모으면 레벨 업!\n  카드 3장 중 하나를 골라 강해져요\n• 빨간 생명력 똥은 체력, 파란 자석 똥은 구슬을 몽땅 끌어와요\n• 게이지가 차면 '각성!' 버튼: 7초 동안 각성\n  공격력과 공격 속도 UP, 이동 속도 UP, 안 아파요!",
 	]
 
@@ -536,8 +536,11 @@ func _on_event(ev: Dictionary) -> void:
 			# 포위되면 소리 없이 글자만 (2026-11-29 사용자 두 번째: "포위될 때 사운드가 너무 커")
 			if view3d:
 				view3d.comic(CENTER + Vector2(0, -260), "포위됐어요! 뚫고 나가요!", Color(1, 0.55, 0.35), 0.8)
+		"god_ending":
+			if view3d:
+				view3d.comic(CENTER + Vector2(0, 140), "똥 드래곤을 완전히 물리쳤어요!\n똥의 신으로 각성해요!", Color(1, 0.85, 0.25), 1.0)
 		"dash":
-			_sfx("roar", 1.4, -15.0, 0.6)
+			_sfx("roar", 1.4 if ev.enemy.kind != "demon" else 0.7, -15.0, 0.6)
 		"heal":
 			_sfx("power", 1.4, -6.0)
 			_hurt_number(float(ev.amount), Color(0.45, 1, 0.45))
