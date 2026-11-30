@@ -1047,11 +1047,12 @@ func _sync_items(rules) -> void:
 		if i >= _items.size():
 			_items.append(null)
 			_item_kinds.append("")
-		if _items[i] == null or _item_kinds[i] != it.kind:
+		var ik: String = it.kind if it.kind != "rune" else "rune|" + String(it.rid)    # 룬은 등급마다 빛깔이 달라요
+		if _items[i] == null or _item_kinds[i] != ik:
 			if _items[i] != null:
 				_items[i].queue_free()
-			_items[i] = _make_item(it.kind)
-			_item_kinds[i] = it.kind
+			_items[i] = _make_item(ik)
+			_item_kinds[i] = ik
 		var n := _items[i]
 		n.visible = true
 		n.position = to3(it.pos, 0.25 + absf(sin(_t * 3.0 + i)) * 0.25)
@@ -1070,6 +1071,8 @@ func _make_item(kind: String) -> Node3D:
 		return _make_rocket(n)
 	if kind == "bean":
 		return _make_bean(n)
+	if kind.begins_with("rune|"):
+		return make_rune(n, kind.get_slice("|", 1))
 	var c := Color(0.95, 0.25, 0.3) if kind == "heal" else Color(0.3, 0.55, 1.0)
 	for t in [[0.32, 0.0, 0.55], [0.24, 0.22, 0.6], [0.15, 0.4, 0.7]]:
 		Kit.sphere(n, t[0], c, Vector3(0, t[1], 0), Vector3(1, t[2], 1), 0.6)
@@ -2414,3 +2417,88 @@ func set_hero_fx(id: String) -> void:
 			for ch in b.get_children():
 				if ch is MeshInstance3D:
 					(ch as MeshInstance3D).material_override = Kit.mat(Color(0.55, 0.52, 0.5))
+
+
+## ---------------------------------------------------------------- 룬 (2026-11-30)
+const Runes := preload("res://scenes/survivor/runes.gd")
+
+
+## 룬: 등급 빛깔의 동글동글 보석 젤리에 똘망한 눈. 전설은 금빛 왕관 가시가 둘러요.
+static func make_rune(n: Node3D, rid: String) -> Node3D:
+	var c: Color = Runes.color_of(rid)
+	var g := Runes.grade_of(rid)
+	Kit.sphere(n, 0.34, c, Vector3(0, 0.5, 0), Vector3(1, 1.15, 0.8), 0.5 + g * 0.25)
+	Kit.spike(n, 0.26, 0.34, c.lightened(0.15), Vector3(0, 0.82, 0), Vector3.UP)
+	Kit.spike(n, 0.26, 0.3, c.darkened(0.15), Vector3(0, 0.2, 0), Vector3.DOWN)
+	Kit.sphere(n, 0.08, Color(1, 1, 1), Vector3(-0.14, 0.7, 0.22), Vector3.ONE, 1.0, false)    # 반짝
+	Kit.eye(n, Vector3(-0.1, 0.52, 0.26), 0.07)
+	Kit.eye(n, Vector3(0.1, 0.52, 0.26), 0.07)
+	Kit.blush(n, Vector3(-0.2, 0.43, 0.24), 0.05)
+	Kit.blush(n, Vector3(0.2, 0.43, 0.24), 0.05)
+	if g == Runes.LEGEND:
+		for k in 5:
+			var a := TAU * k / 5.0
+			Kit.spike(n, 0.06, 0.2, Color(1, 0.9, 0.35), Vector3(cos(a) * 0.22, 1.02, sin(a) * 0.22), Vector3(cos(a) * 0.3, 1, sin(a) * 0.3).normalized(), false)
+	var glow := Kit.sphere(n, 0.55 + g * 0.08, c, Vector3(0, 0.02, 0), Vector3(1, 0.08, 1), 0.8, false)
+	glow.transparency = 0.5
+	return n
+
+
+## 룬을 주웠을 때: 빛 기둥 (전설은 크고 오래, 황금빛)
+func on_rune_pillar(pos: Vector2, col: Color, legend: bool) -> void:
+	var p := to3(pos)
+	var h := 9.0 if legend else 4.0
+	var w := 0.75 if legend else 0.4
+	var col_node := Kit.cylinder(self, w * 0.7, w, h, col, p + Vector3(0, h * 0.5, 0), 1.0, false)
+	col_node.transparency = 0.55
+	_fx.append({"node": col_node, "life": 1.6 if legend else 0.6, "max": 1.6 if legend else 0.6, "kind": "bolt"})
+	burst(p + Vector3(0, 0.6, 0), col, 24 if legend else 10, 1.6 if legend else 1.0)
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.62
+	tm.outer_radius = 1.0
+	ring.mesh = tm
+	ring.material_override = _fx_mat(Color(col.r, col.g, col.b, 0.8), 2.0)
+	ring.position = p + Vector3(0, 0.1, 0)
+	add_child(ring)
+	_fx.append({"node": ring, "life": 0.5, "max": 0.5, "kind": "ring_at", "r": (260.0 if legend else 140.0) * K})
+	if legend:
+		Kit.light(col_node, Vector3.ZERO, col, 3.0, 8.0)
+
+
+## 연쇄 룬: 적과 적 사이로 노란 번개가 찌릿
+func on_zap(points: Array) -> void:
+	if _fx.size() > 120:
+		return
+	var col := Color(1, 0.95, 0.45)
+	for i in range(points.size() - 1):
+		var a := to3(points[i], 0.6)
+		var b := to3(points[i + 1], 0.6)
+		var mid := (a + b) * 0.5 + Vector3(randf_range(-0.25, 0.25), randf_range(0.1, 0.4), randf_range(-0.25, 0.25))
+		for seg in [[a, mid], [mid, b]]:
+			var c := Kit.cylinder(self, 0.06, 0.06, 1.0, col, Vector3.ZERO, 3.0, false)
+			Kit.stretch_between(c, seg[0], seg[1])
+			_fx.append({"node": c, "life": 0.22, "max": 0.22, "kind": "bolt"})
+		burst(b, col, 3, 0.6)
+
+
+## 메아리 룬: 맞은 곳에 작은 고리가 한 번 더
+func on_echo(pos: Vector2) -> void:
+	if _fx.size() > 110:
+		return
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.7
+	tm.outer_radius = 1.0
+	ring.mesh = tm
+	ring.material_override = _fx_mat(Color(0.75, 0.6, 1.0, 0.8), 1.6)
+	ring.position = to3(pos, 0.3)
+	add_child(ring)
+	_fx.append({"node": ring, "life": 0.3, "max": 0.3, "kind": "ring_at", "r": 70.0 * K})
+
+
+## 자석 룬: 둘레에서 가운데로 모이는 보라 고리
+func on_pull(pos: Vector2) -> void:
+	if _fx.size() > 110:
+		return
+	burst(to3(pos, 0.5), Color(0.8, 0.45, 1.0), 6, 0.8)

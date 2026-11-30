@@ -9,6 +9,8 @@ const Cute := preload("res://scripts/art/cute.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const HeroModels := preload("res://scenes/survivor/hero_models.gd")
+const Runes := preload("res://scenes/survivor/runes.gd")
+const RuneUI := preload("res://scenes/survivor/rune_ui.gd")
 ## 캐릭터 칸에 보이는 짧은 무기 이름
 const SHORT := {"sword": "검", "chain": "철퇴", "fist": "주먹", "bomb": "폭탄", "flies": "파리", "beam": "광선", "boomerang": "부메랑", "cloud": "방귀", "lightning": "번개", "thorns": "가시", "puddle": "웅덩이", "ice": "얼음"}
 const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
@@ -60,6 +62,14 @@ func _ready() -> void:
 		coin_label.gui_input.connect(_on_coin_tap)
 	# 예전 똥 대장간에 쓴 똥전은 한 번 돌려줘요 (대장간은 빠졌어요)
 	var back_coins := Save.refund_forge(_forge_costs())
+	# 룬 주머니 (2026-11-30): 모은 룬 보기, 합치기, 룬 확률
+	var bag := Cute.button("룬 주머니", Vector2(160, 46), 22, Color(0.55, 0.6, 0.95))
+	bag.name = "Btn_룬주머니"
+	bag.position = Vector2(548, 88)
+	bag.pressed.connect(func() -> void:
+		Sound.play("click", 1.1, -6.0)
+		RuneUI.open(self, "bag"))
+	add_child(bag)
 	var y := 140.0
 	for id in Rules.HEROES:
 		_row(String(id), Vector2(16, y))
@@ -180,7 +190,8 @@ func _on_coin_tap(ev: InputEvent) -> void:
 	if _coin_taps.size() >= 5:
 		_coin_taps.clear()
 		Save.set_value("coins", maxi(CHEAT_FULL, Save.survivor_coins()), "survivor")
-		_note.text = "시험용: 똥전을 가득 채웠어요!"
+		Runes.cheat_fill(Save.survivor_hero())
+		_note.text = "시험용: 똥전과 룬을 가득 채웠어요!"
 		_refresh()
 
 
@@ -288,19 +299,43 @@ func _open_skills(id: String) -> void:
 		box.add_child(icon)
 		var nm := Label.new()
 		nm.name = "Name_" + sid
-		nm.position = Vector2(20 + ic, y)
-		nm.size = Vector2(418 - ic, rh - 6)
+		nm.position = Vector2(16 + ic, y)
+		nm.size = Vector2(404 - ic, rh - 6)
 		nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		Cute.style_label(nm, 20 if rh > 90 else 17, CREAM, Color(1, 1, 1), 5)
+		Cute.style_label(nm, 18 if rh > 90 else 16, CREAM, Color(1, 1, 1), 5)
 		box.add_child(nm)
-		var b := Cute.button("", Vector2(222, rh - 12), 24 if rh > 90 else 19, Color(0.5, 0.7, 1.0))
+		# 룬 칸 (2026-11-30): 칸 1개, 강화 Lv10이면 하나 더
+		var sh := (rh - 16.0) / 2.0
+		for k in 2:
+			var rb := Cute.button("", Vector2(112, sh), 15, Color(0.75, 0.75, 0.8))
+			rb.name = "Rune_%s_%d" % [sid, k]
+			rb.position = Vector2(412, y + 2 + k * (sh + 4.0))
+			rb.size = Vector2(112, sh)
+			rb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			rb.pressed.connect(_open_rune_slot.bind(sid, k))
+			box.add_child(rb)
+		var b := Cute.button("", Vector2(132, rh - 12), 21 if rh > 90 else 18, Color(0.5, 0.7, 1.0))
 		b.name = "SkUp_" + sid
-		b.position = Vector2(440, y + 3)
+		b.position = Vector2(530, y + 3)
 		b.pressed.connect(_skill_up.bind(sid))
 		box.add_child(b)
-	var close := Cute.button("닫기", Vector2(300, 80), 32, Cute.CARAMEL)
+	var bag := Cute.button("룬 주머니", Vector2(200, 80), 26, Color(0.55, 0.6, 0.95))
+	bag.name = "Btn_룬주머니"
+	bag.position = Vector2(18, 870)
+	bag.pressed.connect(func() -> void:
+		Sound.play("click", 1.1, -6.0)
+		RuneUI.open(self, "bag").closed.connect(_refresh_skills))
+	box.add_child(bag)
+	var odds := Cute.button("룬 확률", Vector2(200, 80), 26, Color(0.55, 0.6, 0.95))
+	odds.name = "Btn_룬확률"
+	odds.position = Vector2(454, 870)
+	odds.pressed.connect(func() -> void:
+		Sound.play("click", 1.1, -6.0)
+		RuneUI.open(self, "odds"))
+	box.add_child(odds)
+	var close := Cute.button("닫기", Vector2(200, 80), 32, Cute.CARAMEL)
 	close.name = "Btn_닫기"
-	close.position = Vector2(186, 870)
+	close.position = Vector2(236, 870)
 	close.pressed.connect(func() -> void:
 		Sound.play("click", 0.9, -6.0)
 		_panel.queue_free()
@@ -321,8 +356,23 @@ func _refresh_skills() -> void:
 		var lv := Save.skill_level(_panel_hero, String(sid))
 		var nm: Label = box.get_node("Name_" + String(sid))
 		# 전투력은 스킬 피해 공식으로 계산 (판 기록이 없어도 0이 아니에요, 2026-11-29 사용자)
-		var power := Rules.skill_power(String(sid), lv)
+		var rp := Runes.power_pct(_panel_hero, String(sid))
+		var power := Rules.skill_power(String(sid), lv) * (100 + rp) / 100    # 끼운 룬도 전투력에 더해요
 		var best_t := "한 방 피해 %d (피해 +%d%%)" % [Rules.skill_hit(String(sid), lv), roundi(lv * Rules.SKILL_DMG_PER * 100.0)]
+		if rp > 0:
+			best_t += "\n룬 전투력 +%d%%" % rp
+		for k in 2:
+			var rb: Button = box.get_node("Rune_%s_%d" % [String(sid), k])
+			var rid := Runes.equipped(_panel_hero, String(sid), k)
+			if k >= Runes.slots(_panel_hero, String(sid)):
+				rb.text = "Lv%d 열림" % Runes.SLOT2_LV
+				Cute.style_button(rb, Cute.LOCKED, 17)
+			elif rid == "":
+				rb.text = "룬 +"
+				Cute.style_button(rb, Color(0.72, 0.72, 0.78), 19)
+			else:
+				rb.text = Runes.short_of(rid)
+				Cute.style_button(rb, Runes.color_of(rid), 17 if Runes.short_of(rid).length() <= 5 else 14)
 		nm.text = "%s\n★ 전투력 %s · 강화 Lv %d/%d\n%s" % [Rules.weapon_name_for(_panel_hero, String(sid)), _comma(power), lv, Rules.SKILL_LV_MAX, best_t]
 		var b: Button = box.get_node("SkUp_" + String(sid))
 		if lv >= Rules.SKILL_LV_MAX:
@@ -331,6 +381,16 @@ func _refresh_skills() -> void:
 		else:
 			b.text = "강화\n%s 똥전" % _comma(Rules.skill_cost_of(_panel_hero, lv))
 			b.disabled = Save.survivor_coins() < Rules.skill_cost_of(_panel_hero, lv)
+
+
+## 룬 칸을 누르면: 끼울 룬 고르기 (잠긴 칸이면 알려 줘요)
+func _open_rune_slot(sid: String, k: int) -> void:
+	if k >= Runes.slots(_panel_hero, sid):
+		Sound.play("hurt", 1.3, -6.0)
+		_note.text = "두 번째 룬 칸은 그 스킬 강화 Lv%d에 열려요" % Runes.SLOT2_LV
+		return
+	Sound.play("click", 1.1, -6.0)
+	RuneUI.open(self, "pick", _panel_hero, sid, k).closed.connect(_refresh_skills)
 
 
 ## 똥 옷장을 이 창 위에 띄워요 (캐릭터 고르기에서 바로 옷을 골라요)
