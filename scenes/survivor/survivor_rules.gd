@@ -5,6 +5,8 @@ extends RefCounted
 ## 좌표: 넓은 마당 위 픽셀 단위 (왕자가 화면 가운데). 화면 그림과 3D는 이 숫자를 따라 그려요.
 ## 숫자는 처음 정한 값이라 해보고 고쳐요.
 
+const Remote := preload("res://scripts/remote_config.gd")    # 원격 설정 (자잘한 숫자 조정)
+
 const ARENA := 4000.0                 # 마당 한 변 (가운데가 0,0). 둘레는 성벽이에요
 const HERO_SPEED := 240.0
 const HERO_HP := 100.0
@@ -666,8 +668,8 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 			e.radius = 64.0
 			e.boss = true
 	var pm := power_mult() * stage_mult()
-	e.hp *= pm
-	e.dmg *= sqrt(stage_mult()) * power_mult()
+	e.hp *= pm * Remote.num("enemy_hp_mult") * (Remote.boss_hp_mult(kind) if e.boss else 1.0)
+	e.dmg *= sqrt(stage_mult()) * power_mult() * Remote.num("enemy_dmg_mult")
 	if not e.boss:
 		e.speed *= minf(1.0 + (pm - 1.0) * 0.25, 1.6)
 	e.max_hp = e.hp
@@ -686,6 +688,8 @@ func _spawn(delta: float, ev: Array) -> void:
 	while _mid_index < MID_BOSSES.size() and time >= MID_BOSSES[_mid_index][0]:
 		var mb: Array = MID_BOSSES[_mid_index]
 		_mid_index += 1
+		if String(mb[1]) in Remote.mid_boss_off():
+			continue    # 원격 설정으로 잠시 끈 중간 보스
 		mid_spawned = true
 		var c := spawn_enemy(mb[1], _edge_point())
 		ev.append({"type": "boss", "enemy": c, "text": String(STAGE_BOSSES[stage][mb[1]][1])})
@@ -2143,7 +2147,7 @@ func _collect(delta: float, ev: Array) -> void:
 			g.pos += to.normalized() * minf(d, 520.0 * delta)
 		if d < HERO_RADIUS + 10.0:
 			gems.erase(g)
-			xp_frac += float(g.value) * bonus.xp * ((0.8 if hero_id == "kid" else 0.5) if god_left > 0.0 else 1.0)    # 각성 중엔 경험치가 덜 들어와요
+			xp_frac += float(g.value) * bonus.xp * Remote.num("xp_mult") * ((0.8 if hero_id == "kid" else 0.5) if god_left > 0.0 else 1.0)    # 각성 중엔 경험치가 덜 들어와요
 			xp += int(xp_frac)
 			xp_frac -= int(xp_frac)
 			ev.append({"type": "gem"})
@@ -2251,4 +2255,4 @@ func earned_coins() -> int:
 	# 똥전 배율은 적 체력 배율(mult)과 따로 (2026-11-29: 화산 똥전이 너무 많아 2.1 → 1.5)
 	# 무한 모드는 똥전을 절반만 (2026-11-29 사용자: 무한 모드 똥전이 너무 많음, 광고 2배와 겹치면 과함)
 	var endless_mult := 0.5 if endless else 1.0
-	return int((coins + kills / 12 + minute() * 8) * float(STAGES[stage].get("coin", 1.0)) * endless_mult)
+	return int((coins + kills / 12 + minute() * 8) * float(STAGES[stage].get("coin", 1.0)) * endless_mult * Remote.num("coin_mult"))

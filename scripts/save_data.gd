@@ -323,6 +323,8 @@ const TESTER_GIFT_COINS := 10000    # 2026-11-30 사용자: "금액 만원" (만
 
 ## 앱을 켤 때 맨 먼저(다른 저장보다 앞서) 불러요. 이번에 선물을 줬으면 준 똥전 수, 아니면 0.
 static func grant_tester_gift() -> int:
+	if not preload("res://scripts/remote_config.gd").on("tester_gift"):
+		return 0    # 원격 설정으로 꺼 두면 주지 않아요 (받았다는 표시도 안 남겨서, 다시 켜면 받아요)
 	var had_save := FileAccess.file_exists(path)
 	var cfg := _load()
 	if bool(cfg.get_value("gift", "tester_gift_given", false)):

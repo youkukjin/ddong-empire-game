@@ -8,14 +8,16 @@ extends RefCounted
 ##   Ads.show_rewarded(parent, "revive", func(ok: bool): ...)
 
 const Cute := preload("res://scripts/art/cute.gd")
+const Remote := preload("res://scripts/remote_config.gd")
 const PRACTICE_SECONDS := 5
 
 ## 광고 자리 이름 (AdMob 광고 단위와 짝지어요)
 const PLACES := {"revive": "이어하기", "double_coins": "똥전 2배"}
 
 
+## 원격 설정에서 광고를 끄면(switches.ads = false) 광고 버튼이 나오지 않아요
 static func available() -> bool:
-	return true
+	return Remote.on("ads")
 
 
 ## 보상형 광고를 보여주고, 끝까지 보면 done.call(true), 닫거나 실패하면 done.call(false)
