@@ -521,3 +521,20 @@ func _run() -> void:
 			if ev.type == "pop":
 				gag_fx = String(ev.get("fx", ""))
 	check(gag_fx == "meteor", "운석 떨구기는 운석 모양(fx)을 화면에 알려요")
+
+	# 느린 바위 똥 골렘도 도망가는 왕자를 따라와 화면에 보여요 (2026-11-30 "바위 똥 골렘이 안보여")
+	var gr = Rules.new(11)
+	var gol = gr.spawn_enemy("golem", gr.hero + Vector2(0, 1400))
+	gr.invuln = 999.0
+	for i in 60 * 20:
+		gr.tick(1.0 / 60.0, Vector2.UP)    # 20초 동안 반대쪽으로 계속 달려요
+		gr.hp = gr.max_hp
+		gr.choices.clear()
+	check((gol.pos - gr.hero).length() < 1500.0, "멀리서 나온 골렘이 너무 멀어지지 않아요 (%d)" % int((gol.pos - gr.hero).length()))
+	var gr2 = Rules.new(12)
+	var gol2 = gr2.spawn_enemy("golem", gr2.hero + Vector2(1200, 0))
+	for i in 60 * 6:
+		gr2.tick(1.0 / 60.0, Vector2.ZERO)
+		gr2.hp = gr2.max_hp
+		gr2.choices.clear()
+	check((gol2.pos - gr2.hero).length() < 700.0, "가만히 있으면 골렘이 금방 화면 안으로 와요 (%d)" % int((gol2.pos - gr2.hero).length()))

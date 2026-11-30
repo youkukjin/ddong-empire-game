@@ -815,7 +815,8 @@ func _edge_point() -> Vector2:
 	return q.clamp(Vector2(-half, -half), Vector2(half, half))
 
 
-const TRIP_TIME := 0.7    # 바나나에 꽈당 넘어져 버둥거리는 시간
+const BOSS_CATCHUP_DIST := 800.0    # 이보다 멀면 보스가 왕자보다 빨리 따라와요
+const TRIP_TIME := 0.7   # 바나나에 꽈당 넘어져 버둥거리는 시간
 const DOT_TIME := 3.0    # 설사가 묻어 있는 시간
 const DOT_TICK := 0.5    # 0.5초마다 아파요
 
@@ -877,6 +878,10 @@ func _move_enemies(delta: float, ev: Array) -> void:
 		if flee_left > 0.0 and not e.boss:
 			to = -to    # 코를 쥐고 도망!
 			spd *= 1.3
+		# 화면 밖 멀리 있는 보스는 빨리 쫓아와요. 느린 골렘(50)이 왕자(240)를 못 따라와
+		# 체력 막대만 뜨고 몸은 안 보이던 버그 (2026-11-30 테스터: "바위 똥 골렘이 안보여")
+		if e.boss and d > BOSS_CATCHUP_DIST:
+			spd = maxf(spd, HERO_SPEED * 1.3)
 		if d > 1.0:
 			e.pos += to / d * spd * delta
 			# 장애물에 막히면 옆으로 미끄러져 돌아가요
@@ -888,8 +893,8 @@ func _move_enemies(delta: float, ev: Array) -> void:
 					var n := od / l if l > 0.01 else Vector2.RIGHT
 					e.pos = o.pos + n * mn + n.orthogonal() * signf(n.orthogonal().dot(to)) * spd * delta
 		# 너무 멀리 떨어진 적은 앞쪽으로 다시 데려와요
-		if d > 1500.0 and not e.boss:
-			e.pos = _edge_point()
+		if d > 1500.0:
+			e.pos = _edge_point()    # 보스도: 너무 멀어지면 화면 가장자리로 다시 와요
 		# 돌 똥은 단단해서 부딪힌 적이 퉁! 튕겨 나가요 (2026-11-29 사용자: "돌똥 적이 부딪치면 튕겨 나가는게 안보이네")
 		if hero_id == "rock" and not e.boss and d < e.radius + HERO_RADIUS + 4.0 and _hit_once(e, "bonk", 0.6):
 			_push(e, (e.pos - hero).normalized() * 90.0)
