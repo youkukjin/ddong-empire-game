@@ -1,0 +1,53 @@
+extends SceneTree
+## 똥 옷장 화면을 찍어 보는 도우미예요 (창 모드).
+## xvfb-run godot --path . --resolution 720x1280 -s tests/wardrobe_shots.gd -- <저장할 폴더>
+
+const Save := preload("res://scripts/save_data.gd")
+const Rules := preload("res://scenes/survivor/survivor_rules.gd")
+
+var out := "user://wardrobe_shots"
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0:
+		out = args[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	Save.path = "user://wardrobe_shot_save.cfg"
+	DirAccess.remove_absolute(Save.path)
+	_main.call_deferred()
+
+
+func _main() -> void:
+	Save.set_value("tester_gift_given", true, "gift")
+	Save.set_value("coins", 1234, "survivor")
+	for h in Rules.HEROES:
+		Save.set_value("hero_" + String(h), true, "survivor")
+	# 몇 개는 산 것·끼운 것으로
+	for id in ["hat_straw", "shoe_sneaker", "acc_duck", "hat_tiara"]:
+		Save.set_value("eq_" + id, true, "survivor")
+	# 따로 여는 옷장 화면 (메뉴의 똥 옷장)
+	for h in ["kid", "prince"]:
+		Save.set_survivor_hero(h)
+		change_scene_to_file("res://scenes/survivor/wardrobe.tscn")
+		await _frames(30)
+		await _save("옷장-" + h)
+	# 캐릭터 고르기 창 위에 띄운 옷장
+	change_scene_to_file("res://scenes/survivor/hero_select.tscn")
+	await _frames(30)
+	await _save("캐릭터고르기")
+	current_scene._open_wardrobe("kid")
+	await _frames(30)
+	await _save("캐릭터창-옷장-kid")
+	quit()
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _save(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(out.path_join(name + ".png"))
+	print("saved ", name)

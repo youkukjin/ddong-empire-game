@@ -54,8 +54,9 @@ func _ready() -> void:
 	hid = target_hero if target_hero != "" else Save.survivor_hero()
 	if not Save.hero_unlocked(hid, int(Rules.HEROES.get(hid, {"cost": 0}).cost)):
 		hid = "kid"
-	var view := _hero_view(Vector2(210, 210))
-	view.position = Vector2(255, 124)
+	# 2026-11-30 주인님 "옷장도 겹쳐": 캐릭터 그림이 아래 이름 글씨와 겹치지 않게 칸을 줄였어요
+	var view := _hero_view(Vector2(210, 172))
+	view.position = Vector2(255, 126)
 	add_child(view)
 	# 캐릭터마다 따로 입혀요: ◀ ▶로 열린 캐릭터를 바꿔요 (바꾼 캐릭터로 서바이버를 해요)
 	var name_l := Label.new()
@@ -199,9 +200,9 @@ func _hero_view(size: Vector2) -> SubViewportContainer:
 	sun.rotation_degrees = Vector3(-40, -30, 0)
 	vp.add_child(sun)
 	var cam := Camera3D.new()
-	cam.fov = 34.0
+	cam.fov = 30.0
 	vp.add_child(cam)
-	cam.look_at_from_position(Vector3(0, 1.8, 4.8), Vector3(0, 0.95, 0), Vector3.UP)
+	cam.look_at_from_position(Vector3(0, 1.9, 5.6), Vector3(0, 1.08, 0), Vector3.UP)
 	hero = HeroModels.make(hid)
 	vp.add_child(hero)
 	var tw := hero.create_tween().set_loops()
