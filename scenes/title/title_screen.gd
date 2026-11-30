@@ -68,6 +68,7 @@ func _ready() -> void:
 	sound_btn.name = "Btn_소리설정"
 	sound_btn.pressed.connect(_open_sound_settings)
 	row.add_child(sound_btn)
+	_add_cloud_button(row)
 	start_button.text = "처음부터"
 	start_button.visible = false    # 처음 화면에서는 빼고 스토리 모드 안으로 (2026-11-29 사용자: "첫 페이지에서 처음부터는 빼고 스토리 모드 안에 넣어")
 	start_button.pressed.connect(_on_start_pressed.bind(false))
@@ -82,6 +83,37 @@ func _ready() -> void:
 	_play_title_bounce()
 	if tester_gift > 0:
 		_show_tester_gift(tester_gift)
+
+
+## 클라우드 저장 (구글 Play 게임즈). 로그인이 안 됐을 때만 "구글 저장" 버튼이 보여요.
+## 클라우드에서 더 최근 저장을 받으면 처음 화면을 다시 그려요 (똥전·기록이 바로 보이게).
+var _cloud_btn: Button = null
+
+
+func _add_cloud_button(row: Control) -> void:
+	var cloud := get_node_or_null("/root/CloudSave")
+	if cloud == null:
+		return
+	cloud.restored.connect(_on_cloud_restored)
+	if not cloud.available():
+		return
+	_cloud_btn = Cute.button("구글 저장", Vector2(180, 60), 24, Color(0.55, 0.85, 0.6))
+	_cloud_btn.name = "Btn_구글저장"
+	_cloud_btn.pressed.connect(func() -> void: cloud.sign_in())
+	row.add_child(_cloud_btn)
+	cloud.status_changed.connect(_refresh_cloud_button)
+	_refresh_cloud_button()
+
+
+func _refresh_cloud_button() -> void:
+	var cloud := get_node_or_null("/root/CloudSave")
+	if _cloud_btn and is_instance_valid(_cloud_btn) and cloud:
+		_cloud_btn.visible = not cloud.signed_in and not cloud.busy
+
+
+func _on_cloud_restored() -> void:
+	if is_inside_tree():
+		get_tree().reload_current_scene()
 
 
 ## 소리 설정 창: 배경음과 효과음 크기를 따로 (2026-11-29 사용자: "초반 설정에서 소리 조정이 가능했으면")

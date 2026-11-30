@@ -1,0 +1,191 @@
+extends Node
+## 클라우드 저장 (구글 Play 게임즈 서비스 "저장된 게임", 2026-11-30 사용자: 클라우드 저장 별도로).
+## 자동 로드(CloudSave)로 늘 켜져 있어요. save.cfg 를 통째로 구글 계정의 저장 슬롯 하나에 올려요.
+##
+## 흐름
+##   1) 앱을 켜면 Play 게임즈 자동 로그인을 확인해요.
+##   2) 로그인되어 있으면 클라우드 저장을 받아서 이 기기 저장과 비교해요.
+##      - 클라우드가 더 최근이면 이 기기 저장을 바꾸고 restored 신호 (처음 화면이 다시 그려져요).
+##      - 이 기기가 더 최근이면 클라우드에 올려요.
+##      - 이 기기에서 처음 맞출 때는, 놀아서 생긴 기록이 없는 새 폰 저장이 클라우드를 덮지 않아요.
+##   3) 그 뒤로는 저장이 바뀌면 조금 모았다가(UPLOAD_DELAY) 올리고, 앱을 내릴 때도 올려요.
+##   4) 클라우드를 한 번도 못 읽었으면 절대 올리지 않아요 (더 최근 클라우드 저장을 덮지 않게).
+## 로그인이 안 되거나 인터넷이 없거나 플러그인이 없으면(컴퓨터, 웹) 기기 저장만 써요.
+
+signal restored
+signal status_changed
+
+const CloudConfig := preload("res://scripts/cloud_config.gd")
+const Save := preload("res://scripts/save_data.gd")
+const SINGLETON := "DdongPgs"
+const UPLOAD_DELAY := 20.0
+const RETRY_DELAY := 60.0
+
+## 시험할 때 가짜 플러그인을 끼워 넣는 자리 (tests/cloud_save_test.gd)
+static var plugin_override: Object = null
+
+var signed_in := false
+var synced := false        # 이번에 켠 뒤 클라우드를 한 번 읽어서 맞췄는지
+var busy := false
+var dirty := false
+var last_error := ""
+var _p: Object = null
+var _upload_wait := 0.0
+var _retry_wait := 0.0
+
+
+func _ready() -> void:
+	start()
+
+
+## 플러그인을 찾아 연결하고 로그인을 확인해요 (시험에서는 가짜를 끼운 뒤 다시 불러요).
+func start() -> void:
+	var p := _find_plugin()
+	if p == _p:
+		return
+	_disconnect()
+	_p = p
+	signed_in = false
+	synced = false
+	busy = false
+	dirty = false
+	if _p == null:
+		Save.on_saved = Callable()
+		return
+	_p.connect("signed_in", _on_signed_in)
+	_p.connect("cloud_loaded", _on_loaded)
+	_p.connect("cloud_saved", _on_saved)
+	_p.connect("cloud_failed", _on_failed)
+	Save.on_saved = mark_dirty
+	busy = true
+	_p.check_signed_in()
+
+
+func _disconnect() -> void:
+	if _p == null:
+		return
+	for pair in [["signed_in", _on_signed_in], ["cloud_loaded", _on_loaded],
+			["cloud_saved", _on_saved], ["cloud_failed", _on_failed]]:
+		if _p.is_connected(pair[0], pair[1]):
+			_p.disconnect(pair[0], pair[1])
+
+
+static func _find_plugin() -> Object:
+	if plugin_override != null:
+		return plugin_override
+	if CloudConfig.enabled() and Engine.has_singleton(SINGLETON):
+		return Engine.get_singleton(SINGLETON)
+	return null
+
+
+## 이 기기에서 클라우드 저장을 쓸 수 있는지 (안드로이드 + 프로젝트 ID 있음)
+func available() -> bool:
+	return _p != null
+
+
+## "구글에 저장하기" 버튼: 로그인 창을 띄워요.
+func sign_in() -> void:
+	if _p == null or busy:
+		return
+	busy = true
+	_p.sign_in()
+
+
+## 저장이 바뀌었어요 (save_data.gd 가 불러요).
+func mark_dirty() -> void:
+	dirty = true
+	_upload_wait = UPLOAD_DELAY
+
+
+## 기다리지 않고 지금 올려요 (앱을 내릴 때).
+func flush() -> void:
+	if dirty and _can_upload():
+		_upload()
+
+
+func _can_upload() -> bool:
+	return _p != null and signed_in and synced and not busy
+
+
+func _process(delta: float) -> void:
+	if _p == null or busy or not signed_in:
+		return
+	if not synced:
+		_retry_wait -= delta
+		if _retry_wait <= 0.0:
+			_load_cloud()
+		return
+	if dirty:
+		_upload_wait -= delta
+		if _upload_wait <= 0.0:
+			_upload()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST \
+			or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		flush()
+
+
+func _load_cloud() -> void:
+	busy = true
+	_retry_wait = RETRY_DELAY
+	_p.load_cloud(CloudConfig.SLOT)
+
+
+func _upload() -> void:
+	var text := Save.export_text()
+	if text.is_empty():
+		dirty = false
+		return
+	busy = true
+	dirty = false
+	_p.save_cloud(CloudConfig.SLOT, text, "똥제국의 위기 저장")
+
+
+func _on_signed_in(ok: bool) -> void:
+	busy = false
+	signed_in = ok
+	if ok and not synced:
+		_load_cloud()
+	status_changed.emit()
+
+
+func _on_loaded(data: String, found: bool) -> void:
+	busy = false
+	last_error = ""
+	var first := not Save.cloud_synced()
+	var local_t := Save.saved_at()
+	var cloud_t := Save.saved_at_of_text(data) if found else -1
+	var take_cloud := false
+	if cloud_t >= 0:
+		if first and not Save.has_any_progress():
+			take_cloud = true      # 새로 깐 폰: 클라우드 기록을 그대로 받아요
+		else:
+			take_cloud = cloud_t > local_t
+	synced = true
+	if take_cloud and Save.import_text(data):
+		Save.set_cloud_synced()
+		dirty = false
+		restored.emit()
+	else:
+		Save.set_cloud_synced()
+		if local_t > 0 and (cloud_t < 0 or local_t > cloud_t):
+			dirty = true
+			_upload_wait = 0.0     # 바로 올려요
+	status_changed.emit()
+
+
+func _on_saved() -> void:
+	busy = false
+	last_error = ""
+	status_changed.emit()
+
+
+func _on_failed(op: String, message: String) -> void:
+	busy = false
+	last_error = "%s: %s" % [op, message]
+	if op == "save":
+		dirty = true               # 다음에 다시 올려요
+		_upload_wait = RETRY_DELAY
+	status_changed.emit()

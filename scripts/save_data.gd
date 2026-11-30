@@ -19,7 +19,68 @@ static func get_value(key: String, default_value: Variant, section := "progress"
 static func set_value(key: String, value: Variant, section := "progress") -> void:
 	var cfg := _load()
 	cfg.set_value(section, key, value)
+	_store(cfg)
+
+
+## 저장할 때마다 저장 시각을 같이 적고, 클라우드 저장에 "바뀌었어요"라고 알려요.
+## 시각은 기기 두 대의 저장 중 어느 쪽이 최신인지 비교할 때 써요 (scripts/cloud_save.gd).
+static var on_saved := Callable()
+
+
+static func _store(cfg: ConfigFile) -> void:
+	cfg.set_value("meta", "saved_at", int(Time.get_unix_time_from_system()))
 	cfg.save(path)
+	if on_saved.is_valid():
+		on_saved.call()
+
+
+## 이 기기 저장의 저장 시각 (초). 시각이 없던 예전 저장은 파일이 바뀐 시각을 써요. 저장이 없으면 0.
+static func saved_at() -> int:
+	if not FileAccess.file_exists(path):
+		return 0
+	var t := int(_load().get_value("meta", "saved_at", 0))
+	if t <= 0:
+		t = int(FileAccess.get_modified_time(path))
+	return t
+
+
+## 클라우드에서 받은 저장 글의 저장 시각. 읽을 수 없으면 -1.
+static func saved_at_of_text(text: String) -> int:
+	var cfg := ConfigFile.new()
+	if text.is_empty() or cfg.parse(text) != OK:
+		return -1
+	return int(cfg.get_value("meta", "saved_at", 0))
+
+
+## 클라우드에 올릴 저장 글 (save.cfg 통째로)
+static func export_text() -> String:
+	if not FileAccess.file_exists(path):
+		return ""
+	return _load().encode_to_text()
+
+
+## 실제로 놀아서 생긴 기록이 있는지 (이야기 진행, 서바이버 똥전·기록). 새로 깐 폰이면 false.
+static func has_any_progress() -> bool:
+	return has_progress() or survivor_coins() > 0 or survivor_best() > 0.0
+
+
+## 이 기기에서 클라우드와 한 번이라도 맞춰 봤는지 (처음 맞출 때는 새 폰의 빈 저장이 클라우드를 덮지 않게 해요)
+static func cloud_synced() -> bool:
+	return bool(get_value("cloud_synced", false, "meta"))
+
+
+static func set_cloud_synced() -> void:
+	var cfg := _load()
+	cfg.set_value("meta", "cloud_synced", true)
+	cfg.save(path)    # 저장 시각은 그대로 둬요 (놀이 기록이 바뀐 게 아니라서)
+
+
+## 클라우드 저장으로 이 기기 저장을 통째로 바꿔요. 글이 깨졌으면 아무것도 안 하고 false.
+static func import_text(text: String) -> bool:
+	var cfg := ConfigFile.new()
+	if text.is_empty() or cfg.parse(text) != OK:
+		return false
+	return cfg.save(path) == OK
 
 
 static func hard_unlocked() -> bool:
@@ -332,5 +393,5 @@ static func grant_tester_gift() -> int:
 	var give := TESTER_GIFT_COINS if had_save else 0
 	cfg.set_value("survivor", "coins", int(cfg.get_value("survivor", "coins", 0)) + give)
 	cfg.set_value("gift", "tester_gift_given", true)
-	cfg.save(path)
+	_store(cfg)
 	return give

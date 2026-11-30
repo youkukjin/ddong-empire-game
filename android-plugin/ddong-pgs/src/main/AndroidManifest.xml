@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Godot에게 이 플러그인이 있다고 알려요 -->
+        <meta-data
+            android:name="org.godotengine.plugin.v2.DdongPgs"
+            android:value="com.ddongempire.pgs.DdongPgs" />
+        <!-- Play 게임즈 프로젝트 ID(com.google.android.gms.games.APP_ID)는
+             addons/ddong_pgs/plugin.gd 가 내보낼 때 넣어요 (scripts/cloud_config.gd) -->
+    </application>
+</manifest>
