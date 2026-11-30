@@ -111,7 +111,8 @@ func _row(id: String, pos: Vector2) -> void:
 	row.position = pos
 	row.size = Vector2(688, 150)
 	add_child(row)
-	row.add_child(_hero_view(id, Vector2(150, 150)))
+	# 2026-11-30 주인님 "옷장도 겹쳐": 캐릭터 그림은 옷장 단추 위 칸에만 (단추가 얼굴을 가리지 않게)
+	row.add_child(_hero_view(id, Vector2(150, 110)))
 	var b := Cute.button("", Vector2(150, 48), 24, GOLD)
 	b.name = "Hero_" + id
 	b.position = Vector2(528, 98)
@@ -163,9 +164,9 @@ func _hero_view(id: String, size: Vector2) -> SubViewportContainer:
 	sun.rotation_degrees = Vector3(-40, -30, 0)
 	vp.add_child(sun)
 	var cam := Camera3D.new()
-	cam.fov = 32.0
+	cam.fov = 25.0
 	vp.add_child(cam)
-	cam.look_at_from_position(Vector3(0, 1.6, 4.4), Vector3(0, 0.85, 0), Vector3.UP)
+	cam.look_at_from_position(Vector3(0, 1.6, 5.6), Vector3(0, 0.98, 0), Vector3.UP)
 	var hero := HeroModels.make(id)
 	hero.set_meta("spin", true)
 	vp.add_child(hero)
