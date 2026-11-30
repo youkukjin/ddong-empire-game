@@ -188,6 +188,10 @@ static func music_for_scene(path: String) -> String:
 		return survivor_music
 	if path.contains("survivor/"):
 		return "happy"
+	if path.contains("story/"):
+		# 이야기책도 장마다 그 장의 곡 (놀이가 들어가서 신나게)
+		var ch := int(load("res://scripts/chapters.gd").story_chapter)
+		return ["happy", "fire", "train", "cave", "siege", "battle", "dragon", "final", "peace"][clampi(ch, 0, 8)]
 	for i in range(8, 0, -1):
 		if path.contains("chapter%d/" % i):
 			return ["", "fire", "train", "cave", "siege", "battle", "dragon", "final", "peace"][i]
