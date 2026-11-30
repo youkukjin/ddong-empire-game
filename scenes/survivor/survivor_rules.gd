@@ -513,6 +513,11 @@ const GOD_COOL := 0.7
 const GOD_SPEED := 1.4
 const GOD_WAVE_R := 460.0
 var _god_wave := false
+## 방귀 똥 각성: 참았던 방귀가 펑 터지면 적들이 코를 쥐고 잠깐 도망가요 (2026-11-29 사용자 아이디어)
+const FLEE_WAIT := 0.8
+const FLEE_TIME := 2.2
+var flee_left := 0.0
+var _flee_wait := 0.0
 
 
 func awaken() -> bool:
@@ -522,6 +527,8 @@ func awaken() -> bool:
 	god_left = GOD_TIME
 	vacuum = 2.5
 	_god_wave = true
+	if hero_id == "gassy":
+		_flee_wait = FLEE_WAIT
 	return true
 
 
@@ -585,6 +592,12 @@ func tick(delta: float, move: Vector2) -> Array:
 		_god_burst(ev)
 	if god_left > 0.0:
 		_god_special(delta, ev)
+	if _flee_wait > 0.0:
+		_flee_wait -= delta
+		if _flee_wait <= 0.0:
+			flee_left = FLEE_TIME
+			ev.append({"type": "flee"})
+	flee_left = maxf(flee_left - delta, 0.0)
 	_tummy_tick(delta)
 	_rocket_tick(delta, ev)
 	_bean_tick(delta)
@@ -861,6 +874,9 @@ func _move_enemies(delta: float, ev: Array) -> void:
 					ev.append({"type": "dash", "enemy": e})
 		elif e.kind == "bat":
 			to = to.rotated(sin(time * 3.0 + e.id) * 0.9)
+		if flee_left > 0.0 and not e.boss:
+			to = -to    # 코를 쥐고 도망!
+			spd *= 1.3
 		if d > 1.0:
 			e.pos += to / d * spd * delta
 			# 장애물에 막히면 옆으로 미끄러져 돌아가요

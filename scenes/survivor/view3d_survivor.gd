@@ -8,6 +8,7 @@ const Prince3D := preload("res://scripts/view3d/prince_3d.gd")
 const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 const Icon3D := preload("res://scenes/survivor/icon3d.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
+const Sound := preload("res://scripts/audio/sound.gd")
 
 const K := 0.01
 const CAM_DIST := 9.6
@@ -1876,6 +1877,9 @@ func _step_fx(delta: float) -> void:
 				continue
 			"puff":
 				node.scale = Vector3.ONE * f.s * (1.0 - k * 0.7)
+			"fog":
+				node.position += (f.dir as Vector3) * delta * 4.0
+				node.scale = Vector3.ONE * float(f.s) * (1.0 + k * 1.5)
 			"ring_at":
 				var r3: float = f.r * (0.3 + k)
 				node.scale = Vector3(r3, minf(r3 * 0.45, 1.3), r3)
@@ -1957,6 +1961,75 @@ func _swap_hero(id: String) -> void:
 	add_child(prince3d)
 	prince3d.position = old.position
 	old.queue_free()
+	_hook_gag()
+
+
+## 캐릭터 몸짓(대기·맞을 때·각성)의 말풍선과 소리를 화면에 보여 줘요
+var _gag: Node3D
+var _last_hero_w := Vector2.INF
+var _hero_w := Vector2.ZERO
+var _gag_sfx := {}
+
+
+func _hook_gag() -> void:
+	_gag = HeroModels.gag_of(prince3d)
+	if _gag == null:
+		return
+	_gag.speak_3d = false
+	_gag.said.connect(_on_gag_said)
+	_gag.sfx.connect(_on_gag_sfx)
+	_gag.stomp.connect(func() -> void: shake(0.02, 0.06))
+	_gag.fog.connect(on_fart_fog)
+
+
+func _on_gag_said(word: String, col: Color, big: bool) -> void:
+	comic(screen_of(_hero_w) + Vector2(randf_range(-30, 30), -95.0 if big else -80.0), word, col, 0.75 if big else 0.45)
+
+
+func _on_gag_sfx(n: String, pitch: float, db: float) -> void:
+	# 같은 소리가 겹치지 않게, 배경에 묻히지 않을 만큼만 작게
+	var now := Time.get_ticks_msec()
+	if now - int(_gag_sfx.get(n, -100000)) < 150:
+		return
+	_gag_sfx[n] = now
+	Sound.play(n, pitch, db - 2.0)
+
+
+func gag_hurt() -> void:
+	if _gag:
+		_gag.hurt()
+
+
+func gag_awaken() -> void:
+	if _gag:
+		_gag.awaken()
+
+
+## 방귀 똥 각성: 참았던 방귀가 펑! 화면이 초록 안개로 흔들려요
+func on_fart_fog() -> void:
+	flash(Color(0.45, 0.85, 0.25), 0.6)
+	shake(0.3, 0.45)
+	Sound.play("fart", 0.5, 0.0)
+	for i in 14:
+		var a := TAU * i / 14.0
+		var sz := randf_range(0.5, 0.8)
+		var pc := Color(0.5, 0.8, 0.28).lerp(Color(0.65, 0.7, 0.3), randf() * 0.4)
+		var puff := Kit.sphere(self, 1.0, pc, hero3 + Vector3(cos(a), 0.4, sin(a)) * 0.8, Vector3.ONE * sz, 0.0, true)
+		puff.material_override = _fx_mat(pc, 0.4)
+		_fx.append({"node": puff, "life": 1.2, "max": 1.2, "kind": "fog", "dir": Vector3(cos(a), 0.15, sin(a)), "s": sz})
+	comic(screen_of(_hero_w) + Vector2(0, -110), "푸와아앙!!", Color(0.7, 1.0, 0.4), 1.0)
+
+
+## 적들이 코를 쥐고 도망가요
+func on_flee(rules) -> void:
+	var n := 0
+	for e in rules.enemies:
+		if n >= 4:
+			break
+		if e.boss or (e.pos - rules.hero).length() > 500.0:
+			continue
+		comic(screen_of(e.pos) + Vector2(0, -40), ["코 막아!", "으악 냄새!", "도망가!", "웩!"][n % 4], Color(0.75, 1.0, 0.5), 0.45)
+		n += 1
 
 
 func sync(rules, delta: float) -> void:
@@ -1969,6 +2042,12 @@ func sync(rules, delta: float) -> void:
 		"crown": int(rules.passives.get("crown", 0)) if rules.hero_id == "prince" else 0, "thorns": int(rules.weapons.get("thorns", 0)), "equip": rules.equip_ids})
 	hero3 = to3(rules.hero)
 	prince3d.position = hero3
+	_hero_w = rules.hero
+	if _gag == null:
+		_hook_gag()
+	if _gag:
+		_gag.moving = _last_hero_w != Vector2.INF and rules.hero.distance_to(_last_hero_w) > 20.0 * delta
+	_last_hero_w = rules.hero
 	var f: Vector2 = rules.facing
 	prince3d.rotation.y = lerp_angle(prince3d.rotation.y, atan2(f.x, f.y), clampf(delta * 14.0, 0.0, 1.0))
 	if _swing_left > 0.0:

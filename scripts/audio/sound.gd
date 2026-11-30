@@ -263,7 +263,8 @@ func _duck(sec: float) -> void:
 # ------------------------------------------------------------------ 효과음 만들기
 
 const SFX_NAMES := ["click", "page", "hit", "boom", "hurt", "coin", "miss", "power", "flash", "build",
-	"swing", "jump", "duck", "warn", "fire", "roar", "clang", "win", "fail", "laser", "fart"]
+	"swing", "jump", "duck", "warn", "fire", "roar", "clang", "win", "fail", "laser", "fart",
+	"gurgle", "chorus", "toot", "crunch", "sneeze"]
 
 
 static func sfx_stream(sfx_name: String) -> AudioStreamWAV:
@@ -384,6 +385,42 @@ static func _build_sfx(n: String) -> PackedFloat32Array:
 				var env := minf(t * 40.0, 1.0) * maxf(1.0 - t / 0.45, 0.0)
 				b[i] += ((ph - floorf(ph)) * 2.0 - 1.0) * 0.5 * env
 			_noise(b, RATE, r, 0.0, 0.42, 0.18, 0.15, 4, 0.0)
+		# ---- 캐릭터 코믹 연출 소리 (2026-11-29)
+		"gurgle":
+			# 꼬르륵~ (배에서 뽀글뽀글 거품이 오르내려요)
+			b = _buf(0.7, RATE)
+			for k in 7:
+				var f0 := 160.0 + (k % 3) * 70.0 + r.randf() * 40.0
+				_tone(b, RATE, k * 0.085, 0.09, f0, f0 * 1.8, 0, 0.32, 0.004, 25)
+			_noise(b, RATE, r, 0.0, 0.65, 0.12, 0.08, 3, 0.0)
+		"chorus":
+			# 아~ (똥의 신 후광: 부드러운 합창 화음이 천천히 커졌다 작아져요)
+			b = _buf(1.4, RATE)
+			for f in [392.0, 523.25, 659.25, 783.99]:
+				_tone(b, RATE, 0.0, 1.35, f, f * 1.003, 3, 0.11, 0.3, 1.6)
+				_tone(b, RATE, 0.02, 1.3, f * 1.006, f * 1.006, 0, 0.06, 0.35, 1.8)
+			_noise(b, RATE, r, 0.0, 1.2, 0.04, 0.3, 0, 0.6)
+		"toot":
+			# 뿌웅~ 위엄 없는 나팔 소리
+			b = _buf(0.45, RATE)
+			var tp := 0.0
+			for i in int(0.42 * RATE):
+				var t := float(i) / RATE
+				var f := 250.0 - t * 90.0 + sin(t * 45.0) * 14.0
+				tp += f / RATE
+				var env := minf(t * 30.0, 1.0) * maxf(1.0 - t / 0.42, 0.0)
+				b[i] += (0.6 if tp - floorf(tp) < 0.4 else -0.6) * 0.45 * env
+		"crunch":
+			# 사각사각 (빙수 얼음 가는 소리)
+			b = _buf(0.4, RATE)
+			for k in 5:
+				_noise(b, RATE, r, k * 0.07, 0.05, 0.45, 0.95, 50, 0.0)
+		"sneeze":
+			# 에... 취! (숨 들이쉬고 확!)
+			b = _buf(0.55, RATE)
+			_noise(b, RATE, r, 0.0, 0.28, 0.25, 0.2, 0, 0.7)
+			_tone(b, RATE, 0.0, 0.25, 330, 420, 3, 0.12, 0.05, 4)
+			_noise(b, RATE, r, 0.3, 0.2, 0.75, 0.95, 18, 0.0)
 		"fail":
 			b = _buf(1.4, RATE)
 			var fn := [67, 63, 60, 55]

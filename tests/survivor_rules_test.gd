@@ -493,3 +493,31 @@ func _run() -> void:
 	var u8: Dictionary = Save.record_chapter_win(8, 3)
 	check(u8.get("hero_new", false) and Save.hero_unlocked("rock", 1000) and not Save.hero_unlocked("prince", 2500), "스토리 8장을 깨면 돌 똥이 열려요 (똥 왕자는 똥전으로만)")
 	Save.set_value("hero_rock", false, "survivor")
+	# 방귀 똥 각성: 참았다가 펑! 적들이 코를 쥐고 도망가요 (2026-11-29)
+	var gag_r1 = Rules.new(51)
+	gag_r1.set_hero("gassy")
+	gag_r1.weapons = {}
+	var gag_e1: Dictionary = gag_r1.spawn_enemy("warrior", gag_r1.hero + Vector2(600, 0))
+	gag_e1.hp = 99999.0
+	gag_r1.god_gauge = 1.0
+	check(gag_r1.awaken() and gag_r1.flee_left == 0.0, "방귀 똥 각성은 바로 도망치지 않고 잠깐 숨을 참아요")
+	var gag_fled := false
+	for i in 60:
+		for ev in gag_r1.tick(1.0 / 60.0, Vector2.ZERO):
+			if ev.type == "flee":
+				gag_fled = true
+	var gag_d0: float = (gag_e1.pos - gag_r1.hero).length()
+	for i in 20:
+		gag_r1.tick(1.0 / 60.0, Vector2.ZERO)
+	check(gag_fled and gag_r1.flee_left > 0.0 and (gag_e1.pos - gag_r1.hero).length() > gag_d0, "펑 터지면 적들이 코를 쥐고 멀어져요")
+	# 하늘에서 떨어지는 스킬은 화면이 모양을 알 수 있게 fx 이름을 같이 보내요
+	var gag_r2 = Rules.new(52)
+	gag_r2.set_hero("rock")
+	gag_r2.weapons = {"meteor": 3}
+	gag_r2.spawn_enemy("warrior", gag_r2.hero + Vector2(150, 0))
+	var gag_fx := ""
+	for i in 300:
+		for ev in gag_r2.tick(1.0 / 60.0, Vector2.ZERO):
+			if ev.type == "pop":
+				gag_fx = String(ev.get("fx", ""))
+	check(gag_fx == "meteor", "운석 떨구기는 운석 모양(fx)을 화면에 알려요")
