@@ -633,6 +633,7 @@ func tick(delta: float, move: Vector2) -> Array:
 	_spawn(delta, ev)
 	_move_enemies(delta, ev)
 	_weapons(delta, ev)
+	_rune_tick(delta, ev)
 	_collect(delta, ev)
 	# 죽은 적 정리
 	for e in enemies.duplicate():
@@ -988,6 +989,8 @@ func _stamp() -> void:
 		for o in list:
 			if not o.has("src"):
 				o["src"] = _src
+	if not rune_fx.is_empty():
+		_rune_shots()
 
 
 ## 쌩쌩이: 스킬로 때리면 설사가 묻어 SOAK_TIME 동안 계속 아파요. 스킬마다 따로 묻어서 여러 스킬이면 겹쳐 쌓여요.
@@ -1034,6 +1037,7 @@ func damage(e: Dictionary, amount: float, ev: Array, knock := 0.0) -> void:
 		knock = maxf(knock, 30.0)
 	var key := _src if _src != "" else "etc"
 	dmg *= 1.0 + SKILL_DMG_PER * int(skill_up.get(key, 0))    # 스킬 강화
+	dmg *= 1.0 + _rune(key, "dmg")    # 전설 룬 피해
 	dmg_by[key] = float(dmg_by.get(key, 0.0)) + minf(dmg, float(e.hp))
 	e.hp -= dmg
 	e.flash = 0.12
@@ -1053,6 +1057,8 @@ func damage(e: Dictionary, amount: float, ev: Array, knock := 0.0) -> void:
 	if knock > 0.0 and not e.boss:
 		_push(e, (e.pos - hero).normalized() * knock)
 	ev.append({"type": "hit", "enemy": e, "dmg": dmg, "boss": e.boss, "crit": crit})
+	if rune_fx.has(key) and not _rune_busy:
+		_rune_on_hit(e, amount, ev, key)
 
 
 const CRIT_MULT := 2.5
@@ -1109,6 +1115,7 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 		drop_item("rocket", e.pos + Vector2(0, -18))
 	if rng.randf() < 0.0015 * lf:
 		drop_item("bean", e.pos + Vector2(-18, -18))
+	_rune_drop(e)
 	if e.boss:
 		coins += 150 if e.kind == "demon" else 30
 		if e.kind != "demon":
@@ -1135,7 +1142,7 @@ func _ready_weapon(id: String, base: float, delta: float) -> bool:
 	_cd[id] = float(_cd.get(id, 0.0)) - delta
 	if _cd[id] > 0.0:
 		return false
-	_cd[id] = _cool(maxf(base, 0.15))
+	_cd[id] = _cool(maxf(base, 0.15)) / maxf(1.0 + _rune(id, "cool"), 0.5)    # 룬: 더 빨리(또는 느리게) 쏴요
 	if evolved.has(id):
 		evo_fx.append({"id": id, "pos": hero})    # 진화 무기는 전용 연출
 	return true
@@ -1162,13 +1169,12 @@ func _hit_once(e: Dictionary, key: String, gap: float) -> bool:
 
 func _weapons(delta: float, ev: Array) -> void:
 	var lv: int
-	var area: float = bonus.area
 	var amount: int = bonus.amount
 	# 검: 앞을 반달 모양으로 베기 (3레벨부터 뒤도). 진화: 사방 + 번개
 	lv = lv_of("sword")
 	if lv > 0 and _ready_weapon("sword", (1.15 - lv * 0.07) * (0.75 if evolved.has("sword") else 1.0), delta):
 		var evo := evolved.has("sword")
-		var reach := (120.0 + lv * 12.0) * area * (1.4 if evo else 1.0)
+		var reach := (120.0 + lv * 12.0) * _ar() * (1.4 if evo else 1.0)
 		var dirs := [facing] if lv < 3 else [facing, -facing]
 		if evo:
 			dirs = [facing, -facing, facing.orthogonal(), -facing.orthogonal()]
@@ -1190,13 +1196,13 @@ func _weapons(delta: float, ev: Array) -> void:
 		_src = "chain"    # 피해 기록에 '사슬 철퇴'로 남기기 (없으면 앞 무기 이름으로 잘못 남아요)
 		for b in chain_balls():
 			for e in enemies:
-				if (e.pos - b).length() < e.radius + 26.0 * area and _hit_once(e, "chain", 0.45):
+				if (e.pos - b).length() < e.radius + 26.0 * _ar() and _hit_once(e, "chain", 0.45):
 					damage(e, (7.0 + lv * 4.0) * (1.5 if evo else 1.0), ev, 12.0)
 	# 근육 주먹: 땅을 쾅! 진화: 더 넓고 적이 멈춰요
 	lv = lv_of("fist")
 	if lv > 0 and _ready_weapon("fist", (4.2 - lv * 0.35) * (0.7 if evolved.has("fist") else 1.0), delta):
 		var evo := evolved.has("fist")
-		var r := (150.0 + lv * 18.0) * area * (1.5 if evo else 1.0)
+		var r := (150.0 + lv * 18.0) * _ar() * (1.5 if evo else 1.0)
 		for e in enemies:
 			if (e.pos - hero).length() < r + e.radius:
 				damage(e, (20.0 + lv * 10.0) * (2.0 if evo else 1.0), ev, 70.0)
@@ -1219,7 +1225,7 @@ func _weapons(delta: float, ev: Array) -> void:
 		if b.t <= 0.0:
 			bombs.erase(b)
 			_src = String(b.get("src", "bomb"))
-			var br: float = (80.0 + b.lv * 10.0) * area * (1.4 if evolved.has("bomb") else 1.0)
+			var br: float = (80.0 + b.lv * 10.0) * _ar() * (1.4 if evolved.has("bomb") else 1.0)
 			# 똥마다 폭탄 맛이 달라요: 물풍선은 넓게 첨벙(느려짐), 방귀 풍선은 냄새 늪이 남고, 바위는 멀리 날려요
 			var bdmg: float = (16.0 + b.lv * 7.0) * (1.5 if evolved.has("bomb") else 1.0)
 			var bknock := 30.0
@@ -1259,8 +1265,8 @@ func _weapons(delta: float, ev: Array) -> void:
 	lv = lv_of("beam")
 	if lv > 0 and _ready_weapon("beam", (3.0 - lv * 0.25) * (0.5 if evolved.has("beam") else 1.0), delta):
 		var evo := evolved.has("beam")
-		var length := (650.0 + lv * 30.0) * area
-		var width := (26.0 + lv * 3.0) * area * (1.5 if evo else 1.0)
+		var length := (650.0 + lv * 30.0) * _ar()
+		var width := (26.0 + lv * 3.0) * _ar() * (1.5 if evo else 1.0)
 		var dirs: Array = []
 		var n := 1 + amount + (1 if lv >= 4 else 0)
 		if evo:
@@ -1288,8 +1294,8 @@ func _weapons(delta: float, ev: Array) -> void:
 		for k in n:
 			var dir := facing.rotated((k - (n - 1) / 2.0) * 0.45)
 			_next_id += 1
-			shots.append({"kind": "boomerang", "sid": _next_id, "dir": dir, "t": 0.0, "T": 1.4, "reach": (300.0 + lv * 25.0) * area,
-				"pos": hero, "r": (44.0 if not evo else 70.0) * area, "dmg": (12.0 + lv * 6.0) * (1.6 if evo else 1.0), "pierce": 999, "hit": {}})
+			shots.append({"kind": "boomerang", "sid": _next_id, "dir": dir, "t": 0.0, "T": 1.4, "reach": (300.0 + lv * 25.0) * _ar(),
+				"pos": hero, "r": (44.0 if not evo else 70.0) * _ar(), "dmg": (12.0 + lv * 6.0) * (1.6 if evo else 1.0), "pierce": 999, "hit": {}})
 	# 방귀 구름: 둘레에 계속
 	lv = lv_of("cloud")
 	if lv > 0 and _ready_weapon("cloud", 0.5, delta):
@@ -1310,12 +1316,12 @@ func _weapons(delta: float, ev: Array) -> void:
 				near.append(e)
 		for k in mini(n, near.size()):
 			var e: Dictionary = near.pop_at(rng.randi() % near.size())
-			_strike(e.pos, (50.0 if not evo else 90.0) * area, (25.0 + lv * 10.0) * (1.4 if evo else 1.0), ev)
+			_strike(e.pos, (50.0 if not evo else 90.0) * _ar(), (25.0 + lv * 10.0) * (1.4 if evo else 1.0), ev)
 	# 가시 갑옷: 부딪힌 적을 찔러요
 	lv = lv_of("thorns")
 	if lv > 0 and _ready_weapon("thorns", 0.8, delta):
 		for e in enemies:
-			if (e.pos - hero).length() < HERO_RADIUS + e.radius + 30.0 * area:
+			if (e.pos - hero).length() < HERO_RADIUS + e.radius + 30.0 * _ar():
 				damage(e, (4.0 + lv * 3.0) * (2.0 if evolved.has("thorns") else 1.0), ev, 25.0)
 	# 똥 웅덩이: 근처에 웅덩이. 진화: 큰 늪이 따라와요
 	lv = lv_of("puddle")
@@ -1323,9 +1329,9 @@ func _weapons(delta: float, ev: Array) -> void:
 		var evo := evolved.has("puddle")
 		for k in (1 + amount / 2):
 			var at := hero + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(60.0, 240.0)
-			puddles.append({"pos": at, "r": (70.0 + lv * 8.0) * area, "life": 3.0 + lv * 0.4, "dmg": 4.0 + lv * 3.0, "follow": false})
+			puddles.append({"pos": at, "r": (70.0 + lv * 8.0) * _ar(), "life": 3.0 + lv * 0.4, "dmg": 4.0 + lv * 3.0, "follow": false})
 		if evo and not puddles.any(func(pd): return pd.follow):
-			puddles.append({"pos": hero, "r": 200.0 * area, "life": 9999.0, "dmg": 10.0 + lv * 3.0, "follow": true})
+			puddles.append({"pos": hero, "r": 200.0 * _ar(), "life": 9999.0, "dmg": 10.0 + lv * 3.0, "follow": true})
 	_stamp()
 	for pd in puddles.duplicate():
 		_src = String(pd.get("src", "puddle"))
@@ -1383,11 +1389,11 @@ func _weapons(delta: float, ev: Array) -> void:
 		var off := rng.randf() * TAU
 		for k in n:
 			var dir := Vector2.from_angle(off + TAU * k / n)
-			shots.append({"kind": "ice", "pos": hero, "vel": dir * 460.0, "life": 1.1 * area, "r": 18.0 * area,
+			shots.append({"kind": "ice", "pos": hero, "vel": dir * 460.0, "life": 1.1 * _ar(), "r": 18.0 * _ar(),
 				"dmg": (8.0 + lv * 4.0) * (1.5 if evo else 1.0), "pierce": 3 if evo else 1, "hit": {}, "freeze": 0.0 if evo else 0.35,
 				"look": "shard", "color": Color(0.45, 0.8, 1.0)})
 		ev.append({"type": "ice"})
-	_new_weapons(delta, ev, area, amount)
+	_new_weapons(delta, ev, bonus.area, amount)
 	_land_drops(delta, ev)
 	_move_shots(delta, ev)
 
@@ -1399,7 +1405,7 @@ func _shoot(kind: String, from: Vector2, dir: Vector2, speed: float, life: float
 	shots.append(sh)
 
 
-func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
+func _new_weapons(delta: float, ev: Array, _area: float, amount: int) -> void:
 	var lv: int
 	# 알록달록 구슬: 사방으로 튕기는 구슬
 	lv = lv_of("marbles")
@@ -1408,7 +1414,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		var n := (3 + lv / 2 + amount) * (2 if evo else 1)
 		for k in n:
 			var c := Color.from_hsv(rng.randf(), 0.75, 1.0)
-			_shoot("marble", hero, Vector2.from_angle(rng.randf() * TAU), 420.0, 1.0 * area, 12.0 * area, (7.0 + lv * 3.0) * (1.4 if evo else 1.0), 3, c, {"knock": 20.0, "word": "통!"})
+			_shoot("marble", hero, Vector2.from_angle(rng.randf() * TAU), 420.0, 1.0 * _ar(), 12.0 * _ar(), (7.0 + lv * 3.0) * (1.4 if evo else 1.0), 3, c, {"knock": 20.0, "word": "통!"})
 		ev.append({"type": "ice"})
 	# 똥 새총: 가까운 적을 세게
 	lv = lv_of("slingshot")
@@ -1418,7 +1424,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			var t := _nearest(650.0, k)
 			if t.is_empty():
 				break
-			_shoot("pebble", hero, (t.pos - hero).normalized(), 760.0, 0.9, 14.0 * area, 22.0 + lv * 9.0, 1, Color(0.55, 0.33, 0.15), {"knock": 40.0, "pop": evo, "word": "딱!", "look": "poopshot"})
+			_shoot("pebble", hero, (t.pos - hero).normalized(), 760.0, 0.9, 14.0 * _ar(), 22.0 + lv * 9.0, 1, Color(0.55, 0.33, 0.15), {"knock": 40.0, "pop": evo, "word": "딱!", "look": "poopshot"})
 	# 바나나 껍질: 지나간 자리에, 밟으면 꽈당
 	lv = lv_of("banana")
 	if lv > 0 and _ready_weapon("banana", 1.4 - lv * 0.12, delta):
@@ -1427,7 +1433,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		for k in (1 + amount / 2 + (2 if evo else 0)):
 			var t := _nearest(420.0, k)
 			var at: Vector2 = (t.pos + (hero - t.pos).normalized() * 75.0) if not t.is_empty() else hero + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(60.0, 160.0)
-			puddles.append({"pos": at, "r": 34.0 * area, "life": 6.0, "dmg": (16.0 + lv * 7.0) * (1.6 if evo else 1.0), "follow": false, "color": Color(1.0, 0.88, 0.2, 0.95), "trip": true, "knock": 300.0, "splash": evo, "arm": 0.4, "from": hero})    # arm: 날아가는 동안은 안 밟혀요 (2026-11-29 사용자 "바나나 껍질 뭔가 버그" → 껍질이 보이기도 전에 밟혀 사라졌어요)
+			puddles.append({"pos": at, "r": 34.0 * _ar(), "life": 6.0, "dmg": (16.0 + lv * 7.0) * (1.6 if evo else 1.0), "follow": false, "color": Color(1.0, 0.88, 0.2, 0.95), "trip": true, "knock": 300.0, "splash": evo, "arm": 0.4, "from": hero})    # arm: 날아가는 동안은 안 밟혀요 (2026-11-29 사용자 "바나나 껍질 뭔가 버그" → 껍질이 보이기도 전에 밟혀 사라졌어요)
 	# 설사 분수: 뒤로 뿜어요 (진화: 사방)
 	lv = lv_of("spray")
 	if lv > 0 and _ready_weapon("spray", 0.9 - lv * 0.05, delta):
@@ -1436,13 +1442,13 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		var n := 5 + lv + amount * 2 + (8 if evo else 0)
 		for k in n:
 			var dir := Vector2.from_angle(back.angle() + rng.randf_range(-0.6, 0.6)) if not evo else Vector2.from_angle(TAU * k / n)
-			_shoot("drop", hero, dir, rng.randf_range(300.0, 420.0), 0.55 * area, 13.0 * area, 6.0 + lv * 3.0, 2, Color(0.6, 0.4, 0.12), {"freeze": 0.6, "word": "찰싹!", "look": "drop"})
+			_shoot("drop", hero, dir, rng.randf_range(300.0, 420.0), 0.55 * _ar(), 13.0 * _ar(), 6.0 + lv * 3.0, 2, Color(0.6, 0.4, 0.12), {"freeze": 0.6, "word": "찰싹!", "look": "drop"})
 		ev.append({"type": "spray"})
 	# 방귀 폭발: 몸에서 뿌웅!
 	lv = lv_of("stink")
 	if lv > 0 and _ready_weapon("stink", (3.2 - lv * 0.25) * (0.7 if evolved.has("stink") else 1.0), delta):
 		var evo := evolved.has("stink")
-		var r := (200.0 + lv * 20.0) * area * (1.4 if evo else 1.0)    # 2026-11-29 사용자 "방구 사거리가 좀 짧은 거 같아" (150+15 → 200+20)
+		var r := (200.0 + lv * 20.0) * _ar() * (1.4 if evo else 1.0)    # 2026-11-29 사용자 "방구 사거리가 좀 짧은 거 같아" (150+15 → 200+20)
 		for e in enemies:
 			if e.pos.distance_to(hero) < r + e.radius:
 				damage(e, (14.0 + lv * 7.0) * (1.5 if evo else 1.0), ev, 0.0 if e.boss else 150.0)
@@ -1458,19 +1464,19 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			var at := hero + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(20.0, 60.0)
 			if not t.is_empty():
 				at = hero.lerp(t.pos, 0.5)
-			puddles.append({"pos": at, "r": 26.0, "life": 10.0, "dmg": (30.0 + lv * 12.0) * (1.5 if evo else 1.0), "follow": false, "color": Color(0.45, 0.75, 0.2, 0.95), "mine": (110.0 + lv * 10.0) * area * (1.3 if evo else 1.0)})
+			puddles.append({"pos": at, "r": 26.0, "life": 10.0, "dmg": (30.0 + lv * 12.0) * (1.5 if evo else 1.0), "follow": false, "color": Color(0.45, 0.75, 0.2, 0.95), "mine": (110.0 + lv * 10.0) * _ar() * (1.3 if evo else 1.0)})
 	# 눈덩이 굴리기: 굴러가며 커져요
 	lv = lv_of("snowball")
 	if lv > 0 and _ready_weapon("snowball", 2.0 - lv * 0.12, delta):
 		var evo := evolved.has("snowball")
 		for k in (1 + amount + (2 if evo else 0)):
 			var dir := facing.rotated((k - (amount + (2 if evo else 0)) * 0.5) * 0.5)
-			_shoot("snow", hero, dir, 260.0, 2.2, 18.0 * area, 14.0 + lv * 6.0, 99, Color(0.95, 0.98, 1.0), {"grow": 12.0 * area, "freeze": 0.5, "knock": 30.0, "word": "퍽!"})
+			_shoot("snow", hero, dir, 260.0, 2.2, 18.0 * _ar(), 14.0 + lv * 6.0, 99, Color(0.95, 0.98, 1.0), {"grow": 12.0 * _ar(), "freeze": 0.5, "knock": 30.0, "word": "퍽!"})
 	# 꽁꽁 파동: 둘레를 얼려요
 	lv = lv_of("frost")
 	if lv > 0 and _ready_weapon("frost", 4.0 - lv * 0.3, delta):
 		var evo := evolved.has("frost")
-		var r := (170.0 + lv * 15.0) * area * (1.4 if evo else 1.0)
+		var r := (170.0 + lv * 15.0) * _ar() * (1.4 if evo else 1.0)
 		for e in enemies:
 			if e.pos.distance_to(hero) < r + e.radius:
 				damage(e, 8.0 + lv * 4.0, ev)
@@ -1483,7 +1489,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		var n := 1 + amount + (2 if evo else 0)
 		for k in n:
 			var dir := facing.rotated((k - (n - 1) * 0.5) * 0.6)
-			_shoot("boulder", hero, dir, 230.0, 2.6, 28.0 * area, 24.0 + lv * 9.0, 99, Color(0.4, 0.32, 0.26), {"knock": 90.0, "word": "쿵!"})
+			_shoot("boulder", hero, dir, 230.0, 2.6, 28.0 * _ar(), 24.0 + lv * 9.0, 99, Color(0.4, 0.32, 0.26), {"knock": 90.0, "word": "쿵!"})
 	# 쿵쿵 지진: 적 밑에서 땅이 솟아요
 	lv = lv_of("quake")
 	if lv > 0 and _ready_weapon("quake", 2.2 - lv * 0.15, delta):
@@ -1492,18 +1498,18 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			var t := _nearest(550.0, rng.randi() % 8)
 			if t.is_empty():
 				break
-			var r := (60.0 + lv * 6.0) * area
+			var r := (60.0 + lv * 6.0) * _ar()
 			for e in enemies:
 				if (e.pos - t.pos).length() < r + e.radius:
 					damage(e, (20.0 + lv * 8.0) * (1.4 if evo else 1.0), ev)
 					_slow(e, 0.2, 0.5)
 			ev.append({"type": "pop", "pos": t.pos, "radius": r, "color": Color(0.6, 0.45, 0.3), "word": "쿵!", "fx": "quake"})
 
-	_unique_weapons(delta, ev, area, amount)
+	_unique_weapons(delta, ev, bonus.area, amount)
 
 
 ## 똥마다 하나뿐인 스킬 4개씩 더 (2026-11-29)
-func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
+func _unique_weapons(delta: float, ev: Array, _area: float, amount: int) -> void:
 	var lv: int
 	var evo: bool
 	# --- 꼬마 똥
@@ -1513,12 +1519,12 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		for k in (2 + lv / 2 + amount + (3 if evo else 0)):
 			var t := _nearest(700.0, k)
 			var dir: Vector2 = facing.rotated(rng.randf_range(-0.5, 0.5)) if t.is_empty() else (t.pos - hero).normalized()
-			_shoot("pebble", hero, dir, 520.0, 1.4, 13.0 * area, 12.0 + lv * 5.0, 3 if evo else 1, Color(1, 1, 1), {"knock": 15.0, "word": "슝!", "look": "plane"})
+			_shoot("pebble", hero, dir, 520.0, 1.4, 13.0 * _ar(), 12.0 + lv * 5.0, 3 if evo else 1, Color(1, 1, 1), {"knock": 15.0, "word": "슝!", "look": "plane"})
 	lv = lv_of("squirt")
 	if lv > 0 and _ready_weapon("squirt", 0.35 - lv * 0.02, delta):
 		evo = evolved.has("squirt")
 		for k in (1 + amount / 2 + (1 if evo else 0)):
-			_shoot("drop", hero, facing.rotated(rng.randf_range(-0.12, 0.12)), 620.0, 0.6 * (1.6 if evo else 1.0), (11.0 if not evo else 17.0) * area, 6.0 + lv * 2.5, 2, Color(0.3, 0.65, 1.0), {"knock": 25.0, "word": "철썩!", "look": "drop"})
+			_shoot("drop", hero, facing.rotated(rng.randf_range(-0.12, 0.12)), 620.0, 0.6 * (1.6 if evo else 1.0), (11.0 if not evo else 17.0) * _ar(), 6.0 + lv * 2.5, 2, Color(0.3, 0.65, 1.0), {"knock": 25.0, "word": "철썩!", "look": "drop"})
 	lv = lv_of("candy")
 	if lv > 0 and _ready_weapon("candy", 1.6 - lv * 0.1, delta):
 		evo = evolved.has("candy")
@@ -1528,11 +1534,11 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 				break
 			# 알록달록 사탕이 날아가서 맞으면 팡! 터져요 (2026-11-29 사용자: "사탕 스킬이 안 보여")
 			var cc := Color.from_hsv(rng.randf(), 0.6, 1.0)
-			_shoot("candy", hero, (t.pos - hero).normalized(), 480.0, 1.2, 14.0 * area, 6.0 + lv * 2.0, 1, cc, {"look": "candy", "word": "팡!", "candy_r": (95.0 + lv * 8.0) * area, "candy_dmg": 20.0 + lv * 8.0})    # 뭉친 적을 잘 잡게 넓게 (2026-11-29 사용자: "적들이 뭉쳐서 잘 안 죽네")
+			_shoot("candy", hero, (t.pos - hero).normalized(), 480.0, 1.2, 14.0 * _ar(), 6.0 + lv * 2.0, 1, cc, {"look": "candy", "word": "팡!", "candy_r": (95.0 + lv * 8.0) * _ar(), "candy_dmg": 20.0 + lv * 8.0})    # 뭉친 적을 잘 잡게 넓게 (2026-11-29 사용자: "적들이 뭉쳐서 잘 안 죽네")
 	lv = lv_of("rope")
 	if lv > 0 and _ready_weapon("rope", (1.8 - lv * 0.1) * (0.6 if evolved.has("rope") else 1.0), delta):
 		evo = evolved.has("rope")
-		var rr := (150.0 + lv * 14.0) * area * (1.3 if evo else 1.0)
+		var rr := (150.0 + lv * 14.0) * _ar() * (1.3 if evo else 1.0)
 		for e in enemies:
 			if e.pos.distance_to(hero) < rr + e.radius:
 				damage(e, 10.0 + lv * 5.0, ev, 70.0)
@@ -1544,7 +1550,7 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		var t := _nearest(500.0, 0)
 		if not t.is_empty():
 			var c: Vector2 = t.pos
-			var rr := (130.0 + lv * 12.0) * area * (1.4 if evo else 1.0)
+			var rr := (130.0 + lv * 12.0) * _ar() * (1.4 if evo else 1.0)
 			for e in enemies:
 				var d: Vector2 = c - e.pos
 				if d.length() < rr + e.radius:
@@ -1556,7 +1562,7 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 	if lv > 0 and _ready_weapon("slide", 0.35, delta):
 		evo = evolved.has("slide")
 		# 부글 설사길: 밟은 적에게 설사가 묻어 3초 동안 조금씩 아파요 (도트 피해, 2026-11-29 사용자)
-		puddles.append({"pos": hero, "r": (30.0 + lv * 3.0) * area * (1.5 if evo else 1.0), "life": 2.5 + lv * 0.4 + (3.0 if evo else 0.0), "dmg": 0.0, "follow": false, "color": Color(0.5, 0.36, 0.1, 0.9), "dot": (7.0 + lv * 4.0) * (1.6 if evo else 1.0)})
+		puddles.append({"pos": hero, "r": (30.0 + lv * 3.0) * _ar() * (1.5 if evo else 1.0), "life": 2.5 + lv * 0.4 + (3.0 if evo else 0.0), "dmg": 0.0, "follow": false, "color": Color(0.5, 0.36, 0.1, 0.9), "dot": (7.0 + lv * 4.0) * (1.6 if evo else 1.0)})
 	lv = lv_of("plunger")
 	if lv > 0 and _ready_weapon("plunger", 1.5 - lv * 0.1, delta):
 		evo = evolved.has("plunger")
@@ -1564,7 +1570,7 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			var t := _nearest(600.0, k)
 			if t.is_empty():
 				break
-			_shoot("plunger", hero, (t.pos - hero).normalized(), 640.0, 1.0, 16.0 * area, 20.0 + lv * 8.0, 1, Color(0.85, 0.15, 0.15), {"knock": -120.0, "pop": evo, "word": "뽁!", "look": "plunger"})
+			_shoot("plunger", hero, (t.pos - hero).normalized(), 640.0, 1.0, 16.0 * _ar(), 20.0 + lv * 8.0, 1, Color(0.85, 0.15, 0.15), {"knock": -120.0, "pop": evo, "word": "뽁!", "look": "plunger"})
 	lv = lv_of("geyser")
 	if lv > 0 and _ready_weapon("geyser", 2.0 - lv * 0.12, delta):
 		evo = evolved.has("geyser")
@@ -1573,33 +1579,33 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			if t.is_empty():
 				break
 			for e in enemies:
-				if (e.pos - t.pos).length() < 55.0 * area + e.radius:
+				if (e.pos - t.pos).length() < 55.0 * _ar() + e.radius:
 					damage(e, 16.0 + lv * 7.0, ev)
 					_slow(e, 0.3, 0.8)
-			ev.append({"type": "pop", "pos": t.pos, "radius": 55.0 * area, "color": Color(0.65, 0.45, 0.15), "word": "철퍽!", "fx": "geyser"})
+			ev.append({"type": "pop", "pos": t.pos, "radius": 55.0 * _ar(), "color": Color(0.65, 0.45, 0.15), "word": "철퍽!", "fx": "geyser"})
 	# --- 방귀 똥
 	lv = lv_of("gasball")
 	if lv > 0 and _ready_weapon("gasball", 1.8 - lv * 0.12, delta):
 		evo = evolved.has("gasball")
 		for k in (1 + amount + (2 if evo else 0)):
-			_shoot("marble", hero, Vector2.from_angle(rng.randf() * TAU), 120.0, 4.0, (18.0 if not evo else 26.0) * area, 25.0 + lv * 9.0, 1, Color(0.55, 0.85, 0.3), {"pop": true, "word": "푸슉!", "look": "balloon", "src": "gasball"})
+			_shoot("marble", hero, Vector2.from_angle(rng.randf() * TAU), 120.0, 4.0, (18.0 if not evo else 26.0) * _ar(), 25.0 + lv * 9.0, 1, Color(0.55, 0.85, 0.3), {"pop": true, "word": "푸슉!", "look": "balloon", "src": "gasball"})
 	lv = lv_of("twister")
 	if lv > 0 and _ready_weapon("twister", 3.0 - lv * 0.2, delta):
 		evo = evolved.has("twister")
 		for k in (1 + amount / 2 + (1 if evo else 0)):
-			_shoot("twist", hero, facing.rotated(k * 0.8 - 0.4 * (amount / 2 + (1 if evo else 0))), 150.0, 3.5, (30.0 if not evo else 42.0) * area, 12.0 + lv * 5.0, 99, Color(0.6, 0.8, 0.35), {"knock": 40.0, "freeze": 0.6, "word": "휘잉!", "src": "twister", "look": "tornado"})
+			_shoot("twist", hero, facing.rotated(k * 0.8 - 0.4 * (amount / 2 + (1 if evo else 0))), 150.0, 3.5, (30.0 if not evo else 42.0) * _ar(), 12.0 + lv * 5.0, 99, Color(0.6, 0.8, 0.35), {"knock": 40.0, "freeze": 0.6, "word": "휘잉!", "src": "twister", "look": "tornado"})
 	lv = lv_of("bombard")
 	if lv > 0 and _ready_weapon("bombard", 1.5 - lv * 0.1, delta):
 		evo = evolved.has("bombard")
 		for k in (2 + lv / 2 + amount + (3 if evo else 0)):
 			var at := hero + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(80.0, 380.0)
-			_drop(at, 0.45 + k * 0.06, 60.0 * area, 15.0 + lv * 6.0, ev, Color(0.7, 0.85, 0.25), "뿡!", "bombard")
+			_drop(at, 0.45 + k * 0.06, 60.0 * _ar(), 15.0 + lv * 6.0, ev, Color(0.7, 0.85, 0.25), "뿡!", "bombard")
 	lv = lv_of("beans")
 	if lv > 0 and _ready_weapon("beans", 1.1 - lv * 0.07, delta):
 		evo = evolved.has("beans")
 		var n := (5 + lv + amount * 2) * (2 if evo else 1)
 		for k in n:
-			_shoot("pebble", hero, facing.rotated((k - (n - 1) * 0.5) * 0.12), 560.0, 0.7, 9.0 * area, 7.0 + lv * 2.5, 1, Color(0.45, 0.7, 0.2), {"knock": 20.0, "word": "따닥!", "look": "bean"})
+			_shoot("pebble", hero, facing.rotated((k - (n - 1) * 0.5) * 0.12), 560.0, 0.7, 9.0 * _ar(), 7.0 + lv * 2.5, 1, Color(0.45, 0.7, 0.2), {"knock": 20.0, "word": "따닥!", "look": "bean"})
 	# --- 얼음 똥
 	lv = lv_of("icicle")
 	if lv > 0 and _ready_weapon("icicle", 1.4 - lv * 0.08, delta):
@@ -1607,25 +1613,25 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		for k in (2 + lv / 2 + amount + (3 if evo else 0)):
 			var t := _nearest(550.0, rng.randi() % 8)
 			var at: Vector2 = hero + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(80.0, 300.0) if t.is_empty() else t.pos
-			drops.append({"pos": at, "t": 0.3 + k * 0.05, "r": 40.0 * area, "dmg": 14.0 + lv * 6.0, "color": Color(0.7, 0.92, 1.0), "word": "쨍!", "fx": "icicle", "freeze": 0.6 if not evo else 1.2})
-			ev.append({"type": "drop", "pos": at, "t": 0.3 + k * 0.05, "r": 40.0 * area, "color": Color(0.7, 0.92, 1.0), "fx": "icicle"})
+			drops.append({"pos": at, "t": 0.3 + k * 0.05, "r": 40.0 * _ar(), "dmg": 14.0 + lv * 6.0, "color": Color(0.7, 0.92, 1.0), "word": "쨍!", "fx": "icicle", "freeze": 0.6 if not evo else 1.2})
+			ev.append({"type": "drop", "pos": at, "t": 0.3 + k * 0.05, "r": 40.0 * _ar(), "color": Color(0.7, 0.92, 1.0), "fx": "icicle"})
 	lv = lv_of("shard")
 	if lv > 0 and _ready_weapon("shard", 1.2 - lv * 0.07, delta):
 		evo = evolved.has("shard")
 		var n := (8 if evo else 4) + amount
 		var spin := time * 0.7
 		for k in n:
-			_shoot("pebble", hero, Vector2.from_angle(spin + TAU * k / n), 700.0, 0.9, 11.0 * area, 13.0 + lv * 6.0, 4, Color(0.6, 0.9, 1.0), {"freeze": 0.4, "word": "쨍!", "look": "shard"})
+			_shoot("pebble", hero, Vector2.from_angle(spin + TAU * k / n), 700.0, 0.9, 11.0 * _ar(), 13.0 + lv * 6.0, 4, Color(0.6, 0.9, 1.0), {"freeze": 0.4, "word": "쨍!", "look": "shard"})
 	lv = lv_of("blizzard")
 	if lv > 0 and _ready_weapon("blizzard", 1.6 - lv * 0.1, delta):
 		evo = evolved.has("blizzard")
 		var n := (8 + lv * 2 + amount * 2) * (2 if evo else 1)
 		for k in n:
-			_shoot("drop", hero, Vector2.from_angle(time * 2.0 + TAU * k / n), 260.0, 1.4, 10.0 * area, 5.0 + lv * 2.5, 2, Color(0.95, 0.98, 1.0), {"freeze": 0.5, "word": "사각!", "look": "flake"})
+			_shoot("drop", hero, Vector2.from_angle(time * 2.0 + TAU * k / n), 260.0, 1.4, 10.0 * _ar(), 5.0 + lv * 2.5, 2, Color(0.95, 0.98, 1.0), {"freeze": 0.5, "word": "사각!", "look": "flake"})
 	lv = lv_of("iceway")
 	if lv > 0 and _ready_weapon("iceway", 0.4, delta):
 		evo = evolved.has("iceway")
-		puddles.append({"pos": hero, "r": (30.0 + lv * 3.0) * area * (1.5 if evo else 1.0), "life": 3.0 + lv * 0.4 + (3.0 if evo else 0.0), "dmg": 4.0 + lv * 2.5, "follow": false, "color": Color(0.7, 0.92, 1.0, 0.95), "freeze": 0.2})
+		puddles.append({"pos": hero, "r": (30.0 + lv * 3.0) * _ar() * (1.5 if evo else 1.0), "life": 3.0 + lv * 0.4 + (3.0 if evo else 0.0), "dmg": 4.0 + lv * 2.5, "follow": false, "color": Color(0.7, 0.92, 1.0, 0.95), "freeze": 0.2})
 	# --- 돌 똥
 	lv = lv_of("gravel")
 	if lv > 0 and _ready_weapon("gravel", 0.9 - lv * 0.05, delta):
@@ -1634,11 +1640,11 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			var t := _nearest(600.0, k)
 			if t.is_empty():
 				break
-			_shoot("pebble", hero, (t.pos - hero).normalized().rotated(rng.randf_range(-0.1, 0.1)), 600.0, 0.9, 12.0 * area, 12.0 + lv * 5.0, 1, Color(0.5, 0.48, 0.45), {"knock": 50.0, "word": "퍽!", "look": "pebble"})
+			_shoot("pebble", hero, (t.pos - hero).normalized().rotated(rng.randf_range(-0.1, 0.1)), 600.0, 0.9, 12.0 * _ar(), 12.0 + lv * 5.0, 1, Color(0.5, 0.48, 0.45), {"knock": 50.0, "word": "퍽!", "look": "pebble"})
 	lv = lv_of("stomp")
 	if lv > 0 and _ready_weapon("stomp", 3.0 - lv * 0.2, delta):
 		evo = evolved.has("stomp")
-		var rr := (160.0 + lv * 14.0) * area * (1.3 if evo else 1.0)
+		var rr := (160.0 + lv * 14.0) * _ar() * (1.3 if evo else 1.0)
 		for e in enemies:
 			if e.pos.distance_to(hero) < rr + e.radius:
 				damage(e, 14.0 + lv * 6.0, ev, 0.0 if e.boss else 200.0)
@@ -1652,14 +1658,14 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			var d := facing.rotated(line)
 			for k in (4 + lv / 2):
 				var at := hero + d * (70.0 + k * 70.0)
-				_strike_pop_col(at, 42.0 * area, 14.0 + lv * 6.0, ev, Color(0.55, 0.5, 0.45), "뾰족!", "spike")
+				_strike_pop_col(at, 42.0 * _ar(), 14.0 + lv * 6.0, ev, Color(0.55, 0.5, 0.45), "뾰족!", "spike")
 	lv = lv_of("meteor")
 	if lv > 0 and _ready_weapon("meteor", 4.5 - lv * 0.3, delta):
 		evo = evolved.has("meteor")
 		for k in ((3 if evo else 1) + amount / 2):
 			var t := _nearest(700.0, rng.randi() % 5)
 			var at: Vector2 = hero + Vector2.from_angle(rng.randf() * TAU) * 250.0 if t.is_empty() else t.pos
-			_drop(at, 0.6 + k * 0.15, (120.0 + lv * 10.0) * area, 45.0 + lv * 18.0, ev, Color(1, 0.5, 0.15), "콰광!", "meteor")
+			_drop(at, 0.6 + k * 0.15, (120.0 + lv * 10.0) * _ar(), 45.0 + lv * 18.0, ev, Color(1, 0.5, 0.15), "콰광!", "meteor")
 
 
 ## 한 곳에 펑! (색과 글자를 골라요)
@@ -1691,6 +1697,7 @@ func _land_drops(delta: float, ev: Array) -> void:
 ## 날아가는 것들 (부메랑, 얼음 조각)
 func _move_shots(delta: float, ev: Array) -> void:
 	_stamp()
+	_from_shot = true    # 날아가는 것에 맞은 피해 (갈래 룬은 이미 여러 갈래로 날아가서, 맞을 때 또 갈라지지 않아요)
 	for sh in shots.duplicate():
 		_src = String(sh.get("src", sh.kind))
 		if sh.kind == "boomerang":
@@ -1737,6 +1744,9 @@ func _move_shots(delta: float, ev: Array) -> void:
 						break
 
 
+	_from_shot = false
+
+
 func _strike_pop(at: Vector2, r: float, dmg: float, ev: Array) -> void:
 	for e in enemies:
 		if (e.pos - at).length() < r + e.radius:
@@ -1768,7 +1778,7 @@ func cloud_radius() -> float:
 	var lv := lv_of("cloud")
 	if lv <= 0:
 		return 0.0
-	return (90.0 + lv * 15.0) * bonus.area * (1.6 if evolved.has("cloud") else 1.0)
+	return (90.0 + lv * 15.0) * bonus.area * float(rune_fx.get("cloud", {}).get("giant", 1.0)) * (1.6 if evolved.has("cloud") else 1.0)
 
 
 ## 사슬 철퇴 공들의 자리
@@ -2170,6 +2180,8 @@ func _collect(delta: float, ev: Array) -> void:
 	var mag: float = MAGNET * bonus.magnet
 	for it in items.duplicate():
 		it.age += delta
+		if it.kind == "rune" and hero.distance_to(it.pos) < 320.0:    # 룬은 가까이 가면 날아와요
+			it.pos += (hero - it.pos).normalized() * minf(hero.distance_to(it.pos), 600.0 * delta)
 		if hero.distance_to(it.pos) < HERO_RADIUS + 26.0:
 			items.erase(it)
 			if it.kind == "heal":
@@ -2185,6 +2197,9 @@ func _collect(delta: float, ev: Array) -> void:
 			elif it.kind == "bread":
 				tummy = TUMMY_TIME
 				ev.append({"type": "bread"})
+			elif it.kind == "rune":
+				runes_got.append(String(it.rid))
+				ev.append({"type": "rune", "rid": String(it.rid), "pos": it.pos})
 			else:
 				vacuum = 2.5
 				ev.append({"type": "magnet"})
@@ -2338,3 +2353,191 @@ func earned_coins() -> int:
 	# 무한 모드는 똥전을 절반만 (2026-11-29 사용자: 무한 모드 똥전이 너무 많음, 광고 2배와 겹치면 과함)
 	var endless_mult := 0.5 if endless else 1.0
 	return int((coins + kills / 12 + minute() * 8) * float(STAGES[stage].get("coin", 1.0)) * endless_mult * Remote.num("coin_mult"))
+
+
+# ------------------------------------------------------------------ 룬 (2026-11-30, docs/rune-system.md)
+## 끼운 룬 효과: {스킬 id: {split, pierce, slow, slow_t, echo, giant, chain, magnet, freeze, freeze_t, dmg, cool}}
+var rune_fx := {}
+## 이번 판 룬: 판을 시작할 때 정해 두고(scenes/survivor/runes.gd plan_run), 들고 있는 적을 물리치면 떨어져요
+var rune_plan: Array = []
+var runes_got: Array = []        # 이번 판에 주운 룬 (판이 끝나면 주머니에 넣어요. 진 판도 가져가요)
+var _rune_busy := false          # 룬이 만든 피해는 다시 룬을 부르지 않아요
+var _rune_cd := {}
+var _echoes: Array = []
+var _from_shot := false
+const RUNE_BOLT_SPEED := 560.0
+
+
+func apply_runes(fx: Dictionary) -> void:
+	rune_fx = fx.duplicate(true)
+
+
+func _rune(sid: String, k: String) -> float:
+	var fx = rune_fx.get(sid)
+	if fx == null:
+		return 0.0
+	return float(fx.get(k, 0.0))
+
+
+## 지금 스킬의 공격 범위 (거대 룬이면 커져요)
+func _ar() -> float:
+	var g := _rune(_src, "giant")
+	return bonus.area * (g if g > 0.0 else 1.0)
+
+
+func _rune_ready(key: String, gap: float) -> bool:
+	if time < float(_rune_cd.get(key, -1.0)):
+		return false
+	_rune_cd[key] = time + gap
+	return true
+
+
+## 새로 나간 날아가는 것에 룬을 입혀요: 관통은 더 뚫고, 갈래는 부채꼴로 여러 개
+func _rune_shots() -> void:
+	var add: Array = []
+	for sh in shots:
+		if sh.has("rn"):
+			continue
+		sh.rn = true
+		var sid := String(sh.get("src", ""))
+		if not rune_fx.has(sid):
+			continue
+		var pc := int(_rune(sid, "pierce"))
+		if pc > 0:
+			sh.pierce = int(sh.pierce) + pc
+		var n := int(_rune(sid, "split"))
+		if n > 1 and shots.size() + add.size() < 420:
+			sh.dmg = float(sh.dmg) * SPLIT_HIT
+			for k in range(1, n):
+				var c: Dictionary = sh.duplicate(true)
+				c.hit = {}
+				var a := (k + 1) / 2 * 0.24 * (1.0 if k % 2 == 1 else -1.0)
+				if c.has("vel"):
+					c.vel = (c.vel as Vector2).rotated(a)
+				if c.has("dir"):
+					c.dir = (c.dir as Vector2).rotated(a)
+				if c.has("sid"):
+					_next_id += 1
+					c.sid = _next_id
+				add.append(c)
+	shots.append_array(add)
+const SPLIT_HIT := 0.8
+
+
+## 룬을 낀 스킬로 적을 때렸을 때
+func _rune_on_hit(e: Dictionary, amount: float, ev: Array, sid: String) -> void:
+	var fx: Dictionary = rune_fx[sid]
+	_rune_busy = true
+	var keep_src := _src
+	_src = sid
+	# 끈적: 느려져요
+	if fx.has("slow"):
+		_slow(e, 1.0 - float(fx.slow), float(fx.get("slow_t", 2.0)))
+	# 꽁꽁: 가끔 얼어요
+	if fx.has("freeze") and rng.randf() < float(fx.freeze):
+		_slow(e, 0.0, float(fx.get("freeze_t", 1.0)))
+		ev.append({"type": "ice_hit", "pos": e.pos, "evo": false})
+	# 메아리: 조금 뒤 한 번 더
+	if fx.has("echo") and _echoes.size() < 80:
+		_echoes.append({"id": e.id, "t": 0.45, "amt": amount * float(fx.echo), "src": sid})
+	# 갈래 (날아가지 않는 스킬): 맞은 곳에서 룬 조각이 다른 적에게 갈라져 날아가요
+	if fx.has("split") and not _from_shot and _rune_ready(sid + "/split", 0.7):
+		var n := int(fx.split) - 1
+		for k in n:
+			var t := _nearest_from(e.pos, 420.0, k, e.id)
+			var dir: Vector2 = Vector2.from_angle(rng.randf() * TAU) if t.is_empty() else (t.pos - e.pos).normalized()
+			shots.append({"kind": "marble", "pos": e.pos, "vel": dir * RUNE_BOLT_SPEED, "life": 0.9, "r": 13.0, "dmg": amount * SPLIT_HIT,
+				"pierce": 1, "hit": {e.id: true}, "freeze": 1.0, "color": Color(1, 0.85, 0.35), "src": sid, "rn": true, "word": "슝!"})
+	# 관통 (날아가지 않는 스킬): 맞은 적 뒤의 적도 아파요
+	if fx.has("pierce") and not _from_shot and _rune_ready(sid + "/pierce", 0.3):
+		var back: Vector2 = (e.pos - hero).normalized()
+		var left := int(fx.pierce)
+		for o in enemies:
+			if left <= 0:
+				break
+			if o == e or o.hp <= 0.0:
+				continue
+			var to: Vector2 = o.pos - e.pos
+			if to.length() < 170.0 and to.dot(back) > 0.0:
+				damage(o, amount * 0.6, ev)
+				left -= 1
+	# 연쇄: 가까운 적에게 번개처럼 튀어요
+	if fx.has("chain") and _rune_ready(sid + "/chain", 0.35):
+		var pts: Array = [e.pos]
+		var hit := {e.id: true}
+		var cur: Dictionary = e
+		for k in int(fx.chain):
+			var nx := {}
+			var best := 230.0
+			for o in enemies:
+				if o.hp > 0.0 and not hit.has(o.id):
+					var d: float = (o.pos - cur.pos).length()
+					if d < best:
+						best = d
+						nx = o
+			if nx.is_empty():
+				break
+			hit[nx.id] = true
+			damage(nx, amount * 0.5, ev)
+			pts.append(nx.pos)
+			cur = nx
+		if pts.size() > 1:
+			ev.append({"type": "zap", "points": pts})
+	# 자석: 둘레 적을 맞은 곳으로 끌어당겨요
+	if fx.has("magnet") and _rune_ready(sid + "/magnet", 0.5):
+		for o in enemies:
+			if o != e and not o.boss and (o.pos - e.pos).length() < 190.0:
+				var pull: Vector2 = e.pos - o.pos
+				o.pos += pull.limit_length(float(fx.magnet))
+		ev.append({"type": "pull", "pos": e.pos})
+	_src = keep_src
+	_rune_busy = false
+
+
+func _nearest_from(at: Vector2, max_dist: float, skip: int, not_id: int) -> Dictionary:
+	var list: Array = []
+	for o in enemies:
+		if o.hp > 0.0 and o.id != not_id and (o.pos - at).length() < max_dist:
+			list.append(o)
+	if list.is_empty():
+		return {}
+	list.sort_custom(func(a, b): return (a.pos - at).length() < (b.pos - at).length())
+	return list[skip % list.size()]
+
+
+func _rune_tick(delta: float, ev: Array) -> void:
+	if _echoes.is_empty():
+		return
+	_rune_busy = true
+	var keep := _src
+	for ec in _echoes.duplicate():
+		ec.t -= delta
+		if ec.t > 0.0:
+			continue
+		_echoes.erase(ec)
+		var e := _enemy_by_id(int(ec.id))
+		if e.is_empty() or e.hp <= 0.0:
+			continue
+		_src = String(ec.src)
+		damage(e, float(ec.amt), ev)
+		ev.append({"type": "echo", "pos": e.pos})
+	_src = keep
+	_rune_busy = false
+
+
+## 룬을 들고 있던 적이 쓰러지면 룬이 떨어져요
+func _rune_drop(e: Dictionary) -> void:
+	for r in rune_plan:
+		if r.done:
+			continue
+		var go := false
+		match String(r.carrier):
+			"enemy":
+				go = not e.boss and kills >= int(r.at_kills)
+			"mid":
+				go = e.boss and e.kind != "demon"
+			"demon":
+				go = e.kind == "demon"
+		if go:
+			r.done = true
+			items.append({"kind": "rune", "rid": String(r.rid), "pos": e.pos + Vector2(0, -24), "age": 0.0})

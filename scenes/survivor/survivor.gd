@@ -16,6 +16,7 @@ const FlagIcon := preload("res://scripts/art/flag_icon.gd")
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const HERO_SCENE := "res://scenes/survivor/hero_select.tscn"
 const ItemNav := preload("res://scenes/survivor/item_nav.gd")
+const Runes := preload("res://scenes/survivor/runes.gd")
 const CENTER := Vector2(360, 640)    # 세로 화면 가운데
 const JOY_R := 90.0
 
@@ -78,6 +79,8 @@ func _setup() -> void:
 		if eid != "" and Save.equip_owned(eid):
 			eq.append(eid)
 	rules.apply_equip(eq)
+	rules.apply_runes(Runes.fx_for_hero(hid))    # 끼운 룬
+	rules.rune_plan = Runes.plan_run(rules.rng, Rules.kit_of(hid))    # 이번 판에 나올 룬
 	add_view3d(View)
 	_build_hud()
 
@@ -448,6 +451,18 @@ func _on_event(ev: Dictionary) -> void:
 				view3d.comic(world_to_screen(ev.pos) + Vector2(0, -40), ["꽈당!", "미끌!", "으앗!"].pick_random(), Color(1, 0.9, 0.3), 0.6)
 		"spray":
 			_sfx("fart", randf_range(1.3, 1.5), -12.0, 0.4)
+		"rune":
+			_on_rune(String(ev.rid), ev.pos)
+		"zap":
+			_sfx("laser", randf_range(1.4, 1.7), -12.0, 0.15)
+			if view3d:
+				view3d.on_zap(ev.points)
+		"echo":
+			if view3d and randf() < 0.5:
+				view3d.on_echo(ev.pos)
+		"pull":
+			if view3d:
+				view3d.on_pull(ev.pos)
 		"god_fart":
 			_sfx("fart", randf_range(0.6, 0.8), 0.0)
 			if view3d:
@@ -863,6 +878,7 @@ func _finish(win: bool) -> void:
 	god_button.visible = false
 	var earned: int = rules.earned_coins()
 	var best: bool = Save.record_survivor(earned, rules.time, win)
+	Runes.finish_run(rules.runes_got)
 	# 스킬별 한 판 최고 피해를 기록해요 (강화창에 보여줘요, 2026-11-29 사용자 "스킬강화창에 데미지들을 표현해줘")
 	for k in rules.dmg_by:
 		var dk := "dbest_%s_%s" % [rules.hero_id, String(k)]
@@ -889,6 +905,11 @@ func _show_result() -> void:
 	var lines := "버틴 시간 %s   레벨 %d   물리친 적 %d\n똥전 +%d%s (모은 똥전 %d)" % [time_text(rules.time), rules.level, rules.kills, got, (" (광고 %s!)" % _ad_mult_text(_ad_mult)) if _doubled else "", Save.survivor_coins()]
 	if place > 0:
 		lines += "\n순위 %d위!%s" % [place, " 새 기록!" if best else ""]
+	if not rules.runes_got.is_empty():
+		var rn: Array = []
+		for rid in rules.runes_got:
+			rn.append("%s(%s)" % [Runes.name_of(String(rid)), Runes.grade_name(String(rid))])
+		lines += "\n주운 룬: " + ", ".join(rn)
 	lines += "\n\n" + damage_text(rules.damage_report())
 	lines += "\n\n" + rank_text(place, rules.stage, 3)
 	var title := "무한 모드에서 쓰러졌어요!" if win else "쓰러졌어요!"
@@ -1023,3 +1044,26 @@ class Joystick extends Control:
 		draw_circle(origin, 90.0, Color(1, 1, 1, 0.14))
 		draw_arc(origin, 90.0, 0, TAU, 48, Color(1, 1, 1, 0.5), 4.0)
 		draw_circle(finger, 38.0, Color(1, 0.85, 0.4, 0.55))
+
+
+## 룬을 주웠어요: 주머니에 바로 넣고, 등급이 높을수록 크게 (전설은 황금빛 기둥 + 큰 소리)
+func _on_rune(rid: String, pos: Vector2) -> void:
+	Runes.pick_up(rid)
+	var g := Runes.grade_of(rid)
+	var col := Runes.color_of(rid)
+	var text := "%s %s!" % [Runes.grade_name(rid), Runes.name_of(rid)]
+	if g == Runes.LEGEND:
+		Sound.play("win", 1.0, 0.0)
+		Sound.play("roar", 1.3, -6.0)
+		impact(CENTER + Vector2(0, -200), "전설 룬! " + Runes.name_of(rid), col, 2.4)
+		shake(6.0)
+		if view3d:
+			view3d.on_rune_pillar(pos, col, true)
+	else:
+		Sound.play("power", 1.2 + g * 0.1, -4.0 + g)
+		if g >= 2:
+			impact(CENTER + Vector2(0, -200), text, col, 1.2 + g * 0.2)
+		elif view3d:
+			view3d.comic(CENTER + Vector2(0, -150), text, col.lightened(0.2), 0.8)
+		if view3d:
+			view3d.on_rune_pillar(pos, col, false)

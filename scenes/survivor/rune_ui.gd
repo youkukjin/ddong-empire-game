@@ -1,0 +1,325 @@
+extends Control
+## 룬 창들 (2026-11-30): 룬 주머니(합치기), 룬 확률(공개), 룬 칸에 끼우기.
+## 캐릭터 고르기 화면과 스킬 강화 창 위에 띄워요. 닫으면 closed 신호.
+
+signal closed
+
+const Sound := preload("res://scripts/audio/sound.gd")
+const Save := preload("res://scripts/save_data.gd")
+const Cute := preload("res://scripts/art/cute.gd")
+const Rules := preload("res://scenes/survivor/survivor_rules.gd")
+const Runes := preload("res://scenes/survivor/runes.gd")
+const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
+const COCOA := Color(0.43, 0.26, 0.17)
+const GOLD := Color(1.0, 0.72, 0.3)
+
+var mode := "bag"          # bag / odds / pick
+var hid := ""
+var sid := ""
+var slot := 0
+var _box: Panel
+var _list: VBoxContainer
+var _note: Label
+
+
+static func open(parent: Node, how: String, hero := "", skill := "", at := 0) -> Control:
+	var ui = load("res://scenes/survivor/rune_ui.gd").new()
+	ui.mode = how
+	ui.hid = hero
+	ui.sid = skill
+	ui.slot = at
+	ui.name = "RuneUI_" + how
+	parent.add_child(ui)
+	return ui
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var dim := ColorRect.new()
+	dim.color = Cute.DIM
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(dim)
+	_box = Panel.new()
+	_box.position = Vector2(24, 100)
+	_box.size = Vector2(672, 1080)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 1, 1)
+	sb.set_corner_radius_all(22)
+	sb.border_color = GOLD
+	sb.set_border_width_all(5)
+	_box.add_theme_stylebox_override("panel", sb)
+	add_child(_box)
+	var title := Label.new()
+	title.position = Vector2(0, 14)
+	title.size = Vector2(672, 56)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(title, 40, Color(0.93, 0.42, 0.55), Color(1, 1, 1), 10)
+	_box.add_child(title)
+	_note = Label.new()
+	_note.name = "Note"
+	_note.position = Vector2(16, 70)
+	_note.size = Vector2(640, 64)
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	Cute.style_label(_note, 21, Color(0.2, 0.55, 0.3))
+	_box.add_child(_note)
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(16, 140)
+	scroll.size = Vector2(640, 810)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_box.add_child(scroll)
+	_list = VBoxContainer.new()
+	_list.custom_minimum_size = Vector2(624, 0)
+	_list.add_theme_constant_override("separation", 10)
+	scroll.add_child(_list)
+	var close := Cute.button("닫기", Vector2(220, 80), 30, Cute.CARAMEL)
+	close.name = "Btn_닫기"
+	close.position = Vector2(46 if mode == "bag" else 226, 975)
+	close.pressed.connect(_close)
+	_box.add_child(close)
+	if mode == "bag":
+		var odds := Cute.button("룬 확률", Vector2(300, 80), 30, Color(0.55, 0.6, 0.95))
+		odds.name = "Btn_룬확률"
+		odds.position = Vector2(326, 975)
+		odds.pressed.connect(func() -> void: open(self, "odds"))
+		_box.add_child(odds)
+	match mode:
+		"bag":
+			title.text = "룬 주머니"
+		"odds":
+			title.text = "룬 확률"
+		"pick":
+			title.text = "%s 룬 칸 %d" % [Rules.weapon_name_for(hid, sid), slot + 1]
+	_fill()
+
+
+func _close() -> void:
+	Sound.play("click", 0.9, -6.0)
+	closed.emit()
+	queue_free()
+
+
+func _clear() -> void:
+	for c in _list.get_children():
+		c.queue_free()
+
+
+func _fill() -> void:
+	_clear()
+	match mode:
+		"bag":
+			_fill_bag()
+		"odds":
+			_fill_odds()
+		"pick":
+			_fill_pick()
+
+
+# ------------------------------------------------------------------ 룬 주머니
+
+func _fill_bag() -> void:
+	if _note.text == "":
+		_note.text = "같은 룬 3개를 모으면 눌러서 한 등급 위로 합쳐요 (영웅까지)\n룬은 스킬 강화 창의 룬 칸에서 끼워요"
+	for kind in Runes.KIND_ORDER:
+		var row := _card(Vector2(624, 150))
+		var chip := RuneChip.new()
+		chip.rid = "%s:3" % kind
+		chip.position = Vector2(8, 8)
+		chip.size = Vector2(56, 56)
+		row.add_child(chip)
+		var nm := _label(row, Vector2(72, 6), Vector2(540, 34), String(Runes.KINDS[kind].name), 26, COCOA)
+		nm.name = "Kind_" + kind
+		_label(row, Vector2(72, 38), Vector2(540, 28), String(Runes.KINDS[kind].desc), 18, COCOA.lightened(0.25))
+		for g in 4:
+			var rid := "%s:%d" % [kind, g]
+			var n := Runes.count(rid)
+			var can := Runes.can_merge(rid)
+			var col: Color = Runes.GRADES[g].color
+			var b := Cute.button("%s %d개%s" % [Runes.GRADES[g].name, n, "\n합치기" if can else ""], Vector2(146, 70), 18, col if n > 0 else Cute.LOCKED)
+			b.name = "Merge_" + rid
+			b.position = Vector2(8 + g * 152, 72)
+			b.pressed.connect(_on_merge.bind(rid))
+			row.add_child(b)
+	var lrow := _card(Vector2(624, 70))
+	_label(lrow, Vector2(16, 8), Vector2(600, 54), "전설 룬 (스킬 하나 전용, 합쳐서는 못 만들어요)", 22, Color(0.85, 0.55, 0.05))
+	var any := false
+	for o in Runes.owned():
+		var rid := String(o[0])
+		if not rid.begins_with("L:"):
+			continue
+		any = true
+		var row := _card(Vector2(624, 92))
+		var chip := RuneChip.new()
+		chip.rid = rid
+		chip.position = Vector2(8, 14)
+		chip.size = Vector2(60, 60)
+		row.add_child(chip)
+		_label(row, Vector2(78, 4), Vector2(540, 34), "%s  %d개" % [Runes.name_of(rid), int(o[1])], 24, Color(0.8, 0.5, 0.05))
+		_label(row, Vector2(78, 40), Vector2(540, 48), "%s: %s" % [_skill_name(Runes.legend_skill(rid)), Runes.desc_of(rid)], 17, COCOA)
+	if not any:
+		var row := _card(Vector2(624, 60))
+		_label(row, Vector2(16, 8), Vector2(600, 44), "아직 없어요. 똥 대마왕이 아주 가끔 떨어뜨려요!", 20, COCOA.lightened(0.2))
+
+
+func _skill_name(s: String) -> String:
+	for h in Rules.HERO_KITS:
+		if Rules.HERO_KITS[h].has(s):
+			return Rules.weapon_name_for(String(h), s)
+	return Rules.weapon_name_for("prince", s)
+
+
+func _on_merge(rid: String) -> void:
+	if not Runes.merge(rid):
+		Sound.play("hurt", 1.3, -6.0)
+		_note.text = "같은 룬, 같은 등급 3개가 있어야 합쳐요" if Runes.grade_of(rid) < 3 else "영웅 룬은 더 합칠 수 없어요"
+		return
+	Sound.play("win", 1.3, -4.0)
+	var up := "%s:%d" % [Runes.kind_of(rid), Runes.grade_of(rid) + 1]
+	_note.text = "뿅! %s %s이(가) 생겼어요" % [Runes.grade_name(up), Runes.name_of(up)]
+	_fill()
+
+
+# ------------------------------------------------------------------ 룬 확률 (확률 공개)
+
+func _fill_odds() -> void:
+	_note.text = "게임 안 확률을 그대로 보여 줘요. 룬은 플레이로만 얻어요"
+	var p := Runes.odds()
+	for g in 5:
+		var row := _card(Vector2(624, 76))
+		row.name = "Odds_%d" % g
+		var chip := RuneChip.new()
+		chip.rid = ("split:%d" % g) if g < Runes.LEGEND else "L:sword:0"
+		chip.position = Vector2(10, 8)
+		chip.size = Vector2(60, 60)
+		row.add_child(chip)
+		_label(row, Vector2(84, 6), Vector2(150, 64), String(Runes.GRADES[g].name), 30, (Runes.GRADES[g].color as Color).darkened(0.25))
+		var pl := _label(row, Vector2(220, 6), Vector2(170, 64), Runes.pct_text(float(p[g])), 34, COCOA)
+		pl.name = "Pct"
+		_label(row, Vector2(380, 6), Vector2(236, 64), "한 판에\n" + String(Runes.GRADES[g].from), 19, COCOA.lightened(0.2))
+	var pity := Runes.pity_runs()
+	var cnt := mini(Runes.pity_count(), pity)
+	var prow := _card(Vector2(624, 200))
+	prow.name = "Pity"
+	_label(prow, Vector2(16, 8), Vector2(600, 36), "전설 기운  %d / %d판" % [cnt, pity], 28, Color(0.85, 0.55, 0.05))
+	var bar := ProgressBar.new()
+	bar.position = Vector2(16, 50)
+	bar.size = Vector2(592, 30)
+	bar.max_value = pity
+	bar.value = cnt
+	bar.show_percentage = false
+	var bg := Cute.round_box(Color(0.93, 0.9, 0.86), 15)
+	var fg := Cute.round_box(Color(1.0, 0.78, 0.2), 15)
+	bar.add_theme_stylebox_override("background", bg)
+	bar.add_theme_stylebox_override("fill", fg)
+	prow.add_child(bar)
+	_label(prow, Vector2(16, 86), Vector2(600, 110), "전설 없이 %d판째가 되면 그 판 똥 대마왕이 전설 룬을 꼭 떨어뜨려요.\n전설을 주우면 처음부터 다시 세요." % pity, 19, COCOA)
+	var info := _card(Vector2(624, 236))
+	_label(info, Vector2(16, 8), Vector2(600, 224),
+		"- 확률은 등급마다 따로 굴려요 (한 판에 많아야 %d개, 전설은 1개)\n- 일반·고급은 보통 적, 희귀·영웅은 중간 보스, 전설은 똥 대마왕이 들고 있어요. 물리치고 주워야 가져요\n- 전설 룬은 그 판 캐릭터의 스킬 6개 중 하나, 그 스킬 전설 3가지 중 하나가 똑같은 확률로 나와요\n- 서바이버 모드에서만 나와요" % Runes.max_per_run(), 18, COCOA)
+
+
+# ------------------------------------------------------------------ 룬 칸에 끼우기
+
+func _fill_pick() -> void:
+	var cur := Runes.equipped(hid, sid, slot)
+	if cur != "":
+		var row := _card(Vector2(624, 110))
+		var chip := RuneChip.new()
+		chip.rid = cur
+		chip.position = Vector2(8, 20)
+		chip.size = Vector2(66, 66)
+		row.add_child(chip)
+		_label(row, Vector2(82, 4), Vector2(370, 34), "지금: %s %s" % [Runes.grade_name(cur), Runes.name_of(cur)], 22, (Runes.color_of(cur)).darkened(0.35))
+		_label(row, Vector2(82, 38), Vector2(370, 66), Runes.desc_of(cur), 17, COCOA)
+		var off := Cute.button("빼기", Vector2(140, 70), 24, Color(0.95, 0.55, 0.55))
+		off.name = "Btn_빼기"
+		off.position = Vector2(470, 18)
+		off.pressed.connect(func() -> void:
+			Runes.unequip(hid, sid, slot)
+			Sound.play("click", 1.2, -4.0)
+			_note.text = "룬을 뺐어요. 주머니로 돌아갔어요"
+			_fill())
+		row.add_child(off)
+	if _note.text == "":
+		_note.text = "끼우면 이 스킬이 이렇게 바뀌어요. 빼면 주머니로 돌아와요"
+	var shown := 0
+	for o in Runes.owned():
+		var rid := String(o[0])
+		if rid.begins_with("L:") and Runes.legend_skill(rid) != sid:
+			continue    # 다른 스킬 전설은 안 보여요
+		shown += 1
+		var why := Runes.block_reason(hid, sid, slot, rid)
+		var row := _card(Vector2(624, 110))
+		row.name = "Pick_" + rid.replace(":", "_")
+		var chip := RuneChip.new()
+		chip.rid = rid
+		chip.position = Vector2(8, 20)
+		chip.size = Vector2(66, 66)
+		row.add_child(chip)
+		_label(row, Vector2(82, 4), Vector2(370, 34), "%s %s  %d개" % [Runes.grade_name(rid), Runes.name_of(rid), int(o[1])], 22, Runes.color_of(rid).darkened(0.35))
+		_label(row, Vector2(82, 38), Vector2(370, 66), Runes.desc_of(rid) if why == "" else why, 17, COCOA if why == "" else Color(0.8, 0.3, 0.3))
+		var b := Cute.button("끼우기", Vector2(140, 70), 24, Color(0.45, 0.75, 0.45))
+		b.name = "Equip_" + rid.replace(":", "_")
+		b.position = Vector2(470, 18)
+		b.disabled = why != ""
+		b.pressed.connect(func() -> void:
+			if Runes.equip(hid, sid, slot, rid):
+				Sound.play("build", 1.3, -2.0)
+				_close())
+		row.add_child(b)
+	if shown == 0:
+		var row := _card(Vector2(624, 90))
+		_label(row, Vector2(16, 8), Vector2(600, 74), "주머니에 룬이 없어요. 서바이버에서 적이 떨어뜨린 룬을 주워 와요!", 21, COCOA.lightened(0.2))
+
+
+# ------------------------------------------------------------------ 도우미
+
+func _card(sz: Vector2) -> Panel:
+	var p := Panel.new()
+	p.custom_minimum_size = sz
+	p.add_theme_stylebox_override("panel", Cute.round_box(Color(1.0, 0.969, 0.91), 18, Color(0.93, 0.85, 0.8), 3))
+	_list.add_child(p)
+	return p
+
+
+func _label(parent: Control, pos: Vector2, sz: Vector2, text: String, fs: int, col: Color) -> Label:
+	var l := Label.new()
+	l.position = pos
+	l.size = sz
+	l.text = text
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	Cute.style_label(l, fs, col)
+	parent.add_child(l)
+	return l
+
+
+## 룬 그림: 등급 빛깔 동글 보석에 똘망한 눈 (전설은 금빛 왕관)
+class RuneChip extends Control:
+	var rid := "split:0"
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var c: Color = Runes.color_of(rid)
+		var s := minf(size.x, size.y)
+		var mid := size * 0.5 + Vector2(0, s * 0.06)
+		var r := s * 0.36
+		var pts := PackedVector2Array([mid + Vector2(0, -r * 1.35), mid + Vector2(r, -r * 0.3), mid + Vector2(r * 0.8, r * 0.6), mid + Vector2(0, r * 1.15), mid + Vector2(-r * 0.8, r * 0.6), mid + Vector2(-r, -r * 0.3)])
+		draw_colored_polygon(pts, c.darkened(0.3))
+		var inner := PackedVector2Array()
+		for p in pts:
+			inner.append(mid + (p - mid) * 0.84)
+		draw_colored_polygon(inner, c)
+		draw_colored_polygon(PackedVector2Array([inner[0], inner[1], mid + Vector2(0, -r * 0.1), inner[5]]), c.lightened(0.3))
+		draw_circle(mid + Vector2(-r * 0.4, -r * 0.6), r * 0.13, Color(1, 1, 1, 0.9))
+		for sx in [-1.0, 1.0]:
+			draw_circle(mid + Vector2(sx * r * 0.32, r * 0.15), r * 0.14, Color(0.15, 0.08, 0.06))
+			draw_circle(mid + Vector2(sx * r * 0.32 - r * 0.04, r * 0.1), r * 0.05, Color.WHITE)
+			draw_circle(mid + Vector2(sx * r * 0.55, r * 0.42), r * 0.1, Color(1, 0.5, 0.6, 0.6))
+		if Runes.grade_of(rid) == Runes.LEGEND:
+			var top := mid + Vector2(0, -r * 1.35)
+			draw_colored_polygon(PackedVector2Array([top + Vector2(-r * 0.5, 0), top + Vector2(-r * 0.4, -r * 0.45), top + Vector2(-r * 0.15, -r * 0.15), top + Vector2(0, -r * 0.55), top + Vector2(r * 0.15, -r * 0.15), top + Vector2(r * 0.4, -r * 0.45), top + Vector2(r * 0.5, 0)]), Color(1, 0.85, 0.2))

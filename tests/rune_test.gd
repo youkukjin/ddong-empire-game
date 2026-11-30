@@ -1,0 +1,217 @@
+extends "res://tests/test_base.gd"
+## 룬 시스템 확인 (확률·전설 보장·합치기·끼우기·전투 효과·떨어뜨리기·화면)
+## 실행: godot --headless --path . -s tests/rune_test.gd
+
+const Rules := preload("res://scenes/survivor/survivor_rules.gd")
+const Runes := preload("res://scenes/survivor/runes.gd")
+const Remote := preload("res://scripts/remote_config.gd")
+
+
+func _run() -> void:
+	Remote.cache_path = "user://no_remote_cache.json"
+	Remote.reset()
+
+	# ---- 확률은 원격 설정에서
+	var p := Runes.odds()
+	check(p == [0.30, 0.12, 0.06, 0.04, 0.02] and Runes.pity_runs() == 70, "기본 확률 30·12·6·4·2%%, 전설 보장 70판")
+	check(Runes.pct_text(0.02) == "2%" and Runes.pct_text(0.125) == "12.5%", "확률 글자")
+	var cfg := '{"format":1,"rune_p_legend":0.05,"rune_pity":30,"switches":{"runes":true}}'
+	check(Remote.apply_text(cfg) and is_equal_approx(Runes.odds()[4], 0.05) and Runes.pity_runs() == 30, "원격 설정으로 전설 확률과 보장 판 수를 바꿔요")
+	Remote.reset()
+
+	# ---- 1,000판 흉내: 전설은 50판에 1개쯤, 70판 안에 꼭
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 42
+	var kit: Array = Rules.kit_of("kid")
+	var legends := 0
+	var longest := 0
+	var counts := [0, 0, 0, 0, 0]
+	var too_many := false
+	for i in 1000:
+		var plan := Runes.plan_run(rng, kit)
+		if plan.size() > 2 or plan.filter(func(r): return Runes.grade_of(r.rid) == Runes.LEGEND).size() > 1:
+			too_many = true
+		var got: Array = []
+		for r in plan:
+			counts[Runes.grade_of(r.rid)] += 1
+			got.append(r.rid)    # 들고 있는 적을 다 물리쳤다고 쳐요
+		for rid in got:
+			Runes.pick_up(String(rid))
+		Runes.finish_run(got)
+		longest = maxi(longest, Runes.pity_count())
+		if got.any(func(r): return String(r).begins_with("L:")):
+			legends += 1
+	print("  1000판: 등급별 ", counts, ", 전설 ", legends, "개, 가장 길게 기다린 판 ", longest)
+	check(not too_many, "한 판에 많아야 2개, 전설은 1개")
+	check(legends >= 14 and legends <= 40, "전설은 50판에 1개쯤 나와요 (1000판에 %d개)" % legends)
+	check(longest < 70, "전설 없이 70판을 넘기지 않아요 (가장 길게 %d판)" % longest)
+	check(counts[0] > counts[1] and counts[1] > counts[2] and counts[2] > counts[3], "낮은 등급일수록 많이 나와요")
+	# 보장 판: 69판 동안 없었으면 이번 판 대마왕이 꼭 들고 있어요
+	Save.set_value("rune_pity", 69, "survivor")
+	var forced := Runes.plan_run(rng, kit)
+	check(forced.any(func(r): return Runes.grade_of(r.rid) == Runes.LEGEND and r.carrier == "demon"), "70판째엔 대마왕이 전설 룬을 꼭 들고 있어요")
+	Save.set_value("rune_pity", 0, "survivor")
+
+	# ---- 합치기
+	DirAccess.remove_absolute(Save.path)
+	Runes.add("split:0", 3)
+	check(Runes.merge("split:0") and Runes.count("split:0") == 0 and Runes.count("split:1") == 1, "같은 룬 3개 → 한 등급 위 1개")
+	Runes.add("echo:3", 3)
+	check(not Runes.merge("echo:3"), "영웅은 더 합치지 못해요 (전설은 합쳐서 못 만들어요)")
+	check(not Runes.merge("split:1"), "3개가 안 되면 못 합쳐요")
+
+	# ---- 끼우기
+	Runes.add("pierce:2", 2)
+	Runes.add("L:plane:0", 1)
+	Runes.add("L:candy:1", 1)
+	check(Runes.slots("kid", "plane") == 1, "룬 칸은 처음엔 1개")
+	check(Runes.block_reason("kid", "plane", 1, "pierce:2") != "", "두 번째 칸은 잠겨 있어요")
+	Save.set_value("sk_kid_plane", Runes.SLOT2_LV, "survivor")
+	check(Runes.slots("kid", "plane") == 2, "스킬 강화 Lv%d이면 칸이 하나 더" % Runes.SLOT2_LV)
+	check(Runes.equip("kid", "plane", 0, "pierce:2") and Runes.count("pierce:2") == 1, "끼우면 주머니에서 빠져요")
+	check(not Runes.equip("kid", "plane", 1, "pierce:2"), "같은 룬을 한 스킬에 두 개는 못 끼워요")
+	check(not Runes.equip("kid", "marbles", 0, "L:plane:0"), "전설 룬은 그 스킬에만")
+	check(Runes.equip("kid", "plane", 1, "L:plane:0"), "전설 룬은 그 스킬 칸에 끼워요")
+	check(not Runes.equip("kid", "candy", 0, "L:candy:1"), "전설 룬은 한 캐릭터에 하나만")
+	Runes.unequip("kid", "plane", 0)
+	check(Runes.count("pierce:2") == 2 and Runes.equipped("kid", "plane", 0) == "", "빼면 주머니로 돌아와요")
+	var fx := Runes.fx_for_hero("kid")
+	check(fx.has("plane") and float(fx.plane.dmg) >= 0.3, "판에서 쓰는 효과에 전설 룬이 들어가요")
+	check(Runes.power_pct("kid", "plane") == 50, "끼운 전설 룬이 전투력 +50%%")
+	for rid in ["split:0", "pierce:3", "sticky:1", "echo:2", "giant:3", "chain:0", "magnet:2", "frost:3", "L:meteor:2"]:
+		check(Runes.desc_of(rid) != "" and not Runes.fx_of(rid).is_empty(), "%s: %s" % [Runes.name_of(rid), Runes.desc_of(rid)])
+	var all_legend := 0
+	for s in Runes.LEGENDS:
+		for k in 3:
+			if not Runes.fx_of("L:%s:%d" % [s, k]).is_empty():
+				all_legend += 1
+	check(all_legend == 108, "전설 룬 108가지 모두 효과가 있어요")
+	var kits_ok := true
+	for h in Rules.HERO_KITS:
+		for s in Rules.HERO_KITS[h]:
+			if not Runes.LEGENDS.has(s):
+				kits_ok = false
+	check(kits_ok, "모든 캐릭터 스킬에 전설 룬이 3가지씩")
+
+	# ---- 전투 효과
+	check(_shots_with({}) * 3 == _shots_with({"plane": {"split": 3.0}}), "갈래 룬: 종이비행기가 세 갈래로 날아가요")
+	check(_pierce_with({"plane": {"pierce": 2.0}}) == _pierce_with({}) + 2, "관통 룬: 더 뚫어요")
+	check(_event_with({"rope": {"echo": 0.5}}, "rope", "echo"), "메아리 룬: 조금 뒤 한 번 더 때려요")
+	check(_event_with({"rope": {"chain": 3.0}}, "rope", "zap"), "연쇄 룬: 번개처럼 튀어요")
+	check(_event_with({"rope": {"magnet": 60.0}}, "rope", "pull"), "자석 룬: 적을 끌어당겨요")
+	check(_ring_with({"rope": {"giant": 1.6}}) > _ring_with({}) * 1.5, "거대 룬: 공격이 커져요")
+	check(_slowed_with({"rope": {"slow": 0.5, "slow_t": 3.0}}), "끈적 룬: 맞은 적이 느려져요")
+	check(_split_bolts({"rope": {"split": 3.0}}), "갈래 룬: 날아가지 않는 스킬은 맞은 곳에서 갈라져 날아가요")
+
+	# ---- 떨어뜨리기와 줍기
+	var r = Rules.new(5)
+	r.set_hero("kid")
+	r.rune_plan = [{"rid": "giant:1", "carrier": "enemy", "at_kills": 1, "done": false}, {"rid": "L:plane:2", "carrier": "demon", "at_kills": 0, "done": false}]
+	var e = r.spawn_enemy("warrior", Vector2(250, 0))
+	e.hp = 0.0
+	r.tick(0.05, Vector2.ZERO)
+	check(r.items.any(func(it): return it.kind == "rune" and it.rid == "giant:1"), "룬을 들고 있던 적이 쓰러지면 룬이 떨어져요")
+	check(not r.items.any(func(it): return it.kind == "rune" and it.rid == "L:plane:2"), "전설은 대마왕만 떨어뜨려요")
+	var picked := false
+	for i in 40:
+		for ev in r.tick(0.05, Vector2.ZERO):
+			if ev.type == "rune":
+				picked = true
+	check(picked and r.runes_got == ["giant:1"], "가까이 가면 룬이 날아와 주워져요")
+
+	# ---- 화면
+	DirAccess.remove_absolute(Save.path)
+	Runes.cheat_fill("kid")
+	Save.set_value("coins", 99999, "survivor")
+	var sel = await open_scene("res://scenes/survivor/hero_select.tscn")
+	sel._open_skills("kid")
+	await frames(2)
+	var box: Node = sel._panel.get_child(1)
+	check(box.get_node_or_null("Rune_plane_0") != null, "스킬 강화 창에 룬 칸이 있어요")
+	sel._open_rune_slot("plane", 0)
+	await frames(2)
+	var pick: Node = sel.get_node_or_null("RuneUI_pick")
+	check(pick != null, "룬 칸을 누르면 끼울 룬이 나와요")
+	var eq: Button = pick.find_child("Equip_split_3", true, false)
+	eq.pressed.emit()
+	await frames(2)
+	check(Runes.equipped("kid", "plane", 0) == "split:3" and (box.get_node("Rune_plane_0") as Button).text == "갈래", "끼우면 칸에 룬 이름이 보여요")
+	sel._open_skills("kid")
+	(sel._panel.get_child(1).find_child("Btn_룬확률", true, false) as Button).pressed.emit()
+	await frames(2)
+	var odds: Node = sel.get_node_or_null("RuneUI_odds")
+	check(odds != null and (odds.find_child("Odds_4", true, false).find_child("Pct", true, false) as Label).text == "2%", "룬 확률 창에 전설 2%%가 보여요")
+	check(odds.find_child("Pity", true, false) != null, "전설 기운(보장 횟수)이 보여요")
+
+
+func _new(fx: Dictionary, hid := "kid") -> Object:
+	var r = Rules.new(9)
+	r.set_hero(hid)
+	r.weapons = {}
+	r.apply_runes(fx)
+	return r
+
+
+func _shots_with(fx: Dictionary) -> int:
+	var r = _new(fx)
+	r.weapons = {"plane": 1}
+	r.spawn_enemy("warrior", Vector2(500, 0))
+	r.tick(0.05, Vector2.ZERO)
+	return r.shots.size()
+
+
+func _pierce_with(fx: Dictionary) -> int:
+	var r = _new(fx)
+	r.weapons = {"plane": 1}
+	r.spawn_enemy("warrior", Vector2(500, 0))
+	r.tick(0.05, Vector2.ZERO)
+	return int(r.shots[0].pierce) if not r.shots.is_empty() else -1
+
+
+func _event_with(fx: Dictionary, w: String, kind: String) -> bool:
+	var r = _new(fx)
+	r.weapons = {w: 3}
+	for i in 8:
+		var e = r.spawn_enemy("warrior", Vector2(60 + i * 20, 30 - i * 8))
+		e.hp = 9999.0
+	for i in 40:
+		for ev in r.tick(0.05, Vector2.ZERO):
+			if ev.type == kind:
+				return true
+	return false
+
+
+func _ring_with(fx: Dictionary) -> float:
+	var r = _new(fx)
+	r.weapons = {"rope": 1}
+	r.spawn_enemy("warrior", Vector2(100, 0))
+	for i in 60:
+		for ev in r.tick(0.05, Vector2.ZERO):
+			if ev.type == "ring":
+				return float(ev.r)
+	return 0.0
+
+
+func _slowed_with(fx: Dictionary) -> bool:
+	var r = _new(fx)
+	r.weapons = {"rope": 1}
+	var e = r.spawn_enemy("warrior", Vector2(100, 0))
+	e.hp = 9999.0
+	for i in 60:
+		r.tick(0.05, Vector2.ZERO)
+		if float(e.get("slow", 1.0)) <= 0.55 and float(e.get("slow_until", 0.0)) > r.time + 1.0:
+			return true
+	return false
+
+
+func _split_bolts(fx: Dictionary) -> bool:
+	var r = _new(fx)
+	r.weapons = {"rope": 1}
+	for i in 4:
+		var e = r.spawn_enemy("warrior", Vector2(100 + i * 60, 0))
+		e.hp = 9999.0
+	for i in 60:
+		for ev in r.tick(0.05, Vector2.ZERO):
+			if ev.type == "shot_hit" and ev.src == "rope":
+				return true
+	return false

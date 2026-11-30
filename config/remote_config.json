@@ -10,8 +10,15 @@
   "latest_version_code": 107,
   "reroll_free": 1,
   "reroll_ads": 2,
+  "rune_p_common": 0.30,
+  "rune_p_uncommon": 0.12,
+  "rune_p_rare": 0.06,
+  "rune_p_epic": 0.04,
+  "rune_p_legend": 0.02,
+  "rune_pity": 70,
+  "rune_max": 2,
   "boss_hp_mult": {"bat": 1.0, "captain": 1.0, "golem": 1.0, "wyrm": 1.0, "demon": 1.0},
   "mid_boss_off": [],
-  "switches": {"ads": true, "tester_gift": true},
+  "switches": {"ads": true, "tester_gift": true, "runes": true},
   "notice": ""
 }
