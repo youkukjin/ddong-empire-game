@@ -22,6 +22,8 @@ const Dragon3D := preload("res://scripts/view3d/dragon_3d.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const AppVersion := preload("res://scripts/app_version.gd")
+const Attendance := preload("res://scripts/attendance.gd")
+const AttendanceUI := preload("res://scenes/title/attendance_ui.gd")
 
 @onready var start_button: Button = %StartButton
 @onready var hard_button: Button = %HardButton
@@ -82,8 +84,30 @@ func _ready() -> void:
 	select_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(SHOP_SCENE))
 	select_button.visible = false    # 상점은 일단 뺐어요 (2026-11-29 사용자: "상점은 일단 빼두자")
 	_play_title_bounce()
+	_add_attendance_button()
 	if tester_gift > 0:
 		_show_tester_gift(tester_gift)
+
+
+## 30일 출석 똥통 (2026-11-30 사용자: "출석체크 하루에 한번 똥통열면 똥전, 30일 출석").
+## 오른쪽 위 작은 똥통 단추. 오늘 똥통을 안 열었으면 빨간 점이 콩콩 뛰어요. 원격 설정으로 끌 수 있어요.
+var attend_button: Control = null
+
+
+func _add_attendance_button() -> void:
+	if not Attendance.enabled():
+		return
+	attend_button = AttendanceUI.make_button(open_attendance)
+	attend_button.position = Vector2(560, 268)
+	add_child(attend_button)
+
+
+func open_attendance() -> Control:
+	if get_node_or_null("Attendance"):
+		return get_node("Attendance")
+	return AttendanceUI.open(self, func() -> void:
+		if attend_button and is_instance_valid(attend_button):
+			AttendanceUI.refresh_button(attend_button))
 
 
 ## 클라우드 저장 (구글 Play 게임즈). 로그인이 안 됐을 때만 "구글 저장" 버튼이 보여요.

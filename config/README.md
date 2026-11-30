@@ -30,6 +30,8 @@
 | `switches.ads` | true | true/false | 보상형 광고 버튼(이어하기, 똥전 더 받기). false면 버튼이 안 나와요 |
 | `switches.runes` | true | true/false | 룬 떨어뜨리기. false면 판에서 룬이 안 나와요 (가진 룬, 끼운 룬은 그대로 효과가 있어요) |
 | `switches.tester_gift` | true | true/false | 테스터 감사 선물. false면 주지 않아요(다시 true로 하면 그때 받아요) |
+| `attend_rewards` | 50, 60, … 2000 (30개) | 꼭 30개, 하나에 0 ~ 100000 | **30일 출석 똥통** 칸마다 받는 똥전 (1일째부터 30일째까지 차례로). 7·14·21·30일째는 금색 큰 똥통이에요. 개수가 30개가 아니면 파일 전체를 무시해요 |
+| `switches.attendance` | true | true/false | 30일 출석 똥통. false면 처음 화면에 출석 버튼이 안 나와요 (이미 받은 칸은 그대로 남아요) |
 | `notice` | "" | 120자까지 | 처음 화면 아래에 8초 동안 뜨는 알림. 비우면 안 떠요 |
 
 범위를 벗어난 숫자는 범위 끝으로 잘려요. `note`처럼 모르는 칸은 무시해요.
