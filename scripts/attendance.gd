@@ -1,0 +1,91 @@
+extends RefCounted
+## 30일 출석 똥통 (2026-11-30 사용자: "출석체크 하루에 한번 똥통열면 똥전, 30일 출석").
+## 하루(기기 날짜) 한 번 똥통을 열면 그날 칸의 똥전을 받아요.
+##  - 빠진 날은 벌이 없어요: 끊겨도 처음으로 돌아가지 않고, 다음에 온 날이 그다음 칸이에요.
+##  - 30칸을 다 받으면 다음 날 새 판(1일째)부터 다시 시작해요.
+##  - 날짜는 기기의 날짜(지역 시각)로 봐요. 시계를 뒤로 돌려도 이미 받은 날 전으로는 못 받아요.
+##  - 저장은 save.cfg 의 [attend] 칸이라 클라우드 저장과 같이 오가요.
+##  - 칸마다 똥전 수와 켜고 끄기는 원격 설정(config/remote_config.json)의 attend_rewards, switches.attendance.
+
+const Save := preload("res://scripts/save_data.gd")
+const Remote := preload("res://scripts/remote_config.gd")
+
+const DAYS := 30
+const MILESTONES := [7, 14, 21, 30]    # 큰 똥통 날 (금색 똥통)
+
+## 하루 받는 똥전. 한 판(5분 깨면 약 350) 보다 조금 적게 시작해서 점점 늘고, 7·14·21·30일째는 크게.
+## 30일 합계 8,630 (가장 비싼 캐릭터 2,500의 세 배 남짓). 원격 설정 attend_rewards 로 바꿀 수 있어요.
+const REWARDS := [
+	50, 60, 70, 80, 90, 100, 500,
+	100, 110, 120, 130, 140, 150, 800,
+	150, 160, 170, 180, 190, 200, 1200,
+	200, 210, 220, 230, 240, 250, 260, 270, 2000,
+]
+
+## 확인용: 비워 두면 기기의 오늘 날짜를 써요 ("2026-11-30" 꼴)
+static var fake_today := ""
+
+
+static func enabled() -> bool:
+	return Remote.on("attendance")
+
+
+static func today() -> String:
+	if fake_today != "":
+		return fake_today
+	return Time.get_date_string_from_system()    # 지역 시각 날짜
+
+
+## n일째(1~30) 똥전
+static func reward(n: int) -> int:
+	var list: Array = Remote.attend_rewards()
+	if list.size() == DAYS:
+		return int(list[n - 1])
+	return int(REWARDS[n - 1])
+
+
+static func is_milestone(n: int) -> bool:
+	return MILESTONES.has(n)
+
+
+## 지금 판에서 받은 칸 수 (0~30)
+static func claimed() -> int:
+	return clampi(int(Save.get_value("day", 0, "attend")), 0, DAYS)
+
+
+static func last_date() -> String:
+	return String(Save.get_value("last_date", "", "attend"))
+
+
+## 오늘 똥통을 열 수 있는지 (같은 날 한 번, 시계를 뒤로 돌린 날도 안 돼요)
+static func can_claim() -> bool:
+	return enabled() and today() > last_date()
+
+
+## 판에 보여 줄 받은 칸 수: 30칸을 다 받았고 오늘 또 열 수 있으면 새 판(0칸)을 보여 줘요
+static func board_claimed() -> int:
+	var c := claimed()
+	if c >= DAYS and can_claim():
+		return 0
+	return c
+
+
+## 오늘 열면 몇 일째 칸인지 (1~30)
+static func next_day() -> int:
+	return board_claimed() + 1 if board_claimed() < DAYS else DAYS
+
+
+## 오늘 똥통을 열어요. 받은 날(n)과 똥전을 돌려줘요. 못 열면 {}.
+static func claim() -> Dictionary:
+	if not can_claim():
+		return {}
+	var n := next_day()
+	var coins := reward(n)
+	# 한 번에 적어요 (똥전과 출석이 따로 저장되다 끊기지 않게)
+	var cfg := Save._load()
+	cfg.set_value("attend", "day", n)
+	cfg.set_value("attend", "last_date", today())
+	cfg.set_value("attend", "total", int(cfg.get_value("attend", "total", 0)) + 1)
+	cfg.set_value("survivor", "coins", int(cfg.get_value("survivor", "coins", 0)) + coins)
+	Save._store(cfg)
+	return {"day": n, "coins": coins}

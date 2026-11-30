@@ -43,7 +43,11 @@ const SWITCHES := {
 	"ads": true,             # 보상형 광고 (끄면 광고 버튼이 안 나와요)
 	"tester_gift": true,     # 테스터 감사 선물
 	"runes": true,           # 룬 떨어뜨리기 (끄면 판에서 룬이 안 나와요. 가진 룬과 끼운 룬은 그대로)
+	"attendance": true,      # 30일 출석 똥통 (끄면 처음 화면에 출석 버튼이 안 나와요. 받은 칸은 그대로)
 }
+## 30일 출석 똥통: 칸마다 똥전 (꼭 30개, 하나에 0 ~ 100000). 개수가 틀리면 파일 전체를 무시해요.
+const ATTEND_DAYS := 30
+const ATTEND_MAX := 100000
 const NOTICE_MAX := 120      # 처음 화면 알림 글자 수 제한
 
 static var _data := {}           # 검사를 통과한 값만 들어 있어요
@@ -81,6 +85,12 @@ static func mid_boss_off() -> Array:
 ## 플레이 스토어에 이 앱보다 새 버전이 올라가 있는지 (원격 설정의 latest_version_code 와 비교)
 static func update_available(current_code: int) -> bool:
 	return int(num("latest_version_code")) > current_code
+
+
+## 30일 출석 똥통 칸마다 똥전 (원격 설정에 없으면 빈 배열 → 게임 기본값)
+static func attend_rewards() -> Array:
+	_ensure_cache()
+	return _data.get("attend_rewards", [])
 
 
 ## 처음 화면에 띄울 알림 (없으면 빈 글자)
@@ -172,6 +182,15 @@ static func parse(text: String) -> Variant:
 		for k in raw.mid_boss_off:
 			off.append(String(k))
 		out["mid_boss_off"] = off
+	if raw.has("attend_rewards"):
+		if typeof(raw.attend_rewards) != TYPE_ARRAY or raw.attend_rewards.size() != ATTEND_DAYS:
+			return null
+		var rw := []
+		for v in raw.attend_rewards:
+			if typeof(v) != TYPE_FLOAT and typeof(v) != TYPE_INT:
+				return null
+			rw.append(clampi(int(v), 0, ATTEND_MAX))
+		out["attend_rewards"] = rw
 	if raw.has("notice"):
 		if typeof(raw.notice) != TYPE_STRING:
 			return null
