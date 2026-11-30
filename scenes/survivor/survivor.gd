@@ -604,7 +604,7 @@ func _show_storm_tint() -> void:
 	_storm_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_root.add_child(_storm_tint)
 	var tw := _storm_tint.create_tween()
-	tw.tween_property(_storm_tint, "color:a", 0.16, 1.5)
+	tw.tween_property(_storm_tint, "color:a", 0.3, 1.5)
 
 
 func _play_input(event: InputEvent) -> void:
