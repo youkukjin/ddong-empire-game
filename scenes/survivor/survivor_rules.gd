@@ -388,8 +388,12 @@ func set_hero(id: String) -> void:
 			weapons["chain"] = 1
 
 
-## 광고 보고 이어하기 (한 판에 한 번): 체력 절반으로 일어나 주변 적을 밀어내요
+## 광고 보고 이어하기 (한 판에 한 번)
+## 2026-11-30 주인님 "광고보고 부활 해도 금방 죽네 애들이 쎈 상태니까" → 부활이 제대로 숨 돌릴 틈이 되게:
+## 체력 가득, 무적 6초, 화면 안 졸개는 모두 펑 (보스는 멀리 밀어내요), 10초 동안 적이 덜 나오고
+## 포위·똥 폭풍도 쉬어요, 그리고 남은 판 동안 공격력 +30%. 숫자는 모두 원격 설정 revive_* 로 바꿔요.
 var revived := false
+var revive_calm := 0.0    # 부활 뒤 숨 돌리는 시간 (적이 덜 나오고 포위·똥 폭풍이 쉬어요)
 
 
 func can_revive() -> bool:
@@ -398,13 +402,18 @@ func can_revive() -> bool:
 
 func revive() -> void:
 	revived = true
-	hp = max_hp * 0.5
-	invuln = 3.0
+	hp = max_hp * Remote.num("revive_hp")
+	invuln = Remote.num("revive_invuln")
+	revive_calm = Remote.num("revive_calm")
+	_ring_t = 0.0
+	_spawn_acc = 0.0
+	bonus.dmg += Remote.num("revive_dmg_bonus")
+	var r := Remote.num("revive_clear_r")
 	for e in enemies:
 		var to: Vector2 = e.pos - hero
-		if to.length() < 420.0:
+		if to.length() < r:
 			if e.boss:
-				e.pos = hero + to.normalized() * 420.0
+				e.pos = hero + (to.normalized() if to.length() > 0.01 else Vector2.UP) * r
 			else:
 				e.hp = 0.0
 	vacuum = 2.0
@@ -606,7 +615,8 @@ func tick(delta: float, move: Vector2) -> Array:
 	if st > 0.0 and not _storm_said:
 		_storm_said = true
 		ev.append({"type": "storm"})
-	if st > 0.0 and god_left <= 0.0:
+	revive_calm = maxf(revive_calm - delta, 0.0)
+	if st > 0.0 and god_left <= 0.0 and revive_calm <= 0.0:
 		hp -= max_hp * 0.0035 * pow(st, 1.7) * delta
 	god_left = maxf(god_left - delta, 0.0)
 	# 왕자 움직이기
@@ -730,7 +740,7 @@ func _spawn(delta: float, ev: Array) -> void:
 		ev.append({"type": "boss", "enemy": d, "text": String(STAGES[stage].boss_line)})
 	# 포위 공격: 1분 30초부터 1분마다 똥 무사들이 빙 둘러싸요 (도망만 다니면 갇혀요)
 	_ring_t += delta
-	if time >= 80.0 and _ring_t >= 45.0:    # 중간 보스(1분마다)와 같은 때 몰려오지 않게
+	if time >= 80.0 and _ring_t >= 45.0 and revive_calm <= 0.0:    # 중간 보스(1분마다)와 같은 때 몰려오지 않게
 		_ring_t = 0.0
 		var cnt := mini(18 + int(pace()) * 3, 48)
 		for i in cnt:
@@ -744,6 +754,8 @@ func _spawn(delta: float, ev: Array) -> void:
 	if boss_spawned and not endless:
 		rate *= 0.6    # 대마왕과 싸우는 동안은 조금 덜
 	rate *= 1.0 + overtime() * 0.35    # 5분 뒤엔 훨씬 많이
+	if revive_calm > 0.0:
+		rate *= 0.3    # 부활 뒤 잠깐은 적이 조금만 와요
 	_spawn_acc += rate * delta
 	while _spawn_acc >= 1.0:
 		_spawn_acc -= 1.0
