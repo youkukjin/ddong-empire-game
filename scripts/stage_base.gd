@@ -315,7 +315,7 @@ func _refresh_pause_button() -> void:
 func hud_label(pos: Vector2, font_size: int, color := Color(1, 0.97, 0.88)) -> Label:
 	var l := Label.new()
 	l.position = pos
-	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_font_size_override("font_size", Cute.fs(font_size))
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_color_override("font_outline_color", Color(0.36, 0.16, 0.26))
 	l.add_theme_constant_override("outline_size", 9)

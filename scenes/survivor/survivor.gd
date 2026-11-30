@@ -695,8 +695,8 @@ func _show_cards() -> void:
 	Cute.style_label(t, 52, Color(1, 0.85, 0.25), Cute.COCOA, 12)
 	dim.add_child(t)
 	var row := VBoxContainer.new()
-	row.position = Vector2(40, 250)
-	row.size = Vector2(640, 840)
+	row.position = Vector2(40, 232)
+	row.size = Vector2(640, 870)
 	row.add_theme_constant_override("separation", 26)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	dim.add_child(row)

@@ -383,7 +383,7 @@ func _panel_mode(playing: bool) -> void:
 	# 글 칸 크기를 먼저 바꿔야 상자가 줄어들어요
 	if playing:
 		text_label.custom_minimum_size = Vector2(360, 142)
-		text_label.add_theme_font_size_override("font_size", 25)
+		text_label.add_theme_font_size_override("font_size", 28)
 		panel.position = Vector2(150, 960)
 		panel.size = Vector2(420, 190)
 	else:

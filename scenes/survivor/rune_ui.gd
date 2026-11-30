@@ -41,8 +41,9 @@ func _ready() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(dim)
 	_box = Panel.new()
-	_box.position = Vector2(24, 100)
-	_box.size = Vector2(672, 1080)
+	# 2026-11-30 주인님 "글씨가 너무 작다": 창을 키우고 글 칸도 넓혔어요
+	_box.position = Vector2(24, 40)
+	_box.size = Vector2(672, 1200)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(1, 1, 1)
 	sb.set_corner_radius_all(22)
@@ -58,16 +59,16 @@ func _ready() -> void:
 	_box.add_child(title)
 	_note = Label.new()
 	_note.name = "Note"
-	_note.position = Vector2(16, 70)
-	_note.size = Vector2(640, 64)
+	_note.position = Vector2(16, 68)
+	_note.size = Vector2(640, 96)
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Cute.style_label(_note, 21, Color(0.2, 0.55, 0.3))
 	_box.add_child(_note)
 	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(16, 140)
-	scroll.size = Vector2(640, 810)
+	scroll.position = Vector2(16, 170)
+	scroll.size = Vector2(640, 910)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_box.add_child(scroll)
 	_list = VBoxContainer.new()
@@ -76,13 +77,13 @@ func _ready() -> void:
 	scroll.add_child(_list)
 	var close := Cute.button("닫기", Vector2(220, 80), 30, Cute.CARAMEL)
 	close.name = "Btn_닫기"
-	close.position = Vector2(46 if mode == "bag" else 226, 975)
+	close.position = Vector2(46 if mode == "bag" else 226, 1098)
 	close.pressed.connect(_close)
 	_box.add_child(close)
 	if mode == "bag":
 		var odds := Cute.button("룬 확률", Vector2(300, 80), 30, Color(0.55, 0.6, 0.95))
 		odds.name = "Btn_룬확률"
-		odds.position = Vector2(326, 975)
+		odds.position = Vector2(326, 1098)
 		odds.pressed.connect(func() -> void: open(self, "odds"))
 		_box.add_child(odds)
 	match mode:
@@ -121,46 +122,46 @@ func _fill() -> void:
 
 func _fill_bag() -> void:
 	if _note.text == "":
-		_note.text = "같은 룬 3개를 모으면 눌러서 한 등급 위로 합쳐요 (영웅까지)\n룬은 스킬 강화 창의 룬 칸에서 끼워요"
+		_note.text = "같은 룬 3개를 눌러 한 등급 위로 합쳐요 (영웅까지)\n룬은 스킬 강화 창의 룬 칸에서 끼워요"
 	for kind in Runes.KIND_ORDER:
-		var row := _card(Vector2(624, 150))
+		var row := _card(Vector2(624, 170))
 		var chip := RuneChip.new()
 		chip.rid = "%s:3" % kind
-		chip.position = Vector2(8, 8)
-		chip.size = Vector2(56, 56)
+		chip.position = Vector2(8, 10)
+		chip.size = Vector2(60, 60)
 		row.add_child(chip)
-		var nm := _label(row, Vector2(72, 6), Vector2(540, 34), String(Runes.KINDS[kind].name), 26, COCOA)
+		var nm := _label(row, Vector2(76, 4), Vector2(540, 40), String(Runes.KINDS[kind].name), 26, COCOA)
 		nm.name = "Kind_" + kind
-		_label(row, Vector2(72, 38), Vector2(540, 28), String(Runes.KINDS[kind].desc), 18, COCOA.lightened(0.25))
+		_label(row, Vector2(76, 44), Vector2(540, 34), String(Runes.KINDS[kind].desc), 18, COCOA.lightened(0.25))
 		for g in 4:
 			var rid := "%s:%d" % [kind, g]
 			var n := Runes.count(rid)
 			var can := Runes.can_merge(rid)
 			var col: Color = Runes.GRADES[g].color
-			var b := Cute.button("%s %d개%s" % [Runes.GRADES[g].name, n, "\n합치기" if can else ""], Vector2(146, 70), 18, col if n > 0 else Cute.LOCKED)
+			var b := Cute.button("%s %d개%s" % [Runes.GRADES[g].name, n, "\n합치기" if can else ""], Vector2(146, 78), 18, col if n > 0 else Cute.LOCKED)
 			b.name = "Merge_" + rid
-			b.position = Vector2(8 + g * 152, 72)
+			b.position = Vector2(8 + g * 152, 84)
 			b.pressed.connect(_on_merge.bind(rid))
 			row.add_child(b)
-	var lrow := _card(Vector2(624, 70))
-	_label(lrow, Vector2(16, 8), Vector2(600, 54), "전설 룬 (스킬 하나 전용, 합쳐서는 못 만들어요)", 22, Color(0.85, 0.55, 0.05))
+	var lrow := _card(Vector2(624, 80))
+	_label(lrow, Vector2(16, 6), Vector2(600, 68), "전설 룬 (스킬 하나 전용, 합쳐서는 못 만들어요)", 22, Color(0.85, 0.55, 0.05))
 	var any := false
 	for o in Runes.owned():
 		var rid := String(o[0])
 		if not rid.begins_with("L:"):
 			continue
 		any = true
-		var row := _card(Vector2(624, 92))
+		var row := _card(Vector2(624, 120))
 		var chip := RuneChip.new()
 		chip.rid = rid
-		chip.position = Vector2(8, 14)
+		chip.position = Vector2(8, 28)
 		chip.size = Vector2(60, 60)
 		row.add_child(chip)
-		_label(row, Vector2(78, 4), Vector2(540, 34), "%s  %d개" % [Runes.name_of(rid), int(o[1])], 24, Color(0.8, 0.5, 0.05))
-		_label(row, Vector2(78, 40), Vector2(540, 48), "%s: %s" % [_skill_name(Runes.legend_skill(rid)), Runes.desc_of(rid)], 17, COCOA)
+		_label(row, Vector2(78, 4), Vector2(540, 40), "%s  %d개" % [Runes.name_of(rid), int(o[1])], 24, Color(0.8, 0.5, 0.05))
+		_label(row, Vector2(78, 44), Vector2(540, 70), "%s: %s" % [_skill_name(Runes.legend_skill(rid)), Runes.desc_of(rid)], 17, COCOA)
 	if not any:
-		var row := _card(Vector2(624, 60))
-		_label(row, Vector2(16, 8), Vector2(600, 44), "아직 없어요. 똥 대마왕이 아주 가끔 떨어뜨려요!", 20, COCOA.lightened(0.2))
+		var row := _card(Vector2(624, 84))
+		_label(row, Vector2(16, 6), Vector2(600, 72), "아직 없어요. 똥 대마왕이 아주 가끔 떨어뜨려요!", 20, COCOA.lightened(0.2))
 
 
 func _skill_name(s: String) -> String:
@@ -187,24 +188,24 @@ func _fill_odds() -> void:
 	_note.text = "게임 안 확률을 그대로 보여 줘요. 룬은 플레이로만 얻어요"
 	var p := Runes.odds()
 	for g in 5:
-		var row := _card(Vector2(624, 76))
+		var row := _card(Vector2(624, 90))
 		row.name = "Odds_%d" % g
 		var chip := RuneChip.new()
 		chip.rid = ("split:%d" % g) if g < Runes.LEGEND else "L:sword:0"
-		chip.position = Vector2(10, 8)
+		chip.position = Vector2(10, 15)
 		chip.size = Vector2(60, 60)
 		row.add_child(chip)
-		_label(row, Vector2(84, 6), Vector2(150, 64), String(Runes.GRADES[g].name), 30, (Runes.GRADES[g].color as Color).darkened(0.25))
-		var pl := _label(row, Vector2(220, 6), Vector2(170, 64), Runes.pct_text(float(p[g])), 34, COCOA)
+		_label(row, Vector2(84, 6), Vector2(130, 78), String(Runes.GRADES[g].name), 32, (Runes.GRADES[g].color as Color).darkened(0.25))
+		var pl := _label(row, Vector2(200, 6), Vector2(150, 78), Runes.pct_text(float(p[g])), 38, COCOA)
 		pl.name = "Pct"
-		_label(row, Vector2(380, 6), Vector2(236, 64), "한 판에\n" + String(Runes.GRADES[g].from), 19, COCOA.lightened(0.2))
+		_label(row, Vector2(350, 4), Vector2(266, 82), "한 판에\n" + String(Runes.GRADES[g].from), 19, COCOA.lightened(0.2))
 	var pity := Runes.pity_runs()
 	var cnt := mini(Runes.pity_count(), pity)
-	var prow := _card(Vector2(624, 200))
+	var prow := _card(Vector2(624, 250))
 	prow.name = "Pity"
-	_label(prow, Vector2(16, 8), Vector2(600, 36), "전설 기운  %d / %d판" % [cnt, pity], 28, Color(0.85, 0.55, 0.05))
+	_label(prow, Vector2(16, 6), Vector2(600, 42), "전설 기운  %d / %d판" % [cnt, pity], 28, Color(0.85, 0.55, 0.05))
 	var bar := ProgressBar.new()
-	bar.position = Vector2(16, 50)
+	bar.position = Vector2(16, 54)
 	bar.size = Vector2(592, 30)
 	bar.max_value = pity
 	bar.value = cnt
@@ -214,10 +215,10 @@ func _fill_odds() -> void:
 	bar.add_theme_stylebox_override("background", bg)
 	bar.add_theme_stylebox_override("fill", fg)
 	prow.add_child(bar)
-	_label(prow, Vector2(16, 86), Vector2(600, 110), "전설 없이 %d판째가 되면 그 판 똥 대마왕이 전설 룬을 꼭 떨어뜨려요.\n전설을 주우면 처음부터 다시 세요." % pity, 19, COCOA)
-	var info := _card(Vector2(624, 236))
-	_label(info, Vector2(16, 8), Vector2(600, 224),
-		"- 확률은 등급마다 따로 굴려요 (한 판에 많아야 %d개, 전설은 1개)\n- 일반·고급은 보통 적, 희귀·영웅은 중간 보스, 전설은 똥 대마왕이 들고 있어요. 물리치고 주워야 가져요\n- 전설 룬은 그 판 캐릭터의 스킬 6개 중 하나, 그 스킬 전설 3가지 중 하나가 똑같은 확률로 나와요\n- 서바이버 모드에서만 나와요" % Runes.max_per_run(), 18, COCOA)
+	_label(prow, Vector2(16, 92), Vector2(600, 150), "전설 없이 %d판째가 되면\n그 판 똥 대마왕이 전설 룬을 꼭 떨어뜨려요.\n전설을 주우면 처음부터 다시 세요." % pity, 19, COCOA)
+	var info := _card(Vector2(624, 300))
+	_label(info, Vector2(16, 8), Vector2(600, 284),
+		"- 확률은 등급마다 따로 굴려요\n   (한 판에 많아야 %d개, 전설은 1개)\n- 일반·고급은 보통 적, 희귀·영웅은 중간 보스,\n   전설은 똥 대마왕이 들고 있어요\n- 물리치고 주워야 가져요\n- 전설 룬은 그 판 캐릭터의 스킬 6개 중 하나,\n   그 스킬 전설 3가지 중 하나가 똑같은 확률로 나와요\n- 서바이버 모드에서만 나와요" % Runes.max_per_run(), 18, COCOA)
 
 
 # ------------------------------------------------------------------ 룬 칸에 끼우기
@@ -225,17 +226,17 @@ func _fill_odds() -> void:
 func _fill_pick() -> void:
 	var cur := Runes.equipped(hid, sid, slot)
 	if cur != "":
-		var row := _card(Vector2(624, 110))
+		var row := _card(Vector2(624, 124))
 		var chip := RuneChip.new()
 		chip.rid = cur
-		chip.position = Vector2(8, 20)
+		chip.position = Vector2(8, 28)
 		chip.size = Vector2(66, 66)
 		row.add_child(chip)
-		_label(row, Vector2(82, 4), Vector2(370, 34), "지금: %s %s" % [Runes.grade_name(cur), Runes.name_of(cur)], 22, (Runes.color_of(cur)).darkened(0.35))
-		_label(row, Vector2(82, 38), Vector2(370, 66), Runes.desc_of(cur), 17, COCOA)
+		_label(row, Vector2(82, 4), Vector2(380, 40), "지금: %s %s" % [Runes.grade_name(cur), Runes.name_of(cur)], 22, (Runes.color_of(cur)).darkened(0.35))
+		_label(row, Vector2(82, 44), Vector2(380, 76), Runes.desc_of(cur), 17, COCOA)
 		var off := Cute.button("빼기", Vector2(140, 70), 24, Color(0.95, 0.55, 0.55))
 		off.name = "Btn_빼기"
-		off.position = Vector2(470, 18)
+		off.position = Vector2(470, 26)
 		off.pressed.connect(func() -> void:
 			Runes.unequip(hid, sid, slot)
 			Sound.play("click", 1.2, -4.0)
@@ -251,18 +252,18 @@ func _fill_pick() -> void:
 			continue    # 다른 스킬 전설은 안 보여요
 		shown += 1
 		var why := Runes.block_reason(hid, sid, slot, rid)
-		var row := _card(Vector2(624, 110))
+		var row := _card(Vector2(624, 124))
 		row.name = "Pick_" + rid.replace(":", "_")
 		var chip := RuneChip.new()
 		chip.rid = rid
-		chip.position = Vector2(8, 20)
+		chip.position = Vector2(8, 28)
 		chip.size = Vector2(66, 66)
 		row.add_child(chip)
-		_label(row, Vector2(82, 4), Vector2(370, 34), "%s %s  %d개" % [Runes.grade_name(rid), Runes.name_of(rid), int(o[1])], 22, Runes.color_of(rid).darkened(0.35))
-		_label(row, Vector2(82, 38), Vector2(370, 66), Runes.desc_of(rid) if why == "" else why, 17, COCOA if why == "" else Color(0.8, 0.3, 0.3))
+		_label(row, Vector2(82, 4), Vector2(380, 40), "%s %s  %d개" % [Runes.grade_name(rid), Runes.name_of(rid), int(o[1])], 22, Runes.color_of(rid).darkened(0.35))
+		_label(row, Vector2(82, 44), Vector2(380, 76), Runes.desc_of(rid) if why == "" else why, 17, COCOA if why == "" else Color(0.8, 0.3, 0.3))
 		var b := Cute.button("끼우기", Vector2(140, 70), 24, Color(0.45, 0.75, 0.45))
 		b.name = "Equip_" + rid.replace(":", "_")
-		b.position = Vector2(470, 18)
+		b.position = Vector2(470, 26)
 		b.disabled = why != ""
 		b.pressed.connect(func() -> void:
 			if Runes.equip(hid, sid, slot, rid):
@@ -270,8 +271,8 @@ func _fill_pick() -> void:
 				_close())
 		row.add_child(b)
 	if shown == 0:
-		var row := _card(Vector2(624, 90))
-		_label(row, Vector2(16, 8), Vector2(600, 74), "주머니에 룬이 없어요. 서바이버에서 적이 떨어뜨린 룬을 주워 와요!", 21, COCOA.lightened(0.2))
+		var row := _card(Vector2(624, 104))
+		_label(row, Vector2(16, 6), Vector2(600, 92), "주머니에 룬이 없어요. 서바이버에서 적이 떨어뜨린 룬을 주워 와요!", 21, COCOA.lightened(0.2))
 
 
 # ------------------------------------------------------------------ 도우미

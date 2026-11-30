@@ -42,7 +42,40 @@ static func button(text: String, min_size: Vector2, font_size: int, color := CAR
 	return btn
 
 
+## 읽기 좋은 글씨 크기예요. 2026-11-30 주인님 "전반적으로 글씨가 너무 작다":
+## 34보다 작은 글씨는 34 쪽으로 절반쯤 끌어올려요 (18 -> 25, 22 -> 27, 26 -> 30). 큰 제목은 그대로예요.
+static func fs(n: int) -> int:
+	if n <= 0 or n >= 34:
+		return n
+	return int(round(n + (34 - n) * 0.45))
+
+
+## 한 줄에 다 들어가도록 글씨를 줄여요 (가장 작아도 min_size).
+static func fit_size(font: Font, text: String, size: int, width: float, min_size := 20) -> int:
+	var n := size
+	while n > min_size and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, n).x > width:
+		n -= 1
+	return n
+
+
+## 너비에 맞게 낱말 단위로 줄을 나눠요.
+static func wrap_lines(font: Font, text: String, size: int, width: float) -> Array:
+	var out: Array = []
+	var line := ""
+	for w in text.split(" "):
+		var t := w if line == "" else line + " " + w
+		if line != "" and font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > width:
+			out.append(line)
+			line = w
+		else:
+			line = t
+	if line != "":
+		out.append(line)
+	return out
+
+
 static func style_button(btn: Button, color: Color, font_size := 0) -> void:
+	font_size = fs(font_size)
 	if font_size > 0:
 		btn.add_theme_font_size_override("font_size", font_size)
 	# 2026-11-29 사용자 "UI 귀엽고 깔끔하게": 흰 글자에 진한 테두리로 또렷하게
@@ -125,7 +158,7 @@ static func round_box(color: Color, radius := 24, border := Color(1, 1, 1, 0.0),
 
 
 static func style_label(l: Label, font_size: int, color := COCOA, outline := Color(1, 1, 1, 0), outline_size := 0) -> void:
-	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_font_size_override("font_size", fs(font_size))
 	l.add_theme_color_override("font_color", color)
 	if outline_size > 0:
 		l.add_theme_color_override("font_outline_color", outline)

@@ -226,6 +226,9 @@ class EquipRow extends Control:
 		var e: Dictionary = Rules.EQUIP[id]
 		var mine := String(e.get("hero", "")) != ""
 		var nc := Color(0.88, 0.55, 0.1) if mine else CREAM    # 이 똥 전용 장비는 금색 이름
-		draw_string_outline(FONT, Vector2(16, 34), String(e.name), HORIZONTAL_ALIGNMENT_LEFT, 200, 25, 5, Color(1, 1, 1))
-		draw_string(FONT, Vector2(16, 34), String(e.name), HORIZONTAL_ALIGNMENT_LEFT, 200, 25, nc)
-		draw_string(FONT, Vector2(222, 32), String(e.desc), HORIZONTAL_ALIGNMENT_LEFT, 280, 18, Color(0.2, 0.55, 0.5))
+		# 2026-11-30 주인님 "글씨가 너무 작다": 이름 28, 효과 글씨 24 안팎 (칸에 맞게 조금 줄어들 수 있어요)
+		var ns := Cute.fit_size(FONT, String(e.name), 28, 196, 22)
+		draw_string_outline(FONT, Vector2(14, 34), String(e.name), HORIZONTAL_ALIGNMENT_LEFT, -1, ns, 5, Color(1, 1, 1))
+		draw_string(FONT, Vector2(14, 34), String(e.name), HORIZONTAL_ALIGNMENT_LEFT, -1, ns, nc)
+		var ds := Cute.fit_size(FONT, String(e.desc), 24, 236, 19)
+		draw_string(FONT, Vector2(214, 33), String(e.desc), HORIZONTAL_ALIGNMENT_LEFT, -1, ds, Color(0.2, 0.55, 0.5))

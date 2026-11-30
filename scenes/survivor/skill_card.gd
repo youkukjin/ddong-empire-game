@@ -25,7 +25,7 @@ func _init(c: Dictionary, lv: int, max_lv: int) -> void:
 	text = ""
 	flat = true
 	focus_mode = Control.FOCUS_NONE
-	custom_minimum_size = Vector2(640, 250)
+	custom_minimum_size = Vector2(640, 270)
 	for st in ["normal", "hover", "pressed", "focus", "disabled"]:
 		add_theme_stylebox_override(st, StyleBoxEmpty.new())
 
@@ -128,7 +128,7 @@ func _draw() -> void:
 	var tx := mc.x + mr + 26
 	var right := r.end.x - 20
 	var tag: String = {"evolve": "진화", "weapon": "새 무기" if level <= 1 else "무기 강화", "passive": "능력치", "trait": "똥 특성", "coins": "보너스"}.get(card.kind, "")
-	draw_string(FONT, Vector2(tx, r.position.y + 46), "◆ " + tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, kc.lightened(0.25))
+	draw_string(FONT, Vector2(tx, r.position.y + 46), "◆ " + tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, kc.lightened(0.25))
 	var title_text := String(card.get("name", card.title))
 	draw_string_outline(FONT, Vector2(tx, r.position.y + 94), title_text, HORIZONTAL_ALIGNMENT_LEFT, right - tx, 40, 8, Color(0.08, 0.05, 0.07))
 	draw_string(FONT, Vector2(tx, r.position.y + 94), title_text, HORIZONTAL_ALIGNMENT_LEFT, right - tx, 40, CREAM)
@@ -147,9 +147,10 @@ func _draw() -> void:
 	# 가는 구분선
 	draw_line(Vector2(tx, r.position.y + 146), Vector2(right, r.position.y + 147), Color(CREAM.r, CREAM.g, CREAM.b, 0.18), 2.0)
 	# 설명 (두 줄까지)
-	var lines := _wrap(String(card.desc), right - tx, 24)
-	for i in mini(lines.size(), 2):
-		draw_string(FONT, Vector2(tx, r.position.y + 180 + i * 30), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(CREAM.r, CREAM.g, CREAM.b, 0.78))
+	# 2026-11-30 주인님 "글씨가 너무 작다": 설명 24 -> 26, 세 줄까지 (줄바꿈도 지켜요)
+	var lines := _wrap(String(card.desc), right - tx, 26)
+	for i in mini(lines.size(), 3):
+		draw_string(FONT, Vector2(tx, r.position.y + 180 + i * 31), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(CREAM.r, CREAM.g, CREAM.b, 0.85))
 	# 테두리: 크림색 크레용 두 번 그은 선
 	_stroke(body, CREAM.darkened(0.3), 3.0)
 	_stroke(_rough_rect(r.grow(-6), 2.5, seed_i + 7), Color(kc.r, kc.g, kc.b, 0.55), 2.0)
@@ -159,16 +160,17 @@ func _draw() -> void:
 
 func _wrap(s: String, width: float, fs: int) -> Array:
 	var out: Array = []
-	var line := ""
-	for word in s.split(" "):
-		var t := word if line == "" else line + " " + word
-		if FONT.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > width and line != "":
+	for para in s.split("\n"):
+		var line := ""
+		for word in para.split(" "):
+			var t := word if line == "" else line + " " + word
+			if FONT.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > width and line != "":
+				out.append(line)
+				line = word
+			else:
+				line = t
+		if line != "":
 			out.append(line)
-			line = word
-		else:
-			line = t
-	if line != "":
-		out.append(line)
 	return out
 
 
