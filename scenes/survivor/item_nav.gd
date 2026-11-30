@@ -9,6 +9,7 @@ const LOOK := {
 	"bread": Color(1.0, 0.78, 0.45),
 	"rocket": Color(0.62, 0.88, 0.5),
 	"bean": Color(0.6, 0.86, 0.45),
+	"boss": Color(0.72, 0.35, 0.9),
 }
 const EDGE := Rect2(80, 175, 560, 790)    # 핀이 놓이는 테두리 (위 체력·시간, 아래 피해 글자 피해서)
 const SCREEN := Rect2(0, 0, 720, 1280)
@@ -34,7 +35,13 @@ func _draw() -> void:
 		return
 	var center := EDGE.get_center()
 	var i := 0
-	for it in stage.rules.items:
+	# 화면 밖 보스도 핀으로 알려줘요 (2026-11-30 테스터: "바위 똥 골렘이 안보여")
+	var targets: Array = []
+	for e in stage.rules.enemies:
+		if e.boss:
+			targets.append({"pos": e.pos, "kind": "boss"})
+	targets.append_array(stage.rules.items)
+	for it in targets:
 		i += 1
 		var p: Vector2 = stage.world_to_screen(it.pos)
 		if SCREEN.grow(-20).has_point(p):
@@ -96,5 +103,10 @@ func _icon(kind: String, c: Vector2, col: Color) -> void:
 			Cute.cloud(self, c + Vector2(0, 0), 15.0, Color(0.45, 0.72, 0.3))
 			Cute.eye(self, c + Vector2(-5, 1), 3.2)
 			Cute.eye(self, c + Vector2(5, 1), 3.2)
+		"boss":    # 화난 똥 얼굴
+			Cute.eye(self, c + Vector2(-7, 2), 4.5)
+			Cute.eye(self, c + Vector2(7, 2), 4.5)
+			draw_line(c + Vector2(-13, -9), c + Vector2(-3, -4), Color(0.25, 0.08, 0.2), 4.0, true)
+			draw_line(c + Vector2(13, -9), c + Vector2(3, -4), Color(0.25, 0.08, 0.2), 4.0, true)
 		_:
 			draw_circle(c, 8.0, Color.WHITE)
