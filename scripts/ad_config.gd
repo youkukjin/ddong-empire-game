@@ -24,6 +24,7 @@ const PROD_APP_ID := ""
 const PROD_REWARDED := {
 	"revive": "",         # 이어하기
 	"double_coins": "",   # 똥전 더 받기
+	"reroll": "",         # 레벨업 카드 다시 뽑기
 }
 
 

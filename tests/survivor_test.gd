@@ -36,6 +36,20 @@ func _run() -> void:
 	var t0: float = s.rules.time
 	await frames(10)
 	check(s.rules.time == t0, "카드를 고르는 동안 적도 멈춰요")
+	# 다시 뽑기: 무료 1번 -> 광고 1번 -> 흐리게
+	var rb: Button = s.overlay_root.find_child("Btn_다시뽑기", true, false)
+	check(rb != null and not rb.disabled and rb.text.contains("무료"), "카드 아래에 무료 다시 뽑기 버튼이 있어요")
+	rb.pressed.emit()
+	await frames(2)
+	check(s.rules.rerolls_free_left == 0 and s.rules.choices.size() == 3, "누르면 카드 3장을 다시 뽑아요")
+	rb = s.overlay_root.find_child("Btn_다시뽑기", true, false)
+	check(rb != null and rb.text.contains("광고"), "무료를 쓰면 광고 보고 다시 뽑기로 바뀌어요")
+	rb.pressed.emit()
+	await create_timer(Ads.PRACTICE_SECONDS + 0.6).timeout
+	check(s.rules.rerolls_ad_left == 0 and s.rules.choices.size() == 3, "광고를 다 보면 다시 뽑아요")
+	rb = s.overlay_root.find_child("Btn_다시뽑기", true, false)
+	check(rb != null and rb.disabled, "다 쓰면 버튼이 흐려져요")
+	check(s.rules.time == t0, "다시 뽑는 동안에도 멈춰 있어요")
 	var guard := 0
 	while not s.rules.choices.is_empty() and guard < 10:
 		var c: Button = s.overlay_root.find_child("Card0", true, false)

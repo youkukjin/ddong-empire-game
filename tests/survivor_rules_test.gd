@@ -3,6 +3,7 @@ extends "res://tests/test_base.gd"
 ## 실행: godot --headless --path . -s tests/survivor_rules_test.gd
 
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
+const Remote := preload("res://scripts/remote_config.gd")
 
 
 func _run() -> void:
@@ -538,3 +539,40 @@ func _run() -> void:
 		gr2.hp = gr2.max_hp
 		gr2.choices.clear()
 	check((gol2.pos - gr2.hero).length() < 700.0, "가만히 있으면 골렘이 금방 화면 안으로 와요 (%d)" % int((gol2.pos - gr2.hero).length()))
+
+	# 카드 다시 뽑기 (2026-11-30 주인님: 1회 무료, 그다음 광고, 그 뒤엔 안 돼요)
+	var rer = Rules.new(21)
+	check(rer.rerolls_free_left == 1 and rer.rerolls_ad_left == 1 and rer.reroll_enabled(), "다시 뽑기: 한 판에 무료 1번, 광고 1번")
+	check(not rer.reroll(false), "카드가 없을 땐 다시 뽑지 않아요")
+	rer.choices = rer.make_choices()
+	var r_old: Array = rer.choices.map(func(c): return c.kind + c.id)
+	check(rer.reroll(false) and rer.rerolls_free_left == 0 and rer.choices.size() == 3, "무료로 다시 뽑으면 새 카드 3장")
+	var r_new: Array = rer.choices.map(func(c): return c.kind + c.id)
+	var rdup := false
+	for i in r_new.size():
+		if r_new.find(r_new[i]) != i and r_new[i] != "coinscoins":
+			rdup = true
+	check(not rdup, "다시 뽑은 3장 안에 같은 카드가 없어요")
+	check(r_new.filter(func(x): return r_old.has(x)).is_empty(), "되도록 방금 나온 카드와 다른 카드가 나와요")
+	check(not rer.reroll(false), "무료를 다 쓰면 무료로는 더 못 해요")
+	check(rer.reroll(true) and rer.rerolls_ad_left == 0, "광고를 보면 한 번 더")
+	check(not rer.reroll(true) and not rer.reroll(false), "그다음엔 안 돼요")
+	var r_kit_ok := true
+	for k in 30:
+		var rkk = Rules.new(100 + k)
+		rkk.hero_id = "kid"
+		rkk.choices = rkk.make_choices()
+		rkk.reroll(false)
+		for c in rkk.choices:
+			if c.kind == "weapon" and not rkk.weapons.has(c.id) and not Rules.hero_kit("kid").has(c.id):
+				r_kit_ok = false
+	check(r_kit_ok, "다시 뽑아도 그 똥이 쓸 수 없는 스킬은 안 나와요")
+	var rtt = Rules.new(22)
+	rtt.choices = rtt.trait_choices()
+	check(not rtt.reroll_possible() and not rtt.reroll(false), "보스 뒤 특성 카드는 다시 뽑지 않아요")
+	# 설정에서 0이면 버튼 자체가 없어요
+	Remote.apply_text('{"format":1,"reroll_free":0,"reroll_ads":0}')
+	var rz = Rules.new(23)
+	rz.choices = rz.make_choices()
+	check(not rz.reroll_enabled() and not rz.reroll(false) and not rz.reroll(true), "설정이 0이면 다시 뽑기가 없어요")
+	Remote.reset()

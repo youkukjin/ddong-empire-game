@@ -697,6 +697,51 @@ func _show_cards() -> void:
 		var tw := b.create_tween()
 		tw.tween_interval(0.08 * i)
 		tw.tween_property(b, "modulate:a", 1.0, 0.15)
+	_add_reroll_button(dim)
+
+
+## 다시 뽑기 버튼 (2026-11-30 주인님: "1회 무료", "2회 광고", "3회 불가")
+## 무료 횟수 -> 광고 횟수 -> 다 쓰면 흐리게. 설정에서 둘 다 0이면 안 보여요. 보스 뒤 특성 카드엔 없어요.
+var _reroll_busy := false
+
+
+func _add_reroll_button(dim: Control) -> void:
+	if not rules.reroll_enabled() or not rules.reroll_possible():
+		return
+	var b := Cute.button("", Vector2(440, 92), 32, Color(0.45, 0.7, 1.0))
+	b.name = "Btn_다시뽑기"
+	b.position = Vector2(40, 1120)    # 오른쪽 아래 각성 버튼과 겹치지 않게
+	if rules.rerolls_free_left > 0:
+		b.text = "다시 뽑기 (무료 %d번)" % rules.rerolls_free_left
+	elif rules.rerolls_ad_left > 0 and Ads.available():
+		b.text = "광고 보고 다시 뽑기 (%d번)" % rules.rerolls_ad_left
+		Cute.style_button(b, Color(1, 0.62, 0.3), 30)
+	else:
+		b.text = "다시 뽑기 다 썼어요"
+		b.disabled = true
+	b.pressed.connect(reroll_cards)
+	dim.add_child(b)
+
+
+## 다시 뽑기: 무료가 남았으면 바로, 아니면 광고를 끝까지 보면 다시 뽑아요.
+func reroll_cards() -> void:
+	if _reroll_busy or not rules.reroll_possible():
+		return
+	if rules.rerolls_free_left > 0:
+		_after_reroll(rules.reroll(false))
+	elif rules.rerolls_ad_left > 0 and Ads.available():
+		_reroll_busy = true
+		Ads.show_rewarded(self, "reroll", func(ok: bool) -> void:
+			_reroll_busy = false
+			if ok:
+				_after_reroll(rules.reroll(true)))
+
+
+func _after_reroll(done: bool) -> void:
+	if not done:
+		return
+	Sound.play("swing", 0.8, -4.0)
+	_show_cards()
 
 
 ## 웹·키보드: 위아래(W/S)로 카드를 고르고 스페이스바나 엔터로 정해요 (2026-11-29 사용자 요청)
@@ -717,6 +762,10 @@ func _input(event: InputEvent) -> void:
 	elif k in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 		get_viewport().set_input_as_handled()
 		choose_card(_card_sel)
+		return
+	elif k == KEY_R:
+		get_viewport().set_input_as_handled()
+		reroll_cards()
 		return
 	else:
 		return
