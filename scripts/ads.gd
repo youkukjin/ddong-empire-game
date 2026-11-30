@@ -12,6 +12,7 @@ extends RefCounted
 
 const Cute := preload("res://scripts/art/cute.gd")
 const AdConfig := preload("res://scripts/ad_config.gd")
+const Remote := preload("res://scripts/remote_config.gd")
 const PRACTICE_SECONDS := 5
 const SINGLETON := "DdongAdMob"
 ## 광고를 이만큼 기다려도 안 오면 그만둬요 (초)
@@ -33,8 +34,9 @@ static func plugin() -> Object:
 	return null
 
 
+## 원격 설정에서 광고를 끄면(switches.ads = false) 광고 버튼이 나오지 않아요
 static func available() -> bool:
-	return true
+	return Remote.on("ads")
 
 
 ## 진짜 광고를 쓰는지 (폰에서 플러그인이 있을 때)

@@ -1,0 +1,176 @@
+extends RefCounted
+## 원격 설정 파일 (2026-11-30 사용자: "큰거는 업데이트로 하고 자잘한거는 설정파일로").
+## 앱을 켤 때 저장소의 config/remote_config.json 을 받아 와서 숫자 조정과 기능 끄기에 써요.
+##  - 받기에 실패하거나 파일이 이상하면, 마지막으로 잘 받은 사본(user://remote_config.json)이나 기본값을 써요.
+##    그래서 인터넷이 없어도 게임은 똑같이 돌아가요.
+##  - 새로 받은 값은 받은 다음부터(다음 판부터) 적용돼요. 이미 하고 있는 판은 바뀌지 않아요.
+##  - 개인 정보나 광고 ID는 이 파일에 절대 넣지 않아요.
+##  - 값마다 쓸 수 있는 범위가 정해져 있어서, 실수로 큰 숫자를 넣어도 그 범위로 잘려요.
+##
+## 쓰는 법: const Remote := preload("res://scripts/remote_config.gd")
+##   Remote.num("enemy_hp_mult")  /  Remote.on("ads")  /  Remote.boss_hp_mult("golem")
+
+const URL := "https://raw.githubusercontent.com/youkukjin/ddong-empire-game/main/config/remote_config.json"
+const TIMEOUT := 4.0
+const FORMAT := 1    # 파일의 "format" 이 이 숫자와 다르면 (앞으로 크게 바뀐 파일이면) 이 버전은 무시해요
+
+static var cache_path := "user://remote_config.json"
+
+## 숫자 값: [기본값, 가장 작은 값, 가장 큰 값]
+const NUMBERS := {
+	"enemy_hp_mult": [1.0, 0.3, 3.0],       # 서바이버 모든 적 체력 배수
+	"enemy_dmg_mult": [1.0, 0.3, 3.0],      # 서바이버 모든 적 공격력 배수
+	"coin_mult": [1.0, 0.0, 5.0],           # 서바이버 한 판에 받는 똥전 배수
+	"xp_mult": [1.0, 0.3, 3.0],             # 서바이버 경험치 배수
+}
+## 보스별 체력 배수 (보스 이름: bat, captain, golem, wyrm, demon). 범위 0.2 ~ 5.0
+const BOSS_HP_RANGE := [0.2, 5.0]
+## 켜고 끄는 기능: 기본값. 고장 난 기능을 업데이트 없이 끌 때 써요.
+const SWITCHES := {
+	"ads": true,             # 보상형 광고 (끄면 광고 버튼이 안 나와요)
+	"tester_gift": true,     # 테스터 감사 선물
+}
+const NOTICE_MAX := 120      # 처음 화면 알림 글자 수 제한
+
+static var _data := {}           # 검사를 통과한 값만 들어 있어요
+static var _started := false
+static var _loaded_cache := false
+static var source := "default"   # default / cache / remote (확인용)
+
+
+## 숫자 값 (범위 안으로 잘라서 줘요)
+static func num(key: String) -> float:
+	_ensure_cache()
+	var spec: Array = NUMBERS[key]
+	return clampf(float(_data.get(key, spec[0])), spec[1], spec[2])
+
+
+## 기능이 켜져 있는지
+static func on(key: String) -> bool:
+	_ensure_cache()
+	var sw: Dictionary = _data.get("switches", {})
+	return bool(sw.get(key, SWITCHES[key]))
+
+
+static func boss_hp_mult(kind: String) -> float:
+	_ensure_cache()
+	var b: Dictionary = _data.get("boss_hp_mult", {})
+	return clampf(float(b.get(kind, 1.0)), BOSS_HP_RANGE[0], BOSS_HP_RANGE[1])
+
+
+## 서바이버에서 나오지 않게 끈 중간 보스 이름들
+static func mid_boss_off() -> Array:
+	_ensure_cache()
+	return _data.get("mid_boss_off", [])
+
+
+## 처음 화면에 띄울 알림 (없으면 빈 글자)
+static func notice() -> String:
+	_ensure_cache()
+	return String(_data.get("notice", ""))
+
+
+## 앱을 켤 때 한 번 불러요 (처음 화면). 받기는 뒤에서 하고, 게임은 기다리지 않아요.
+## done 은 받기가 끝나면(성공이든 실패든) 불려요. 성공하면 true.
+static func fetch(tree: SceneTree, done := Callable(), url := URL) -> void:
+	_ensure_cache()
+	if _started:
+		return
+	_started = true
+	var http := HTTPRequest.new()
+	http.name = "RemoteConfigFetch"
+	http.timeout = TIMEOUT
+	tree.root.add_child.call_deferred(http)
+	await http.ready
+	http.request_completed.connect(func(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+		var ok := result == HTTPRequest.RESULT_SUCCESS and code == 200 and apply_text(body.get_string_from_utf8(), true)
+		if not ok:
+			print("원격 설정: 받지 못해서 ", source, " 값을 써요 (result=%d, code=%d)" % [result, code])
+		http.queue_free()
+		if done.is_valid():
+			done.call(ok))
+	if http.request(url) != OK:
+		http.queue_free()
+		if done.is_valid():
+			done.call(false)
+
+
+## JSON 글을 검사해서 맞으면 적용해요. save 가 참이면 마지막 좋은 사본으로 남겨요.
+static func apply_text(text: String, save := false) -> bool:
+	var clean = parse(text)
+	if clean == null:
+		return false
+	_data = clean
+	_loaded_cache = true    # 이미 새 값이 있으니 예전 사본으로 덮지 않아요
+	source = "remote" if save else "cache"
+	if save:
+		var f := FileAccess.open(cache_path, FileAccess.WRITE)
+		if f:
+			f.store_string(text)
+	return true
+
+
+## 파일을 읽어 아는 값만 골라내요. 모양이 틀리면 null (그럼 아무것도 바꾸지 않아요).
+static func parse(text: String) -> Variant:
+	var json := JSON.new()
+	if json.parse(text) != OK:
+		return null
+	var raw = json.data
+	if typeof(raw) != TYPE_DICTIONARY:
+		return null
+	if int(raw.get("format", -1)) != FORMAT:
+		return null
+	var out := {}
+	for key in NUMBERS:
+		if raw.has(key):
+			if typeof(raw[key]) != TYPE_FLOAT and typeof(raw[key]) != TYPE_INT:
+				return null
+			out[key] = float(raw[key])
+	if raw.has("switches"):
+		if typeof(raw.switches) != TYPE_DICTIONARY:
+			return null
+		var sw := {}
+		for key in SWITCHES:
+			if raw.switches.has(key):
+				if typeof(raw.switches[key]) != TYPE_BOOL:
+					return null
+				sw[key] = raw.switches[key]
+		out["switches"] = sw
+	if raw.has("boss_hp_mult"):
+		if typeof(raw.boss_hp_mult) != TYPE_DICTIONARY:
+			return null
+		var b := {}
+		for kind in raw.boss_hp_mult:
+			var v = raw.boss_hp_mult[kind]
+			if typeof(v) != TYPE_FLOAT and typeof(v) != TYPE_INT:
+				return null
+			b[String(kind)] = float(v)
+		out["boss_hp_mult"] = b
+	if raw.has("mid_boss_off"):
+		if typeof(raw.mid_boss_off) != TYPE_ARRAY:
+			return null
+		var off := []
+		for k in raw.mid_boss_off:
+			off.append(String(k))
+		out["mid_boss_off"] = off
+	if raw.has("notice"):
+		if typeof(raw.notice) != TYPE_STRING:
+			return null
+		out["notice"] = String(raw.notice).strip_edges().left(NOTICE_MAX)
+	return out
+
+
+static func _ensure_cache() -> void:
+	if _loaded_cache:
+		return
+	_loaded_cache = true
+	if FileAccess.file_exists(cache_path):
+		apply_text(FileAccess.get_file_as_string(cache_path), false)
+
+
+## 확인용: 처음 상태로 되돌려요
+static func reset() -> void:
+	_data = {}
+	_started = false
+	_loaded_cache = false
+	source = "default"

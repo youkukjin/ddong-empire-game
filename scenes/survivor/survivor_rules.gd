@@ -5,6 +5,8 @@ extends RefCounted
 ## 좌표: 넓은 마당 위 픽셀 단위 (왕자가 화면 가운데). 화면 그림과 3D는 이 숫자를 따라 그려요.
 ## 숫자는 처음 정한 값이라 해보고 고쳐요.
 
+const Remote := preload("res://scripts/remote_config.gd")    # 원격 설정 (자잘한 숫자 조정)
+
 const ARENA := 4000.0                 # 마당 한 변 (가운데가 0,0). 둘레는 성벽이에요
 const HERO_SPEED := 240.0
 const HERO_HP := 100.0
@@ -666,8 +668,8 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 			e.radius = 64.0
 			e.boss = true
 	var pm := power_mult() * stage_mult()
-	e.hp *= pm
-	e.dmg *= sqrt(stage_mult()) * power_mult()
+	e.hp *= pm * Remote.num("enemy_hp_mult") * (Remote.boss_hp_mult(kind) if e.boss else 1.0)
+	e.dmg *= sqrt(stage_mult()) * power_mult() * Remote.num("enemy_dmg_mult")
 	if not e.boss:
 		e.speed *= minf(1.0 + (pm - 1.0) * 0.25, 1.6)
 	e.max_hp = e.hp
@@ -686,6 +688,8 @@ func _spawn(delta: float, ev: Array) -> void:
 	while _mid_index < MID_BOSSES.size() and time >= MID_BOSSES[_mid_index][0]:
 		var mb: Array = MID_BOSSES[_mid_index]
 		_mid_index += 1
+		if String(mb[1]) in Remote.mid_boss_off():
+			continue    # 원격 설정으로 잠시 끈 중간 보스
 		mid_spawned = true
 		var c := spawn_enemy(mb[1], _edge_point())
 		ev.append({"type": "boss", "enemy": c, "text": String(STAGE_BOSSES[stage][mb[1]][1])})
@@ -815,7 +819,8 @@ func _edge_point() -> Vector2:
 	return q.clamp(Vector2(-half, -half), Vector2(half, half))
 
 
-const TRIP_TIME := 0.7    # 바나나에 꽈당 넘어져 버둥거리는 시간
+const BOSS_CATCHUP_DIST := 800.0    # 이보다 멀면 보스가 왕자보다 빨리 따라와요
+const TRIP_TIME := 0.7   # 바나나에 꽈당 넘어져 버둥거리는 시간
 const DOT_TIME := 3.0    # 설사가 묻어 있는 시간
 const DOT_TICK := 0.5    # 0.5초마다 아파요
 
@@ -877,6 +882,10 @@ func _move_enemies(delta: float, ev: Array) -> void:
 		if flee_left > 0.0 and not e.boss:
 			to = -to    # 코를 쥐고 도망!
 			spd *= 1.3
+		# 화면 밖 멀리 있는 보스는 빨리 쫓아와요. 느린 골렘(50)이 왕자(240)를 못 따라와
+		# 체력 막대만 뜨고 몸은 안 보이던 버그 (2026-11-30 테스터: "바위 똥 골렘이 안보여")
+		if e.boss and d > BOSS_CATCHUP_DIST:
+			spd = maxf(spd, HERO_SPEED * 1.3)
 		if d > 1.0:
 			e.pos += to / d * spd * delta
 			# 장애물에 막히면 옆으로 미끄러져 돌아가요
@@ -888,8 +897,8 @@ func _move_enemies(delta: float, ev: Array) -> void:
 					var n := od / l if l > 0.01 else Vector2.RIGHT
 					e.pos = o.pos + n * mn + n.orthogonal() * signf(n.orthogonal().dot(to)) * spd * delta
 		# 너무 멀리 떨어진 적은 앞쪽으로 다시 데려와요
-		if d > 1500.0 and not e.boss:
-			e.pos = _edge_point()
+		if d > 1500.0:
+			e.pos = _edge_point()    # 보스도: 너무 멀어지면 화면 가장자리로 다시 와요
 		# 돌 똥은 단단해서 부딪힌 적이 퉁! 튕겨 나가요 (2026-11-29 사용자: "돌똥 적이 부딪치면 튕겨 나가는게 안보이네")
 		if hero_id == "rock" and not e.boss and d < e.radius + HERO_RADIUS + 4.0 and _hit_once(e, "bonk", 0.6):
 			_push(e, (e.pos - hero).normalized() * 90.0)
@@ -2138,7 +2147,7 @@ func _collect(delta: float, ev: Array) -> void:
 			g.pos += to.normalized() * minf(d, 520.0 * delta)
 		if d < HERO_RADIUS + 10.0:
 			gems.erase(g)
-			xp_frac += float(g.value) * bonus.xp * ((0.8 if hero_id == "kid" else 0.5) if god_left > 0.0 else 1.0)    # 각성 중엔 경험치가 덜 들어와요
+			xp_frac += float(g.value) * bonus.xp * Remote.num("xp_mult") * ((0.8 if hero_id == "kid" else 0.5) if god_left > 0.0 else 1.0)    # 각성 중엔 경험치가 덜 들어와요
 			xp += int(xp_frac)
 			xp_frac -= int(xp_frac)
 			ev.append({"type": "gem"})
@@ -2246,4 +2255,4 @@ func earned_coins() -> int:
 	# 똥전 배율은 적 체력 배율(mult)과 따로 (2026-11-29: 화산 똥전이 너무 많아 2.1 → 1.5)
 	# 무한 모드는 똥전을 절반만 (2026-11-29 사용자: 무한 모드 똥전이 너무 많음, 광고 2배와 겹치면 과함)
 	var endless_mult := 0.5 if endless else 1.0
-	return int((coins + kills / 12 + minute() * 8) * float(STAGES[stage].get("coin", 1.0)) * endless_mult)
+	return int((coins + kills / 12 + minute() * 8) * float(STAGES[stage].get("coin", 1.0)) * endless_mult * Remote.num("coin_mult"))

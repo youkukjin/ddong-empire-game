@@ -361,7 +361,7 @@ func _play_process(delta: float) -> void:
 	joy.set_state(_touching, _origin, _finger)
 	match rules.outcome():
 		Rules.Outcome.LOSE:
-			if rules.can_revive():
+			if rules.can_revive() and Ads.available():
 				_offer_revive()
 			else:
 				_finish(rules.boss_defeated)
@@ -830,7 +830,7 @@ func _show_result() -> void:
 	if not win:
 		lines += "\n팁: 멈추지 말고 빙글빙글 돌면서 구슬을 모아요"
 	var buttons: Array = []
-	if earned > 0 and not _doubled:
+	if earned > 0 and not _doubled and Ads.available():
 		buttons.append(["광고 보고 똥전 더 받기", _watch_double_ad.bind(earned)])
 	show_panel(title, lines, buttons + [
 		["다시 하기", restart],

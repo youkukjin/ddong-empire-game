@@ -20,6 +20,7 @@ const Prince3D := preload("res://scripts/view3d/prince_3d.gd")
 const Kit := preload("res://scripts/view3d/kit3d.gd")
 const Dragon3D := preload("res://scripts/view3d/dragon_3d.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
+const Remote := preload("res://scripts/remote_config.gd")
 
 @onready var start_button: Button = %StartButton
 @onready var hard_button: Button = %HardButton
@@ -32,6 +33,8 @@ var tester_gift := 0    # 이번에 켤 때 받은 테스터 감사 똥전 (0이
 
 func _ready() -> void:
 	tester_gift = Save.grant_tester_gift()    # 다른 저장보다 먼저: 예전 기록이 있던 기기인지 봐요
+	# 원격 설정 받기 (앱을 켤 때 한 번, 뒤에서). 실패해도 마지막 사본이나 기본값으로 그대로 놀아요.
+	Remote.fetch(get_tree(), _on_remote_config)
 	ScreenMode.portrait(get_tree())
 	Sound.ensure()
 	if StageView.can_show():
@@ -447,6 +450,47 @@ func _process(delta: float) -> void:
 		if _roar <= 0.0:
 			_roar = 4.0
 			_view.shake(0.08, 0.4)
+
+
+static var _notice_shown := false
+
+
+## 받기가 끝나면 (처음 화면이 이미 닫혔으면 불리지 않아요)
+func _on_remote_config(_ok: bool) -> void:
+	if is_inside_tree():
+		_show_notice()
+
+## 원격 설정의 알림 글 (notice). 비어 있으면 아무것도 안 떠요. 켤 때 한 번만, 아래쪽 띠로 보여요.
+func _show_notice() -> void:
+	var text := Remote.notice()
+	if text == "" or _notice_shown:
+		return
+	_notice_shown = true
+	var band := PanelContainer.new()
+	band.name = "RemoteNotice"
+	band.position = Vector2(40, 1110)
+	band.size = Vector2(640, 0)
+	band.custom_minimum_size = Vector2(640, 70)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 0.97, 0.9, 0.95)
+	sb.set_corner_radius_all(22)
+	sb.border_color = Color(0.45, 0.3, 0.2)
+	sb.set_border_width_all(4)
+	sb.set_content_margin_all(14)
+	band.add_theme_stylebox_override("panel", sb)
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(l, 24, Color(0.35, 0.2, 0.12))
+	band.add_child(l)
+	band.gui_input.connect(func(e: InputEvent) -> void:
+		if (e is InputEventMouseButton or e is InputEventScreenTouch) and e.pressed:
+			band.queue_free())
+	add_child(band)
+	get_tree().create_timer(8.0).timeout.connect(func() -> void:
+		if is_instance_valid(band):
+			band.queue_free())
 
 
 ## 테스터 감사 선물 창: 한 번만 떠요
