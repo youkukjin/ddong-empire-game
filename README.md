@@ -305,6 +305,27 @@ godot --path . -s tests/screenshots.gd -- ./shots
 - 규칙: `scenes/survivor/survivor_rules.gd`, 화면: `survivor.gd`, 3D: `view3d_survivor.gd` (적은 MultiMesh로 가볍게)
 - 확인: `tests/survivor_rules_test.gd`, `tests/survivor_test.gd`
 
+## 스토리 모드 놀이 (제안, 2026-11-29 사용자: "스토리모드 게임성 있게")
+
+스토리 모드는 세로 그림 이야기책(`scenes/story/story_book.gd`)이에요. 동화책 그림 쪽을 읽다가 그 장면에 맞는 짧은 놀이를 해요.
+이야기 글과 순서는 그대로이고, 놀이 규칙과 숫자는 모두 제안이에요. 숫자는 파일 위쪽 `BOOK`의 놀이 칸에 모여 있어요.
+
+| 장 | 놀이 |
+| --- | --- |
+| 1장 | 불 끄기(튀어나오는 불을 톡톡, 8개) → 드래곤 코가 반짝일 때 톡(3번), 보라 숨은 ◀ ▶로 피하기 |
+| 2장 | 아령 타이밍(바늘이 노란 칸에 올 때 톡, 놓치면 "뿡!") → 드래곤 그림 표적 치기 |
+| 3장 | 굴 달리기: 세 줄을 오가며 돌과 "뾰이잉" 보라 공을 피하고 반짝이는 돌 8개 모으기 |
+| 4장 | 날아다니는 검은 벌레 잡기 → 타이밍 맞춰 초록 소용돌이로 성벽 부수기 |
+| 5장 | 방패를 내린 무사만 치기(방패에 치면 "팅!") → 대마왕 보스(빛나는 곳은 세게, 망토 공격 피하기) |
+| 6장 | 더 빠른 아령 타이밍(팔이 우람해져요) → 드래곤 보스를 주먹으로 |
+| 7장 | 마지막 드래곤 보스(가슴 비늘이 빛날 때 세게, 광선 두 줄) → 똥의 신 힘 모으기(마구 연타) |
+| 8장 | 덜렁거리는 울타리 널빤지 고치기 (실패 없음) |
+
+- 하트는 보스 싸움과 굴 달리기에만 있어요(3개). 다 떨어지면 바로 **다시 하기**.
+- 별: 다시 하기를 했으면 1개 빼고, 실수(놓침·팅·맞음)가 6번 이상이면 1개 빼요 (최소 1개).
+- 배경음은 장마다 그 장의 곡이에요.
+- 확인: `tests/story_test.gd` (1~8장을 끝까지 자동으로 해 보고, 지면 다시 하기가 나오는지 확인), 화면 캡처는 `tests/story_shots.gd` (창 모드).
+
 ## 폴더 구조
 
 ```
@@ -353,6 +374,7 @@ tests/                        자동 확인
 ```bash
 godot --headless --path . --import          # 처음 한 번
 godot --headless --path . -s tests/smoke_test.gd
+godot --headless --path . -s tests/story_test.gd
 godot --headless --path . -s tests/stage1_test.gd
 godot --headless --path . -s tests/stage2_test.gd
 godot --headless --path . -s tests/stage3_test.gd
