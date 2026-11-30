@@ -61,6 +61,7 @@ func _setup() -> void:
 	rules = Rules.new()
 	rules.set_stage(mini(Save.survivor_stage(), Save.survivor_stages_open() - 1))
 	Sound.survivor_music = String(Rules.STAGES[rules.stage].music)
+	Sound.storm_music(false)
 	var hid := Save.survivor_hero()
 	if not Save.hero_unlocked(hid, int(Rules.HEROES.get(hid, {"cost": 0}).cost)):
 		hid = "kid"
@@ -526,6 +527,7 @@ func _on_event(ev: Dictionary) -> void:
 			_sfx("roar", 0.7, -12.0)
 			impact(CENTER + Vector2(0, -240), "똥 폭풍!", Color(0.75, 0.5, 0.25), 1.6)
 			_show_storm_tint()
+			Sound.storm_music(true)
 			if view3d:
 				view3d.comic(CENTER + Vector2(0, -100), "이제 가만히 있어도 체력이 줄어요!", Color(1, 0.85, 0.4), 0.7)
 		"surround":
