@@ -516,6 +516,9 @@ static var _notice_shown := false
 func _on_remote_config(ok: bool) -> void:
 	if is_inside_tree():
 		_show_notice()
+		# 새 설정에 출석 시즌이 바뀌었을 수 있어요 (빨간 점·똥통 다시 그리기)
+		if attend_button and is_instance_valid(attend_button):
+			AttendanceUI.refresh_button(attend_button)
 		# 새 업데이트가 있으면 바로 플레이 스토어로 (2026-11-30 사용자: "껐다가 켤 때 업데이트 있으면 바로 상점으로")
 		# 지금 막 받은 설정일 때만 봐요. 받기에 실패하면 평소처럼 시작해요.
 		if ok:

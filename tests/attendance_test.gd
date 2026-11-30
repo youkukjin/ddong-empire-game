@@ -68,4 +68,28 @@ func _run() -> void:
 	ui.close_ui()
 	await frames(2)
 	check(not btn.get_node("Badge").visible, "창을 닫으면 빨간 점이 사라져요")
+
+	# 출석 시즌: 정식 오픈 때 모두 1일째로
+	Attendance.fake_today = "2027-02-03"
+	Attendance.claim()
+	var coins_now := Save.survivor_coins()
+	check(Attendance.claimed() == 3, "시즌 1에서 3일째까지 받았어요")
+	check(Remote.apply_text(JSON.stringify({"format": 1, "attendance_season": 2})), "시즌 2를 받아요")
+	check(Attendance.claimed() == 0 and Save.survivor_coins() == coins_now, "시즌이 올라가면 출석 칸만 0, 똥전은 그대로")
+	check(not Attendance.can_claim(), "오늘 이미 열었으면 오늘은 못 열어요")
+	Attendance.fake_today = "2027-02-04"
+	check(Attendance.claim().day == 1, "다음 날 1일째를 받아요")
+	check(Attendance.claimed() == 1, "같은 시즌에선 다시 안 지워져요")
+	# 클라우드에서 예전 시즌 기록을 받아도 맞춰져요
+	var old := ConfigFile.new()
+	old.set_value("attend", "day", 20)
+	old.set_value("attend", "last_date", "2027-01-01")
+	check(Save.import_text(old.encode_to_text()), "클라우드의 예전 기록(시즌 표시 없음, 20일째)을 받아요")
+	check(Attendance.claimed() == 0, "예전 시즌 기록은 읽을 때 1일째로 돌아가요")
+	# 예전 설정 사본(시즌 1)이면 지우지 않아요
+	Attendance.fake_today = "2027-02-05"
+	Attendance.claim()
+	Remote.reset()
+	check(Remote.apply_text(JSON.stringify({"format": 1, "attendance_season": 1})) and Attendance.claimed() == 1, "시즌 숫자가 내려가도 지우지 않아요")
+	Remote.reset()
 	Attendance.fake_today = ""
