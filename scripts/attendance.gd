@@ -48,8 +48,25 @@ static func is_milestone(n: int) -> bool:
 	return MILESTONES.has(n)
 
 
+## 출석 시즌 (2026-11-30 주인님: 정식 오픈 때 모두 1일째로 초기화).
+## 원격 설정 attendance_season 이 저장된 시즌보다 크면 출석 칸만 0으로 (똥전·last_date 는 그대로).
+## 저장이 없던 기록은 시즌 1로 봐요. 클라우드에서 받은 기록도 읽을 때 같이 맞춰져요.
+## 시즌이 내려가도(예전 설정 사본) 되돌리지 않아서, 기기끼리 번갈아 지워지지 않아요.
+static func sync_season() -> bool:
+	var want := int(Remote.num("attendance_season"))
+	var cfg := Save._load()
+	var have := int(cfg.get_value("attend", "season", 1))
+	if want <= have:
+		return false
+	cfg.set_value("attend", "season", want)
+	cfg.set_value("attend", "day", 0)
+	Save._store(cfg)
+	return true
+
+
 ## 지금 판에서 받은 칸 수 (0~30)
 static func claimed() -> int:
+	sync_season()
 	return clampi(int(Save.get_value("day", 0, "attend")), 0, DAYS)
 
 
