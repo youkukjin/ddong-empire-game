@@ -22,7 +22,6 @@ func _main() -> void:
 	Runes.cheat_fill("kid")
 	Save.set_value("coins", 99999, "survivor")
 	Save.set_value("sk_kid_plane", 12, "survivor")
-	Save.set_value("rune_pity", 23, "survivor")
 	Runes.equip("kid", "plane", 0, "split:2")
 	Runes.equip("kid", "plane", 1, "L:plane:0")
 	Runes.equip("kid", "slingshot", 0, "chain:3")

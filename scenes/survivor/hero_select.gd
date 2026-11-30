@@ -17,6 +17,7 @@ const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const WARDROBE_SCENE := "res://scenes/survivor/wardrobe.tscn"
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
+const ROW_H := 198.0
 
 const BG := Color(1.0, 0.969, 0.91)    # 2026-11-29 사용자 "UI 귀엽고 깔끔하게": 밝은 크림 바탕 (메뉴와 같게)
 const SHELF := Color(1, 1, 1)
@@ -31,6 +32,7 @@ var _panel: Control = null
 var _panel_hero := ""
 var _note: Label
 var rows: Dictionary = {}
+var _list: Control
 
 
 func _ready() -> void:
@@ -70,10 +72,20 @@ func _ready() -> void:
 		Sound.play("click", 1.1, -6.0)
 		RuneUI.open(self, "bag"))
 	add_child(bag)
-	var y := 140.0
+	# 2026-11-30 주인님 "글씨가 너무 작다": 글씨를 키운 만큼 줄을 높이고, 캐릭터 목록은 위아래로 밀어 봐요
+	var scroll := ScrollContainer.new()
+	scroll.name = "HeroList"
+	scroll.position = Vector2(0, 140)
+	scroll.size = Vector2(720, 966)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	_list = Control.new()
+	_list.custom_minimum_size = Vector2(720, Rules.HEROES.size() * (ROW_H + 10.0) + 6.0)
+	scroll.add_child(_list)
+	var y := 4.0
 	for id in Rules.HEROES:
 		_row(String(id), Vector2(16, y))
-		y += 160.0
+		y += ROW_H + 10.0
 	var play := Cute.button("시작!", Vector2(400, 90), 36, Color(1, 0.72, 0.25))
 	play.name = "Btn_시작"
 	play.position = Vector2(16, 1110 + 60)
@@ -109,34 +121,35 @@ func _row(id: String, pos: Vector2) -> void:
 	var row := HeroRow.new()
 	row.id = id
 	row.position = pos
-	row.size = Vector2(688, 150)
-	add_child(row)
+	row.size = Vector2(688, ROW_H)
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	_list.add_child(row)
 	# 2026-11-30 주인님 "옷장도 겹쳐": 캐릭터 그림은 옷장 단추 위 칸에만 (단추가 얼굴을 가리지 않게)
-	row.add_child(_hero_view(id, Vector2(150, 110)))
-	var b := Cute.button("", Vector2(150, 48), 24, GOLD)
+	row.add_child(_hero_view(id, Vector2(150, 128)))
+	var b := Cute.button("", Vector2(172, 58), 24, GOLD)
 	b.name = "Hero_" + id
-	b.position = Vector2(528, 98)
+	b.position = Vector2(510, ROW_H - 62.0)
 	b.pressed.connect(_pick.bind(id))
 	row.add_child(b)
 	buttons[id] = b
 	# 강하게: 이 캐릭터만 Lv이 올라요
-	var up := Cute.button("", Vector2(150, 48), 18, Color(0.55, 0.8, 0.45))
+	var up := Cute.button("", Vector2(172, 62), 15, Color(0.55, 0.8, 0.45))
 	up.name = "Up_" + id
-	up.position = Vector2(528, 2)
+	up.position = Vector2(510, 4)
 	up.pressed.connect(_level_up.bind(id))
 	row.add_child(up)
 	lv_buttons[id] = up
 	# 스킬 강화: 이 캐릭터 스킬마다 따로 (2026-11-29 사용자)
-	var sk := Cute.button("스킬 강화", Vector2(150, 44), 22, Color(0.5, 0.7, 1.0))
+	var sk := Cute.button("스킬 강화", Vector2(172, 54), 22, Color(0.5, 0.7, 1.0))
 	sk.name = "Skill_" + id
-	sk.position = Vector2(528, 52)
+	sk.position = Vector2(510, 70)
 	sk.pressed.connect(_open_skills.bind(id))
 	row.add_child(sk)
 	skill_buttons[id] = sk
 	# 옷장: 스킬 강화처럼 이 캐릭터마다 따로 (2026-11-29 사용자 "서로의 옷장 따로 스킬처럼")
-	var wd := Cute.button("옷장", Vector2(142, 36), 20, Color(0.75, 0.55, 0.85))
+	var wd := Cute.button("옷장", Vector2(142, 46), 20, Color(0.75, 0.55, 0.85))
 	wd.name = "Wardrobe_" + id
-	wd.position = Vector2(4, 112)
+	wd.position = Vector2(4, ROW_H - 50.0)
 	wd.pressed.connect(_open_wardrobe.bind(id))
 	row.add_child(wd)
 	rows[id] = row
@@ -264,8 +277,9 @@ func _open_skills(id: String) -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	root.add_child(dim)
 	var box := Panel.new()
-	box.position = Vector2(24, 120)
-	box.size = Vector2(672, 1020)
+	# 2026-11-30 주인님 "글씨가 너무 작다": 창을 위아래로 넓혀 큰 글씨가 들어가게
+	box.position = Vector2(24, 40)
+	box.size = Vector2(672, 1200)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = SHELF
 	sb.set_corner_radius_all(22)
@@ -288,62 +302,65 @@ func _open_skills(id: String) -> void:
 	Cute.style_label(sub, 24, Color(0.88, 0.55, 0.1), Color(1, 1, 1), 6)
 	box.add_child(sub)
 	var kit: Array = Rules.kit_of(id)
-	var rh: float = minf(123.0, 740.0 / kit.size())
+	var rh: float = minf(150.0, 900.0 / kit.size())
 	for i in kit.size():
 		var sid := String(kit[i])
 		var y := 112.0 + i * rh
 		# 스킬 3D 그림 (2026-11-29 사용자: "스킬 강화창에 스킬 이미지도 넣어")
-		var ic := rh - 8.0
+		var ic := minf(rh - 8.0, 100.0)
 		var icon := Icon3D.make_view(sid, Vector2(ic, ic), 0.5)
 		icon.name = "Icon_" + sid
-		icon.position = Vector2(12, y + 2)
+		icon.position = Vector2(10, y + (rh - ic) * 0.5)
 		box.add_child(icon)
 		var nm := Label.new()
 		nm.name = "Name_" + sid
-		nm.position = Vector2(16 + ic, y)
-		nm.size = Vector2(404 - ic, rh - 6)
+		nm.position = Vector2(118, y)
+		nm.size = Vector2(282, rh - 6)
 		nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		Cute.style_label(nm, 18 if rh > 90 else 16, CREAM, Color(1, 1, 1), 5)
+		nm.add_theme_constant_override("line_spacing", -2)
+		Cute.style_label(nm, 18 if rh > 120 else 14, CREAM, Color(1, 1, 1), 5)
 		box.add_child(nm)
 		# 룬 칸 (2026-11-30): 칸 1개, 강화 Lv10이면 하나 더
 		var sh := (rh - 16.0) / 2.0
 		for k in 2:
-			var rb := Cute.button("", Vector2(112, sh), 15, Color(0.75, 0.75, 0.8))
+			var rb := Cute.button("", Vector2(126, sh), 15, Color(0.75, 0.75, 0.8))
 			rb.name = "Rune_%s_%d" % [sid, k]
-			rb.position = Vector2(412, y + 2 + k * (sh + 4.0))
-			rb.size = Vector2(112, sh)
-			rb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			rb.position = Vector2(402, y + 2 + k * (sh + 4.0))
+			rb.size = Vector2(126, sh)
+			rb.clip_text = true
 			rb.pressed.connect(_open_rune_slot.bind(sid, k))
 			box.add_child(rb)
-		var b := Cute.button("", Vector2(132, rh - 12), 21 if rh > 90 else 18, Color(0.5, 0.7, 1.0))
+		var b := Cute.button("", Vector2(128, rh - 12), 21 if rh > 120 else 18, Color(0.5, 0.7, 1.0))
 		b.name = "SkUp_" + sid
-		b.position = Vector2(530, y + 3)
+		b.position = Vector2(534, y + 3)
 		b.pressed.connect(_skill_up.bind(sid))
 		box.add_child(b)
 	var bag := Cute.button("룬 주머니", Vector2(200, 80), 26, Color(0.55, 0.6, 0.95))
 	bag.name = "Btn_룬주머니"
-	bag.position = Vector2(18, 870)
+	bag.position = Vector2(18, 1030)
 	bag.pressed.connect(func() -> void:
 		Sound.play("click", 1.1, -6.0)
 		RuneUI.open(self, "bag").closed.connect(_refresh_skills))
 	box.add_child(bag)
 	var odds := Cute.button("룬 확률", Vector2(200, 80), 26, Color(0.55, 0.6, 0.95))
 	odds.name = "Btn_룬확률"
-	odds.position = Vector2(454, 870)
+	odds.position = Vector2(454, 1030)
 	odds.pressed.connect(func() -> void:
 		Sound.play("click", 1.1, -6.0)
 		RuneUI.open(self, "odds"))
 	box.add_child(odds)
 	var close := Cute.button("닫기", Vector2(200, 80), 32, Cute.CARAMEL)
 	close.name = "Btn_닫기"
-	close.position = Vector2(236, 870)
+	close.position = Vector2(236, 1030)
 	close.pressed.connect(func() -> void:
 		Sound.play("click", 0.9, -6.0)
 		_panel.queue_free()
 		_panel = null
+		_note.position.y = 1110
 		_refresh())
 	box.add_child(close)
 	move_child(_note, -1)    # 강화 알림 글자는 창 위에 보여요
+	_note.position.y = 1168
 	_note.text = "스킬마다 똥전으로 강화해요"
 	_refresh_skills()
 
@@ -359,7 +376,7 @@ func _refresh_skills() -> void:
 		# 전투력은 스킬 피해 공식으로 계산 (판 기록이 없어도 0이 아니에요, 2026-11-29 사용자)
 		var rp := Runes.power_pct(_panel_hero, String(sid))
 		var power := Rules.skill_power(String(sid), lv) * (100 + rp) / 100    # 끼운 룬도 전투력에 더해요
-		var best_t := "한 방 피해 %d (피해 +%d%%)" % [Rules.skill_hit(String(sid), lv), roundi(lv * Rules.SKILL_DMG_PER * 100.0)]
+		var best_t := "한 방 피해 %d (+%d%%)" % [Rules.skill_hit(String(sid), lv), roundi(lv * Rules.SKILL_DMG_PER * 100.0)]
 		if rp > 0:
 			best_t += "\n룬 전투력 +%d%%" % rp
 		for k in 2:
@@ -373,8 +390,10 @@ func _refresh_skills() -> void:
 				Cute.style_button(rb, Color(0.72, 0.72, 0.78), 19)
 			else:
 				rb.text = Runes.short_of(rid)
-				Cute.style_button(rb, Runes.color_of(rid), 17 if Runes.short_of(rid).length() <= 5 else 14)
-		nm.text = "%s\n★ 전투력 %s · 강화 Lv %d/%d\n%s" % [Rules.weapon_name_for(_panel_hero, String(sid)), _comma(power), lv, Rules.SKILL_LV_MAX, best_t]
+				Cute.style_button(rb, Runes.color_of(rid), 17)
+			# 칸 너비에 맞게 글씨를 맞춰요 (잘리거나 두 줄로 쪼개지지 않게)
+			rb.add_theme_font_size_override("font_size", Cute.fit_size(FONT, rb.text, Cute.fs(17), rb.size.x - 30.0, 17))
+		nm.text = "%s  Lv %d/%d\n★ 전투력 %s\n%s" % [Rules.weapon_name_for(_panel_hero, String(sid)), lv, Rules.SKILL_LV_MAX, _comma(power), best_t]
 		var b: Button = box.get_node("SkUp_" + String(sid))
 		if lv >= Rules.SKILL_LV_MAX:
 			b.text = "최고!"
@@ -472,22 +491,19 @@ class HeroRow extends Control:
 		draw_string(FONT, Vector2(x, 42), main_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, name_col)
 		var kw := FONT.get_string_size(main_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
 		if kind_name != "":
-			draw_string(FONT, Vector2(x + kw + 6, 42), kind_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, CREAM.darkened(0.25))
-			kw += FONT.get_string_size(kind_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 6
+			draw_string(FONT, Vector2(x + kw + 6, 42), kind_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, CREAM.darkened(0.25))
+			kw += FONT.get_string_size(kind_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 6
 		if not locked:
-			draw_string(FONT, Vector2(x + kw + 8, 42), "Lv%d" % level, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.25, 0.65, 0.25))
+			draw_string(FONT, Vector2(x + kw + 8, 42), "Lv%d" % level, HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color(0.25, 0.65, 0.25))
+		# 2026-11-30 주인님 "글씨가 너무 작다": 작은 줄은 25 안팎으로 키우고, 긴 글은 두 줄로 나눠요
+		var tw := 344.0
 		var wname: String = Rules.weapon_name_for(id, String(h.weapon))
 		var lv_hp := float(Rules.HERO_GROWTH.get(id, {}).get("hp", 0.0)) * (level - 1)
-		draw_string(FONT, Vector2(x, 68), "체력 %d  이동 %d%%" % [int(float(h.hp) + lv_hp), int(float(h.speed) * 100.0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, CREAM.darkened(0.2))
-		draw_string(FONT, Vector2(x, 92), "무기: %s · 각성: %s" % [wname, Rules.GOD_INFO[id].name], HORIZONTAL_ALIGNMENT_LEFT, 380, 20, Color(0.85, 0.45, 0.1))
-		draw_string(FONT, Vector2(x, 116), String(h.skill), HORIZONTAL_ALIGNMENT_LEFT, 360, 21, Color(0.2, 0.55, 0.5))
-		# 레벨업에서 나오는 무기 (캐릭터마다 달라요)
-		if Rules.HERO_KITS.has(id):
-			var names: Array = []
-			for w in Rules.HERO_KITS[id]:
-				names.append(Rules.weapon_name_for(id, String(w)))
-			draw_string(FONT, Vector2(x, 142), "얻는 무기: " + " · ".join(names), HORIZONTAL_ALIGNMENT_LEFT, 362, 17, CREAM.darkened(0.3))
-		else:
-			draw_string(FONT, Vector2(x, 138), "얻는 무기: 12개 전부!", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(0.88, 0.55, 0.1))
+		draw_string(FONT, Vector2(x, 76), "체력 %d   이동 %d%%" % [int(float(h.hp) + lv_hp), int(float(h.speed) * 100.0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, CREAM.darkened(0.2))
+		var wl := "무기: %s · 각성: %s" % [wname, Rules.GOD_INFO[id].name]
+		draw_string(FONT, Vector2(x, 108), wl, HORIZONTAL_ALIGNMENT_LEFT, -1, Cute.fit_size(FONT, wl, 25, tw, 21), Color(0.85, 0.45, 0.1))
+		var lines := Cute.wrap_lines(FONT, String(h.skill), 24, tw)
+		for li in mini(lines.size(), 2):
+			draw_string(FONT, Vector2(x, 140 + li * 30), lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(0.2, 0.55, 0.5))
 		if locked:
-			draw_string(FONT, Vector2(538, 50), "잠겨 있어요", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.88, 0.32, 0.32))
+			draw_string(FONT, Vector2(516, 56), "잠겨 있어요", HORIZONTAL_ALIGNMENT_CENTER, 166, 27, Color(0.88, 0.32, 0.32))

@@ -1,5 +1,5 @@
 extends "res://tests/test_base.gd"
-## 룬 시스템 확인 (확률·전설 보장·합치기·끼우기·전투 효과·떨어뜨리기·화면)
+## 룬 시스템 확인 (확률·무대별 전설 확률·합치기·끼우기·전투 효과·떨어뜨리기·화면)
 ## 실행: godot --headless --path . -s tests/rune_test.gd
 
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
@@ -11,46 +11,46 @@ func _run() -> void:
 	Remote.cache_path = "user://no_remote_cache.json"
 	Remote.reset()
 
-	# ---- 확률은 원격 설정에서
+	# ---- 확률은 원격 설정에서. 전설은 무대마다 조금씩 올라요 (70판 보장은 없어요)
 	var p := Runes.odds()
-	check(p == [0.30, 0.12, 0.06, 0.04, 0.02] and Runes.pity_runs() == 70, "기본 확률 30·12·6·4·2%%, 전설 보장 70판")
+	check(p == [0.30, 0.12, 0.06, 0.04, 0.01], "기본 확률 30·12·6·4%%, 전설은 무대 1에서 1%%")
+	var legs: Array = []
+	for i in Rules.STAGES.size():
+		legs.append(Runes.pct_text(Runes.legend_odds(i)))
+	print("  무대별 전설 확률: ", legs)
+	check(legs == ["1%", "1.5%", "2%", "2.5%", "3%", "3.5%", "4%"], "전설 확률이 무대마다 0.5%%씩 올라요 (무대 7은 4%%)")
+	check(is_equal_approx(float(Runes.odds(6)[4]), 0.04) and is_equal_approx(float(Runes.odds(6)[0]), 0.30), "odds(무대)는 전설만 무대에 맞춰요")
 	check(Runes.pct_text(0.02) == "2%" and Runes.pct_text(0.125) == "12.5%", "확률 글자")
-	var cfg := '{"format":1,"rune_p_legend":0.05,"rune_pity":30,"switches":{"runes":true}}'
-	check(Remote.apply_text(cfg) and is_equal_approx(Runes.odds()[4], 0.05) and Runes.pity_runs() == 30, "원격 설정으로 전설 확률과 보장 판 수를 바꿔요")
+	var cfg := '{"format":1,"rune_p_legend":0.05,"rune_p_legend_step":0.01,"switches":{"runes":true}}'
+	check(Remote.apply_text(cfg) and is_equal_approx(Runes.odds()[4], 0.05) and is_equal_approx(Runes.legend_odds(3), 0.08), "원격 설정으로 전설 시작 확률과 무대마다 오르는 양을 바꿔요")
 	Remote.reset()
 
-	# ---- 1,000판 흉내: 전설은 50판에 1개쯤, 70판 안에 꼭
+	# ---- 1,000판 흉내: 보장 없이 확률대로만
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
 	var kit: Array = Rules.kit_of("kid")
-	var legends := 0
-	var longest := 0
+	var legends := [0, 0]
 	var counts := [0, 0, 0, 0, 0]
 	var too_many := false
-	for i in 1000:
-		var plan := Runes.plan_run(rng, kit)
-		if plan.size() > 2 or plan.filter(func(r): return Runes.grade_of(r.rid) == Runes.LEGEND).size() > 1:
-			too_many = true
-		var got: Array = []
-		for r in plan:
-			counts[Runes.grade_of(r.rid)] += 1
-			got.append(r.rid)    # 들고 있는 적을 다 물리쳤다고 쳐요
-		for rid in got:
-			Runes.pick_up(String(rid))
-		Runes.finish_run(got)
-		longest = maxi(longest, Runes.pity_count())
-		if got.any(func(r): return String(r).begins_with("L:")):
-			legends += 1
-	print("  1000판: 등급별 ", counts, ", 전설 ", legends, "개, 가장 길게 기다린 판 ", longest)
+	var legend_not_demon := false
+	for st in [0, 6]:
+		for i in 1000:
+			var plan := Runes.plan_run(rng, kit, st)
+			if plan.size() > 2 or plan.filter(func(r): return Runes.grade_of(r.rid) == Runes.LEGEND).size() > 1:
+				too_many = true
+			for r in plan:
+				counts[Runes.grade_of(r.rid)] += 1
+				if Runes.grade_of(r.rid) == Runes.LEGEND:
+					legends[0 if st == 0 else 1] += 1
+					legend_not_demon = legend_not_demon or r.carrier != "demon"
+	print("  2000판: 등급별 ", counts, ", 전설 무대1 ", legends[0], "개 / 무대7 ", legends[1], "개")
 	check(not too_many, "한 판에 많아야 2개, 전설은 1개")
-	check(legends >= 14 and legends <= 40, "전설은 50판에 1개쯤 나와요 (1000판에 %d개)" % legends)
-	check(longest < 70, "전설 없이 70판을 넘기지 않아요 (가장 길게 %d판)" % longest)
+	check(not legend_not_demon, "전설은 똥 대마왕이 들고 있어요")
+	check(legends[0] >= 3 and legends[0] <= 20, "무대 1 전설은 100판에 1개쯤 (1000판에 %d개)" % legends[0])
+	check(legends[1] >= 25 and legends[1] <= 60, "무대 7 전설은 25판에 1개쯤 (1000판에 %d개)" % legends[1])
+	check(legends[1] > legends[0], "높은 무대일수록 전설이 잘 나와요")
 	check(counts[0] > counts[1] and counts[1] > counts[2] and counts[2] > counts[3], "낮은 등급일수록 많이 나와요")
-	# 보장 판: 69판 동안 없었으면 이번 판 대마왕이 꼭 들고 있어요
-	Save.set_value("rune_pity", 69, "survivor")
-	var forced := Runes.plan_run(rng, kit)
-	check(forced.any(func(r): return Runes.grade_of(r.rid) == Runes.LEGEND and r.carrier == "demon"), "70판째엔 대마왕이 전설 룬을 꼭 들고 있어요")
-	Save.set_value("rune_pity", 0, "survivor")
+	check(not Remote.NUMBERS.has("rune_pity"), "70판 전설 보장 설정은 없어졌어요")
 
 	# ---- 합치기
 	DirAccess.remove_absolute(Save.path)
@@ -140,8 +140,10 @@ func _run() -> void:
 	(sel._panel.get_child(1).find_child("Btn_룬확률", true, false) as Button).pressed.emit()
 	await frames(2)
 	var odds: Node = sel.get_node_or_null("RuneUI_odds")
-	check(odds != null and (odds.find_child("Odds_4", true, false).find_child("Pct", true, false) as Label).text == "2%", "룬 확률 창에 전설 2%%가 보여요")
-	check(odds.find_child("Pity", true, false) != null, "전설 기운(보장 횟수)이 보여요")
+	check(odds != null and (odds.find_child("Odds_4", true, false).find_child("Pct", true, false) as Label).text == "1~4%", "룬 확률 창에 전설 1~4%%가 보여요")
+	check(odds.find_child("Pity", true, false) == null, "전설 기운(70판 보장) 칸은 없어요")
+	var l7: Label = odds.find_child("Legend_6", true, false)
+	check(l7 != null and l7.text.ends_with("4%"), "무대마다 전설 확률이 보여요 (무대 7: 4%%)")
 
 
 func _new(fx: Dictionary, hid := "kid") -> Object:

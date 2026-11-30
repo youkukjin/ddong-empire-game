@@ -384,7 +384,7 @@ godot --headless --path . -s tests/stage5_test.gd
 godot --headless --path . -s tests/stage6_test.gd
 godot --headless --path . -s tests/stage7_test.gd
 godot --headless --path . -s tests/stage8_test.gd
-godot --headless --path . -s tests/rune_test.gd      # 룬: 확률·전설 보장·합치기·끼우기·효과
+godot --headless --path . -s tests/rune_test.gd      # 룬: 확률·합치기·끼우기·효과
 ```
 
 확인마다 마지막에 `모든 확인 통과`가 나오면 성공이에요.

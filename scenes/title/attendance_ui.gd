@@ -304,7 +304,7 @@ class DayGrid extends Control:
 		draw_style_box(sb, rr)
 		var ink := Cute.COCOA
 		# 날짜
-		draw_string(font, r.position + Vector2(10, 26), "%d일" % n, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, ink.lightened(0.15))
+		draw_string(font, r.position + Vector2(10, 26), "%d일" % n, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, ink.lightened(0.15))
 		# 작은 그림: 큰 날은 금 똥통, 다른 날은 똥전 하나
 		if got:
 			pass

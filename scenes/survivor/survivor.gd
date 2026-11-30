@@ -80,7 +80,7 @@ func _setup() -> void:
 			eq.append(eid)
 	rules.apply_equip(eq)
 	rules.apply_runes(Runes.fx_for_hero(hid))    # 끼운 룬
-	rules.rune_plan = Runes.plan_run(rules.rng, Rules.kit_of(hid))    # 이번 판에 나올 룬
+	rules.rune_plan = Runes.plan_run(rules.rng, Rules.kit_of(hid), rules.stage)    # 이번 판에 나올 룬
 	add_view3d(View)
 	_build_hud()
 
@@ -695,8 +695,8 @@ func _show_cards() -> void:
 	Cute.style_label(t, 52, Color(1, 0.85, 0.25), Cute.COCOA, 12)
 	dim.add_child(t)
 	var row := VBoxContainer.new()
-	row.position = Vector2(40, 250)
-	row.size = Vector2(640, 840)
+	row.position = Vector2(40, 232)
+	row.size = Vector2(640, 870)
 	row.add_theme_constant_override("separation", 26)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	dim.add_child(row)
@@ -881,7 +881,6 @@ func _finish(win: bool) -> void:
 	god_button.visible = false
 	var earned: int = rules.earned_coins()
 	var best: bool = Save.record_survivor(earned, rules.time, win)
-	Runes.finish_run(rules.runes_got)
 	# 스킬별 한 판 최고 피해를 기록해요 (강화창에 보여줘요, 2026-11-29 사용자 "스킬강화창에 데미지들을 표현해줘")
 	for k in rules.dmg_by:
 		var dk := "dbest_%s_%s" % [rules.hero_id, String(k)]
