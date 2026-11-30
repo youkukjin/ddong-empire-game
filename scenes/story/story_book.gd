@@ -20,6 +20,17 @@ const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
 const POOP := Color(0.56, 0.33, 0.15)
 const LANES := [-2.2, 0.0, 2.2]      # 피하기 놀이의 세 줄 (왼쪽·가운데·오른쪽)
 const PRINCE_HOME := Vector3(-1.6, 0.0, 2.0)
+## 2026-11-30 주인님 "똥왕자 너무 커": 1.3 → 작게 (앞이 가리지 않게)
+const PRINCE_SCALE := 0.8
+const CAM_HEIGHT := 6.0
+const CAM_Z := 10.0
+const CAM_PITCH := 22.0
+const CAM_FOV := 64.0
+## 위쪽 막대(타이밍·보스 체력·힘): 놀이를 가리지 않게 얇게, 맨 위로 (2026-11-30 주인님 "드래곤 체력바 가리고")
+## 보스 싸움 때 드래곤 자리: 얼굴이 위쪽 막대 아래, 화면 가운데쯤 오게
+const BOSS_SPOT := Vector3(1.8, -1.7, -19.0)
+const BAR_W := 500.0
+const BAR_H := 46.0
 const PLAY_BOTTOM := 950.0           # 이 아래(글 상자·버튼)는 놀이 터치로 안 받아요
 
 ## 장마다 이야기 흐름. 동화책 그림(assets/book)을 한 장씩 보여 주며 그림 속 장면 그대로 읽어 줘요
@@ -133,6 +144,9 @@ var bar_zone: ColorRect
 var bar_needle: ColorRect
 var bar_name: Label
 var pic_layer: Control
+var title_label: Label
+var tap_ring: Control           # 보스 약점 위의 "여기 톡!" 동그라미
+var _lane_marks: Array = []     # 피하기 놀이 땅 위 세 줄 표시
 var pic_rect: TextureRect
 var _pages: Array = []
 var _page := 0
@@ -198,6 +212,7 @@ func _advance() -> void:
 
 func _build_ui() -> void:
 	var top := Label.new()
+	title_label = top
 	top.name = "ChapterTitle"
 	top.text = "%d장  %s" % [chapter, Chapters.title(chapter)]
 	top.position = Vector2(0, 30)
@@ -301,44 +316,72 @@ func _build_ui() -> void:
 func _build_bar() -> void:
 	bar_root = Control.new()
 	bar_root.name = "GameBar"
-	bar_root.position = Vector2(90, 170)
-	bar_root.size = Vector2(540, 64)
+	bar_root.position = Vector2((720.0 - BAR_W) * 0.5, 124)
+	bar_root.size = Vector2(BAR_W, BAR_H)
 	bar_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar_root.visible = false
 	add_child(bar_root)
 	var edge := ColorRect.new()
 	edge.color = Kit.INK
-	edge.position = Vector2(-6, -6)
-	edge.size = Vector2(552, 76)
+	edge.position = Vector2(-5, -5)
+	edge.size = Vector2(BAR_W + 10, BAR_H + 10)
 	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar_root.add_child(edge)
 	var bg := ColorRect.new()
 	bg.color = Color(0.3, 0.2, 0.16)
-	bg.size = Vector2(540, 64)
+	bg.size = Vector2(BAR_W, BAR_H)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar_root.add_child(bg)
 	bar_fill = ColorRect.new()
 	bar_fill.color = Color(0.85, 0.2, 0.25)
-	bar_fill.size = Vector2(540, 64)
+	bar_fill.size = Vector2(BAR_W, BAR_H)
 	bar_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar_root.add_child(bar_fill)
 	bar_zone = ColorRect.new()
 	bar_zone.color = Color(1, 0.82, 0.2)
-	bar_zone.size = Vector2(100, 64)
+	bar_zone.size = Vector2(100, BAR_H)
 	bar_zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar_root.add_child(bar_zone)
 	bar_needle = ColorRect.new()
 	bar_needle.color = Color(1, 1, 1)
-	bar_needle.size = Vector2(14, 84)
+	bar_needle.size = Vector2(14, BAR_H + 20)
 	bar_needle.position = Vector2(0, -10)
 	bar_needle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar_root.add_child(bar_needle)
 	bar_name = Label.new()
-	bar_name.size = Vector2(540, 64)
+	bar_name.size = Vector2(BAR_W, BAR_H)
 	bar_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bar_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	Cute.style_label(bar_name, 30, Color.WHITE, Kit.INK, 8)
+	Cute.style_label(bar_name, 28, Color.WHITE, Kit.INK, 8)
 	bar_root.add_child(bar_name)
+	# 보스 약점이 열리면 그 자리에 노란 동그라미와 "톡!" (어디를 누를지 바로 보여요)
+	tap_ring = Control.new()
+	tap_ring.name = "TapRing"
+	tap_ring.size = Vector2(150, 150)
+	tap_ring.pivot_offset = Vector2(75, 75)
+	tap_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tap_ring.visible = false
+	add_child(tap_ring)
+	var ring := Panel.new()
+	ring.size = Vector2(150, 150)
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rs := StyleBoxFlat.new()
+	rs.draw_center = false
+	rs.set_corner_radius_all(75)
+	rs.border_color = Color(1, 0.9, 0.25)
+	rs.set_border_width_all(9)
+	rs.shadow_color = Color(0, 0, 0, 0.5)
+	rs.shadow_size = 4
+	ring.add_theme_stylebox_override("panel", rs)
+	tap_ring.add_child(ring)
+	var tl := Label.new()
+	tl.text = "톡!"
+	tl.position = Vector2(-25, 146)
+	tl.size = Vector2(200, 64)
+	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Cute.style_label(tl, 50, Color(1, 0.9, 0.25), Kit.INK, 10)
+	tap_ring.add_child(tl)
 
 
 func _show_pages(pages: Array, after: Callable) -> void:
@@ -379,13 +422,25 @@ func _next_page() -> void:
 
 
 ## 놀이 중에는 글 상자를 작게 (양옆에 ◀ ▶ 버튼 자리)
-func _panel_mode(playing: bool) -> void:
+func _panel_mode(playing: bool, dodge := false) -> void:
+	# 놀이 중에는 위쪽 장 제목·하트를 작게 올려서 놀이 화면을 넓게 써요
+	title_label.position = Vector2(0, 8) if playing else Vector2(0, 30)
+	title_label.size.y = 56 if playing else 70
+	title_label.add_theme_font_size_override("font_size", 40 if playing else 52)
+	progress_label.position = Vector2(0, 62) if playing else Vector2(0, 104)
+	progress_label.size.y = 52 if playing else 56
 	# 글 칸 크기를 먼저 바꿔야 상자가 줄어들어요
-	if playing:
-		text_label.custom_minimum_size = Vector2(360, 142)
+	if playing and dodge:
+		text_label.custom_minimum_size = Vector2(380, 142)
 		text_label.add_theme_font_size_override("font_size", 28)
 		panel.position = Vector2(150, 960)
 		panel.size = Vector2(420, 190)
+	elif playing:
+		# ◀ ▶ 가 없는 놀이는 글 상자를 넓고 글씨를 크게
+		text_label.custom_minimum_size = Vector2(600, 142)
+		text_label.add_theme_font_size_override("font_size", 34)
+		panel.position = Vector2(30, 960)
+		panel.size = Vector2(660, 190)
 	else:
 		text_label.custom_minimum_size = Vector2(600, 208)
 		text_label.add_theme_font_size_override("font_size", 34)
@@ -406,10 +461,11 @@ func start_game(spec: Dictionary) -> void:
 	pic_layer.visible = false
 	next_button.visible = false
 	retry_button.visible = false
-	_panel_mode(true)
-	text_label.text = String(spec.say)
 	var kind := String(spec.kind)
 	var dodge := kind == "run" or kind == "boss"
+	_panel_mode(true, dodge)
+	text_label.text = String(spec.say)
+	_lane_guides(dodge)
 	left_button.visible = dodge
 	right_button.visible = dodge
 	bar_root.visible = kind in ["timing", "boss", "mash"]
@@ -424,7 +480,7 @@ func start_game(spec: Dictionary) -> void:
 	match kind:
 		"whack":
 			if prince:
-				prince.position = Vector3(-2.4, 0.0, PRINCE_HOME.z)
+				prince.position = Vector3(-2.0, 0.0, PRINCE_HOME.z)
 		"timing":
 			needle = 0.0
 			needle_dir = 1.0
@@ -445,7 +501,7 @@ func start_game(spec: Dictionary) -> void:
 			if target is Dragon3D:
 				target.dizzy = false
 				# 싸울 때는 조금 뒤로 물러나 얼굴이 화면 안에 보이게
-				target.position = Vector3(1.2, 0.7, -13.0)
+				target.position = BOSS_SPOT
 				target.rotation.y = -1.75
 			boss_hp = int(spec.hp)
 			weak_open = false
@@ -474,6 +530,7 @@ func start_game(spec: Dictionary) -> void:
 func _game_won() -> void:
 	game_on = false
 	_clear_attacks()
+	_lane_guides(false)
 	left_button.visible = false
 	right_button.visible = false
 	if weak_node:
@@ -528,6 +585,7 @@ func _game_lost() -> void:
 	game_on = false
 	_clear_attacks()
 	_clear_items()
+	_lane_guides(false)
 	if weak_node:
 		weak_node.visible = false
 	left_button.visible = false
@@ -561,6 +619,25 @@ func _clear_attacks() -> void:
 			if is_instance_valid(w):
 				w.queue_free()
 	attacks.clear()
+	if tap_ring:
+		tap_ring.visible = false
+
+
+## 피하기 놀이(굴 달리기·보스): 땅 위에 세 줄을 그어 어느 줄로 피할지 보여요
+func _lane_guides(on: bool) -> void:
+	for m in _lane_marks:
+		if is_instance_valid(m):
+			m.queue_free()
+	_lane_marks.clear()
+	if not on or not view:
+		return
+	var col := Color(1, 0.95, 0.8, 0.45)
+	for i in 4:
+		var x := -3.3 + i * 2.2
+		var b := Kit.box(view, Vector3(0.12, 0.02, 34.0), col, Vector3(x, 0.02, -12.0), 0.0, false)
+		b.material_override = Kit.mat(col, 0.6, 0.5, true, false)
+		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_lane_marks.append(b)
 
 
 func _hud() -> void:
@@ -574,11 +651,11 @@ func _hud() -> void:
 			progress_label.text = "%s     반짝 %d / %d" % [h, score, int(game.goal)]
 		"boss":
 			progress_label.text = h
-			bar_fill.size.x = 540.0 * float(boss_hp) / float(game.hp)
+			bar_fill.size.x = BAR_W * float(boss_hp) / float(game.hp)
 			bar_name.text = "대마왕" if String(game.weak) == "spot" else "똥 드래곤"
 		"mash":
 			progress_label.text = "톡톡톡톡!"
-			bar_fill.size.x = 540.0 * clampf(power, 0.0, 1.0)
+			bar_fill.size.x = BAR_W * clampf(power, 0.0, 1.0)
 
 
 # ------------------------------------------------------------------ 터치
@@ -838,8 +915,8 @@ func _tap_whack(pos: Vector2) -> void:
 
 func _new_zone() -> void:
 	zone_c = randf_range(0.2 + zone_w * 0.5, 0.8 - zone_w * 0.5)
-	bar_zone.position.x = (zone_c - zone_w * 0.5) * 540.0
-	bar_zone.size.x = zone_w * 540.0
+	bar_zone.position.x = (zone_c - zone_w * 0.5) * BAR_W
+	bar_zone.size.x = zone_w * BAR_W
 
 
 func _step_timing(delta: float) -> void:
@@ -850,7 +927,7 @@ func _step_timing(delta: float) -> void:
 	elif needle <= 0.0:
 		needle = 0.0
 		needle_dir = 1.0
-	bar_needle.position.x = needle * 540.0 - 7.0
+	bar_needle.position.x = needle * BAR_W - 7.0
 
 
 func _tap_timing() -> void:
@@ -1088,6 +1165,11 @@ func _step_boss(delta: float) -> void:
 		if weak_open:
 			weak_node.global_position = _weak_point()
 			weak_node.scale = Vector3.ONE * (1.0 + sin(g_t * 16.0) * 0.25)
+	if tap_ring:
+		tap_ring.visible = weak_open
+		if weak_open:
+			tap_ring.position = screen_of(_weak_point()) - Vector2(75, 75)
+			tap_ring.scale = Vector2.ONE * (1.0 + sin(g_t * 10.0) * 0.12)
 	# 공격: 줄에 빨간 경고 → 보라 광선
 	attack_t -= delta
 	if attack_t <= 0.0:
@@ -1172,6 +1254,7 @@ func _tap_boss(pos: Vector2) -> void:
 		Sound.play("boom", randf_range(0.95, 1.1), -2.0)
 		weak_open = false
 		weak_t = float(game.open_every)
+		tap_ring.visible = false
 		if target is Dragon3D:
 			target.chest_glow = false
 			target.mouth_open = 0.6
@@ -1331,10 +1414,12 @@ func result_stars() -> int:
 func _build_3d(data: Dictionary) -> void:
 	view = StageView.new()
 	view.name = "View3D"
-	view.cam_height = 3.0
-	view.cam_z = 12.0
-	view.pitch_deg = 4.0
-	view.fov_deg = 62.0
+	# 2026-11-30 주인님 "약간 3D 형태로 앞의 장애물도 보이게":
+	# 위에서 비스듬히 내려다봐서 땅 위 세 줄과 앞에서 오는 것이 미리 보여요
+	view.cam_height = CAM_HEIGHT
+	view.cam_z = CAM_Z
+	view.pitch_deg = CAM_PITCH
+	view.fov_deg = CAM_FOV
 	add_child(view)
 	move_child(view, 0)
 	var sky: Array = data.sky
@@ -1348,7 +1433,7 @@ func _build_3d(data: Dictionary) -> void:
 	Kit.box(view, Vector3(80, 1, 60), ground_col, Vector3(0, -0.5, -20)).material_override = Kit.matte(ground_col)
 	prince = Prince3D.new()
 	prince.position = PRINCE_HOME
-	prince.scale = Vector3.ONE * 1.3
+	prince.scale = Vector3.ONE * PRINCE_SCALE
 	view.add_child(prince)
 	prince.facing = 1.0
 	if chapter == 7:
@@ -1417,7 +1502,7 @@ func _dumbbell() -> void:
 
 func _dragon(final: bool) -> Node3D:
 	var dragon := Dragon3D.new()
-	dragon.position = Vector3(1.8, 1.3, -8.0)
+	dragon.position = Vector3(2.0, 0.0, -13.0)
 	dragon.scale = Vector3.ONE * 2.6
 	view.add_child(dragon)
 	dragon.facing = 1.0
@@ -1425,7 +1510,7 @@ func _dragon(final: bool) -> Node3D:
 	dragon.mouth_open = 0.8
 	dragon.angry = 0.3
 	dragon.wings_up = true
-	dragon.head_target = Vector3(1.9, 3.0, 0.3)
+	dragon.head_target = Vector3(1.9, 2.3, 0.3)
 	if final:
 		dragon.blue_spikes = true
 		dragon.chest_glow = chapter != 7
