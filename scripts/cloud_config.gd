@@ -18,7 +18,15 @@ static func valid_id(id: String) -> bool:
 	return id.length() >= 6 and id.is_valid_int()
 
 
-## 매니페스트에 넣을 줄. 숫자만 쓰면 안드로이드가 정수로 읽어 Play 게임즈가 못 찾아서,
-## 첫 글자를 \u003X 꼴로 적어 글자(문자열)로 읽히게 해요.
-static func manifest_meta(id: String = PROJECT_ID) -> String:
-	return "<meta-data android:name=\"com.google.android.gms.games.APP_ID\" android:value=\"\\u003%s\"/>" % id
+## 매니페스트에 넣을 줄. Play 게임즈는 APP_ID 를 글자(문자열) 리소스로 읽어야 해서
+## 숫자를 그대로 쓰지 않고 @string 리소스를 가리켜요 (리소스 파일은 res_values_xml() 내용).
+const RES_NAME := "ddong_pgs_app_id"
+
+
+static func manifest_meta() -> String:
+	return "<meta-data android:name=\"com.google.android.gms.games.APP_ID\" android:value=\"@string/%s\"/>" % RES_NAME
+
+
+## 그래들 빌드 폴더(android/build/res/values/)에 넣을 리소스 파일 내용
+static func res_values_xml(id: String = PROJECT_ID) -> String:
+	return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n    <string name=\"%s\" translatable=\"false\">%s</string>\n</resources>\n" % [RES_NAME, id]
