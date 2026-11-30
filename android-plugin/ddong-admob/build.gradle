@@ -1,0 +1,28 @@
+// 똥제국 보상형 광고 플러그인 (Godot 4.7 안드로이드 플러그인 v2)
+// 만들기: gradle assembleRelease  ->  build/outputs/aar/ddong-admob-release.aar
+// 만든 AAR은 addons/ddong_admob/bin/ 에 넣어요 (tools/build_admob_plugin.sh 가 해 줘요).
+plugins {
+    id 'com.android.library' version '8.6.1'
+}
+
+android {
+    namespace 'com.ddongempire.admob'
+    compileSdk 36
+    defaultConfig {
+        minSdk 24
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+}
+
+dependencies {
+    // 게임에 이미 들어 있는 Godot 라이브러리 (컴파일할 때만 써요)
+    compileOnly 'org.godotengine:godot:4.7.0.stable'
+    // 광고 SDK는 게임을 내보낼 때 addons/ddong_admob 쪽에서 같은 버전을 넣어요
+    compileOnly 'com.google.android.gms:play-services-ads:25.5.0'
+}
