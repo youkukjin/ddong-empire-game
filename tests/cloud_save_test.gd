@@ -43,7 +43,7 @@ var _restored := 0
 
 
 func _run() -> void:
-	check(not CloudConfig.enabled(), "프로젝트 ID를 받기 전에는 클라우드 저장이 꺼져 있어요")
+	check(CloudConfig.enabled() and CloudConfig.PROJECT_ID == "594302660415", "Play 게임즈 프로젝트 ID가 들어 있어요")
 	check(CloudConfig.valid_id("123456789012") and not CloudConfig.valid_id("abc"), "프로젝트 ID는 숫자만 받아요")
 	check(CloudConfig.manifest_meta("123456789012").contains("android:value=\"\\u003123456789012\""),
 		"매니페스트에는 첫 숫자를 \\u003X 꼴로 적어 글자로 읽히게 해요")
