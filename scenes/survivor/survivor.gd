@@ -525,6 +525,7 @@ func _on_event(ev: Dictionary) -> void:
 		"storm":
 			_sfx("roar", 0.7, -12.0)
 			impact(CENTER + Vector2(0, -240), "똥 폭풍!", Color(0.75, 0.5, 0.25), 1.6)
+			_show_storm_tint()
 			if view3d:
 				view3d.comic(CENTER + Vector2(0, -100), "이제 가만히 있어도 체력이 줄어요!", Color(1, 0.85, 0.4), 0.7)
 		"surround":
@@ -588,6 +589,22 @@ func _hurt_number(v: float, color: Color) -> void:
 	tw.parallel().tween_property(l, "position:y", p.y - 70.0, 0.8)
 	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.4).set_delay(0.5)
 	tw.tween_callback(l.queue_free)
+
+
+## 똥 폭풍: 화면 가장자리에 옅은 갈색 막이 천천히 번져요 (흔들림·깜빡임 없이 어지럽지 않게)
+var _storm_tint: ColorRect = null
+
+
+func _show_storm_tint() -> void:
+	if _storm_tint != null or hud_root == null:
+		return
+	_storm_tint = ColorRect.new()
+	_storm_tint.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_storm_tint.color = Color(0.4, 0.25, 0.1, 0.0)
+	_storm_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_root.add_child(_storm_tint)
+	var tw := _storm_tint.create_tween()
+	tw.tween_property(_storm_tint, "color:a", 0.16, 1.5)
 
 
 func _play_input(event: InputEvent) -> void:
