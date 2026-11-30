@@ -178,6 +178,47 @@ static func unlock_hero(id: String, cost: int) -> bool:
 	return true
 
 
+## 캐릭터 Lv (1부터). 캐릭터마다 따로 올라요.
+static func hero_level(hid: String) -> int:
+	return maxi(1, int(get_value("hero_lv_" + hid, 1, "survivor")))
+
+
+## 스킬 강화 Lv (캐릭터마다, 스킬마다 따로)
+static func skill_level(hid: String, sid: String) -> int:
+	return int(get_value("sk_%s_%s" % [hid, sid], 0, "survivor"))
+
+
+static func level_up_skill(hid: String, sid: String, cost: int) -> bool:
+	if survivor_coins() < cost:
+		return false
+	set_value("coins", survivor_coins() - cost, "survivor")
+	set_value("sk_%s_%s" % [hid, sid], skill_level(hid, sid) + 1, "survivor")
+	return true
+
+
+## 똥전이 충분하면 빼고 Lv을 하나 올려요. 올렸으면 true.
+static func level_up_hero(hid: String, cost: int) -> bool:
+	if survivor_coins() < cost:
+		return false
+	set_value("coins", survivor_coins() - cost, "survivor")
+	set_value("hero_lv_" + hid, hero_level(hid) + 1, "survivor")
+	return true
+
+
+## 대장간이 빠졌으니 거기에 쓴 똥전을 한 번 돌려줘요. 돌려준 똥전 수.
+static func refund_forge(costs: Dictionary) -> int:
+	var back := 0
+	for id in costs:
+		var lv := forge_level(id)
+		for i in lv:
+			back += int(costs[id]) * (i + 1)
+		if lv > 0:
+			set_value("forge_" + id, 0, "survivor")
+	if back > 0:
+		set_value("coins", survivor_coins() + back, "survivor")
+	return back
+
+
 ## 똥 대장간: 똥전으로 산 영구 강화 단계 (0부터)
 static func forge_level(id: String) -> int:
 	return int(get_value("forge_" + id, 0, "survivor"))
@@ -205,12 +246,21 @@ static func buy_equip(id: String, cost: int) -> bool:
 	return true
 
 
-static func equipped(slot: String) -> String:
+## 캐릭터마다 따로 끼워요 (2026-11-29 사용자: "똥옷장도 캐릭마다 따로"). hid가 없으면 예전처럼 하나.
+## 따로 끼운 적이 없으면 예전에 끼우던 것을 그대로 보여 줘요.
+static func equipped(slot: String, hid := "") -> String:
+	if hid != "":
+		var v = get_value("eq_%s_%s" % [hid, slot], null, "survivor")
+		if v != null:
+			return String(v)
 	return String(get_value("eq_" + slot, "", "survivor"))
 
 
-static func set_equipped(slot: String, id: String) -> void:
-	set_value("eq_" + slot, id, "survivor")
+static func set_equipped(slot: String, id: String, hid := "") -> void:
+	if hid != "":
+		set_value("eq_%s_%s" % [hid, slot], id, "survivor")
+	else:
+		set_value("eq_" + slot, id, "survivor")
 
 
 ## 버틴 시간 순위표 (위에서부터 오래 버틴 순, 10개까지). 각 칸: {time, level, kills, cleared, date}
@@ -227,4 +277,39 @@ static func add_survivor_rank(entry: Dictionary) -> int:
 	if ranks.size() > 10:
 		ranks.resize(10)
 	set_value("ranks", ranks, "survivor")
+	_add_board(entry)
 	return place if place <= 10 else 0
+
+
+## 무대별 순위표: 같은 무대·같은 캐릭터는 가장 오래 버틴 기록 하나만 (2026-11-29 사용자 요청)
+static func _add_board(entry: Dictionary) -> bool:
+	if not entry.has("hero"):
+		return false
+	var best: Dictionary = get_value("board", {}, "survivor")
+	var key := "%d|%s" % [int(entry.get("stage", 0)), String(entry.hero)]
+	if best.has(key) and float(best[key].time) >= float(entry.time):
+		return false
+	best[key] = entry
+	set_value("board", best, "survivor")
+	return true
+
+
+## 한 무대의 순위 (오래 버틴 순, 캐릭터마다 한 줄)
+static func survivor_board(stage: int) -> Array:
+	var best: Dictionary = get_value("board", {}, "survivor")
+	var out: Array = []
+	for k in best:
+		if int(best[k].get("stage", 0)) == stage:
+			out.append(best[k])
+	out.sort_custom(func(a, b): return float(a.time) > float(b.time))
+	return out
+
+
+## 이번 판이 무대 순위에서 몇 위인지 (이 캐릭터 최고 기록일 때만, 아니면 0)
+static func board_place(entry: Dictionary) -> int:
+	var board := survivor_board(int(entry.get("stage", 0)))
+	for i in board.size():
+		var e: Dictionary = board[i]
+		if String(e.get("hero", "")) == String(entry.get("hero", "")) and is_equal_approx(float(e.time), float(entry.time)):
+			return i + 1
+	return 0

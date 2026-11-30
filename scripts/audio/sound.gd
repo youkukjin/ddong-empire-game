@@ -49,7 +49,8 @@ static func ensure() -> Node:
 	return _inst
 
 
-## 소리 크기 설정 (0~1). 처음 화면의 '소리 설정'에서 바꿔요 (2026-11-29 사용자 요청)
+## 소리 크기 설정 (0~1). 버스(Music, SFX)는 default_bus_layout.tres에 미리 있어요
+## (웹에서는 실행 중에 새로 만든 버스로 보낸 소리가 안 나서, 미리 만들어 둬요). 처음 화면의 '소리 설정'에서 바꿔요 (2026-11-29 사용자 요청)
 static func music_volume() -> float:
 	return float(Save.get_value("music", 0.8, "sound"))
 
@@ -187,6 +188,10 @@ static func music_for_scene(path: String) -> String:
 		return survivor_music
 	if path.contains("survivor/"):
 		return "happy"
+	if path.contains("story/"):
+		# 이야기책도 장마다 그 장의 곡 (놀이가 들어가서 신나게)
+		var ch := int(load("res://scripts/chapters.gd").story_chapter)
+		return ["happy", "fire", "train", "cave", "siege", "battle", "dragon", "final", "peace"][clampi(ch, 0, 8)]
 	for i in range(8, 0, -1):
 		if path.contains("chapter%d/" % i):
 			return ["", "fire", "train", "cave", "siege", "battle", "dragon", "final", "peace"][i]
@@ -446,11 +451,12 @@ static func _roar(b: PackedFloat32Array, rate: int, r: RandomNumberGenerator) ->
 const MUSIC := {
 	# 흥겹고 잔잔한 곡 (2026-11-28 사용자: "애들이 좋아하게 흥겹고 잔잔하게"). 처음 화면과 서바이버.
 	# 멜로디를 손으로 써 둔 곡이라 tune: true (build_music이 _build_tune으로 만들어요)
-	"happy": {"tune": "happy", "bpm": 116, "root": 48, "seed": 5, "lead": "xylo", "minor": false},
+	"happy": {"tune": "happy", "bpm": 100, "root": 48, "seed": 5, "lead": "bell", "minor": false},    # 2026-11-29 사용자: "배경음악도 더 동화스럽게" → 종소리 + 느리고 조용한 리듬
 	# 서바이버 무대마다 다른 곡 (2026-11-28 사용자: "챕터마다 배경음악도 다르게")
 	"forest": {"tune": "forest", "bpm": 124, "root": 53, "seed": 6, "lead": "wood", "minor": false},
 	"icecave": {"tune": "icecave", "bpm": 92, "root": 50, "seed": 7, "lead": "bell", "minor": false},
 	"volcano": {"tune": "volcano", "bpm": 136, "root": 43, "seed": 8, "lead": "square", "minor": true},
+	"lair": {"tune": "volcano", "bpm": 120, "root": 41, "seed": 11, "lead": "bell", "minor": true},    # 드래곤 본거지 (제안): 화산 곡을 낮고 느리게
 	"title": {"bpm": 104, "root": 50, "scale": [0, 2, 3, 5, 7, 8, 10], "prog": [0, 5, 3, 4],
 		"kick": "x...x...x...x.x.", "snare": "....x.......x...", "hat": "..x...x...x...x.",
 		"bass": "x..x..x.x..x..x.", "lead": "x...x.x.x...x...", "wave": 2, "seed": 3, "boom": true},

@@ -22,18 +22,17 @@ func _run() -> void:
 	_check(not current_scene.get_node("%StartButton").visible, "처음에는 '처음부터' 버튼이 숨어 있어요")
 	_check(not current_scene.get_node("%HardButton").visible, "처음에는 어려움 모드 버튼이 숨어 있어요")
 	var shop: Button = current_scene.find_child("ShopButton", true, false)
-	_check(shop != null and shop.visible and shop.text == "상점", "장 고르기 대신 상점 버튼이 있어요")
-	shop.pressed.emit()
+	_check(shop != null and not shop.visible, "상점 버튼은 일단 숨어 있어요")
+	current_scene.find_child("Btn_순위표", true, false).pressed.emit()
 	await _frames(2)
-	_check(current_scene.name == "Shop", "상점 화면이 열려요")
+	_check(current_scene.name == "Ranking", "처음 화면에서 순위표가 열려요")
 	current_scene.find_child("Btn_처음으로", true, false).pressed.emit()
 	await _frames(2)
-	_check(current_scene.name == "TitleScreen", "상점에서 처음으로 돌아와요")
 	current_scene.find_child("SurvivorButton", true, false).pressed.emit()
 	await _frames(2)
 	_check(current_scene.name == "ChapterSelect", "서바이버 모드로 메뉴 화면이 열려요")
-	var story: Button = current_scene.find_child("Btn_이야기", true, false)
-	_check(story != null and story.text.contains("1장") and story.text.contains("0/8"), "이야기 한 칸에 1장과 진행(0/8)이 보여요")
+	var hero_card: Button = current_scene.find_child("Btn_캐릭터", true, false)
+	_check(hero_card != null, "서바이버 화면 맨 위 칸에 고른 똥이 보여요")
 	current_scene.find_child("Btn_처음으로", true, false).pressed.emit()
 	await _frames(2)
 	_check(current_scene.name == "TitleScreen", "장 고르기에서 처음으로 돌아와요")
@@ -42,14 +41,21 @@ func _run() -> void:
 	await _frames(2)
 	_check(current_scene.name == "StoryBook" and current_scene.chapter == 1, "스토리 모드로 1장 '등장' 이야기책이 열려요")
 	var book = current_scene
-	while not book._tapping:
+	while not book.game_on:
 		book._next_page()
-	_check(book._need > 0 and not book.next_button.visible, "이야기 뒤에 화면을 톡톡 하는 쉬운 일이 나와요")
-	while book._tapping:
-		book.tap()
-	await create_timer(1.1).timeout
-	while book.next_button.visible:
-		book._next_page()
+	_check(String(book.game.kind) == "whack" and not book.next_button.visible, "이야기 뒤에 불 끄기 놀이가 나와요")
+	Engine.time_scale = 4.0
+	var guard := 0
+	while book.find_child("Btn_다음장", true, false) == null and guard < 20000:
+		guard += 1
+		if book.next_button.visible:
+			book._next_page()
+		elif book.retry_button.visible:
+			book.retry_game()
+		else:
+			book.bot_step(0.05)
+		await process_frame
+	Engine.time_scale = 1.0
 	_check(book.find_child("Btn_다음장", true, false) != null, "1장을 다 보면 2장으로 가는 버튼이 나와요")
 	_check(Save.last_chapter() == 2, "다음 장이 이어하기에 기록돼요")
 	book.find_child("Btn_처음으로", true, false).pressed.emit()

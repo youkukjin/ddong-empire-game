@@ -23,14 +23,20 @@ OUT=$(realpath -m "$OUT")
 ALIAS=${UPLOAD_KS_ALIAS:-upload}
 PROJ=$(cd "$(dirname "$0")/.." && pwd)
 WORK=$(mktemp -d)
-trap 'rm -rf "$WORK"; [ -f "$WORK.preset" ] && mv "$WORK.preset" "$PROJ/export_presets.cfg"' EXIT
+trap 'rm -rf "$WORK"; [ -f "$WORK.preset" ] && mv "$WORK.preset" "$PROJ/export_presets.cfg"; [ -f "$WORK.hs" ] && mv "$WORK.hs" "$PROJ/scenes/survivor/hero_select.gd"; true' EXIT
 
 # 1) 서명 안 한 릴리스 APK 내보내기
 cp "$PROJ/export_presets.cfg" "$WORK.preset"
 sed -i 's/^package\/signed=true/package\/signed=false/' "$PROJ/export_presets.cfg"
+# 플레이용에는 시험용 비밀 버튼(똥전 가득)을 끄고 만들어요
+HS="$PROJ/scenes/survivor/hero_select.gd"
+if grep -q '^const CHEAT_COINS := true' "$HS"; then
+  cp "$HS" "$WORK.hs" && sed -i 's/^const CHEAT_COINS := true/const CHEAT_COINS := false/' "$HS"
+fi
 "$GODOT" --headless --path "$PROJ" --import >/dev/null 2>&1 || true
 "$GODOT" --headless --path "$PROJ" --export-release "Android" "$WORK/app.apk"
 mv "$WORK.preset" "$PROJ/export_presets.cfg"
+[ -f "$WORK.hs" ] && mv "$WORK.hs" "$HS"
 
 # Godot 4.7 비그래들 내보내기가 themed_icon.xml 을 빠뜨려서 템플릿에서 다시 넣어요
 TPL="$HOME/.local/share/godot/export_templates/4.7.stable/android_release.apk"

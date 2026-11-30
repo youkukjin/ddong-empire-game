@@ -285,14 +285,17 @@ func _process(delta: float) -> void:
 			_sword_arm.rotation.z = 0.6
 			_chain_arm.rotation.z = 0.8
 		_:
-			_body.scale = Vector3(1.0 + bob * 0.03, 1.0 - bob * 0.04, 1.0 + bob * 0.03)
-			_body.position.y = absf(bob) * 0.04
+			# 대기 연출 (2026-11-29 사용자: "대기 움직임이 안 보여") → 몸을 으쓱, 좌우로 돌아보고, 팔을 크게 흔들어요
+			_body.scale = Vector3(1.0 + bob * 0.05, 1.0 - bob * 0.07, 1.0 + bob * 0.05)
+			_body.position.y = absf(bob) * 0.08
+			_body.rotation.z = sin(_t * 1.6) * 0.1
+			_body.rotation.y = sin(_t * 1.1) * 0.22
 			if cheer or pose == Pose.CHEER:
-				_sword_arm.rotation.z = 0.2 + sin(_t * 6.0) * 0.1
+				_sword_arm.rotation.z = 0.2 + sin(_t * 6.0) * 0.14
 				_chain_arm.rotation.z = -0.3
 			else:
-				_sword_arm.rotation.z = 0.25 + sin(_t * 2.0) * 0.08
-				_chain_arm.rotation.z = sin(_t * 2.0 + 1.0) * 0.08
+				_sword_arm.rotation.z = 0.3 + sin(_t * 2.0) * 0.22
+				_chain_arm.rotation.z = sin(_t * 2.0 + 1.0) * 0.22
 	if pose != Pose.CHARGE and pose != Pose.ROLL and pose != Pose.IDLE and pose != Pose.CHEER:
 		_body.scale = Vector3.ONE
 	if deity and _deity_parts:
