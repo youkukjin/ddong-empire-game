@@ -1,13 +1,13 @@
 extends RefCounted
 ## 룬 시스템 (2026-11-30 주인님: "다 테스트해보자" → 비공개 테스트 중에 넣음. 기획: docs/rune-system.md)
-##  - 등급 5개: 일반·고급·희귀·영웅·전설. 확률과 전설 보장 판 수는 원격 설정(config/remote_config.json)에서 바꿔요.
+##  - 등급 5개: 일반·고급·희귀·영웅·전설. 확률은 원격 설정(config/remote_config.json)에서 바꿔요.
 ##  - 룬은 서바이버 판에서 적이 떨어뜨린 것을 주워야만 얻어요. 돈이나 광고로는 절대 팔지 않아요.
 ##  - 같은 룬, 같은 등급 3개 → 한 등급 위 1개 (영웅까지만). 전설은 합쳐서 못 만들어요.
 ##  - 스킬마다 룬 칸 1개, 그 스킬 강화 Lv10이면 칸이 하나 더 열려요.
 ##
 ## 룬 이름(rid): 일반~영웅은 "종류:등급" (예: "split:2" = 희귀 갈래 룬), 전설은 "L:스킬:번호" (예: "L:plane:0")
 ## 저장: survivor 칸에 rune_<종류>_<등급> = 가진 개수, 전설은 rune_L_<스킬>_<번호>,
-##       끼운 룬은 sk_rune_<캐릭터>_<스킬>_<칸> = rid, 전설 보장 세기는 rune_pity
+##       끼운 룬은 sk_rune_<캐릭터>_<스킬>_<칸> = rid
 
 const Save := preload("res://scripts/save_data.gd")
 const Remote := preload("res://scripts/remote_config.gd")
@@ -262,28 +262,23 @@ static func enabled() -> bool:
 	return Remote.on("runes")
 
 
-static func odds() -> Array:
+## 등급별 확률. 전설은 무대마다 달라요 (stage: 0 = 무대 1)
+static func odds(stage := 0) -> Array:
 	var out: Array = []
 	for k in ODDS_KEYS:
 		out.append(Remote.num(k))
+	out[LEGEND] = legend_odds(stage)
 	return out
 
 
-static func pity_runs() -> int:
-	return int(Remote.num("rune_pity"))
+## 전설 확률: 무대 1은 rune_p_legend, 무대가 하나 오를 때마다 rune_p_legend_step 씩 올라요
+## 2026-11-30 주인님 "전설확률 장마다 조금씩 올리는방향으로" (기본 1% → 무대 7은 4%)
+static func legend_odds(stage: int) -> float:
+	return clampf(Remote.num("rune_p_legend") + Remote.num("rune_p_legend_step") * maxi(stage, 0), 0.0, 1.0)
 
 
 static func max_per_run() -> int:
 	return int(Remote.num("rune_max"))
-
-
-static func pity_count() -> int:
-	return int(Save.get_value("rune_pity", 0, "survivor"))
-
-
-## 이번 판이 전설 보장 판인지 (보장 판 수째 판이면 대마왕이 꼭 떨어뜨려요)
-static func pity_ready() -> bool:
-	return pity_count() + 1 >= pity_runs()
 
 
 static func pct_text(p: float) -> String:
@@ -296,16 +291,13 @@ static func pct_text(p: float) -> String:
 ## 판을 시작할 때 이번 판 룬을 미리 정해요.
 ## 등급마다 따로 확률을 굴리고, 높은 등급부터 많아야 rune_max 개(전설은 1개)만 남겨요.
 ## carrier: 누가 들고 있나 — "enemy"(보통 적, at_kills 번째 처치), "mid"(중간 보스), "demon"(똥 대마왕)
-static func plan_run(rng: RandomNumberGenerator, kit: Array) -> Array:
+static func plan_run(rng: RandomNumberGenerator, kit: Array, stage := 0) -> Array:
 	if not enabled():
 		return []
-	var p := odds()
+	var p := odds(stage)
 	var grades: Array = []
 	for g in range(LEGEND, -1, -1):
-		var hit := rng.randf() < float(p[g])
-		if g == LEGEND and pity_ready():
-			hit = true
-		if hit:
+		if rng.randf() < float(p[g]):
 			grades.append(g)
 	grades = grades.slice(0, max_per_run())
 	var out: Array = []
@@ -323,18 +315,11 @@ static func plan_run(rng: RandomNumberGenerator, kit: Array) -> Array:
 	return out
 
 
-## 룬을 줍자마자 주머니에 넣어요 (판을 그만둬도 남아요). 전설이면 보장 세기를 처음부터.
+## 룬을 줍자마자 주머니에 넣어요 (판을 그만둬도 남아요).
+## 2026-11-30 주인님 "70판 보상은 빼자": 전설 보장 없이 확률로만 나와요.
 static func pick_up(rid: String) -> void:
 	add(rid, 1)
-	if rid.begins_with("L:"):
-		Save.set_value("rune_pity", 0, "survivor")
 
-
-## 판이 끝나면: 이번 판에 전설을 못 주웠으면 보장 세기에 한 판 더해요
-static func finish_run(got: Array) -> void:
-	if not enabled() or got.any(func(r): return String(r).begins_with("L:")):
-		return
-	Save.set_value("rune_pity", pity_count() + 1, "survivor")
 
 
 # ------------------------------------------------------------------ 주머니와 저장

@@ -186,7 +186,8 @@ func _on_merge(rid: String) -> void:
 
 func _fill_odds() -> void:
 	_note.text = "게임 안 확률을 그대로 보여 줘요. 룬은 플레이로만 얻어요"
-	var p := Runes.odds()
+	var p := Runes.odds(0)
+	var top := Rules.STAGES.size() - 1
 	for g in 5:
 		var row := _card(Vector2(624, 90))
 		row.name = "Odds_%d" % g
@@ -196,26 +197,20 @@ func _fill_odds() -> void:
 		chip.size = Vector2(60, 60)
 		row.add_child(chip)
 		_label(row, Vector2(84, 6), Vector2(130, 78), String(Runes.GRADES[g].name), 32, (Runes.GRADES[g].color as Color).darkened(0.25))
-		var pl := _label(row, Vector2(200, 6), Vector2(150, 78), Runes.pct_text(float(p[g])), 38, COCOA)
+		var pct := Runes.pct_text(float(p[g]))
+		if g == Runes.LEGEND:
+			pct = "%s~%s" % [Runes.pct_text(Runes.legend_odds(0)).trim_suffix("%"), Runes.pct_text(Runes.legend_odds(top))]
+		var pl := _label(row, Vector2(200, 6), Vector2(150, 78), pct, 38 if g < Runes.LEGEND else 30, COCOA)
 		pl.name = "Pct"
 		_label(row, Vector2(350, 4), Vector2(266, 82), "한 판에\n" + String(Runes.GRADES[g].from), 19, COCOA.lightened(0.2))
-	var pity := Runes.pity_runs()
-	var cnt := mini(Runes.pity_count(), pity)
-	var prow := _card(Vector2(624, 250))
-	prow.name = "Pity"
-	_label(prow, Vector2(16, 6), Vector2(600, 42), "전설 기운  %d / %d판" % [cnt, pity], 28, Color(0.85, 0.55, 0.05))
-	var bar := ProgressBar.new()
-	bar.position = Vector2(16, 54)
-	bar.size = Vector2(592, 30)
-	bar.max_value = pity
-	bar.value = cnt
-	bar.show_percentage = false
-	var bg := Cute.round_box(Color(0.93, 0.9, 0.86), 15)
-	var fg := Cute.round_box(Color(1.0, 0.78, 0.2), 15)
-	bar.add_theme_stylebox_override("background", bg)
-	bar.add_theme_stylebox_override("fill", fg)
-	prow.add_child(bar)
-	_label(prow, Vector2(16, 92), Vector2(600, 150), "전설 없이 %d판째가 되면\n그 판 똥 대마왕이 전설 룬을 꼭 떨어뜨려요.\n전설을 주우면 처음부터 다시 세요." % pity, 19, COCOA)
+	# 무대마다 전설 확률 (무대가 오를수록 조금씩 올라요)
+	var lrow := _card(Vector2(624, 66 + 44 * (top + 1)))
+	lrow.name = "LegendByStage"
+	_label(lrow, Vector2(16, 6), Vector2(600, 42), "무대마다 전설 확률", 26, Color(0.85, 0.55, 0.05))
+	for i in top + 1:
+		var l := _label(lrow, Vector2(16, 54 + i * 44), Vector2(600, 42),
+			"무대 %d  %s  :  %s" % [i + 1, String(Rules.STAGES[i].name), Runes.pct_text(Runes.legend_odds(i))], 21, COCOA)
+		l.name = "Legend_%d" % i
 	var info := _card(Vector2(624, 300))
 	_label(info, Vector2(16, 8), Vector2(600, 284),
 		"- 확률은 등급마다 따로 굴려요\n   (한 판에 많아야 %d개, 전설은 1개)\n- 일반·고급은 보통 적, 희귀·영웅은 중간 보스,\n   전설은 똥 대마왕이 들고 있어요\n- 물리치고 주워야 가져요\n- 전설 룬은 그 판 캐릭터의 스킬 6개 중 하나,\n   그 스킬 전설 3가지 중 하나가 똑같은 확률로 나와요\n- 서바이버 모드에서만 나와요" % Runes.max_per_run(), 18, COCOA)
