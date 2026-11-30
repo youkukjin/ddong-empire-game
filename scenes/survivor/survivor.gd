@@ -315,6 +315,7 @@ func screen_to_world(p: Vector2) -> Vector2:
 
 func _on_play_started() -> void:
 	Sound.play("power", 1.0, -2.0)
+	Ads.warm_up()    # 쓰러졌을 때 바로 볼 수 있게 광고를 미리 불러 둬요
 	if view3d:
 		view3d.comic(CENTER + Vector2(0, -120), "버텨라!", Color(1, 0.85, 0.2), 1.2)
 
