@@ -186,6 +186,10 @@ var evo_fx: Array = []               # 진화한 무기가 쏠 때마다 쌓여�
 var xp_frac := 0.0
 var flies: Array = []                # {pos, target_id}
 var choices: Array = []              # 레벨업 카드 (비어 있지 않으면 멈춰서 골라야 해요)
+## 카드 다시 뽑기 (2026-11-30 주인님: "리롤 시스템 추가", "1회 무료", "2회 광고", "3회 불가")
+## 한 판에 무료 reroll_free 번, 그다음 광고를 보고 reroll_ads 번까지. 둘 다 원격 설정에서 바꿔요.
+var rerolls_free_left := 0
+var rerolls_ad_left := 0
 var god_left := 0.0
 var god_gauge := 0.0
 var boss_spawned := false
@@ -208,6 +212,8 @@ func _init(seed_value := -1) -> void:
 		rng.seed = seed_value
 	else:
 		rng.randomize()
+	rerolls_free_left = int(Remote.num("reroll_free"))
+	rerolls_ad_left = int(Remote.num("reroll_ads"))
 
 
 # ------------------------------------------------------------------ 밖에서 부르는 곳
@@ -2168,6 +2174,32 @@ func _collect(delta: float, ev: Array) -> void:
 		ev.append({"type": "levelup", "level": level})
 
 
+## 지금 카드를 다시 뽑을 수 있는 카드인지 (보스 뒤 특성 카드는 늘 같은 3장이라 다시 뽑지 않아요)
+func reroll_possible() -> bool:
+	return not choices.is_empty() and String(choices[0].kind) != "trait"
+
+
+## 다시 뽑기 버튼이 보여야 하는지 (설정에서 둘 다 0이면 아예 안 보여요)
+func reroll_enabled() -> bool:
+	return int(Remote.num("reroll_free")) + int(Remote.num("reroll_ads")) > 0
+
+
+## 카드를 다시 뽑아요. paid_by_ad 가 참이면 광고 횟수를 써요. 뽑았으면 true.
+func reroll(paid_by_ad := false) -> bool:
+	if not reroll_possible():
+		return false
+	if paid_by_ad:
+		if rerolls_ad_left <= 0:
+			return false
+		rerolls_ad_left -= 1
+	else:
+		if rerolls_free_left <= 0:
+			return false
+		rerolls_free_left -= 1
+	choices = make_choices(choices)
+	return true
+
+
 func _level_up() -> void:
 	xp -= xp_needed()
 	level += 1
@@ -2175,7 +2207,8 @@ func _level_up() -> void:
 
 
 ## 레벨업 카드 3장: 진화, 새 무기, 무기 강화, 능력치 중에서 골라요.
-func make_choices() -> Array:
+## avoid: 다시 뽑을 때 방금 나온 카드들. 되도록 다른 카드가 나오게 하고, 모자랄 때만 다시 써요.
+func make_choices(avoid: Array = []) -> Array:
 	var out: Array = []
 	# 진화할 수 있으면 진화 카드가 꼭 나와요
 	for id in weapons:
@@ -2205,11 +2238,16 @@ func make_choices() -> Array:
 			pool.append({"kind": "passive", "id": id, "icon": passive_icon(id), "name": pn, "level": pl + 1, "max": int(PASSIVES[id].max), "title": t, "desc": PASSIVES[id].desc})
 			if HERO_FAVORITE.get(hero_id, "") == id:
 				pool.append(pool[pool.size() - 1])
-	while out.size() < 3 and not pool.is_empty():
-		var c: Dictionary = pool.pop_at(rng.randi() % pool.size())
-		if out.any(func(o): return o.kind == c.kind and o.id == c.id):
-			continue
-		out.append(c)
+	var seen := func(list: Array, c: Dictionary) -> bool:
+		return list.any(func(o): return o.kind == c.kind and o.id == c.id)
+	var fresh: Array = pool.filter(func(c): return not seen.call(avoid, c))
+	var again: Array = pool.filter(func(c): return seen.call(avoid, c))
+	for bag in [fresh, again]:
+		while out.size() < 3 and not bag.is_empty():
+			var c: Dictionary = bag.pop_at(rng.randi() % bag.size())
+			if seen.call(out, c):
+				continue
+			out.append(c)
 	while out.size() < 3:
 		out.append({"kind": "coins", "id": "coins", "name": "똥전 주머니", "level": 0, "title": "똥전 주머니", "desc": "똥전 +25"})
 	return out

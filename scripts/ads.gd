@@ -19,7 +19,7 @@ const SINGLETON := "DdongAdMob"
 const LOAD_TIMEOUT := 12.0
 
 ## 광고 자리 이름 (애드몹 광고 단위와 짝지어요)
-const PLACES := {"revive": "이어하기", "double_coins": "똥전 2배"}
+const PLACES := {"revive": "이어하기", "double_coins": "똥전 2배", "reroll": "카드 다시 뽑기"}
 
 ## 시험할 때 가짜 플러그인을 끼워 넣는 자리 (tests/ads_test.gd)
 static var plugin_override: Object = null
