@@ -11,6 +11,7 @@ const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const View := preload("res://scenes/survivor/view3d_survivor.gd")
 const SkillCard := preload("res://scenes/survivor/skill_card.gd")
 const Ads := preload("res://scripts/ads.gd")
+const Remote := preload("res://scripts/remote_config.gd")
 const FlagIcon := preload("res://scripts/art/flag_icon.gd")
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const HERO_SCENE := "res://scenes/survivor/hero_select.tscn"
@@ -777,14 +778,27 @@ func _watch_revive_ad() -> void:
 			view3d.on_god_wave(420.0))
 
 
-## 끝난 뒤 광고 보고 똥전 더 받기 (2026-11-29 사용자: 2배는 너무 많음)
+## 끝난 뒤 광고 보고 똥전 2배 (2026-11-30 사용자: "광고 보기 두배인데 실제 게임에선 50%네" -> 2배로)
+## 광고 배수는 원격 설정 ad_coin_mult (기본 2.0 = 2배). 끝까지 본 경우에만 더 줘요.
 func _watch_double_ad(earned: int) -> void:
 	clear_overlay()
 	Ads.show_rewarded(self, "double_coins", func(ok: bool) -> void:
 		if ok:
-			Save.record_survivor(int(earned * 0.5), 0.0, false)    # 광고 보너스는 절반만 더
+			_ad_mult = Remote.num("ad_coin_mult")
+			Save.record_survivor(_ad_bonus(earned), 0.0, false)
 			_doubled = true
 		_show_result())
+
+
+## 광고를 보고 더 받는 똥전 (배수 2.0이면 한 판 똥전만큼 더 = 2배)
+func _ad_bonus(earned: int) -> int:
+	return int(round(earned * (_ad_mult - 1.0)))
+
+
+func _ad_mult_text(m: float) -> String:
+	return ("%d배" % int(m)) if is_equal_approx(m, roundf(m)) else ("%.1f배" % m)
+
+var _ad_mult := 2.0
 
 var _result := {}
 var _doubled := false
@@ -819,8 +833,8 @@ func _show_result() -> void:
 	var earned: int = _result.earned
 	var best: bool = _result.best
 	var place: int = _result.place
-	var got := earned + (int(earned * 0.5) if _doubled else 0)
-	var lines := "버틴 시간 %s   레벨 %d   물리친 적 %d\n똥전 +%d%s (모은 똥전 %d)" % [time_text(rules.time), rules.level, rules.kills, got, " (광고 +50%!)" if _doubled else "", Save.survivor_coins()]
+	var got := earned + (_ad_bonus(earned) if _doubled else 0)
+	var lines := "버틴 시간 %s   레벨 %d   물리친 적 %d\n똥전 +%d%s (모은 똥전 %d)" % [time_text(rules.time), rules.level, rules.kills, got, (" (광고 %s!)" % _ad_mult_text(_ad_mult)) if _doubled else "", Save.survivor_coins()]
 	if place > 0:
 		lines += "\n순위 %d위!%s" % [place, " 새 기록!" if best else ""]
 	lines += "\n\n" + damage_text(rules.damage_report())
@@ -831,7 +845,7 @@ func _show_result() -> void:
 		lines += "\n팁: 멈추지 말고 빙글빙글 돌면서 구슬을 모아요"
 	var buttons: Array = []
 	if earned > 0 and not _doubled and Ads.available():
-		buttons.append(["광고 보고 똥전 더 받기", _watch_double_ad.bind(earned)])
+		buttons.append(["광고 보고 똥전 %s 받기" % _ad_mult_text(Remote.num("ad_coin_mult")), _watch_double_ad.bind(earned)])
 	show_panel(title, lines, buttons + [
 		["다시 하기", restart],
 		["캐릭터 강하게", func() -> void: get_tree().change_scene_to_file(HERO_SCENE)],

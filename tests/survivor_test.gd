@@ -83,8 +83,15 @@ func _run() -> void:
 	s.rules.hp = 0.0
 	await frames(3)
 	check(s.phase == s.Phase.RESULT and s.find_overlay_button("다시 하기") != null, "이어하기는 한 번뿐, 다시 쓰러지면 결과 창")
-	check(s.find_overlay_button("광고 보고 똥전 더 받기") != null, "결과 창에 광고 보고 똥전 더 받기")
+	check(s.find_overlay_button("광고 보고 똥전 2배 받기") != null, "결과 창에 광고 보고 똥전 2배 받기")
 	check(Save.survivor_coins() > 0 and Save.survivor_best() > 300.0 and Save.survivor_ranks().size() == 1, "똥전과 기록, 순위가 남아요")
+	# 광고 보고 2배: 한 판 똥전만큼 더 받아요
+	var earned_once: int = s._result.earned
+	var before: int = Save.survivor_coins()
+	s.find_overlay_button("광고 보고 똥전 2배 받기").pressed.emit()
+	await create_timer(Ads.PRACTICE_SECONDS + 0.6).timeout
+	check(Save.survivor_coins() - before == earned_once, "광고를 끝까지 보면 한 판 똥전만큼 더 = 2배 (%d -> +%d)" % [earned_once, Save.survivor_coins() - before])
+	check(s.overlay_root.find_child("*", true, false) != null and s.find_overlay_button("광고 보고 똥전 2배 받기") == null, "2배는 한 번만")
 
 	# 다시 하기 → 지면 결과 창
 	s.find_overlay_button("다시 하기").pressed.emit()

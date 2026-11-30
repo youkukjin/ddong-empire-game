@@ -6,6 +6,7 @@
   "coin_mult": 1.0,
   "xp_mult": 1.0,
   "storm_start_min": 7,
+  "ad_coin_mult": 2.0,
   "boss_hp_mult": {"bat": 1.0, "captain": 1.0, "golem": 1.0, "wyrm": 1.0, "demon": 1.0},
   "mid_boss_off": [],
   "switches": {"ads": true, "tester_gift": true},
