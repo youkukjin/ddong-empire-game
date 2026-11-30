@@ -44,9 +44,12 @@ func _run() -> void:
 	check(s.rules.rerolls_free_left == 0 and s.rules.choices.size() == 3, "누르면 카드 3장을 다시 뽑아요")
 	rb = s.overlay_root.find_child("Btn_다시뽑기", true, false)
 	check(rb != null and rb.text.contains("광고"), "무료를 쓰면 광고 보고 다시 뽑기로 바뀌어요")
-	rb.pressed.emit()
-	await create_timer(Ads.PRACTICE_SECONDS + 0.6).timeout
-	check(s.rules.rerolls_ad_left == 0 and s.rules.choices.size() == 3, "광고를 다 보면 다시 뽑아요")
+	check(rb.text.contains("2번"), "광고 다시 뽑기는 2번 남았다고 보여요")
+	for n in 2:
+		rb.pressed.emit()
+		await create_timer(Ads.PRACTICE_SECONDS + 0.6).timeout
+		rb = s.overlay_root.find_child("Btn_다시뽑기", true, false)
+	check(s.rules.rerolls_ad_left == 0 and s.rules.choices.size() == 3, "광고를 다 보면 다시 뽑아요 (광고 2번)")
 	rb = s.overlay_root.find_child("Btn_다시뽑기", true, false)
 	check(rb != null and rb.disabled, "다 쓰면 버튼이 흐려져요")
 	check(s.rules.time == t0, "다시 뽑는 동안에도 멈춰 있어요")

@@ -186,7 +186,7 @@ var evo_fx: Array = []               # 진화한 무기가 쏠 때마다 쌓여�
 var xp_frac := 0.0
 var flies: Array = []                # {pos, target_id}
 var choices: Array = []              # 레벨업 카드 (비어 있지 않으면 멈춰서 골라야 해요)
-## 카드 다시 뽑기 (2026-11-30 주인님: "리롤 시스템 추가", "1회 무료", "2회 광고", "3회 불가")
+## 카드 다시 뽑기 (2026-11-30 주인님: "리롤 시스템 추가", "1회 무료", "2회 광고", "3회 불가" = 무료 1번 + 광고 2번, 4번째는 안 돼요)
 ## 한 판에 무료 reroll_free 번, 그다음 광고를 보고 reroll_ads 번까지. 둘 다 원격 설정에서 바꿔요.
 var rerolls_free_left := 0
 var rerolls_ad_left := 0
