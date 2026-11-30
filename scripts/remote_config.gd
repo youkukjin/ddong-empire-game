@@ -22,6 +22,7 @@ const NUMBERS := {
 	"enemy_dmg_mult": [1.0, 0.3, 3.0],      # 서바이버 모든 적 공격력 배수
 	"coin_mult": [1.0, 0.0, 5.0],           # 서바이버 한 판에 받는 똥전 배수
 	"xp_mult": [1.0, 0.3, 3.0],             # 서바이버 경험치 배수
+	"ad_coin_mult": [2.0, 1.0, 3.0],        # 광고를 끝까지 보면 한 판 똥전에 곱하는 배수 (2.0 = 2배)
 }
 ## 보스별 체력 배수 (보스 이름: bat, captain, golem, wyrm, demon). 범위 0.2 ~ 5.0
 const BOSS_HP_RANGE := [0.2, 5.0]
