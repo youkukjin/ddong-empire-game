@@ -1,0 +1,169 @@
+extends "res://tests/test_base.gd"
+## 클라우드 저장(구글 Play 게임즈 저장된 게임) 흐름 자동 확인이에요.
+## 진짜 Play 게임즈 대신 가짜 플러그인(신호만 같아요)을 끼워요. 클라우드는 글 하나로 흉내 내요.
+## 실행: godot --headless --path . -s tests/cloud_save_test.gd
+const CloudConfig := preload("res://scripts/cloud_config.gd")
+const CloudSaveScript := preload("res://scripts/cloud_save.gd")
+
+
+class FakePgs extends Object:
+	signal signed_in(ok: bool)
+	signal cloud_loaded(data: String, found: bool)
+	signal cloud_saved
+	signal cloud_failed(op: String, message: String)
+
+	var logged_in := true
+	var cloud := ""        # 클라우드에 있는 저장 글
+	var fail_load := false
+	var loads := 0
+	var saves := 0
+
+	func check_signed_in() -> void:
+		signed_in.emit.call_deferred(logged_in)
+
+	func sign_in() -> void:
+		logged_in = true
+		signed_in.emit.call_deferred(true)
+
+	func load_cloud(_slot: String) -> void:
+		loads += 1
+		if fail_load:
+			cloud_failed.emit.call_deferred("load", "network")
+		else:
+			cloud_loaded.emit.call_deferred(cloud, not cloud.is_empty())
+
+	func save_cloud(_slot: String, data: String, _desc: String) -> void:
+		saves += 1
+		cloud = data
+		cloud_saved.emit.call_deferred()
+
+
+var cs: Node
+var _restored := 0
+
+
+func _run() -> void:
+	check(not CloudConfig.enabled(), "프로젝트 ID를 받기 전에는 클라우드 저장이 꺼져 있어요")
+	check(CloudConfig.valid_id("123456789012") and not CloudConfig.valid_id("abc"), "프로젝트 ID는 숫자만 받아요")
+	check(CloudConfig.manifest_meta("123456789012").contains("android:value=\"\\u003123456789012\""),
+		"매니페스트에는 첫 숫자를 \\u003X 꼴로 적어 글자로 읽히게 해요")
+	cs = CloudSaveScript.new()
+	root.add_child(cs)
+	await frames(2)
+	check(not cs.available(), "컴퓨터에서는(플러그인 없음) 기기 저장만 써요")
+
+	# 1) 예전부터 놀던 폰, 클라우드는 비어 있음 -> 이 기기 저장을 올려요
+	Save.set_value("coins", 500, "survivor")
+	var fake := await _attach(FakePgs.new())
+	check(cs.signed_in and cs.synced, "자동 로그인 뒤 클라우드를 읽어 맞춰요")
+	await _tick(0.1)
+	check(fake.saves == 1 and Save.saved_at_of_text(fake.cloud) > 0, "클라우드가 비었으면 이 기기 저장을 바로 올려요")
+	check(ConfigFileText.coins(fake.cloud) == 500, "올린 저장에 똥전 500이 들어 있어요")
+
+	# 2) 저장이 바뀌면 잠깐 모았다가 올려요
+	Save.set_value("coins", 700, "survivor")
+	check(cs.dirty, "저장이 바뀌면 올릴 거리로 표시해요")
+	await _tick(CloudSaveScript.UPLOAD_DELAY + 0.5)
+	check(fake.saves == 2 and ConfigFileText.coins(fake.cloud) == 700, "조금 뒤 클라우드에 올려요")
+
+	# 3) 새로 깐 폰(기록 없음) -> 클라우드 기록을 받아요 (새 저장이 클라우드를 덮지 않음)
+	var cloud_text: String = fake.cloud
+	_detach(fake)
+	DirAccess.remove_absolute(Save.path)
+	Save.set_value("music_volume", 0.5, "settings")    # 소리만 바꾼 새 폰 (저장 시각은 더 늦음)
+	var fake2 := FakePgs.new()
+	fake2.cloud = cloud_text
+	_restored = 0
+	fake2 = await _attach(fake2)
+	check(_restored == 1, "새 폰이면 클라우드 기록으로 바꾸고 알려요")
+	check(Save.survivor_coins() == 700, "새 폰에도 똥전 700이 돌아와요")
+	check(fake2.saves == 0, "받아 온 뒤 바로 클라우드를 덮지 않아요")
+
+	# 4) 이미 맞춘 폰에서 클라우드가 더 최근이면 받아요 (다른 폰에서 더 놀았음)
+	_detach(fake2)
+	var newer := ConfigFile.new()
+	newer.parse(Save.export_text())
+	newer.set_value("survivor", "coins", 9000)
+	newer.set_value("meta", "saved_at", Save.saved_at() + 100)
+	var fake3 := FakePgs.new()
+	fake3.cloud = newer.encode_to_text()
+	_restored = 0
+	fake3 = await _attach(fake3)
+	check(_restored == 1 and Save.survivor_coins() == 9000, "다른 폰 저장이 더 최근이면 그걸로 바꿔요")
+	check(Save.cloud_synced(), "맞춘 표시가 남아요")
+
+	# 5) 이 폰이 더 최근이면 클라우드를 덮어요
+	_detach(fake3)
+	var older := ConfigFile.new()
+	older.parse(Save.export_text())
+	older.set_value("survivor", "coins", 1)
+	older.set_value("meta", "saved_at", 1)
+	var fake4 := FakePgs.new()
+	fake4.cloud = older.encode_to_text()
+	_restored = 0
+	fake4 = await _attach(fake4)
+	await _tick(0.1)
+	check(_restored == 0 and Save.survivor_coins() == 9000, "이 폰이 더 최근이면 이 폰 기록을 지켜요")
+	check(ConfigFileText.coins(fake4.cloud) == 9000, "그리고 클라우드에 올려요")
+
+	# 6) 클라우드를 못 읽으면 절대 올리지 않아요
+	_detach(fake4)
+	var fake5 := FakePgs.new()
+	fake5.fail_load = true
+	fake5.cloud = "x"
+	fake5 = await _attach(fake5)
+	Save.set_value("coins", 1234, "survivor")
+	await _tick(CloudSaveScript.UPLOAD_DELAY + 0.5)
+	check(fake5.saves == 0 and fake5.cloud == "x", "클라우드를 못 읽었으면 덮어쓰지 않아요")
+	check(Save.survivor_coins() == 1234, "기기 저장은 그대로 돼요")
+	fake5.fail_load = false
+	await _tick(CloudSaveScript.RETRY_DELAY + 0.5)
+	check(fake5.loads >= 2 and cs.synced, "조금 뒤 다시 읽어 봐요")
+
+	# 7) 로그인 안 됨 -> 버튼으로 로그인
+	_detach(fake5)
+	var fake6 := FakePgs.new()
+	fake6.logged_in = false
+	fake6 = await _attach(fake6)
+	check(not cs.signed_in and fake6.loads == 0, "로그인 안 됐으면 클라우드를 건드리지 않아요")
+	cs.sign_in()
+	await frames(3)
+	check(cs.signed_in and fake6.loads == 1, "구글 저장 버튼을 누르면 로그인하고 맞춰요")
+	_detach(fake6)
+	cs.queue_free()
+
+
+func _attach(fake: FakePgs) -> FakePgs:
+	CloudSaveScript.plugin_override = fake
+	cs.start()
+	if not cs.restored.is_connected(_on_restored):
+		cs.restored.connect(_on_restored)
+	await frames(4)
+	return fake
+
+
+func _detach(fake: FakePgs) -> void:
+	CloudSaveScript.plugin_override = null
+	cs.start()
+	fake.free()
+
+
+func _on_restored() -> void:
+	_restored += 1
+
+
+## 시간을 흘려 보내요 (_process 를 직접 불러요)
+func _tick(seconds: float) -> void:
+	var left := seconds
+	while left > 0.0:
+		cs._process(0.25)
+		left -= 0.25
+		await process_frame
+
+
+class ConfigFileText:
+	static func coins(text: String) -> int:
+		var c := ConfigFile.new()
+		if c.parse(text) != OK:
+			return -1
+		return int(c.get_value("survivor", "coins", -1))

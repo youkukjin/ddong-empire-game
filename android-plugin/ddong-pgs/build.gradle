@@ -1,0 +1,28 @@
+// 똥제국 클라우드 저장 플러그인 (구글 Play 게임즈 서비스 v2 "저장된 게임", Godot 4.7 안드로이드 플러그인 v2)
+// 만들기: gradle assembleRelease  ->  build/outputs/aar/ddong-pgs-release.aar
+// 만든 AAR은 addons/ddong_pgs/bin/ 에 넣어요 (tools/build_pgs_plugin.sh 가 해 줘요).
+plugins {
+    id 'com.android.library' version '8.6.1'
+}
+
+android {
+    namespace 'com.ddongempire.pgs'
+    compileSdk 36
+    defaultConfig {
+        minSdk 24
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+}
+
+dependencies {
+    // 게임에 이미 들어 있는 Godot 라이브러리 (컴파일할 때만 써요)
+    compileOnly 'org.godotengine:godot:4.7.0.stable'
+    // Play 게임즈 SDK는 게임을 내보낼 때 addons/ddong_pgs 쪽에서 같은 버전을 넣어요
+    compileOnly 'com.google.android.gms:play-services-games-v2:22.1.0'
+}
