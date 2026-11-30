@@ -4,7 +4,7 @@ extends RefCounted
 ## 비어 있으면 클라우드 저장이 꺼지고, 안드로이드 빌드에도 아무것도 들어가지 않아요.
 ## 콘솔에서 할 일: docs/play-games-setup.md
 
-const PROJECT_ID := ""
+const PROJECT_ID := "594302660415"
 const PGS_SDK_VERSION := "22.1.0"
 ## 클라우드 저장 슬롯 이름 (바꾸면 예전 클라우드 저장을 못 찾아요)
 const SLOT := "ddong_save"
