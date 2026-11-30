@@ -596,3 +596,37 @@ func _run() -> void:
 	rz.choices = rz.make_choices()
 	check(not rz.reroll_enabled() and not rz.reroll(false) and not rz.reroll(true), "설정이 0이면 다시 뽑기가 없어요")
 	Remote.reset()
+
+	# 광고 보고 이어하기 (2026-11-30 주인님 "광고보고 부활 해도 금방 죽네 애들이 쎈 상태니까")
+	var rv = Rules.new(31)
+	rv.time = 7.5 * 60.0    # 무한 모드 한가운데 + 똥 폭풍 중
+	rv.endless = true
+	rv.boss_spawned = true
+	rv._mid_index = rv.MID_BOSSES.size()
+	for i in 60:
+		rv.spawn_enemy("brute" if i % 4 == 0 else "warrior", rv.hero + Vector2.from_angle(TAU * i / 60.0) * (80.0 + 12.0 * i))
+	rv.spawn_enemy("demon", rv.hero + Vector2(150, 0))
+	rv.hp = 0.0
+	check(rv.can_revive(), "쓰러지면 이어하기를 할 수 있어요")
+	var dmg0: float = rv.bonus.dmg
+	rv.revive()
+	check(rv.hp == rv.max_hp and rv.invuln >= 6.0 and rv.revive_calm >= 10.0, "일어나면 체력 가득, 6초 무적, 10초 숨 돌리기")
+	check(absf(rv.bonus.dmg - dmg0 - 0.3) < 0.001, "일어나면 남은 판 동안 공격력 +30%")
+	var near_ok := true
+	for ev2 in rv.enemies:
+		if ev2.hp > 0.0 and ev2.pos.distance_to(rv.hero) < 899.0:
+			near_ok = false
+	check(near_ok, "화면 안 졸개는 모두 펑, 보스는 멀리 밀려나요")
+	var low: float = rv.hp
+	for i in 100:    # 가만히 10초 서 있어도
+		rv.tick(0.1, Vector2.ZERO)
+		low = minf(low, rv.hp)
+	check(rv.hp > 0.0 and low > rv.max_hp * 0.5, "무한 모드에서 가만히 10초 있어도 안 쓰러져요 (가장 낮은 체력 %d%%)" % int(low / rv.max_hp * 100.0))
+	check(not rv.can_revive(), "이어하기는 한 판에 한 번")
+	Remote.apply_text('{"format":1,"revive_hp":0.5,"revive_invuln":3,"revive_dmg_bonus":0}')
+	var rv2 = Rules.new(32)
+	rv2.hp = 0.0
+	var d2: float = rv2.bonus.dmg
+	rv2.revive()
+	check(rv2.hp == rv2.max_hp * 0.5 and rv2.invuln == 3.0 and rv2.bonus.dmg == d2, "부활 숫자는 원격 설정으로 바꿔요")
+	Remote.reset()

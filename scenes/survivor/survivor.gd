@@ -824,7 +824,7 @@ func _offer_revive() -> void:
 	_refresh_pause_button()
 	god_button.visible = false
 	Sound.play("hurt", 0.7, 0.0)
-	show_panel("쓰러졌어요!", "광고를 보면 이 자리에서 한 번 더 일어날 수 있어요.\n(체력 절반, 주변 적을 날려 버려요)", [
+	show_panel("쓰러졌어요!", "광고를 보면 이 자리에서 한 번 더 일어날 수 있어요.\n(체력 가득, 잠깐 무적, 주변 적을 날려 버리고 더 세져요!)", [
 		["광고 보고 이어하기", _watch_revive_ad],
 		["그만하기", func() -> void: _finish(rules.boss_defeated)],
 	])
@@ -841,8 +841,11 @@ func _watch_revive_ad() -> void:
 		_refresh_pause_button()
 		Sound.play("power", 0.9, 0.0)
 		impact(CENTER + Vector2(0, -160), "다시 일어났다!", Color(1, 0.85, 0.3), 1.6)
+		var up := int(round(Remote.num("revive_dmg_bonus") * 100.0))
 		if view3d:
-			view3d.on_god_wave(420.0))
+			view3d.on_god_wave(minf(Remote.num("revive_clear_r"), 700.0))
+			if up > 0:
+				view3d.comic(CENTER + Vector2(0, -90), "공격력 +%d%%!" % up, Color(1, 0.5, 0.3), 1.0))
 
 
 ## 끝난 뒤 광고 보고 똥전 2배 (2026-11-30 사용자: "광고 보기 두배인데 실제 게임에선 50%네" -> 2배로)
