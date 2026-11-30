@@ -23,23 +23,49 @@ func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	match code:
 		"KR":
+			# 태극기 (규격대로, 2026-11-29 사용자: "제대로 만들어"): 흰 바탕, 태극 지름 = 세로의 1/2,
+			# 태극과 괘는 깃발 대각선 방향으로 기울어요. 빨강이 위, 파랑이 아래.
+			# 괘: 건(왼쪽 위, 막대 셋), 곤(오른쪽 아래, 끊긴 막대 셋), 감(오른쪽 위, 끊김·이어짐·끊김), 리(왼쪽 아래, 이어짐·끊김·이어짐)
 			draw_rect(r, Color(1, 1, 1))
 			var c := Vector2(w * 0.5, h * 0.5)
-			var rad := h * 0.24
-			draw_circle(c, rad, Color(0.0, 0.2, 0.6))
-			# 위쪽 반은 빨강 (태극 무늬를 쉽게)
-			var pts := PackedVector2Array()
-			for i in 17:
-				var a := PI + PI * i / 16.0
-				pts.append(c + Vector2(cos(a), sin(a)) * rad)
-			draw_colored_polygon(pts, Color(0.8, 0.05, 0.15))
-			draw_circle(c + Vector2(-rad * 0.5, 0), rad * 0.5, Color(0.8, 0.05, 0.15))
-			draw_circle(c + Vector2(rad * 0.5, 0), rad * 0.5, Color(0.0, 0.2, 0.6))
-			for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-				var bc: Vector2 = c + Vector2(corner.x * w * 0.33, corner.y * h * 0.3)
+			var dia := minf(h * 0.5, w / 3.0)
+			var rad := dia * 0.5
+			var red := Color(0.8, 0.05, 0.2)
+			var blue := Color(0.0, 0.2, 0.55)
+			var th := atan2(h, w)
+			var d := Vector2(cos(th), sin(th))    # 왼쪽 위에서 오른쪽 아래로
+			draw_circle(c, rad, blue)
+			var pts := PackedVector2Array([c])
+			for i in 41:
+				var a2 := th + PI + PI * i / 40.0
+				pts.append(c + Vector2(cos(a2), sin(a2)) * rad)
+			draw_colored_polygon(pts, red)
+			draw_circle(c - d * rad * 0.5, rad * 0.5, red)
+			draw_circle(c + d * rad * 0.5, rad * 0.5, blue)
+			var bar_len := dia * 0.5
+			var bar_w := maxf(dia / 12.0, 1.0)
+			var gap := maxf(dia / 24.0, 1.0)
+			var dist := dia * 0.75 + bar_w * 1.5 + gap
+			var black := Color(0, 0, 0)
+			var corners := [
+				[Vector2(-d.x, -d.y), [true, true, true]],     # 건
+				[Vector2(d.x, d.y), [false, false, false]],    # 곤
+				[Vector2(d.x, -d.y), [false, true, false]],    # 감
+				[Vector2(-d.x, d.y), [true, false, true]],     # 리
+			]
+			for cn in corners:
+				var u: Vector2 = cn[0]
+				var solid: Array = cn[1]
+				draw_set_transform(c + u * dist, u.angle())
 				for k in 3:
-					var off := Vector2(0, (k - 1) * h * 0.06)
-					draw_line(bc + off - Vector2(w * 0.06, 0), bc + off + Vector2(w * 0.06, 0), Color(0, 0, 0), maxf(h * 0.035, 1.0))
+					var x := (k - 1) * (bar_w + gap)
+					if solid[k]:
+						draw_rect(Rect2(x - bar_w * 0.5, -bar_len * 0.5, bar_w, bar_len), black)
+					else:
+						var half := (bar_len - gap) * 0.5
+						draw_rect(Rect2(x - bar_w * 0.5, -bar_len * 0.5, bar_w, half), black)
+						draw_rect(Rect2(x - bar_w * 0.5, gap * 0.5, bar_w, half), black)
+			draw_set_transform(Vector2.ZERO, 0.0)
 		"US":
 			for i in 7:
 				draw_rect(Rect2(0, h * i / 6.5, w, h / 13.0), Color(0.75, 0.1, 0.15))

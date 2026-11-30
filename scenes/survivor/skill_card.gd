@@ -12,6 +12,7 @@ var card: Dictionary = {}       # {kind, id, title, desc}
 var level := 0                  # 고르면 몇 레벨이 되는지
 var max_level := 5
 var _t := 0.0
+var selected := false           # 키보드(위아래)로 고른 카드 (웹)
 var _icon_view: SubViewportContainer
 var _medal_c := Vector2(150, 125)
 var _medal_r := 76.0
@@ -40,7 +41,7 @@ func _process(delta: float) -> void:
 		var side := _medal_r * 2.3
 		_icon_view.size = Vector2(side, side)
 		_icon_view.position = _medal_c - _icon_view.size / 2.0
-	if card.kind == "evolve" or button_pressed or is_hovered():
+	if card.kind == "evolve" or button_pressed or is_hovered() or selected:
 		queue_redraw()
 
 
@@ -91,6 +92,10 @@ func _draw() -> void:
 	var seed_i := String(card.id).hash() % 97
 	# 그림자
 	draw_colored_polygon(_rough_rect(Rect2(r.position + Vector2(5, 9), r.size), 3.0, seed_i), Color(0, 0, 0, 0.45))
+	# 키보드로 고른 카드: 노란 테두리가 반짝여요
+	if selected:
+		var pulse := 0.5 + 0.5 * sin(_t * 8.0)
+		_round(r.grow(10 + pulse * 3), 22, Color(1, 0.85, 0.2, 0.75 + pulse * 0.25))
 	# 진화 카드는 겨자빛이 은은하게 숨 쉬어요
 	if card.kind == "evolve":
 		var glow := 0.5 + 0.5 * sin(_t * 4.0)

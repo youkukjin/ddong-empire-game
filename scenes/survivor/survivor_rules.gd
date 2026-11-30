@@ -15,6 +15,10 @@ const MAGNET := 140.0                 # 구슬을 끌어오는 거리
 const ENEMY_CAP := 150
 const MID_BOSS_TIME := 120.0          # 두 번째 중간 보스 시간
 const BOSS_TIME := 300.0
+## 똥 폭풍(가만히 있어도 체력이 줄어요)은 8분부터 (2026-11-29 사용자: "똥폭풍은 8분부터")
+const STORM_TIME := 480.0
+## 아이템 똥 나오는 확률 배수 (2026-11-29 사용자: "아이템 나오는거 10%만 상승")
+const ITEM_RATE := 1.1
 ## 중간 보스는 1분마다 한 마리씩, 5분에는 대마왕 (2026-11-28 사용자: "중간 보스는 1분마다 한 마리씩", "5분 뒤에는 중간 보스 안 나오게").
 ## 1분 박쥐, 2분 골렘, 3분 드래곤, 4분 무사 대장, 5분 대마왕. 모습과 이름은 무대마다 달라요(STAGE_BOSSES).
 const MID_BOSSES := [
@@ -42,6 +46,10 @@ const STAGE_BOSSES := [
 		"golem": ["용암 똥 골렘", "용암 똥 골렘: 부글부글 화났다!", Color(0.55, 0.15, 0.08)],
 		"wyrm": ["불꽃 드래곤", "불꽃 드래곤: 매운 거 먹었다! 화르르!", Color(1.0, 0.3, 0.1)],
 		"captain": ["화산 무사 대장", "화산 무사 대장: 뜨거운 맛을 보여 주마!", Color(0.35, 0.1, 0.08)]},
+	{"bat": ["보라 가시 박쥐", "보라 가시 박쥐: 끼익! 보물 냄새다!", Color(0.6, 0.3, 0.8)],
+		"golem": ["보석 똥 골렘", "보석 똥 골렘: 반짝반짝... 내 보석 건드리지 마!", Color(0.5, 0.4, 0.75)],
+		"wyrm": ["아기 가시 드래곤", "아기 가시 드래곤: 엄마 드래곤한테 이를 거야!", Color(0.55, 0.25, 0.85)],
+		"captain": ["드래곤 기사 대장", "드래곤 기사 대장: 본거지는 한 발짝도 못 들어온다!", Color(0.3, 0.18, 0.45)]},
 ]
 const BOSS_NAMES := {"bat": "똥 박쥐 왕", "captain": "똥 무사 대장", "golem": "바위 똥 골렘", "wyrm": "꼬마 보라 드래곤", "demon": "똥 대마왕"}
 
@@ -73,7 +81,7 @@ const MAX_PASSIVES := 6
 ## 무기 12개. pair: 이 무기가 Lv5이고 짝 능력치를 가지면 진화 카드가 나와요.
 const WEAPONS := {
 	"sword": {"name": "검", "desc": "앞을 반달 모양으로 베어요", "pair": "dumbbell", "evo": "천둥 대검", "evo_desc": "사방을 크게 베고 번개가 쳐요"},
-	"chain": {"name": "사슬 철퇴", "desc": "왕자 둘레를 빙글빙글 돌아요", "pair": "swift", "evo": "회오리 철퇴", "evo_desc": "철퇴 5개가 아주 빠르게 돌아요"},
+	"chain": {"name": "사슬 철퇴", "desc": "왕자 둘레를 철퇴가 빙글빙글 돌아요. 닿은 적에게 피해를 줘요", "pair": "swift", "evo": "회오리 철퇴", "evo_desc": "철퇴 5개가 아주 빠르게 돌아요"},
 	"fist": {"name": "근육 주먹", "desc": "가끔 땅을 쾅! 둘레를 밀어내요", "pair": "heart", "evo": "거인 주먹", "evo_desc": "더 넓게 쾅! 적이 잠깐 멈춰요"},
 	"bomb": {"name": "똥폭탄", "desc": "가까운 적에게 던지면 펑!", "pair": "power", "evo": "똥화산", "evo_desc": "폭탄이 비처럼 쏟아져요"},
 	"flies": {"name": "똥파리 떼", "desc": "알아서 적을 찾아가 물어요", "pair": "magnet", "evo": "말벌 군단", "evo_desc": "파리 16마리가 세게 쏘아요"},
@@ -87,7 +95,7 @@ const WEAPONS := {
 	# ---- 똥마다 하나뿐인 새 스킬 (2026-11-28 사용자: "각 똥의 특성에 맞게 정리하고 새로운 스킬을 만들어")
 	"marbles": {"name": "알록달록 구슬", "desc": "구슬을 사방으로 튕겨요, 적을 뚫고 지나가요", "pair": "luck", "evo": "무지개 구슬비", "evo_desc": "구슬이 두 배, 더 세게 튕겨요"},
 	"slingshot": {"name": "똥 새총", "desc": "가장 가까운 적을 딱! 아주 세게 맞혀요", "pair": "power", "evo": "황금 새총", "evo_desc": "한 번에 세 발씩, 맞으면 펑!"},
-	"banana": {"name": "바나나 껍질", "desc": "지나간 자리에 껍질, 밟은 적은 꽈당 멈춰요", "pair": "swift", "evo": "바나나 폭풍", "evo_desc": "껍질이 잔뜩, 꽈당하면 크게 아파요"},
+	"banana": {"name": "바나나 껍질", "desc": "적 발밑에 휙! 밟으면 꽈당 뒤로 날아가요", "pair": "swift", "evo": "바나나 폭풍", "evo_desc": "껍질이 잔뜩, 꽈당한 적이 옆 적까지 쾅"},
 	"spray": {"name": "설사 분수", "desc": "뒤로 주르륵 뿜어서 쫓아오는 적을 맞혀요", "pair": "milk", "evo": "설사 대폭포", "evo_desc": "사방으로 콸콸 뿜어요"},
 	"stink": {"name": "방귀 폭발", "desc": "몸에서 뿌웅! 둘레 적을 멀리 날려요", "pair": "cape", "evo": "방귀 화산", "evo_desc": "더 크고 더 자주 터져요"},
 	"mine": {"name": "냄새 지뢰", "desc": "땅에 냄새 지뢰, 밟으면 뻥!", "pair": "power", "evo": "똥 지뢰밭", "evo_desc": "지뢰가 잔뜩, 크게 터져요"},
@@ -103,7 +111,7 @@ const WEAPONS := {
 	"rope": {"name": "줄넘기", "desc": "휙휙! 둘레를 줄로 후려쳐요", "pair": "heart", "evo": "쌩쌩 이단뛰기", "evo_desc": "두 번씩 넓게 휙휙"},
 	# 설사 똥: 물과 화장실
 	"flush": {"name": "변기 물 내림", "desc": "쏴아! 적들을 소용돌이로 빨아들여요", "pair": "book", "evo": "대왕 변기", "evo_desc": "더 넓게 빨아들이고 세게 쏴아"},
-	"slide": {"name": "미끌 설사길", "desc": "지나간 길이 미끌미끌, 밟으면 꽈당", "pair": "luck", "evo": "설사 썰매장", "evo_desc": "길이 넓고 오래 남아요"},
+	"slide": {"name": "부글 설사길", "desc": "지나간 길에 설사, 밟은 적은 설사가 묻어 계속 아파요", "pair": "luck", "evo": "설사 늪", "evo_desc": "길이 넓고 오래, 묻은 설사가 더 아파요"},
 	"plunger": {"name": "뚫어뻥 발사", "desc": "뽁! 맞은 적을 내 쪽으로 끌어와요", "pair": "magnet", "evo": "황금 뚫어뻥", "evo_desc": "세 발씩, 맞으면 쾅"},
 	"geyser": {"name": "설사 간헐천", "desc": "적 밑에서 설사가 철퍽! 솟아요", "pair": "heart", "evo": "설사 대분출", "evo_desc": "여러 곳에서 크게 솟아요"},
 	# 방귀 똥: 냄새와 가스
@@ -162,7 +170,9 @@ const ITEM_HEAL := 30.0
 var bombs: Array = []                # {pos, target, t}
 var shots: Array = []                # 날아가는 것 {kind, pos, vel, life, r, dmg, pierce, hit}
 var puddles: Array = []              # {pos, r, life, dmg}
+var drops: Array = []                # 하늘에서 떨어지는 것 {pos, t, r, dmg, color, word, fx}: 떨어지는 게 보이고 땅에 닿으면 펑
 var evolved := {}                    # 진화한 무기 이름 -> true
+var evo_fx: Array = []               # 진화한 무기가 쏠 때마다 쌓여요 (2026-11-29 사용자: 진화하면 임팩트도 바뀌게). 화면이 가져가요
 var xp_frac := 0.0
 var flies: Array = []                # {pos, target_id}
 var choices: Array = []              # 레벨업 카드 (비어 있지 않으면 멈춰서 골라야 해요)
@@ -171,6 +181,7 @@ var god_gauge := 0.0
 var boss_spawned := false
 var mid_spawned := false
 var boss_defeated := false
+var knock_instant := false             # 시험용: 밀려나는 적을 바로 옮겨요
 var endless := false                 # 대마왕을 물리치면 무한 모드: 적이 점점 세져요
 var _mid_index := 0
 var _endless_boss_t := 0.0
@@ -194,17 +205,17 @@ func _init(seed_value := -1) -> void:
 ## 고를 수 있는 똥 캐릭터 (2026-11-28 사용자: "초반에는 약한 똥들, 똥 왕자는 똥전으로 해금, 왕자 능력이 제일 좋게").
 ## 캐릭터마다 체력, 이동 속도, 시작 무기, 특기가 달라요. cost 0이면 처음부터 열려 있어요.
 const HEROES := {
-	"kid": {"name": "꼬마 똥", "hp": 70.0, "speed": 1.0, "weapon": "slingshot", "cost": 0,
+	"kid": {"name": "쪼꼬미 (꼬마 똥)", "short": "왕똥", "hp": 70.0, "speed": 1.0, "weapon": "slingshot", "cost": 0,
 		"skill": "무럭무럭: 경험치 +15%", "desc": "작고 약하지만 쑥쑥 자라요"},
-	"runny": {"name": "설사 똥", "hp": 55.0, "speed": 1.3, "weapon": "spray", "cost": 0,
-		"skill": "후다닥: 이동 속도 +30%", "desc": "제일 빠르지만 몸이 약해요"},
-	"gassy": {"name": "방귀 똥", "hp": 80.0, "speed": 0.95, "weapon": "stink", "cost": 300,
-		"skill": "뿡뿡: 공격 범위 +20%", "desc": "둘레를 지독한 방귀로 감싸요"},
-	"icy": {"name": "얼음 똥", "hp": 75.0, "speed": 1.0, "weapon": "snowball", "cost": 500,
+	"runny": {"name": "쌩쌩이 (설사 똥)", "short": "폭주", "hp": 55.0, "speed": 1.3, "weapon": "spray", "cost": 0,
+		"skill": "설사 묻히기: 때린 적이 4초 동안 계속 아파요", "desc": "빠르고, 스킬마다 설사가 따로 묻어 쌓여요"},
+	"gassy": {"name": "뿌웅이 (방귀 똥)", "short": "방귀", "hp": 80.0, "speed": 0.95, "weapon": "stink", "cost": 400,
+		"skill": "냄새 배기: 냄새 밴 적은 모든 공격에 더 아파요", "desc": "방귀로 적을 약하게 만들어요 (공격 범위 +20%)"},
+	"icy": {"name": "꽁꽁이 (얼음 똥)", "short": "얼음", "hp": 75.0, "speed": 1.0, "weapon": "snowball", "cost": 650,
 		"skill": "꽁꽁: 공격 속도 +10%", "desc": "얼음 조각으로 적을 얼려요"},
-	"rock": {"name": "돌 똥", "hp": 130.0, "speed": 0.85, "weapon": "boulder", "cost": 800,
+	"rock": {"name": "우직돌 (돌 똥)", "short": "거인", "hp": 130.0, "speed": 0.85, "weapon": "boulder", "cost": 1000,
 		"skill": "단단: 방어력 +15%", "desc": "튼튼해요! 스토리를 끝까지 깨도 열려요"},
-	"prince": {"name": "똥 왕자", "hp": 120.0, "speed": 1.1, "weapon": "sword", "cost": 2000,
+	"prince": {"name": "금똥왕 (똥 왕자)", "short": "신", "hp": 120.0, "speed": 1.1, "weapon": "sword", "cost": 2500,
 		"skill": "왕의 힘: 공격력+25%, 크리티컬+8%, 각성 빨리", "desc": "철퇴도 들고 시작! 똥 제국에서 가장 강해요"},
 }
 ## 캐릭터마다 레벨업 카드에 나오는 무기가 달라요 (2026-11-28 사용자: "케릭터마다 스킬이 달라야").
@@ -215,6 +226,8 @@ const HERO_KITS := {
 	"gassy": ["stink", "mine", "gasball", "twister", "bombard", "beans"],
 	"icy": ["snowball", "frost", "icicle", "shard", "blizzard", "iceway"],
 	"rock": ["boulder", "quake", "gravel", "stomp", "spikes", "meteor"],
+	# 똥 왕자도 6개 (2026-11-29 사용자: 캐릭터마다 무기 수는 같고 스타일만 다르게). 기본 무기 중 왕자에게 맞는 6개
+	"prince": ["sword", "chain", "fist", "bomb", "beam", "lightning"],
 }
 ## 캐릭터마다 나오는 능력치 카드도 달라요 (8개씩, 똥 왕자만 11개 전부). 진화 짝은 꼭 들어 있어요.
 const HERO_PASSIVES := {
@@ -254,6 +267,38 @@ static func weapon_name_for(hid: String, id: String) -> String:
 
 func weapon_name(id: String) -> String:
 	return weapon_name_for(hero_id, id)
+
+
+## 결과 창용: [[이름, 피해], ...] 많이 준 순서
+func damage_report() -> Array:
+	var out: Array = []
+	for k in dmg_by:
+		var v: float = dmg_by[k]
+		if v < 1.0:
+			continue
+		var nm := ""
+		match String(k):
+			"god":
+				nm = "각성: " + String(god_info_of().get("short", "각성"))
+			"fart":
+				nm = "장난 방귀"
+			"trait":
+				nm = "고유 특성"
+			"item":
+				nm = "아이템"
+			"etc":
+				nm = "그 밖의 공격"
+			_:
+				nm = weapon_name(k) if WEAPONS.has(k) else "그 밖의 공격"
+		var found := false
+		for r in out:
+			if r[0] == nm:
+				r[1] += v
+				found = true
+		if not found:
+			out.append([nm, v])
+	out.sort_custom(func(a, b): return a[1] > b[1])
+	return out
 
 
 func weapon_desc(id: String) -> String:
@@ -298,8 +343,11 @@ func set_hero(id: String) -> void:
 	match id:
 		"kid":
 			bonus.xp += 0.15
+		"runny":
+			bonus.dmg += 0.2    # 2026-11-29 사용자 "설사똥은 꼬마똥보다 데미지가 덜 들어가" → 시작 공격력 +20%
 		"gassy":
 			bonus.area += 0.2
+			bonus.dmg += 0.2    # 2026-11-29 사용자 "방구똥은 방구 데미지가 기본적으로 강했으면" → 시작 공격력 +20% (설사똥과 같게)
 		"icy":
 			bonus.cool -= 0.1
 		"rock":
@@ -344,19 +392,25 @@ func outcome() -> int:
 ## (2026-11-28 사용자: "무한 모드에서는 점점 더 적이 강해지게, 무조건 빨리 끝날 수 있게").
 func power_mult() -> float:
 	# 갑자기 확 세지지 않고 1분마다 조금씩 더 세져요 (2026-11-29 사용자: "갑자기 너무 세지지 말고 점점 강해지게")
-	# 1분 1.5배, 2분 2.2배, 3분 3.2배, 5분 6배쯤, 그 뒤로는 더 가파르게
+	# (예전: 1분 1.5배, 2분 2.2배 — 너무 급해서 낮춤)
+	# 2026-11-29 사용자: 무한 모드 들어가자마자 급하게 세져서 완만하게, 8분부터 두 배 (처음엔 10분)
 	var over := overtime()
-	return 1.0 + over * 0.4 + 0.1 * pow(over, 2.2)
+	# 8분 두 배는 뺐어요 (2026-11-29 사용자: "8분부터 두배강화는 빼자 넘 어렵다")
+	return 1.0 + over * 0.25 + 0.05 * pow(over, 2.2)
 
 
 ## 5분이 지나고 몇 분 더 버텼는지
+var _storm_said := false
+
+
 func overtime() -> float:
 	return maxf(time - BOSS_TIME, 0.0) / 60.0
 
 
 func xp_needed() -> int:
 	# 레벨이 오를수록 훨씬 많이 필요해요 (2026-11-28 사용자: "경험치 너무 빨리 올라, 렙업 할 때마다 양을 늘려")
-	return 5 + (level - 1) * 6 + int(pow(level - 1, 1.65))    # 조금 빠르게 (2026-11-29 사용자: "렙업이 살짝 느려")
+	# 조금 빠르게 (2026-11-29 사용자: "렙업이 살짝 느려"), 그 뒤 10% 더 많이 (2026-11-29 사용자: "레벨업 10% 늘려")
+	return int(round((5 + (level - 1) * 6 + int(pow(level - 1, 1.65))) * 1.1))
 
 
 func minute() -> int:
@@ -376,12 +430,12 @@ func damage_mult() -> float:
 
 ## 캐릭터마다 각성이 달라요 (2026-11-28 사용자: "각성효과도 다 다르게"). 모두 7초 동안 안 아파요.
 const GOD_INFO := {
-	"kid": {"name": "왕똥 변신!", "desc": "몸이 커져요, 구슬이 날아와요"},
-	"runny": {"name": "설사 폭주!", "desc": "엄청 빨라지고, 지나간 자리에 웅덩이"},
-	"gassy": {"name": "방귀 핵폭탄!", "desc": "1초마다 큰 방귀가 터져 적을 날려요"},
-	"icy": {"name": "꽁꽁 얼음 왕국!", "desc": "화면의 적이 전부 얼어서 못 움직여요"},
-	"rock": {"name": "돌 거인!", "desc": "몸이 커지고, 부딪힌 적이 튕겨 나가요"},
-	"prince": {"name": "똥의 신!", "desc": "공격력 2배, 공격 속도 UP, 이동 속도 UP"},
+	"kid": {"name": "왕똥 변신!", "short": "왕똥", "desc": "몸이 커져요, 구슬이 날아와요"},
+	"runny": {"name": "설사 폭주!", "short": "폭주", "desc": "엄청 빨라지고, 지나간 자리에 웅덩이"},
+	"gassy": {"name": "방귀 핵폭탄!", "short": "방귀", "desc": "1초마다 큰 방귀가 터져 적을 날려요"},
+	"icy": {"name": "꽁꽁 얼음 왕국!", "short": "얼음", "desc": "화면의 적이 전부 얼어서 못 움직여요"},
+	"rock": {"name": "돌 거인!", "short": "거인", "desc": "몸이 커지고, 부딪힌 적이 튕겨 나가요"},
+	"prince": {"name": "똥의 신!", "short": "신", "desc": "공격력 2배, 공격 속도 UP, 이동 속도 UP"},
 }
 var _god_fx_t := 0.0
 
@@ -392,6 +446,21 @@ func god_info_of(id := "") -> Dictionary:
 
 func god_dmg() -> float:
 	return GOD_DMG if hero_id == "prince" else 1.5
+
+
+## 밀려나는 적: 순간이동하지 않고 미끄러지듯 날아가요 (2026-11-29 사용자: "돌똥 적이 부딪치면 튕겨 나가는게 안보이네")
+## 밀리는 거리 = 속도 / KNOCK_DECAY. 크게 밀리면 붕 떠서 뒤로 넘어가는 모습도 보여요(bump_t).
+const KNOCK_DECAY := 9.0
+const BUMP_TIME := 0.4
+
+
+func _push(e: Dictionary, v: Vector2) -> void:
+	if knock_instant:
+		e.pos += v
+		return
+	e.kv = (e.get("kv", Vector2.ZERO) as Vector2) + v * KNOCK_DECAY
+	if v.length() >= 60.0:
+		e.bump_t = BUMP_TIME
 
 
 func god_speed() -> float:
@@ -407,6 +476,8 @@ func god_speed() -> float:
 
 ## 각성 중 캐릭터마다 다른 특별한 힘
 func _god_special(delta: float, ev: Array) -> void:
+	_stamp()
+	_src = "god"
 	_god_fx_t -= delta
 	match hero_id:
 		"kid":
@@ -477,7 +548,7 @@ func choose(i: int) -> void:
 			passives[c.id] = int(passives.get(c.id, 0)) + 1
 			_apply_passive(c.id)
 		"coins":
-			coins += 10
+			coins += 25
 		"trait":
 			_apply_trait(c.id)
 	choices = []
@@ -495,8 +566,12 @@ func tick(delta: float, move: Vector2) -> Array:
 	var ot := overtime()
 	hp = minf(max_hp, hp + (REGEN + bonus.regen) / (1.0 + ot * 0.8) * delta)
 	# 무한 모드의 똥 폭풍: 가만히 있어도 체력이 점점 더 빨리 줄어요 (갑옷도 소용없어요)
-	if ot > 0.0 and god_left <= 0.0:
-		hp -= max_hp * 0.0035 * pow(ot, 1.7) * delta
+	var st := maxf(time - STORM_TIME, 0.0) / 60.0
+	if st > 0.0 and not _storm_said:
+		_storm_said = true
+		ev.append({"type": "storm"})
+	if st > 0.0 and god_left <= 0.0:
+		hp -= max_hp * 0.0035 * pow(st, 1.7) * delta
 	god_left = maxf(god_left - delta, 0.0)
 	# 왕자 움직이기
 	if move.length() > 0.05:
@@ -607,7 +682,7 @@ func _spawn(delta: float, ev: Array) -> void:
 		ev.append({"type": "boss", "enemy": d, "text": String(STAGES[stage].boss_line)})
 	# 포위 공격: 1분 30초부터 1분마다 똥 무사들이 빙 둘러싸요 (도망만 다니면 갇혀요)
 	_ring_t += delta
-	if time >= 60.0 and _ring_t >= 45.0:
+	if time >= 80.0 and _ring_t >= 45.0:    # 중간 보스(1분마다)와 같은 때 몰려오지 않게
 		_ring_t = 0.0
 		var cnt := mini(18 + int(pace()) * 3, 48)
 		for i in cnt:
@@ -639,14 +714,17 @@ func _spawn(delta: float, ev: Array) -> void:
 ## 서바이버 무대 (2026-11-28 사용자: "서바이버 챕터도 늘려주고", "챕터마다 배경음악도 다르게").
 ## 앞 무대에서 대마왕을 물리치면 다음 무대가 열려요. mult: 적 체력·공격·똥전 배수.
 const STAGES := [
-	{"name": "성 안 마당", "mult": 1.0, "ground": Color(0.3, 0.26, 0.29), "wall": Color(0.4, 0.36, 0.4), "fog": Color(0.14, 0.07, 0.12),
+	{"name": "성 안 마당", "mult": 1.0, "coin": 1.0, "tip": "처음 가는 기본 무대", "ground": Color(0.3, 0.26, 0.29), "wall": Color(0.4, 0.36, 0.4), "fog": Color(0.14, 0.07, 0.12),
 		"tint": Color(1, 1, 1), "props": "yard", "bricks": 1.0, "music": "happy", "boss_line": "똥 대마왕: 내 황금 변기를 지켜라!"},
-	{"name": "방귀 숲", "mult": 1.35, "ground": Color(0.27, 0.34, 0.17), "wall": Color(0.33, 0.22, 0.13), "fog": Color(0.07, 0.12, 0.05),
+	{"name": "방귀 숲", "mult": 1.35, "coin": 1.2, "tip": "적이 조금 세요", "ground": Color(0.27, 0.34, 0.17), "wall": Color(0.33, 0.22, 0.13), "fog": Color(0.07, 0.12, 0.05),
 		"tint": Color(0.75, 1.05, 0.7), "props": "forest", "bricks": 0.0, "music": "forest", "boss_line": "똥 대마왕: 숲속 화장실은 내 거다!"},
-	{"name": "꽁꽁 얼음 동굴", "mult": 1.7, "ground": Color(0.45, 0.58, 0.7), "wall": Color(0.55, 0.68, 0.78), "fog": Color(0.1, 0.14, 0.22),
+	{"name": "꽁꽁 얼음 동굴", "mult": 1.7, "coin": 1.35, "tip": "적이 세고 똥전도 많아요", "ground": Color(0.45, 0.58, 0.7), "wall": Color(0.55, 0.68, 0.78), "fog": Color(0.1, 0.14, 0.22),
 		"tint": Color(0.8, 0.92, 1.2), "props": "ice", "bricks": 0.5, "music": "icecave", "boss_line": "똥 대마왕: 에취! 엉덩이가 꽁꽁 얼었다!"},
-	{"name": "부글부글 똥 화산", "mult": 2.1, "ground": Color(0.22, 0.13, 0.11), "wall": Color(0.24, 0.14, 0.12), "fog": Color(0.22, 0.07, 0.03),
+	{"name": "부글부글 똥 화산", "mult": 2.1, "coin": 1.5, "tip": "가장 센 무대, 똥전도 가장 많아요", "ground": Color(0.22, 0.13, 0.11), "wall": Color(0.24, 0.14, 0.12), "fog": Color(0.22, 0.07, 0.03),
 		"tint": Color(1.2, 0.82, 0.7), "props": "lava", "bricks": 0.0, "music": "volcano", "boss_line": "똥 대마왕: 앗 뜨거! 내 엉덩이 불났다!"},
+	# 2026-11-29 사용자 "5장도 만들어두고"(서바이버 다섯 번째 무대, 제안): 원작의 드래곤 본거지. 화산보다 한 단계 세요.
+	{"name": "드래곤 본거지", "mult": 2.6, "coin": 1.7, "tip": "보라 드래곤의 보물 동굴, 제일 세요", "ground": Color(0.22, 0.15, 0.28), "wall": Color(0.28, 0.18, 0.36), "fog": Color(0.14, 0.05, 0.2),
+		"tint": Color(1.0, 0.85, 1.2), "props": "lair", "bricks": 0.0, "music": "lair", "boss_line": "똥 대마왕: 드래곤아! 내 황금 똥 보물을 지켜라!"},
 ]
 static var current_stage := 0
 var stage := 0
@@ -724,9 +802,50 @@ func _edge_point() -> Vector2:
 	return q.clamp(Vector2(-half, -half), Vector2(half, half))
 
 
+const TRIP_TIME := 0.7    # 바나나에 꽈당 넘어져 버둥거리는 시간
+const DOT_TIME := 3.0    # 설사가 묻어 있는 시간
+const DOT_TICK := 0.5    # 0.5초마다 아파요
+
+
 func _move_enemies(delta: float, ev: Array) -> void:
 	for e in enemies:
 		e.flash = maxf(float(e.flash) - delta, 0.0)
+		e.trip_t = maxf(float(e.get("trip_t", 0.0)) - delta, 0.0)
+		e.bump_t = maxf(float(e.get("bump_t", 0.0)) - delta, 0.0)
+		var kv: Vector2 = e.get("kv", Vector2.ZERO)
+		if kv.length_squared() > 100.0:
+			e.pos += kv * delta
+			e.kv = kv * exp(-KNOCK_DECAY * delta)
+		elif kv != Vector2.ZERO:
+			e.kv = Vector2.ZERO
+		if e.trip_t <= 0.0 and float(e.get("trip_dmg", 0.0)) > 0.0:    # 바나나: 버둥거림이 끝나면 쿵 아파요
+			var keep_src := _src
+			_src = "banana"
+			var td := float(e.trip_dmg)
+			e.trip_dmg = 0.0
+			damage(e, td, ev)
+			_src = keep_src
+		if e.has("soaks") and e.hp > 0.0:    # 묻은 설사: 스킬마다 따로 조금씩 계속 아파요
+			e.dot_t = float(e.get("dot_t", 0.0)) - delta
+			if e.dot_t <= 0.0:
+				e.dot_t = DOT_TICK
+				var keep := _src
+				var any := false
+				_in_dot = true
+				for src in e.soaks.keys():
+					var sk: Array = e.soaks[src]
+					if time >= float(sk[1]):
+						e.soaks.erase(src)
+						continue
+					_src = String(src)
+					damage(e, float(sk[0]) * DOT_TICK, ev)
+					any = true
+				_in_dot = false
+				_src = keep
+				if any:
+					ev.append({"type": "dot", "pos": e.pos})
+				if e.soaks.is_empty():
+					e.erase("soaks")
 		var to: Vector2 = hero - e.pos
 		var d := to.length()
 		var spd: float = e.speed
@@ -755,6 +874,10 @@ func _move_enemies(delta: float, ev: Array) -> void:
 		# 너무 멀리 떨어진 적은 앞쪽으로 다시 데려와요
 		if d > 1500.0 and not e.boss:
 			e.pos = _edge_point()
+		# 돌 똥은 단단해서 부딪힌 적이 퉁! 튕겨 나가요 (2026-11-29 사용자: "돌똥 적이 부딪치면 튕겨 나가는게 안보이네")
+		if hero_id == "rock" and not e.boss and d < e.radius + HERO_RADIUS + 4.0 and _hit_once(e, "bonk", 0.6):
+			_push(e, (e.pos - hero).normalized() * 90.0)
+			ev.append({"type": "bonk", "pos": e.pos})
 		if d < e.radius + HERO_RADIUS and invuln <= 0.0 and god_left <= 0.0:
 			var guard: float = (bonus.armor + (0.15 if evolved.has("thorns") else 0.0)) / (1.0 + overtime() * 0.5)    # 무한 모드에선 갑옷이 점점 덜 막아요
 			var taken: float = e.dmg * maxf(0.4, 1.0 - guard)
@@ -763,6 +886,7 @@ func _move_enemies(delta: float, ev: Array) -> void:
 			ev.append({"type": "hurt", "dmg": taken, "pos": hero})
 			_thorn_burst(ev)
 			if trait_lv("trait_rock") > 0:
+				_src = "trait"
 				damage(e, 20.0 * trait_lv("trait_rock"), ev, 120.0)
 	# 적끼리 살짝 밀어내기 (겹쳐 뭉치지 않게, 가까운 몇 마리만)
 	var n := enemies.size()
@@ -781,15 +905,64 @@ func _move_enemies(delta: float, ev: Array) -> void:
 					b.pos -= push
 
 
+## 스킬마다 준 피해 합계 (결과 창에서 보여줘요. 2026-11-29 사용자: "어느 스킬 데미지를 얼마나 줬는지")
+var dmg_by := {}
+var _src := ""
+
+
+## 지금 피해를 주는 것(스킬 id, god, fart, trait, item)
+func _stamp() -> void:
+	for list in [shots, puddles, bombs]:
+		for o in list:
+			if not o.has("src"):
+				o["src"] = _src
+
+
+## 쌩쌩이: 스킬로 때리면 설사가 묻어 SOAK_TIME 동안 계속 아파요. 스킬마다 따로 묻어서 여러 스킬이면 겹쳐 쌓여요.
+const SOAK_TIME := 4.0
+const SOAK_FRAC := 0.3    # 1초에 때린 피해의 30%씩 (4초면 120%)
+## 뿌웅이: 스킬로 때리면 냄새가 배요. 한 겹마다 모든 공격에 +STINK_PER, 최대 STINK_MAX겹
+const STINK_PER := 0.06
+const STINK_MAX := 10
+const STINK_TIME := 4.0
+var _in_dot := false
+
+
+func _soak(e: Dictionary, src: String, dps: float, dur := SOAK_TIME) -> void:
+	if not e.has("soaks"):
+		e.soaks = {}
+	var cur: Array = e.soaks.get(src, [0.0, 0.0, 0.0])
+	e.soaks[src] = [maxf(float(cur[0]) if time < float(cur[1]) else 0.0, dps), maxf(float(cur[1]), time + dur), float(cur[2])]
+
+
+func _stink(e: Dictionary, n: int) -> void:
+	if time > float(e.get("stink_until", 0.0)):
+		e.stink = 0
+	e.stink = mini(int(e.get("stink", 0)) + n, STINK_MAX)
+	e.stink_until = time + STINK_TIME
+
+
+func stink_of(e: Dictionary) -> int:
+	return int(e.get("stink", 0)) if time < float(e.get("stink_until", 0.0)) else 0
+
+
 func damage(e: Dictionary, amount: float, ev: Array, knock := 0.0) -> void:
 	if e.hp <= 0.0:
 		return
-	var dmg := amount * damage_mult()
+	var dmg := amount * damage_mult() * (1.0 + STINK_PER * stink_of(e))
+	if not _in_dot and HERO_KITS.has(hero_id) and HERO_KITS[hero_id].has(_src):
+		if hero_id == "runny":
+			_soak(e, _src, amount * SOAK_FRAC * (1.0 + 0.25 * trait_lv("trait_runny")))
+		elif hero_id == "gassy":
+			_stink(e, 2 if _src == "stink" or _src == "twister" else 1)
 	# 크리티컬: 가끔 2.5배로 아프게! (행운, 매운 똥 특성이면 더 자주)
 	var crit := rng.randf() < crit_chance()
 	if crit:
 		dmg *= CRIT_MULT
 		knock = maxf(knock, 30.0)
+	var key := _src if _src != "" else "etc"
+	dmg *= 1.0 + SKILL_DMG_PER * int(skill_up.get(key, 0))    # 스킬 강화
+	dmg_by[key] = float(dmg_by.get(key, 0.0)) + minf(dmg, float(e.hp))
 	e.hp -= dmg
 	e.flash = 0.12
 	if not e.boss:
@@ -806,8 +979,7 @@ func damage(e: Dictionary, amount: float, ev: Array, knock := 0.0) -> void:
 	if trait_lv("trait_icy") > 0 and not e.boss:
 		_slow(e, maxf(0.65 - 0.1 * trait_lv("trait_icy"), 0.35), 0.8)
 	if knock > 0.0 and not e.boss:
-		var dir: Vector2 = (e.pos - hero).normalized()
-		e.pos += dir * knock
+		_push(e, (e.pos - hero).normalized() * knock)
 	ev.append({"type": "hit", "enemy": e, "dmg": dmg, "boss": e.boss, "crit": crit})
 
 
@@ -815,13 +987,19 @@ const CRIT_MULT := 2.5
 
 
 ## 가끔 나오는 장난 방귀 "뿡!": 가까운 적을 살짝 아프게 하고 밀어내요 (방귀 똥은 더 세고 넓게)
+## 장난 방귀가 닿는 거리 (2026-11-29 사용자 두 번째: "방구 사거리 그대로 같음" → 110 → 180, 방귀 똥 150 → 240)
+func fart_radius() -> float:
+	return 240.0 if hero_id == "gassy" else 180.0
+
+
 func fart_blast() -> Array:
 	var ev: Array = []
-	var r := 150.0 if hero_id == "gassy" else 110.0
+	var r := fart_radius()
 	var amount := (14.0 if hero_id == "gassy" else 8.0) * (1.0 + trait_lv("trait_gassy"))
+	_src = "fart"
 	for e in enemies:
 		if e.hp > 0.0 and e.pos.distance_to(hero) < r + float(e.radius):
-			damage(e, amount, ev, 45.0)
+			damage(e, amount, ev, 70.0)
 	return ev
 
 
@@ -847,19 +1025,20 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 	if not e.boss and value == 1 and rng.randf() < 0.03 * (bonus.luck - 1.0):
 		gems[gems.size() - 1].value = 5
 	# 아주 가끔 아이템 똥이 떨어져요. 행운을 올리면 살짝 더 자주 (2026-11-28 사용자: "아이템 잘 안 나오게, 행운 늘리면 확률 살짝")
-	var lf: float = 1.0 + (bonus.luck - 1.0) * 0.5
+	var lf: float = (1.0 + (bonus.luck - 1.0) * 0.5) * ITEM_RATE
 	if e.boss or rng.randf() < 0.0018 * lf:
 		drop_item("heal", e.pos + Vector2(18, 0))
 	if (e.boss and e.kind != "bat") or rng.randf() < 0.0006 * lf:
 		drop_item("magnet", e.pos + Vector2(-18, 0))
-	if rng.randf() < 0.0007 * lf:
+	# 방귀 아이템(썩은 빵·방귀 로켓·방귀 콩)은 더 자주 (2026-11-29 사용자: "방구와 관련된 템은 더 나와도 됨", 약 2.5배)
+	if rng.randf() < 0.0018 * lf:
 		drop_item("bread", e.pos + Vector2(0, 18))
-	if rng.randf() < 0.0006 * lf:
+	if rng.randf() < 0.0015 * lf:
 		drop_item("rocket", e.pos + Vector2(0, -18))
-	if rng.randf() < 0.0006 * lf:
+	if rng.randf() < 0.0015 * lf:
 		drop_item("bean", e.pos + Vector2(-18, -18))
 	if e.boss:
-		coins += 100 if e.kind == "demon" else 20
+		coins += 150 if e.kind == "demon" else 30
 		if e.kind != "demon":
 			pending_traits += 1
 	if e.kind == "demon" and not boss_defeated:
@@ -876,10 +1055,14 @@ func _cool(base: float) -> float:
 
 
 func _ready_weapon(id: String, base: float, delta: float) -> bool:
+	_stamp()
+	_src = id
 	_cd[id] = float(_cd.get(id, 0.0)) - delta
 	if _cd[id] > 0.0:
 		return false
 	_cd[id] = _cool(maxf(base, 0.15))
+	if evolved.has(id):
+		evo_fx.append({"id": id, "pos": hero})    # 진화 무기는 전용 연출
 	return true
 
 
@@ -929,6 +1112,7 @@ func _weapons(delta: float, ev: Array) -> void:
 	if lv > 0:
 		var evo := evolved.has("chain")
 		chain_angle += delta * (2.6 + lv * 0.3) * (1.6 if evo else 1.0)
+		_src = "chain"    # 피해 기록에 '사슬 철퇴'로 남기기 (없으면 앞 무기 이름으로 잘못 남아요)
 		for b in chain_balls():
 			for e in enemies:
 				if (e.pos - b).length() < e.radius + 26.0 * area and _hit_once(e, "chain", 0.45):
@@ -959,6 +1143,7 @@ func _weapons(delta: float, ev: Array) -> void:
 		b.t -= delta
 		if b.t <= 0.0:
 			bombs.erase(b)
+			_src = String(b.get("src", "bomb"))
 			var br: float = (80.0 + b.lv * 10.0) * area * (1.4 if evolved.has("bomb") else 1.0)
 			# 똥마다 폭탄 맛이 달라요: 물풍선은 넓게 첨벙(느려짐), 방귀 풍선은 냄새 늪이 남고, 바위는 멀리 날려요
 			var bdmg: float = (16.0 + b.lv * 7.0) * (1.5 if evolved.has("bomb") else 1.0)
@@ -971,7 +1156,7 @@ func _weapons(delta: float, ev: Array) -> void:
 					bknock = 110.0
 					bdmg *= 1.15
 				"gassy":
-					puddles.append({"pos": b.pos, "r": br * 0.8, "life": 3.0, "dmg": 5.0 + b.lv * 2.0, "follow": false, "color": Color(0.55, 0.85, 0.3, 0.5)})
+					puddles.append({"pos": b.pos, "r": br * 0.8, "life": 3.0, "dmg": 5.0 + b.lv * 2.0, "follow": false, "color": Color(0.55, 0.85, 0.3, 0.5), "push": 25.0})
 			for e in enemies:
 				if (e.pos - b.pos).length() < br + e.radius:
 					damage(e, bdmg, ev, bknock)
@@ -1037,7 +1222,7 @@ func _weapons(delta: float, ev: Array) -> void:
 		var r := cloud_radius()
 		for e in enemies:
 			if (e.pos - hero).length() < r + e.radius:
-				damage(e, (3.0 + lv * 2.0) * (2.2 if evo else 1.0), ev)
+				damage(e, (3.0 + lv * 2.0) * (2.2 if evo else 1.0), ev, 0.0 if e.boss else 14.0)    # 방귀 구름도 살짝 밀어요 (2026-11-29 사용자: "방구 범위공격에 약간 밀려났으면")
 				_slow(e, 0.7 if not evo else 0.45, 0.6)
 	# 번개 똥: 아무 적에게나 번개
 	lv = lv_of("lightning")
@@ -1066,7 +1251,9 @@ func _weapons(delta: float, ev: Array) -> void:
 			puddles.append({"pos": at, "r": (70.0 + lv * 8.0) * area, "life": 3.0 + lv * 0.4, "dmg": 4.0 + lv * 3.0, "follow": false})
 		if evo and not puddles.any(func(pd): return pd.follow):
 			puddles.append({"pos": hero, "r": 200.0 * area, "life": 9999.0, "dmg": 10.0 + lv * 3.0, "follow": true})
+	_stamp()
 	for pd in puddles.duplicate():
+		_src = String(pd.get("src", "puddle"))
 		pd.life -= delta
 		if pd.follow:
 			pd.pos = (pd.pos as Vector2).move_toward(hero, 150.0 * delta)
@@ -1078,24 +1265,41 @@ func _weapons(delta: float, ev: Array) -> void:
 		if pd.has("mine"):
 			for e in enemies:
 				if (e.pos - pd.pos).length() < pd.r + e.radius:
-					_strike_pop(pd.pos, pd.mine, pd.dmg, ev)
+					_strike_pop_col(pd.pos, pd.mine, pd.dmg, ev, Color(0.55, 0.8, 0.3), "뻥!", "fartpop")
 					puddles.erase(pd)
 					break
 			continue
 		if pd.get("trip", false):
+			if float(pd.get("arm", 0.0)) > 0.0:
+				pd.arm = float(pd.arm) - delta
+				continue
 			for e in enemies:
 				if not e.boss and (e.pos - pd.pos).length() < pd.r + e.radius * 0.5:
-					damage(e, pd.dmg, ev)
+					# 꽈당! 뒤로 날아가 넘어져 버둥거린 뒤에 아파요 (2026-11-29 사용자: "바나나 맞고 바로 사라지지 말고 좀 움찔거리자")
+					if not e.boss:
+						e.pos += (e.pos - hero).normalized() * float(pd.get("knock", 0.0))
 					_slow(e, 0.0, 1.2)
+					e.flash = 0.4    # 맞은 적이 번쩍
+					e.trip_t = TRIP_TIME    # 넘어진 동안 뱅글뱅글 버둥버둥 (view에서 보여요)
+					e.trip_dmg = float(e.get("trip_dmg", 0.0)) + float(pd.dmg)
+					if pd.get("splash", false):    # 바나나 폭풍: 날아간 적이 옆 적과 쾅
+						for o in enemies:
+							if o != e and o.pos.distance_to(e.pos) < 90.0:
+								damage(o, pd.dmg * 0.6, ev, 80.0)
 					ev.append({"type": "trip", "pos": e.pos})
 					puddles.erase(pd)
 					break
+			continue
+		if pd.has("dot"):
+			for e in enemies:
+				if (e.pos - pd.pos).length() < pd.r + e.radius * 0.5:
+					_soak(e, String(pd.get("src", "slide")), float(pd.dot) * (1.0 + 0.25 * trait_lv("trait_runny")), DOT_TIME)
 			continue
 		for e in enemies:
 			if (e.pos - pd.pos).length() < pd.r + e.radius * 0.5:
 				_slow(e, float(pd.get("freeze", 0.5)), 0.3)
 				if _hit_once(e, "puddle", 0.4):
-					damage(e, pd.dmg, ev)
+					damage(e, pd.dmg, ev, 0.0 if e.boss else float(pd.get("push", 0.0)))    # 방귀 웅덩이는 살짝 밀어내요
 	# 얼음 똥: 사방으로 얼음 조각
 	lv = lv_of("ice")
 	if lv > 0 and _ready_weapon("ice", 2.4 - lv * 0.15, delta):
@@ -1105,9 +1309,11 @@ func _weapons(delta: float, ev: Array) -> void:
 		for k in n:
 			var dir := Vector2.from_angle(off + TAU * k / n)
 			shots.append({"kind": "ice", "pos": hero, "vel": dir * 460.0, "life": 1.1 * area, "r": 18.0 * area,
-				"dmg": (8.0 + lv * 4.0) * (1.5 if evo else 1.0), "pierce": 3 if evo else 1, "hit": {}, "freeze": 0.0 if evo else 0.35})
+				"dmg": (8.0 + lv * 4.0) * (1.5 if evo else 1.0), "pierce": 3 if evo else 1, "hit": {}, "freeze": 0.0 if evo else 0.35,
+				"look": "shard", "color": Color(0.45, 0.8, 1.0)})
 		ev.append({"type": "ice"})
 	_new_weapons(delta, ev, area, amount)
+	_land_drops(delta, ev)
 	_move_shots(delta, ev)
 
 
@@ -1137,14 +1343,16 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			var t := _nearest(650.0, k)
 			if t.is_empty():
 				break
-			_shoot("pebble", hero, (t.pos - hero).normalized(), 760.0, 0.9, 14.0 * area, 22.0 + lv * 9.0, 1, Color(0.55, 0.33, 0.15), {"knock": 40.0, "pop": evo, "word": "딱!", "look": "pebble"})
+			_shoot("pebble", hero, (t.pos - hero).normalized(), 760.0, 0.9, 14.0 * area, 22.0 + lv * 9.0, 1, Color(0.55, 0.33, 0.15), {"knock": 40.0, "pop": evo, "word": "딱!", "look": "poopshot"})
 	# 바나나 껍질: 지나간 자리에, 밟으면 꽈당
 	lv = lv_of("banana")
 	if lv > 0 and _ready_weapon("banana", 1.4 - lv * 0.12, delta):
 		var evo := evolved.has("banana")
+		# 2026-11-29 사용자 "바나나랑 미끌 설사 비슷해" → 바나나는 적 발밑에 던져 꽈당 날려 보내요
 		for k in (1 + amount / 2 + (2 if evo else 0)):
-			var at := hero + Vector2.from_angle(rng.randf() * TAU) * (0.0 if k == 0 else rng.randf_range(40.0, 160.0))
-			puddles.append({"pos": at, "r": 34.0 * area, "life": 6.0, "dmg": (12.0 + lv * 6.0) * (1.6 if evo else 1.0), "follow": false, "color": Color(1.0, 0.88, 0.2, 0.95), "trip": true})
+			var t := _nearest(420.0, k)
+			var at: Vector2 = (t.pos + (hero - t.pos).normalized() * 75.0) if not t.is_empty() else hero + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(60.0, 160.0)
+			puddles.append({"pos": at, "r": 34.0 * area, "life": 6.0, "dmg": (16.0 + lv * 7.0) * (1.6 if evo else 1.0), "follow": false, "color": Color(1.0, 0.88, 0.2, 0.95), "trip": true, "knock": 300.0, "splash": evo, "arm": 0.4, "from": hero})    # arm: 날아가는 동안은 안 밟혀요 (2026-11-29 사용자 "바나나 껍질 뭔가 버그" → 껍질이 보이기도 전에 밟혀 사라졌어요)
 	# 설사 분수: 뒤로 뿜어요 (진화: 사방)
 	lv = lv_of("spray")
 	if lv > 0 and _ready_weapon("spray", 0.9 - lv * 0.05, delta):
@@ -1159,12 +1367,12 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 	lv = lv_of("stink")
 	if lv > 0 and _ready_weapon("stink", (3.2 - lv * 0.25) * (0.7 if evolved.has("stink") else 1.0), delta):
 		var evo := evolved.has("stink")
-		var r := (150.0 + lv * 15.0) * area * (1.4 if evo else 1.0)
+		var r := (200.0 + lv * 20.0) * area * (1.4 if evo else 1.0)    # 2026-11-29 사용자 "방구 사거리가 좀 짧은 거 같아" (150+15 → 200+20)
 		for e in enemies:
 			if e.pos.distance_to(hero) < r + e.radius:
 				damage(e, (14.0 + lv * 7.0) * (1.5 if evo else 1.0), ev, 0.0 if e.boss else 150.0)
 				_slow(e, 0.5, 1.0)
-		ev.append({"type": "ring", "r": r, "color": Color(0.6, 0.9, 0.3), "word": "뿌웅!", "fart": true})
+		ev.append({"type": "ring", "r": r, "color": Color(0.6, 0.9, 0.3), "word": "뿌웅!", "fart": true, "fx": "stink"})
 	# 냄새 지뢰: 밟으면 뻥
 	lv = lv_of("mine")
 	if lv > 0 and _ready_weapon("mine", 1.8 - lv * 0.15, delta):
@@ -1192,7 +1400,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			if e.pos.distance_to(hero) < r + e.radius:
 				damage(e, 8.0 + lv * 4.0, ev)
 				_slow(e, 0.0, (1.2 + lv * 0.15) * (1.5 if evo else 1.0))
-		ev.append({"type": "ring", "r": r, "color": Color(0.6, 0.9, 1.0), "word": "꽁꽁!"})
+		ev.append({"type": "ring", "r": r, "color": Color(0.6, 0.9, 1.0), "word": "꽁꽁!", "fx": "frost"})
 	# 굴러가는 바위: 크고 느리게, 다 밀어요
 	lv = lv_of("boulder")
 	if lv > 0 and _ready_weapon("boulder", 2.6 - lv * 0.15, delta):
@@ -1214,7 +1422,7 @@ func _new_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 				if (e.pos - t.pos).length() < r + e.radius:
 					damage(e, (20.0 + lv * 8.0) * (1.4 if evo else 1.0), ev)
 					_slow(e, 0.2, 0.5)
-			ev.append({"type": "pop", "pos": t.pos, "radius": r, "color": Color(0.6, 0.45, 0.3), "word": "쿵!"})
+			ev.append({"type": "pop", "pos": t.pos, "radius": r, "color": Color(0.6, 0.45, 0.3), "word": "쿵!", "fx": "quake"})
 
 	_unique_weapons(delta, ev, area, amount)
 
@@ -1245,15 +1453,15 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 				break
 			# 알록달록 사탕이 날아가서 맞으면 팡! 터져요 (2026-11-29 사용자: "사탕 스킬이 안 보여")
 			var cc := Color.from_hsv(rng.randf(), 0.6, 1.0)
-			_shoot("candy", hero, (t.pos - hero).normalized(), 480.0, 1.2, 14.0 * area, 6.0 + lv * 2.0, 1, cc, {"look": "candy", "word": "팡!", "candy_r": (65.0 + lv * 5.0) * area, "candy_dmg": 18.0 + lv * 7.0})
+			_shoot("candy", hero, (t.pos - hero).normalized(), 480.0, 1.2, 14.0 * area, 6.0 + lv * 2.0, 1, cc, {"look": "candy", "word": "팡!", "candy_r": (95.0 + lv * 8.0) * area, "candy_dmg": 20.0 + lv * 8.0})    # 뭉친 적을 잘 잡게 넓게 (2026-11-29 사용자: "적들이 뭉쳐서 잘 안 죽네")
 	lv = lv_of("rope")
 	if lv > 0 and _ready_weapon("rope", (1.8 - lv * 0.1) * (0.6 if evolved.has("rope") else 1.0), delta):
 		evo = evolved.has("rope")
-		var rr := (120.0 + lv * 12.0) * area * (1.3 if evo else 1.0)
+		var rr := (150.0 + lv * 14.0) * area * (1.3 if evo else 1.0)
 		for e in enemies:
 			if e.pos.distance_to(hero) < rr + e.radius:
 				damage(e, 10.0 + lv * 5.0, ev, 70.0)
-		ev.append({"type": "ring", "r": rr, "color": Color(1, 0.45, 0.7), "word": "휙휙!"})
+		ev.append({"type": "ring", "r": rr, "color": Color(1, 0.45, 0.7), "word": "휙휙!", "fx": "rope"})
 	# --- 설사 똥
 	lv = lv_of("flush")
 	if lv > 0 and _ready_weapon("flush", 3.0 - lv * 0.2, delta):
@@ -1268,11 +1476,12 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 					if not e.boss:
 						e.pos += d * 0.7    # 소용돌이 가운데로 쏙
 					damage(e, (12.0 + lv * 6.0) * (1.5 if evo else 1.0), ev)
-			ev.append({"type": "pop", "pos": c, "radius": rr * 0.7, "color": Color(0.35, 0.7, 1.0), "word": "쏴아!"})
+			ev.append({"type": "pop", "pos": c, "radius": rr * 0.7, "color": Color(0.35, 0.7, 1.0), "word": "쏴아!", "fx": "flush"})
 	lv = lv_of("slide")
 	if lv > 0 and _ready_weapon("slide", 0.35, delta):
 		evo = evolved.has("slide")
-		puddles.append({"pos": hero, "r": (26.0 + lv * 3.0) * area * (1.5 if evo else 1.0), "life": 2.5 + lv * 0.4 + (3.0 if evo else 0.0), "dmg": 5.0 + lv * 3.0, "follow": false, "color": Color(0.7, 0.5, 0.2, 0.95), "trip": true})
+		# 부글 설사길: 밟은 적에게 설사가 묻어 3초 동안 조금씩 아파요 (도트 피해, 2026-11-29 사용자)
+		puddles.append({"pos": hero, "r": (30.0 + lv * 3.0) * area * (1.5 if evo else 1.0), "life": 2.5 + lv * 0.4 + (3.0 if evo else 0.0), "dmg": 0.0, "follow": false, "color": Color(0.5, 0.36, 0.1, 0.9), "dot": (7.0 + lv * 4.0) * (1.6 if evo else 1.0)})
 	lv = lv_of("plunger")
 	if lv > 0 and _ready_weapon("plunger", 1.5 - lv * 0.1, delta):
 		evo = evolved.has("plunger")
@@ -1292,24 +1501,24 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 				if (e.pos - t.pos).length() < 55.0 * area + e.radius:
 					damage(e, 16.0 + lv * 7.0, ev)
 					_slow(e, 0.3, 0.8)
-			ev.append({"type": "pop", "pos": t.pos, "radius": 55.0 * area, "color": Color(0.65, 0.45, 0.15), "word": "철퍽!"})
+			ev.append({"type": "pop", "pos": t.pos, "radius": 55.0 * area, "color": Color(0.65, 0.45, 0.15), "word": "철퍽!", "fx": "geyser"})
 	# --- 방귀 똥
 	lv = lv_of("gasball")
 	if lv > 0 and _ready_weapon("gasball", 1.8 - lv * 0.12, delta):
 		evo = evolved.has("gasball")
 		for k in (1 + amount + (2 if evo else 0)):
-			_shoot("marble", hero, Vector2.from_angle(rng.randf() * TAU), 120.0, 4.0, (18.0 if not evo else 26.0) * area, 25.0 + lv * 9.0, 1, Color(0.55, 0.85, 0.3), {"pop": true, "word": "푸슉!"})
+			_shoot("marble", hero, Vector2.from_angle(rng.randf() * TAU), 120.0, 4.0, (18.0 if not evo else 26.0) * area, 25.0 + lv * 9.0, 1, Color(0.55, 0.85, 0.3), {"pop": true, "word": "푸슉!", "look": "balloon", "src": "gasball"})
 	lv = lv_of("twister")
 	if lv > 0 and _ready_weapon("twister", 3.0 - lv * 0.2, delta):
 		evo = evolved.has("twister")
 		for k in (1 + amount / 2 + (1 if evo else 0)):
-			_shoot("twist", hero, facing.rotated(k * 0.8 - 0.4 * (amount / 2 + (1 if evo else 0))), 150.0, 3.5, (30.0 if not evo else 42.0) * area, 7.0 + lv * 3.0, 99, Color(0.6, 0.8, 0.35), {"knock": 40.0, "freeze": 0.6, "word": "휘잉!"})
+			_shoot("twist", hero, facing.rotated(k * 0.8 - 0.4 * (amount / 2 + (1 if evo else 0))), 150.0, 3.5, (30.0 if not evo else 42.0) * area, 12.0 + lv * 5.0, 99, Color(0.6, 0.8, 0.35), {"knock": 40.0, "freeze": 0.6, "word": "휘잉!", "src": "twister", "look": "tornado"})
 	lv = lv_of("bombard")
 	if lv > 0 and _ready_weapon("bombard", 1.5 - lv * 0.1, delta):
 		evo = evolved.has("bombard")
 		for k in (2 + lv / 2 + amount + (3 if evo else 0)):
 			var at := hero + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(80.0, 380.0)
-			_strike_pop_col(at, 60.0 * area, 15.0 + lv * 6.0, ev, Color(0.7, 0.85, 0.25), "뿡!")
+			_drop(at, 0.45 + k * 0.06, 60.0 * area, 15.0 + lv * 6.0, ev, Color(0.7, 0.85, 0.25), "뿡!", "bombard")
 	lv = lv_of("beans")
 	if lv > 0 and _ready_weapon("beans", 1.1 - lv * 0.07, delta):
 		evo = evolved.has("beans")
@@ -1323,11 +1532,8 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 		for k in (2 + lv / 2 + amount + (3 if evo else 0)):
 			var t := _nearest(550.0, rng.randi() % 8)
 			var at: Vector2 = hero + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(80.0, 300.0) if t.is_empty() else t.pos
-			for e in enemies:
-				if (e.pos - at).length() < 40.0 * area + e.radius:
-					damage(e, 14.0 + lv * 6.0, ev)
-					_slow(e, 0.0, 0.6 if not evo else 1.2)
-			ev.append({"type": "pop", "pos": at, "radius": 40.0 * area, "color": Color(0.7, 0.92, 1.0), "word": "쨍!"})
+			drops.append({"pos": at, "t": 0.3 + k * 0.05, "r": 40.0 * area, "dmg": 14.0 + lv * 6.0, "color": Color(0.7, 0.92, 1.0), "word": "쨍!", "fx": "icicle", "freeze": 0.6 if not evo else 1.2})
+			ev.append({"type": "drop", "pos": at, "t": 0.3 + k * 0.05, "r": 40.0 * area, "color": Color(0.7, 0.92, 1.0), "fx": "icicle"})
 	lv = lv_of("shard")
 	if lv > 0 and _ready_weapon("shard", 1.2 - lv * 0.07, delta):
 		evo = evolved.has("shard")
@@ -1363,7 +1569,7 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 				damage(e, 14.0 + lv * 6.0, ev, 0.0 if e.boss else 200.0)
 				if evo:
 					_slow(e, 0.0, 0.8)
-		ev.append({"type": "ring", "r": rr, "color": Color(0.6, 0.5, 0.4), "word": "쿵쾅!"})
+		ev.append({"type": "ring", "r": rr, "color": Color(0.6, 0.5, 0.4), "word": "쿵쾅!", "fx": "stomp"})
 	lv = lv_of("spikes")
 	if lv > 0 and _ready_weapon("spikes", 2.0 - lv * 0.12, delta):
 		evo = evolved.has("spikes")
@@ -1371,27 +1577,47 @@ func _unique_weapons(delta: float, ev: Array, area: float, amount: int) -> void:
 			var d := facing.rotated(line)
 			for k in (4 + lv / 2):
 				var at := hero + d * (70.0 + k * 70.0)
-				_strike_pop_col(at, 42.0 * area, 14.0 + lv * 6.0, ev, Color(0.55, 0.5, 0.45), "뾰족!")
+				_strike_pop_col(at, 42.0 * area, 14.0 + lv * 6.0, ev, Color(0.55, 0.5, 0.45), "뾰족!", "spike")
 	lv = lv_of("meteor")
 	if lv > 0 and _ready_weapon("meteor", 4.5 - lv * 0.3, delta):
 		evo = evolved.has("meteor")
 		for k in ((3 if evo else 1) + amount / 2):
 			var t := _nearest(700.0, rng.randi() % 5)
 			var at: Vector2 = hero + Vector2.from_angle(rng.randf() * TAU) * 250.0 if t.is_empty() else t.pos
-			_strike_pop_col(at, (120.0 + lv * 10.0) * area, 45.0 + lv * 18.0, ev, Color(1, 0.5, 0.15), "콰광!")
+			_drop(at, 0.6 + k * 0.15, (120.0 + lv * 10.0) * area, 45.0 + lv * 18.0, ev, Color(1, 0.5, 0.15), "콰광!", "meteor")
 
 
 ## 한 곳에 펑! (색과 글자를 골라요)
-func _strike_pop_col(at: Vector2, r: float, dmg: float, ev: Array, col: Color, word: String) -> void:
+func _strike_pop_col(at: Vector2, r: float, dmg: float, ev: Array, col: Color, word: String, fx := "") -> void:
 	for e in enemies.duplicate():
 		if e.hp > 0.0 and (e.pos - at).length() < r + e.radius:
 			damage(e, dmg, ev, 30.0)
-	ev.append({"type": "pop", "pos": at, "radius": r, "color": col, "word": word})
+	ev.append({"type": "pop", "pos": at, "radius": r, "color": col, "word": word, "fx": fx})
+
+
+## 하늘에서 떨어뜨려요: 떨어지는 모습이 보이고, 땅에 닿는 순간 아파요 (2026-11-29 사용자: "투사체가 확실히 보였으면")
+func _drop(at: Vector2, fall: float, r: float, dmg: float, ev: Array, col: Color, word: String, fx: String) -> void:
+	drops.append({"pos": at, "t": fall, "r": r, "dmg": dmg, "color": col, "word": word, "fx": fx})
+	ev.append({"type": "drop", "pos": at, "t": fall, "r": r, "color": col, "fx": fx})
+
+
+func _land_drops(delta: float, ev: Array) -> void:
+	for d in drops.duplicate():
+		d.t -= delta
+		if d.t <= 0.0:
+			drops.erase(d)
+			if d.has("freeze"):
+				for e in enemies:
+					if (e.pos - d.pos).length() < d.r + e.radius:
+						_slow(e, 0.0, float(d.freeze))
+			_strike_pop_col(d.pos, d.r, d.dmg, ev, d.color, d.word, d.fx)
 
 
 ## 날아가는 것들 (부메랑, 얼음 조각)
 func _move_shots(delta: float, ev: Array) -> void:
+	_stamp()
 	for sh in shots.duplicate():
+		_src = String(sh.get("src", sh.kind))
 		if sh.kind == "boomerang":
 			sh.t += delta
 			var k: float = sh.t / sh.T
@@ -1422,11 +1648,14 @@ func _move_shots(delta: float, ev: Array) -> void:
 					if sh.kind == "ice":
 						ev.append({"type": "ice_hit", "pos": e.pos, "evo": evolved.has("ice")})
 					elif sh.has("candy_r"):
-						_strike_pop_col(e.pos, float(sh.candy_r), float(sh.candy_dmg), ev, sh.color, "팡!")
+						_strike_pop_col(e.pos, float(sh.candy_r), float(sh.candy_dmg), ev, sh.color, "팡!", "candy")
 					elif sh.get("pop", false):
-						_strike_pop(e.pos, 70.0, sh.dmg * 0.6, ev)
+						if String(sh.get("src", "")) == "gasball":
+							_strike_pop_col(e.pos, 70.0, sh.dmg * 0.6, ev, sh.color, String(sh.get("word", "푸슉!")), "fartpop")
+						else:
+							_strike_pop(e.pos, 70.0, sh.dmg * 0.6, ev)
 					if sh.kind != "ice":
-						ev.append({"type": "shot_hit", "pos": e.pos, "color": sh.color, "word": String(sh.get("word", "")), "big": sh.kind == "plunger" or sh.kind == "boulder"})
+						ev.append({"type": "shot_hit", "pos": e.pos, "color": sh.color, "word": String(sh.get("word", "")), "big": sh.kind == "plunger" or sh.kind == "boulder", "src": String(sh.get("src", ""))})
 					sh.pierce -= 1
 					if sh.pierce <= 0:
 						shots.erase(sh)
@@ -1452,6 +1681,7 @@ func _thorn_burst(ev: Array) -> void:
 	var lv := lv_of("thorns")
 	if lv <= 0:
 		return
+	_src = "thorns"
 	var r: float = 130.0 * bonus.area
 	for e in enemies:
 		if (e.pos - hero).length() < r + e.radius:
@@ -1467,6 +1697,50 @@ func cloud_radius() -> float:
 
 
 ## 사슬 철퇴 공들의 자리
+## 사슬 철퇴 강화 설명 (2026-11-29 사용자: "빙글빙글 돌아요? 자세히, 피해가 얼마나 오르는지")
+func chain_text(lv: int) -> String:
+	var n := 1 + int(lv >= 2) + int(lv >= 4) + int(passives.get("crown", 0))
+	return "철퇴 %d개가 왕자 둘레를 빙글빙글 돌아요 (레벨 %d)\n닿은 적에게 피해 %d씩 (레벨마다 +4)\n레벨 2, 4에서 철퇴가 1개씩 늘어요. 금왕관이 있으면 1개 더" % [n, lv, 7 + lv * 4]
+
+
+## 무기별 피해 (코드의 피해식과 같아요): [기본 피해, 레벨마다 늘어나는 피해]
+const DMG_LINE := {
+	"sword": [10, 5], "chain": [7, 4], "fist": [20, 10], "bomb": [16, 7], "flies": [4, 2],
+	"beam": [15, 8], "boomerang": [12, 6], "cloud": [3, 2], "lightning": [25, 10], "thorns": [4, 3],
+	"puddle": [4, 3], "ice": [8, 4], "marbles": [7, 3], "slingshot": [22, 9], "banana": [16, 7],
+	"spray": [6, 3], "stink": [14, 7], "mine": [30, 12], "snowball": [14, 6], "frost": [8, 4],
+	"boulder": [24, 9], "quake": [20, 8], "plane": [12, 5], "squirt": [6, 2], "candy": [6, 2],
+	"rope": [10, 5], "plunger": [20, 8], "flush": [12, 6], "slide": [7, 4], "geyser": [16, 7],
+	"twister": [12, 5], "bombard": [15, 6], "beans": [7, 2], "icicle": [14, 6], "shard": [13, 6],
+	"blizzard": [5, 2], "iceway": [4, 2], "stomp": [14, 6], "meteor": [45, 18],
+	"gasball": [25, 9], "gravel": [12, 5], "spikes": [14, 6],
+}
+
+
+## 업그레이드 카드 설명: 레벨에 따라 피해가 얼마나 오르는지 적어요 (2026-11-29 사용자: "자세히, 피해가 얼마나 오르는지")
+## 강화창 전투력: 판 기록이 없어도 보이게, 스킬 피해 공식으로 계산해요 (2026-11-29 사용자: "데미지를 만들어서 스킬창에 두라니깐")
+## = 판에서 최고 레벨일 때 한 방 피해 × 강화 보너스 × 10
+static func skill_power(id: String, up_lv: int) -> int:
+	var d: Array = DMG_LINE.get(id, [10, 4])
+	var hit := float(d[0]) + float(d[1]) * MAX_LEVEL
+	return int(round(hit * (1.0 + SKILL_DMG_PER * up_lv) * 10.0))
+
+
+static func skill_hit(id: String, up_lv: int) -> int:
+	var d: Array = DMG_LINE.get(id, [10, 4])
+	return int(round((float(d[0]) + float(d[1]) * MAX_LEVEL) * (1.0 + SKILL_DMG_PER * up_lv)))
+
+
+func upgrade_text(id: String, lv: int) -> String:
+	if id == "chain":
+		return chain_text(lv)
+	var base := weapon_desc(id)
+	if not DMG_LINE.has(id):
+		return base + "\n레벨이 오를수록 더 세게 아파요"
+	var d: Array = DMG_LINE[id]
+	return "%s\n피해 %d (레벨 %d), 레벨마다 +%d" % [base, int(d[0]) + int(d[1]) * lv, lv, int(d[1])]
+
+
 func chain_balls() -> Array:
 	var lv := int(weapons.get("chain", 0))
 	var out: Array = []
@@ -1475,6 +1749,8 @@ func chain_balls() -> Array:
 	var count := 1 + int(lv >= 2) + int(lv >= 4)
 	if evolved.has("chain"):
 		count = 5
+	# 금왕관(개수 +1)을 고르면 철퇴도 한 개씩 늘어나요 (2026-11-29 사용자: "왕관 늘릴때 철퇴는 안늘어")
+	count += int(passives.get("crown", 0))
 	var r: float = (110.0 + lv * 8.0) * bonus.area
 	for i in count:
 		var a := chain_angle + TAU * i / count
@@ -1568,7 +1844,81 @@ func _apply_trait(id: String) -> void:
 		bonus.area += 0.08
 
 
-## 똥 대장간 영구 강화 (똥전으로 사요, 판이 시작할 때 적용)
+## 캐릭터 강화 (2026-11-29 사용자: "똥대장간은 빼고 각 캐릭 강하게, 각 캐릭마다 별도로 렙업").
+## 똥전으로 캐릭터마다 따로 Lv을 올려요. 한 Lv마다 그 똥에 맞는 능력이 조금씩 올라요.
+const HERO_LV_MAX := 50    # 2026-11-29 사용자 "레벨을 더 늘려, 무한 모드에서 적도 강해지니": 20 → 30 → 50
+const HERO_GROWTH := {
+	"kid": {"hp": 4.0, "dmg": 0.03, "xp": 0.02},
+	"runny": {"hp": 4.0, "dmg": 0.03, "speed": 0.015},
+	"gassy": {"hp": 5.0, "dmg": 0.025, "area": 0.015},
+	"icy": {"hp": 4.0, "dmg": 0.025, "crit": 0.006},
+	"rock": {"hp": 7.0, "dmg": 0.02, "armor": 0.01},
+	"prince": {"hp": 5.0, "dmg": 0.03, "cool": 0.01},
+}
+const GROWTH_NAMES := {"hp": "체력", "dmg": "공격력", "xp": "경험치", "speed": "이동 속도", "area": "공격 범위", "crit": "크리티컬", "armor": "방어력", "cool": "공격 속도"}
+
+
+## Lv을 lv에서 lv+1로 올리는 값
+static func hero_lv_cost(lv: int) -> int:
+	return 40 + 40 * lv
+
+
+## "체력 +4, 공격력 +3%" 처럼 한 Lv에 오르는 것
+static func growth_text(hid: String, n := 1) -> String:
+	var out: Array = []
+	var g: Dictionary = HERO_GROWTH.get(hid, {})
+	for k in g:
+		var v: float = float(g[k]) * n
+		out.append("%s +%s" % [GROWTH_NAMES[k], str(int(round(v))) if k == "hp" else ("%s%%" % _pct(v * 100.0))])
+	return ", ".join(out)
+
+
+static func _pct(v: float) -> String:
+	return str(int(round(v))) if absf(v - round(v)) < 0.05 else "%.1f" % v
+
+
+## 캐릭터 Lv 효과 (Lv 1은 그대로, Lv 2부터 한 단계씩)
+## 스킬별 강화 (2026-11-29 사용자: "캐릭터 강하게에서 스킬별 강화도"): 캐릭터마다, 스킬마다 Lv 0~5, Lv마다 그 스킬 피해 +5%
+const SKILL_LV_MAX := 20    # 2026-11-29 사용자 "레벨을 더 늘려": 5 → 10 → 20
+const SKILL_DMG_PER := 0.05    # 2026-11-29 사용자 "15%면 너무 높아 5%로"
+var skill_up: Dictionary = {}    # {스킬 id: 강화 Lv}
+
+
+static func skill_lv_cost(lv: int) -> int:
+	return 40 + 40 * lv    # 2026-11-29 사용자 "스킬강화 똥전 소모 더": 20+20lv → 40+40lv (Lv10까지 한 스킬 2,200)
+
+
+## 캐릭터마다 무기 수는 같고(6개) 스타일만 달라요. 강화 비용도 같아요.
+static func skill_cost_of(_hid: String, lv: int) -> int:
+	return skill_lv_cost(lv)
+
+
+static func kit_of(hid: String) -> Array:
+	return HERO_KITS.get(hid, WEAPONS.keys())
+
+
+func apply_skill_levels(levels: Dictionary) -> void:
+	skill_up = levels.duplicate()
+
+
+func apply_hero_level(lv: int) -> void:
+	var n := maxi(lv - 1, 0)
+	var g: Dictionary = HERO_GROWTH.get(hero_id, {})
+	for k in g:
+		var v: float = float(g[k]) * n
+		match k:
+			"hp":
+				max_hp += v
+				hp = max_hp
+			"crit":
+				crit_bonus += v
+			"cool":
+				bonus.cool = maxf(bonus.cool - v, 0.5)
+			_:
+				bonus[k] += v
+
+
+## (옛) 똥 대장간 영구 강화 — 이제 메뉴에서 빠졌고, 산 강화는 똥전으로 돌려줘요 (Save.refund_forge)
 const FORGE := {
 	"heart": {"name": "튼튼 심장", "per": "최대 체력 +12", "max": 5, "cost": 60},
 	"power": {"name": "단단한 주먹", "per": "공격력 +6%", "max": 5, "cost": 80},
@@ -1595,30 +1945,30 @@ const EQUIP := {
 	"hat_pirate": {"slot": "hat", "hero": "", "name": "해적 모자", "desc": "크리티컬 +3%", "cost": 300, "fx": {"crit": 0.03}},
 	"hat_propeller": {"slot": "hat", "hero": "", "name": "프로펠러 모자", "desc": "이동 속도 +5%", "cost": 450, "fx": {"speed": 0.05}},
 	"hat_toilet": {"slot": "hat", "hero": "", "name": "변기 뚜껑 투구", "desc": "방어력 +5%", "cost": 700, "fx": {"armor": 0.05}},
-	"hat_cap": {"slot": "hat", "hero": "kid", "name": "꼬마 야구 모자", "desc": "꼬마 똥만, 경험치 +6%", "cost": 250, "fx": {"xp": 0.06}},
-	"hat_bucket": {"slot": "hat", "hero": "runny", "name": "양동이 모자", "desc": "설사 똥만, 공격 범위 +5%", "cost": 300, "fx": {"area": 0.05}},
-	"hat_gasmask": {"slot": "hat", "hero": "gassy", "name": "방독면", "desc": "방귀 똥만, 방어력 +4%, 체력 +5", "cost": 350, "fx": {"armor": 0.04, "hp": 5.0}},
-	"hat_beanie": {"slot": "hat", "hero": "icy", "name": "털방울 모자", "desc": "얼음 똥만, 크리티컬 +4%", "cost": 350, "fx": {"crit": 0.04}},
-	"hat_miner": {"slot": "hat", "hero": "rock", "name": "광부 헬멧", "desc": "돌 똥만, 방어력 +6%", "cost": 450, "fx": {"armor": 0.06}},
-	"hat_tiara": {"slot": "hat", "hero": "prince", "name": "왕자 깃털 장식", "desc": "왕자만, 공격력 +5%", "cost": 600, "fx": {"dmg": 0.05}},
+	"hat_cap": {"slot": "hat", "hero": "kid", "name": "꼬마 야구 모자", "desc": "경험치 +6%", "cost": 250, "fx": {"xp": 0.06}},
+	"hat_bucket": {"slot": "hat", "hero": "runny", "name": "졸졸 양동이", "desc": "공격 범위 +5%", "cost": 300, "fx": {"area": 0.05}},
+	"hat_gasmask": {"slot": "hat", "hero": "gassy", "name": "뿡뿡 방독면", "desc": "방어력 +4%, 체력 +5", "cost": 350, "fx": {"armor": 0.04, "hp": 5.0}},
+	"hat_beanie": {"slot": "hat", "hero": "icy", "name": "꽁꽁 털방울", "desc": "크리티컬 +4%", "cost": 350, "fx": {"crit": 0.04}},
+	"hat_miner": {"slot": "hat", "hero": "rock", "name": "돌 광부 헬멧", "desc": "방어력 +6%", "cost": 450, "fx": {"armor": 0.06}},
+	"hat_tiara": {"slot": "hat", "hero": "prince", "name": "왕관 깃털", "desc": "공격력 +5%", "cost": 600, "fx": {"dmg": 0.05}},
 	"shoe_slipper": {"slot": "shoe", "hero": "", "name": "삼선 슬리퍼", "desc": "이동 속도 +3%", "cost": 100, "fx": {"speed": 0.03}},
 	"shoe_sneaker": {"slot": "shoe", "hero": "", "name": "번쩍 운동화", "desc": "이동 +4%, 줍는 거리 +8%", "cost": 300, "fx": {"speed": 0.04, "magnet": 0.08}},
 	"shoe_spring": {"slot": "shoe", "hero": "", "name": "스프링 신발", "desc": "이동 +3%, 공격 속도 +3%", "cost": 600, "fx": {"speed": 0.03, "cool": 0.03}},
-	"shoe_rain": {"slot": "shoe", "hero": "kid", "name": "노란 장화", "desc": "꼬마 똥만, 이동 +4%, 체력 +5", "cost": 250, "fx": {"speed": 0.04, "hp": 5.0}},
-	"shoe_flipper": {"slot": "shoe", "hero": "runny", "name": "오리발", "desc": "설사 똥만, 이동 속도 +6%", "cost": 300, "fx": {"speed": 0.06}},
-	"shoe_cork": {"slot": "shoe", "hero": "gassy", "name": "뿡뿡 고무신", "desc": "방귀 똥만, 공격 속도 +4%", "cost": 350, "fx": {"cool": 0.04}},
-	"shoe_skate": {"slot": "shoe", "hero": "icy", "name": "얼음 스케이트", "desc": "얼음 똥만, 이동 속도 +7%", "cost": 400, "fx": {"speed": 0.07}},
-	"shoe_boot": {"slot": "shoe", "hero": "rock", "name": "쇠 장화", "desc": "돌 똥만, 체력 +12", "cost": 400, "fx": {"hp": 12.0}},
-	"shoe_royal": {"slot": "shoe", "hero": "prince", "name": "왕자 금장화", "desc": "왕자만, 이동 +4%, 공격 속도 +3%", "cost": 600, "fx": {"speed": 0.04, "cool": 0.03}},
+	"shoe_rain": {"slot": "shoe", "hero": "kid", "name": "풍덩 장화", "desc": "이동 +4%, 체력 +5", "cost": 250, "fx": {"speed": 0.04, "hp": 5.0}},
+	"shoe_flipper": {"slot": "shoe", "hero": "runny", "name": "첨벙 오리발", "desc": "이동 속도 +6%", "cost": 300, "fx": {"speed": 0.06}},
+	"shoe_cork": {"slot": "shoe", "hero": "gassy", "name": "뿡뿡 고무신", "desc": "공격 속도 +4%", "cost": 350, "fx": {"cool": 0.04}},
+	"shoe_skate": {"slot": "shoe", "hero": "icy", "name": "쌩쌩 스케이트", "desc": "이동 속도 +7%", "cost": 400, "fx": {"speed": 0.07}},
+	"shoe_boot": {"slot": "shoe", "hero": "rock", "name": "쿵쿵 쇠 장화", "desc": "체력 +12", "cost": 400, "fx": {"hp": 12.0}},
+	"shoe_royal": {"slot": "shoe", "hero": "prince", "name": "반짝 금장화", "desc": "이동 +4%, 공격 속도 +3%", "cost": 600, "fx": {"speed": 0.04, "cool": 0.03}},
 	"acc_duck": {"slot": "acc", "hero": "", "name": "고무 오리", "desc": "행운 +10%", "cost": 150, "fx": {"luck": 0.1}},
 	"acc_scarf": {"slot": "acc", "hero": "", "name": "휴지 목도리", "desc": "체력 회복 +0.2/초", "cost": 350, "fx": {"regen": 0.2}},
 	"acc_plunger": {"slot": "acc", "hero": "", "name": "황금 뚫어뻥", "desc": "공격력 +6%", "cost": 900, "fx": {"dmg": 0.06}},
-	"acc_lollipop": {"slot": "acc", "hero": "kid", "name": "막대 사탕", "desc": "꼬마 똥만, 체력 회복 +0.25/초", "cost": 250, "fx": {"regen": 0.25}},
-	"acc_tissue": {"slot": "acc", "hero": "runny", "name": "두루마리 휴지", "desc": "설사 똥만, 행운 +12%", "cost": 300, "fx": {"luck": 0.12}},
-	"acc_balloon": {"slot": "acc", "hero": "gassy", "name": "방귀 풍선", "desc": "방귀 똥만, 공격 범위 +6%", "cost": 350, "fx": {"area": 0.06}},
-	"acc_icicle": {"slot": "acc", "hero": "icy", "name": "고드름 지팡이", "desc": "얼음 똥만, 공격력 +5%", "cost": 450, "fx": {"dmg": 0.05}},
-	"acc_pickaxe": {"slot": "acc", "hero": "rock", "name": "곡괭이", "desc": "돌 똥만, 공격력 +6%", "cost": 450, "fx": {"dmg": 0.06}},
-	"acc_medal": {"slot": "acc", "hero": "prince", "name": "황금 훈장", "desc": "왕자만, 크리티컬 +4%", "cost": 700, "fx": {"crit": 0.04}},
+	"acc_lollipop": {"slot": "acc", "hero": "kid", "name": "무지개 사탕", "desc": "체력 회복 +0.25/초", "cost": 250, "fx": {"regen": 0.25}},
+	"acc_tissue": {"slot": "acc", "hero": "runny", "name": "줄줄 휴지", "desc": "행운 +12%", "cost": 300, "fx": {"luck": 0.12}},
+	"acc_balloon": {"slot": "acc", "hero": "gassy", "name": "빵빵 풍선", "desc": "공격 범위 +6%", "cost": 350, "fx": {"area": 0.06}},
+	"acc_icicle": {"slot": "acc", "hero": "icy", "name": "반짝 고드름", "desc": "공격력 +5%", "cost": 450, "fx": {"dmg": 0.05}},
+	"acc_pickaxe": {"slot": "acc", "hero": "rock", "name": "쩍쩍 곡괭이", "desc": "공격력 +6%", "cost": 450, "fx": {"dmg": 0.06}},
+	"acc_medal": {"slot": "acc", "hero": "prince", "name": "황금 훈장", "desc": "크리티컬 +4%", "cost": 700, "fx": {"crit": 0.04}},
 }
 var equip_ids: Array = []
 
@@ -1677,13 +2027,13 @@ func apply_forge(levels: Dictionary) -> void:
 ## 아이템 똥: "heal"(생명력 똥) 또는 "magnet"(자석 똥). 땅에 떨어져 있다가 주우면 효과가 나요.
 ## 썩은 빵 (2026-11-28 사용자: "썩은 빵 먹으면 방귀랑 설사가 더 잘 나오게"):
 ## 먹으면 배탈(15초) → 장난 방귀가 자주 뿡! 지나간 자리에 설사 웅덩이가 생겨 적이 미끄러지고 아파요.
-const TUMMY_TIME := 15.0
+const TUMMY_TIME := 16.0    # 2026-11-29 사용자: 길게(20) → "너무 길어, 0.8 수준으로" (16)
 ## 방귀 로켓 (2026-11-28 사용자: "똥 방귀가 앞으로 나가게 한다든지 특이한 아이템"):
 ## 주우면 1.5초 동안 뿌우웅~ 앞으로 날아가요. 안 아프고, 부딪힌 적은 날아가요.
-const ROCKET_TIME := 1.5
+const ROCKET_TIME := 2.0    # 2.5 × 0.8
 ## 방귀 콩 (2026-11-28 사용자: "방구 길이가 길어진다든지"): 12초 동안 엉덩이 뒤로 긴 방귀 꼬리가 따라와요.
 ## 꼬리에 닿은 적은 아파하고 느려져요.
-const BEAN_TIME := 12.0
+const BEAN_TIME := 14.5    # 18 × 0.8
 var bean := 0.0
 var _bean_t := 0.0
 
@@ -1695,7 +2045,8 @@ func _bean_tick(delta: float) -> void:
 	_bean_t -= delta
 	if _bean_t <= 0.0:
 		_bean_t = 0.08
-		puddles.append({"pos": hero - facing * 30.0, "r": 46.0 * bonus.area, "life": 2.2, "dmg": 9.0, "follow": false, "color": Color(0.6, 0.85, 0.3, 0.55)})
+		# 방귀 콩 꼬리는 밀어내기만 해요 (2026-11-29 사용자: "방구 낄 때 바닥 데미지는 빼줘")
+		puddles.append({"pos": hero - facing * 30.0, "r": 50.0 * bonus.area, "life": 3.6, "dmg": 0.0, "follow": false, "color": Color(0.6, 0.85, 0.3, 0.55), "src": "item", "push": 30.0})
 var rocket := 0.0
 
 
@@ -1709,6 +2060,7 @@ func _rocket_tick(delta: float, ev: Array) -> void:
 	hero = hero.clamp(Vector2(-half, -half), Vector2(half, half))
 	hero = push_out(hero, HERO_RADIUS)
 	for e in enemies:
+		_src = "item"
 		if e.hp > 0.0 and (e.pos - hero).length() < HERO_RADIUS + float(e.radius) + 30.0 and _hit_once(e, "rocket", 0.5):
 			damage(e, 45.0, ev, 0.0 if e.boss else 160.0)
 var tummy := 0.0
@@ -1724,14 +2076,13 @@ func _tummy_tick(delta: float) -> void:
 		_trail_t -= delta
 		if _trail_t <= 0.0:
 			_trail_t = 0.5
-			puddles.append({"pos": hero, "r": 42.0 * bonus.area, "life": 2.0, "dmg": 4.0 + rt * 3.0, "follow": false})
+			puddles.append({"pos": hero, "r": 42.0 * bonus.area, "life": 2.0, "dmg": 4.0 + rt * 3.0, "follow": false, "src": "trait"})
 	if tummy <= 0.0:
 		return
 	tummy = maxf(tummy - delta, 0.0)
 	_tummy_t -= delta
-	if _tummy_t <= 0.0:
-		_tummy_t = 0.3
-		puddles.append({"pos": hero, "r": 48.0 * bonus.area, "life": 2.5, "dmg": 7.0, "follow": false})
+	# 2026-11-29 사용자: 썩은 빵 배탈에서 바닥 장판이 아직 깔림 → 바닥 웅덩이는 더 만들지 않아요 (장난 방귀 뿡!만 남김)
+	_tummy_t = 0.3
 
 
 func drop_item(kind: String, pos: Vector2) -> void:
@@ -1804,9 +2155,9 @@ func make_choices() -> Array:
 		if lv == 0 and not kit.has(id):
 			continue
 		if lv == 0 and weapons.size() < MAX_WEAPONS:
-			pool.append({"kind": "weapon", "id": id, "name": weapon_name(id), "level": 1, "title": "새 무기: " + weapon_name(id), "desc": weapon_desc(id)})
+			pool.append({"kind": "weapon", "id": id, "name": weapon_name(id), "level": 1, "title": "새 무기: " + weapon_name(id), "desc": upgrade_text(id, 1)})
 		elif lv > 0 and lv < MAX_LEVEL:
-			pool.append({"kind": "weapon", "id": id, "name": weapon_name(id), "level": lv + 1, "title": "%s Lv%d" % [weapon_name(id), lv + 1], "desc": weapon_desc(id)})
+			pool.append({"kind": "weapon", "id": id, "name": weapon_name(id), "level": lv + 1, "title": "%s Lv%d" % [weapon_name(id), lv + 1], "desc": upgrade_text(id, lv + 1)})
 			pool.append(pool[pool.size() - 1])   # 가진 무기 강화가 조금 더 자주 나와요
 	var pkit: Array = HERO_PASSIVES.get(hero_id, PASSIVES.keys())
 	for id in PASSIVES:
@@ -1827,7 +2178,7 @@ func make_choices() -> Array:
 			continue
 		out.append(c)
 	while out.size() < 3:
-		out.append({"kind": "coins", "id": "coins", "name": "똥전 주머니", "level": 0, "title": "똥전 주머니", "desc": "똥전 +10"})
+		out.append({"kind": "coins", "id": "coins", "name": "똥전 주머니", "level": 0, "title": "똥전 주머니", "desc": "똥전 +25"})
 	return out
 
 
@@ -1874,5 +2225,9 @@ func _apply_passive(id: String) -> void:
 
 ## 이번 판에 받은 똥전 (판이 끝날 때 기기에 더해요)
 func earned_coins() -> int:
-	# 한 판에 너무 많이 모이지 않게 (2026-11-28 사용자: "한 판에 똥전 너무 많이")
-	return int((coins + kills / 25 + minute() * 3) * stage_mult())
+	# 2026-11-28 "한 판에 똥전 너무 많이" 뒤 2026-11-29 "똥전 수급은 사용할 수 있게" → 중간쯤:
+	# 3분 버틴 판 약 100, 5분 대마왕까지 약 350 (캐릭터 Lv 2는 80, 장비 100~900)
+	# 똥전 배율은 적 체력 배율(mult)과 따로 (2026-11-29: 화산 똥전이 너무 많아 2.1 → 1.5)
+	# 무한 모드는 똥전을 절반만 (2026-11-29 사용자: 무한 모드 똥전이 너무 많음, 광고 2배와 겹치면 과함)
+	var endless_mult := 0.5 if endless else 1.0
+	return int((coins + kills / 12 + minute() * 8) * float(STAGES[stage].get("coin", 1.0)) * endless_mult)

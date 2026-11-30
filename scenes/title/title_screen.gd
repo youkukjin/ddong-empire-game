@@ -8,6 +8,7 @@ const Sound := preload("res://scripts/audio/sound.gd")
 const STAGE_SCENE := "res://scenes/chapter1/stage1.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const SHOP_SCENE := "res://scenes/title/shop.tscn"
+const RANK_SCENE := "res://scenes/title/ranking.tscn"
 const SURVIVOR_LOBBY := "res://scenes/title/chapter_select.tscn"
 const SurvivorRules := preload("res://scenes/survivor/survivor_rules.gd")
 const Session := preload("res://scripts/game_session.gd")
@@ -51,12 +52,17 @@ func _ready() -> void:
 	vb.add_child(row)
 	for b in [start_button, select_button]:
 		b.reparent(row)
+	# 순위표 (2026-11-29 사용자: "순위를 보는 곳이 없네")
+	var rank_btn := Cute.button("순위표", Vector2(180, 60), 24, Color(1, 0.72, 0.3))
+	rank_btn.name = "Btn_순위표"
+	rank_btn.pressed.connect(func() -> void: get_tree().change_scene_to_file(RANK_SCENE))
+	row.add_child(rank_btn)
 	var sound_btn := Cute.button("소리 설정", Vector2(180, 60), 24, Color(0.6, 0.75, 1.0))
 	sound_btn.name = "Btn_소리설정"
 	sound_btn.pressed.connect(_open_sound_settings)
 	row.add_child(sound_btn)
 	start_button.text = "처음부터"
-	start_button.visible = Save.has_progress()
+	start_button.visible = false    # 처음 화면에서는 빼고 스토리 모드 안으로 (2026-11-29 사용자: "첫 페이지에서 처음부터는 빼고 스토리 모드 안에 넣어")
 	start_button.pressed.connect(_on_start_pressed.bind(false))
 	hard_button.pressed.connect(_on_start_pressed.bind(true))
 	hard_button.visible = false    # 어려움 모드는 없앴어요 (2026-11-28 사용자 요청)
@@ -175,13 +181,67 @@ func _add_mode_buttons() -> void:
 	parent.add_child(survivor_button)
 	parent.move_child(survivor_button, start_button.get_index())
 	survivor_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(SURVIVOR_LOBBY))
+	# 자리 바꿈 (2026-11-29 사용자: "서바이버 모드와 스토리모드 자리 바꿔줘"): 서바이버가 위, 스토리가 아래
+	parent.move_child(survivor_button, story_button.get_index())
 
 
 func _on_story_pressed(n: int) -> void:
-	story_button.disabled = true
 	if not Save.has_progress():
+		story_button.disabled = true
 		_on_start_pressed(false)
 		return
+	_open_story_menu(n)
+
+
+## 스토리 모드: 이어하기 / 처음부터 고르는 작은 창
+var _story_panel: Control = null
+
+
+func _open_story_menu(n: int) -> void:
+	if _story_panel and is_instance_valid(_story_panel):
+		_story_panel.visible = true
+		return
+	var shade := ColorRect.new()
+	shade.name = "StoryMenu"
+	shade.color = Color(0, 0, 0, 0.55)
+	shade.size = Vector2(720, 1280)
+	add_child(shade)
+	_story_panel = shade
+	var box := PanelContainer.new()
+	box.position = Vector2(110, 420)
+	box.size = Vector2(500, 400)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 0.97, 0.9)
+	sb.set_corner_radius_all(26)
+	sb.border_color = Color(0.45, 0.3, 0.2)
+	sb.set_border_width_all(6)
+	sb.set_content_margin_all(30)
+	box.add_theme_stylebox_override("panel", sb)
+	shade.add_child(box)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 20)
+	box.add_child(col)
+	var head := Label.new()
+	head.text = "스토리 모드"
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(head, 40, Color(0.35, 0.2, 0.12))
+	col.add_child(head)
+	var cont := Cute.button("%d장부터 이어하기" % n, Vector2(440, 96), 32, Cute.PINK)
+	cont.name = "Btn_이어하기"
+	cont.pressed.connect(_continue_story.bind(n))
+	col.add_child(cont)
+	var fresh := Cute.button("처음부터", Vector2(440, 80), 28, Cute.CARAMEL)
+	fresh.name = "Btn_처음부터"
+	fresh.pressed.connect(_on_start_pressed.bind(false))
+	col.add_child(fresh)
+	var close := Cute.button("닫기", Vector2(440, 64), 24, Color(0.75, 0.7, 0.65))
+	close.name = "Btn_닫기"
+	close.pressed.connect(func() -> void: shade.visible = false)
+	col.add_child(close)
+
+
+func _continue_story(n: int) -> void:
+	story_button.disabled = true
 	Session.hard_mode = false
 	# 1장은 중간 저장이 있으면 거기서부터 (5·6장 중간 저장은 그 장이 알아서 불러요)
 	Session.resume_checkpoint = n == 1 and Session.has_checkpoint

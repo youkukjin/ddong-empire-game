@@ -276,7 +276,11 @@ static func can_show() -> bool:
 	return DisplayServer.get_name() != "headless"
 
 
+var shake_scale := 1.0    # 흔들림 세기 배수 (서바이버는 약하게)
+
+
 func shake(power := 0.15, time := 0.2) -> void:
+	power *= shake_scale
 	if _shake_left > 0.0 and _shake_power > power:
 		return
 	_shake_power = power

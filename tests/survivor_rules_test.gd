@@ -86,6 +86,8 @@ func _run() -> void:
 	var seen_w := {}
 	var dup := false
 	for hid in Rules.HERO_KITS:
+		if hid == "prince":
+			continue    # 왕자는 기본 무기 6개 (기본 무기는 모두의 공통 무기라 겹침 검사에서 뺌)
 		for w in Rules.HERO_KITS[hid]:
 			dup = dup or seen_w.has(w) or Rules.BASE_WEAPONS.has(w)
 			seen_w[w] = true
@@ -155,6 +157,15 @@ func _run() -> void:
 	Save.add_survivor_rank({"time": 50.0, "level": 3, "kills": 10})
 	var place: int = Save.add_survivor_rank({"time": 700.0, "level": 20, "kills": 900, "cleared": true})
 	check(place == 1 and Save.survivor_ranks().size() == 2, "순위표: 오래 버틴 판이 1위")
+	# 무대 순위: 같은 무대·같은 캐릭터는 가장 좋은 기록 한 줄만
+	Save.add_survivor_rank({"time": 100.0, "level": 5, "kills": 50, "hero": "kid", "stage": 0})
+	Save.add_survivor_rank({"time": 200.0, "level": 7, "kills": 80, "hero": "kid", "stage": 0})
+	Save.add_survivor_rank({"time": 150.0, "level": 6, "kills": 60, "hero": "kid", "stage": 0})
+	Save.add_survivor_rank({"time": 180.0, "level": 6, "kills": 60, "hero": "runny", "stage": 0})
+	Save.add_survivor_rank({"time": 400.0, "level": 9, "kills": 99, "hero": "kid", "stage": 1})
+	var b0: Array = Save.survivor_board(0)
+	check(b0.size() == 2 and String(b0[0].hero) == "kid" and float(b0[0].time) == 200.0 and String(b0[1].hero) == "runny", "무대 순위: 캐릭터마다 최고 기록 한 줄, 오래 버틴 순")
+	check(Save.survivor_board(1).size() == 1, "무대 순위는 무대마다 따로")
 
 	# 각성
 	var r7 = Rules.new(1)
@@ -201,6 +212,117 @@ func _run() -> void:
 	Save.set_value("coins", 0, "survivor")
 	Save.set_value("forge_heart", 0, "survivor")
 
+	# 캐릭터 강화: 캐릭터마다 따로 Lv, 대장간 똥전은 돌려줘요
+	Save.set_value("coins", 200, "survivor")
+	Save.set_value("forge_heart", 2, "survivor")
+	check(Save.refund_forge({"heart": 60}) == 180 and Save.survivor_coins() == 380 and Save.forge_level("heart") == 0, "대장간에 쓴 똥전을 돌려받아요")
+	check(Save.refund_forge({"heart": 60}) == 0, "두 번 돌려주지 않아요")
+	check(Save.hero_level("kid") == 1 and Save.level_up_hero("kid", Rules.hero_lv_cost(1)) and Save.hero_level("kid") == 2 and Save.hero_level("icy") == 1, "꼬마 똥만 Lv 2가 돼요")
+	var rl = Rules.new(5)
+	rl.set_hero("kid")
+	var base_hp: float = rl.max_hp
+	rl.apply_hero_level(3)
+	check(rl.max_hp == base_hp + 8.0 and absf(rl.bonus.dmg - 1.06) < 0.001, "Lv 3 꼬마 똥: 체력 +8, 공격력 +6%")
+	Save.set_value("coins", 0, "survivor")
+	Save.set_value("hero_lv_kid", 1, "survivor")
+
+	# 스킬별 강화: 캐릭터·스킬마다 따로, 그 스킬 피해만 세져요
+	Save.set_value("coins", 500, "survivor")
+	check(Save.skill_level("runny", "banana") == 0 and Save.level_up_skill("runny", "banana", Rules.skill_lv_cost(0)) and Save.skill_level("runny", "banana") == 1 and Save.skill_level("kid", "banana") == 0 and Save.skill_level("runny", "slide") == 0, "설사 똥 바나나만 강화 Lv 1")
+	var rsu = Rules.new(6)
+	rsu.set_hero("runny")
+	rsu.crit_bonus = -5.0
+	rsu.apply_skill_levels({"banana": 2})
+	var esk: Dictionary = rsu.spawn_enemy("warrior", rsu.hero + Vector2(300, 0))
+	esk.hp = 9999.0
+	var evsk: Array = []
+	rsu._src = "spray"
+	rsu.damage(esk, 10.0, evsk)
+	var plain: float = 9999.0 - esk.hp
+	esk.hp = 9999.0
+	rsu._src = "banana"
+	rsu.damage(esk, 10.0, evsk)
+	check(absf((9999.0 - esk.hp) - plain * 1.1) < 0.01, "바나나 강화 Lv 2: 피해 +10%% (%.1f / %.1f)" % [9999.0 - esk.hp, plain])
+	Save.set_value("coins", 0, "survivor")
+	Save.set_value("sk_runny_banana", 0, "survivor")
+
+	# 설사똥: 부글 설사길은 묻으면 계속 아프고(도트), 바나나는 밟으면 꽈당 날아가요
+	var rdt = Rules.new(7)
+	rdt.set_hero("runny")
+	rdt.weapons = {"slide": 1}
+	var edt: Dictionary = rdt.spawn_enemy("warrior", rdt.hero + Vector2(10, 0))
+	edt.speed = 0.0
+	edt.hp = 9999.0
+	for i in 10:
+		rdt.tick(0.1, Vector2.ZERO)
+	check(edt.has("soaks") and edt.soaks.has("slide"), "설사길을 밟으면 설사가 묻어요")
+	edt.pos = rdt.hero + Vector2(900, 0)
+	var hp_before: float = edt.hp
+	for i in 20:
+		rdt.tick(0.1, Vector2.ZERO)
+	check(edt.hp < hp_before and float(rdt.dmg_by.get("slide", 0.0)) > 0.0, "길을 벗어나도 묻은 설사로 계속 아파요 (%.0f)" % (hp_before - edt.hp))
+	var rban = Rules.new(8)
+	rban.set_hero("runny")
+	rban.weapons = {"banana": 1}
+	var ebn: Dictionary = rban.spawn_enemy("warrior", rban.hero + Vector2(250, 0))
+	ebn.speed = 0.0
+	ebn.hp = 9999.0
+	rban.tick(0.05, Vector2.ZERO)
+	var peel_near := false
+	for pd in rban.puddles:
+		if pd.get("trip", false) and pd.pos.distance_to(ebn.pos) < 100.0 and pd.has("from") and float(pd.arm) > 0.0:
+			peel_near = true    # 던진 껍질이 날아가는 중 (밟히기 전)
+	check(peel_near, "바나나 껍질은 적 발밑으로 휙 던져요")
+	rban.tick(0.5, Vector2.ZERO)
+	var trips := 0
+	for pd in rban.puddles:
+		if pd.get("trip", false) and float(pd.get("arm", 0.0)) <= 0.0:
+			trips += 1
+	check(ebn.hp < 9999.0 or trips > 0, "던진 껍질은 날아가 다 떨어진 뒤에 밟혀요")
+
+	# 쌩쌩이 리뉴얼: 스킬로 때리면 그 스킬 설사가 묻어 계속 아파요 (2026-11-29 사용자 "도트 데미지 최적화")
+	var rso = Rules.new(9)
+	rso.set_hero("runny")
+	var eso: Dictionary = rso.spawn_enemy("warrior", rso.hero + Vector2(300, 0))
+	eso.hp = 9999.0
+	rso._src = "geyser"
+	rso.damage(eso, 20.0, [])
+	rso._src = "spray"
+	rso.damage(eso, 20.0, [])
+	check(eso.soaks.has("geyser") and eso.soaks.has("spray"), "쌩쌩이: 스킬마다 설사가 따로 묻어 쌓여요")
+	var hp_so: float = eso.hp
+	rso.dmg_by.clear()
+	for i in 20:
+		rso._move_enemies(0.1, [])
+		rso.time += 0.1
+	check(eso.hp < hp_so and float(rso.dmg_by.get("geyser", 0.0)) > 0.0 and float(rso.dmg_by.get("spray", 0.0)) > 0.0, "묻은 설사 피해는 묻힌 스킬 기록으로 남아요")
+	# 뿌웅이 리뉴얼: 냄새가 밴 적은 모든 공격에 더 아파요
+	var rst = Rules.new(9)
+	rst.set_hero("gassy")
+	var est: Dictionary = rst.spawn_enemy("warrior", rst.hero + Vector2(300, 0))
+	est.hp = 9999.0
+	rst.crit_bonus = -1.0
+	rst._src = "stink"
+	for i in 6:
+		rst.damage(est, 1.0, [])
+	var h0: float = est.hp
+	rst._src = "etc"
+	rst.damage(est, 100.0, [])
+	check(rst.stink_of(est) == Rules.STINK_MAX and h0 - est.hp > 100.0 * rst.damage_mult() * 1.5, "뿌웅이: 냄새가 꽉 밴 적은 모든 공격에 +60%% (%.0f)" % (h0 - est.hp))
+	# 바나나: 꽈당 넘어져 버둥거린 뒤에 아파요
+	var rtr = Rules.new(9)
+	rtr.set_hero("runny")
+	rtr.weapons = {}
+	var etr: Dictionary = rtr.spawn_enemy("warrior", rtr.hero + Vector2(300, 0))
+	etr.speed = 0.0
+	etr.hp = 5.0
+	rtr.puddles.append({"pos": etr.pos, "r": 30.0, "life": 5.0, "dmg": 50.0, "follow": false, "trip": true, "knock": 0.0, "arm": 0.0})
+	rtr.tick(0.05, Vector2.ZERO)
+	var alive_after_step: bool = rtr.enemies.has(etr)
+	for i in 20:
+		rtr.tick(0.05, Vector2.ZERO)
+	check(alive_after_step and not rtr.enemies.has(etr), "바나나: 밟자마자 안 사라지고 버둥거린 뒤에 쓰러져요")
+
 	# 레벨업은 체력을 채우지 않고, 아이템 똥이 채워줘요
 	var ri = Rules.new(4)
 	ri.weapons = {}
@@ -234,12 +356,12 @@ func _run() -> void:
 
 	# 캐릭터마다 레벨업 카드 무기와 각성이 달라요
 	for hid in Rules.HERO_KITS:
-		var rk = Rules.new(31)
-		rk.set_hero(hid)
+		var rsk = Rules.new(31)
+		rsk.set_hero(hid)
 		var bad := false
 		for k in 40:
-			for c in rk.make_choices():
-				if c.kind == "weapon" and int(rk.weapons.get(c.id, 0)) == 0 and not Rules.HERO_KITS[hid].has(c.id):
+			for c in rsk.make_choices():
+				if c.kind == "weapon" and int(rsk.weapons.get(c.id, 0)) == 0 and not Rules.HERO_KITS[hid].has(c.id):
 					bad = true
 		check(not bad, "%s 레벨업 카드엔 자기 무기만 나와요" % hid)
 	var rg = Rules.new(32)
@@ -285,7 +407,7 @@ func _run() -> void:
 			got_bread = true
 	for i in 10:
 		rbr.tick(0.05, Vector2.RIGHT)
-	check(got_bread and rbr.tummy > 10.0 and rbr.puddles.size() >= 2, "썩은 빵을 먹으면 배탈: 지나간 자리에 설사 웅덩이")
+	check(got_bread and rbr.tummy > 10.0 and rbr.puddles.size() == 0, "썩은 빵을 먹으면 배탈: 바닥 장판 없이 방귀만")
 	for hid in Rules.HERO_PASSIVES:
 		var rp = Rules.new(36)
 		rp.set_hero(hid)
@@ -359,9 +481,15 @@ func _run() -> void:
 	check(not Save.buy_equip("hat_toilet", 700), "똥전이 모자라면 못 사요")
 	Save.set_equipped("hat", "hat_pirate")
 	check(Save.equipped("hat") == "hat_pirate", "산 모자를 끼워요")
+	Save.set_equipped("hat", "hat_straw", "kid")
+	check(Save.equipped("hat", "kid") == "hat_straw" and Save.equipped("hat", "icy") == "hat_pirate", "옷장은 캐릭터마다 따로 (따로 안 끼운 캐릭터는 예전 것)")
+	Save.set_equipped("hat", "", "icy")
+	check(Save.equipped("hat", "icy") == "" and Save.equipped("hat", "kid") == "hat_straw", "한 캐릭터를 벗겨도 다른 캐릭터는 그대로")
+	Save.set_value("eq_kid_hat", null, "survivor")
+	Save.set_value("eq_icy_hat", null, "survivor")
 	Save.set_value("coins", 0, "survivor")
 	Save.set_equipped("hat", "")
 	Save.set_value("hero_rock", false, "survivor")
 	var u8: Dictionary = Save.record_chapter_win(8, 3)
-	check(u8.get("hero_new", false) and Save.hero_unlocked("rock", 800) and not Save.hero_unlocked("prince", 2000), "스토리 8장을 깨면 돌 똥이 열려요 (똥 왕자는 똥전으로만)")
+	check(u8.get("hero_new", false) and Save.hero_unlocked("rock", 1000) and not Save.hero_unlocked("prince", 2500), "스토리 8장을 깨면 돌 똥이 열려요 (똥 왕자는 똥전으로만)")
 	Save.set_value("hero_rock", false, "survivor")
