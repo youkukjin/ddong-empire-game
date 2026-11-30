@@ -90,9 +90,13 @@ func available() -> bool:
 
 ## "구글에 저장하기" 버튼: 로그인 창을 띄워요.
 func sign_in() -> void:
-	if _p == null or busy:
+	if _p == null:
 		return
+	# 바쁜 상태(처음 로그인 확인 중 등)여도 버튼은 항상 로그인 창을 띄우게 해요.
+	# 예전에는 busy 가 남아 있으면 버튼이 아무 일도 안 했어요.
 	busy = true
+	note = "구글 로그인 창을 여는 중"
+	status_changed.emit()
 	_p.sign_in()
 
 
