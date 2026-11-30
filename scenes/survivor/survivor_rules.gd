@@ -17,8 +17,16 @@ const MAGNET := 140.0                 # 구슬을 끌어오는 거리
 const ENEMY_CAP := 150
 const MID_BOSS_TIME := 120.0          # 두 번째 중간 보스 시간
 const BOSS_TIME := 300.0
-## 똥 폭풍(가만히 있어도 체력이 줄어요)은 8분부터 (2026-11-29 사용자: "똥폭풍은 8분부터")
-const STORM_TIME := 480.0
+## 똥 폭풍(가만히 있어도 체력이 줄어요)은 7분부터 (2026-11-30 사용자: "폭풍은 7분 부터 나오게 하고", 예전엔 8분)
+## 시작 시각은 원격 설정 storm_start_min 으로도 바꿀 수 있어요 (기본 7분)
+static func storm_time() -> float:
+	return Remote.num("storm_start_min") * 60.0
+
+
+## 화면에 보여 줄 폭풍 시작 시각 (예: "7분", "7분 30초")
+static func storm_label() -> String:
+	var t := int(round(storm_time()))
+	return "%d분" % (t / 60) if t % 60 == 0 else "%d분 %d초" % [t / 60, t % 60]
 ## 아이템 똥 나오는 확률 배수 (2026-11-29 사용자: "아이템 나오는거 10%만 상승")
 const ITEM_RATE := 1.1
 ## 중간 보스는 1분마다 한 마리씩, 5분에는 대마왕 (2026-11-28 사용자: "중간 보스는 1분마다 한 마리씩", "5분 뒤에는 중간 보스 안 나오게").
@@ -575,7 +583,7 @@ func tick(delta: float, move: Vector2) -> Array:
 	var ot := overtime()
 	hp = minf(max_hp, hp + (REGEN + bonus.regen) / (1.0 + ot * 0.8) * delta)
 	# 무한 모드의 똥 폭풍: 가만히 있어도 체력이 점점 더 빨리 줄어요 (갑옷도 소용없어요)
-	var st := maxf(time - STORM_TIME, 0.0) / 60.0
+	var st := maxf(time - storm_time(), 0.0) / 60.0
 	if st > 0.0 and not _storm_said:
 		_storm_said = true
 		ev.append({"type": "storm"})

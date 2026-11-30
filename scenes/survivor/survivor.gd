@@ -523,7 +523,7 @@ func _on_event(ev: Dictionary) -> void:
 			if Save.clear_survivor_stage(rules.stage, Rules.STAGES.size()) and view3d:
 				view3d.comic(CENTER + Vector2(0, 60), "새 무대 열림: " + String(Rules.STAGES[rules.stage + 1].name), Color(0.6, 1, 0.6), 0.9)
 			if view3d:
-				view3d.comic(CENTER + Vector2(0, -100), "적이 점점 세져요! 8분부터 똥 폭풍!", Color(1, 0.85, 0.4), 0.7)
+				view3d.comic(CENTER + Vector2(0, -100), "적이 점점 세져요! " + Rules.storm_label() + "부터 똥 폭풍!", Color(1, 0.85, 0.4), 0.7)
 		"storm":
 			_sfx("roar", 0.7, -12.0)
 			impact(CENTER + Vector2(0, -240), "똥 폭풍!", Color(0.75, 0.5, 0.25), 1.6)
