@@ -98,7 +98,7 @@ func _ready() -> void:
 	Kit.sphere(crown, 0.08, Color(0.95, 0.1, 0.2), Vector3(0, 0.02, 0.31), Vector3.ONE, 0.8, false)
 	# 검 팔 (오른쪽)
 	_sword_arm = Node3D.new()
-	_sword_arm.position = Vector3(0.62, 1.0, 0.1)
+	_sword_arm.position = Vector3(0.62, 1.0, 0.35)    # 칼이 머리를 뚫지 않게 몸 앞쪽에서 휘둘러요 (2026-11-28 사용자)
 	_body.add_child(_sword_arm)
 	var a1 := Kit.capsule(_sword_arm, 0.12, 0.46, BODY, Vector3(0.18, -0.05, 0))
 	a1.rotation_degrees = Vector3(0, 0, 70)
@@ -261,7 +261,7 @@ func _process(delta: float) -> void:
 	match pose:
 		Pose.SWING:
 			var k := clampf(_pose_t / 0.18, 0.0, 1.0)
-			_sword_arm.rotation.z = lerpf(1.9, -1.5, k)
+			_sword_arm.rotation.z = lerpf(0.4, -1.6, k)
 			_chain_arm.rotation.z = -0.3
 			_body.rotation.y = lerpf(-0.3, 0.4, k)
 			_slash.visible = k < 1.0 or _pose_t < 0.25
@@ -282,17 +282,20 @@ func _process(delta: float) -> void:
 		Pose.HURT:
 			_body.rotation.z = 0.35 * facing
 			_body.position.x = -0.15 * facing
-			_sword_arm.rotation.z = 1.2
+			_sword_arm.rotation.z = 0.6
 			_chain_arm.rotation.z = 0.8
 		_:
-			_body.scale = Vector3(1.0 + bob * 0.03, 1.0 - bob * 0.04, 1.0 + bob * 0.03)
-			_body.position.y = absf(bob) * 0.04
+			# 대기 연출 (2026-11-29 사용자: "대기 움직임이 안 보여") → 몸을 으쓱, 좌우로 돌아보고, 팔을 크게 흔들어요
+			_body.scale = Vector3(1.0 + bob * 0.05, 1.0 - bob * 0.07, 1.0 + bob * 0.05)
+			_body.position.y = absf(bob) * 0.08
+			_body.rotation.z = sin(_t * 1.6) * 0.1
+			_body.rotation.y = sin(_t * 1.1) * 0.22
 			if cheer or pose == Pose.CHEER:
-				_sword_arm.rotation.z = 1.4 + sin(_t * 6.0) * 0.25
+				_sword_arm.rotation.z = 0.2 + sin(_t * 6.0) * 0.14
 				_chain_arm.rotation.z = -0.3
 			else:
-				_sword_arm.rotation.z = 0.5 + sin(_t * 2.0) * 0.08
-				_chain_arm.rotation.z = sin(_t * 2.0 + 1.0) * 0.08
+				_sword_arm.rotation.z = 0.3 + sin(_t * 2.0) * 0.22
+				_chain_arm.rotation.z = sin(_t * 2.0 + 1.0) * 0.22
 	if pose != Pose.CHARGE and pose != Pose.ROLL and pose != Pose.IDLE and pose != Pose.CHEER:
 		_body.scale = Vector3.ONE
 	if deity and _deity_parts:

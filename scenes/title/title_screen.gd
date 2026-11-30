@@ -1,13 +1,16 @@
 extends Control
 ## 타이틀 화면: 게임 제목과 시작 버튼을 보여줘요.
 ## 시작하기를 누르면 1장 '등장' 스테이지로 가요.
-## 1장을 별 3개로 깨면 "어려움 모드" 버튼이 나타나요.
-## "장 고르기"를 누르면 열린 장을 골라서 할 수 있어요.
+## "상점"은 나중에 물건을 팔 자리예요 (지금은 준비 중).
 ## 배경은 3D 무대예요 (제안): 불타는 밤 마을, 거대한 보라색 가시 드래곤, 검을 치켜든 3D 똥 왕자.
 
 const Sound := preload("res://scripts/audio/sound.gd")
 const STAGE_SCENE := "res://scenes/chapter1/stage1.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
+const SHOP_SCENE := "res://scenes/title/shop.tscn"
+const RANK_SCENE := "res://scenes/title/ranking.tscn"
+const SURVIVOR_LOBBY := "res://scenes/title/chapter_select.tscn"
+const SurvivorRules := preload("res://scenes/survivor/survivor_rules.gd")
 const Session := preload("res://scripts/game_session.gd")
 const Save := preload("res://scripts/save_data.gd")
 const Chapters := preload("res://scripts/chapters.gd")
@@ -16,6 +19,7 @@ const StageView := preload("res://scripts/view3d/stage_view.gd")
 const Prince3D := preload("res://scripts/view3d/prince_3d.gd")
 const Kit := preload("res://scripts/view3d/kit3d.gd")
 const Dragon3D := preload("res://scripts/view3d/dragon_3d.gd")
+const ScreenMode := preload("res://scripts/screen_mode.gd")
 
 @onready var start_button: Button = %StartButton
 @onready var hard_button: Button = %HardButton
@@ -24,46 +28,220 @@ const Dragon3D := preload("res://scripts/view3d/dragon_3d.gd")
 
 
 func _ready() -> void:
+	ScreenMode.portrait(get_tree())
 	Sound.ensure()
 	if StageView.can_show():
 		$Background.visible = false
 		_build_3d()
-	Cute.style_button(start_button, Cute.PINK)
-	Cute.style_button(hard_button, Cute.LILAC)
-	Cute.style_button(select_button, Cute.MINT)
-	start_button.pressed.connect(_on_start_pressed.bind(false))
 	Session.restore()
-	_add_continue_button()
+	_add_mode_buttons()
+	Cute.style_button(start_button, Cute.CARAMEL, 26)
+	Cute.style_button(hard_button, Cute.LILAC, 26)
+	Cute.style_button(select_button, Cute.MINT, 26)
+	for b in [start_button, hard_button, select_button]:
+		b.custom_minimum_size = Vector2(220, 60)
+	# 제목은 맨 위, 버튼은 작게 아래에 모아서 드래곤과 왕자가 잘 보이게 (2026-11-28 사용자 요청)
+	var vb: Control = title_label.get_parent()
+	vb.remove_child(title_label)
+	add_child(title_label)
+	title_label.position = Vector2(0, 70)
+	title_label.size = Vector2(720, 150)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 20)
+	vb.add_child(row)
+	for b in [start_button, select_button]:
+		b.reparent(row)
+	# 순위표 (2026-11-29 사용자: "순위를 보는 곳이 없네")
+	var rank_btn := Cute.button("순위표", Vector2(180, 60), 24, Color(1, 0.72, 0.3))
+	rank_btn.name = "Btn_순위표"
+	rank_btn.pressed.connect(func() -> void: get_tree().change_scene_to_file(RANK_SCENE))
+	row.add_child(rank_btn)
+	var sound_btn := Cute.button("소리 설정", Vector2(180, 60), 24, Color(0.6, 0.75, 1.0))
+	sound_btn.name = "Btn_소리설정"
+	sound_btn.pressed.connect(_open_sound_settings)
+	row.add_child(sound_btn)
+	start_button.text = "처음부터"
+	start_button.visible = false    # 처음 화면에서는 빼고 스토리 모드 안으로 (2026-11-29 사용자: "첫 페이지에서 처음부터는 빼고 스토리 모드 안에 넣어")
+	start_button.pressed.connect(_on_start_pressed.bind(false))
 	hard_button.pressed.connect(_on_start_pressed.bind(true))
-	hard_button.visible = Save.hard_unlocked()
-	select_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(SELECT_SCENE))
-	if continue_button == null:
-		start_button.grab_focus()
+	hard_button.visible = false    # 어려움 모드는 없앴어요 (2026-11-28 사용자 요청)
+	# 장 고르기는 빼고 그 자리에 상점 (2026-11-29 사용자: "장고르기는 삭제하고 나중을 위한 상점 탭")
+	select_button.text = "상점"
+	select_button.name = "ShopButton"
+	Cute.style_button(select_button, Color(1, 0.55, 0.5), 26)
+	select_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(SHOP_SCENE))
+	select_button.visible = false    # 상점은 일단 뺐어요 (2026-11-29 사용자: "상점은 일단 빼두자")
 	_play_title_bounce()
 
 
-var continue_button: Button = null
+## 소리 설정 창: 배경음과 효과음 크기를 따로 (2026-11-29 사용자: "초반 설정에서 소리 조정이 가능했으면")
+var _sound_panel: Control = null
 
 
-## 이어하기: 기록이 있으면 큰 '이어하기' 버튼을 맨 위에 두고, 시작하기는 '처음부터'로 작게 바꿔요.
-func _add_continue_button() -> void:
-	if not Save.has_progress():
+func _open_sound_settings() -> void:
+	if _sound_panel and is_instance_valid(_sound_panel):
+		_sound_panel.visible = true
 		return
-	var n := Save.continue_chapter(Chapters.COUNT)
-	continue_button = Cute.button("이어하기 (%d장)" % n, Vector2(460, 130), 50, Cute.PINK)
-	continue_button.name = "ContinueButton"
-	continue_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	start_button.get_parent().add_child(continue_button)
-	start_button.get_parent().move_child(continue_button, start_button.get_index())
-	continue_button.pressed.connect(_on_continue_pressed.bind(n))
-	start_button.text = "처음부터"
-	start_button.custom_minimum_size = Vector2(320, 84)
-	Cute.style_button(start_button, Cute.CARAMEL, 36)
-	continue_button.grab_focus()
+	var shade := ColorRect.new()
+	shade.name = "SoundSettings"
+	shade.color = Color(0, 0, 0, 0.55)
+	shade.size = Vector2(720, 1280)
+	add_child(shade)
+	_sound_panel = shade
+	var box := PanelContainer.new()
+	box.position = Vector2(80, 380)
+	box.size = Vector2(560, 440)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 0.97, 0.9)
+	sb.set_corner_radius_all(26)
+	sb.border_color = Color(0.45, 0.3, 0.2)
+	sb.set_border_width_all(6)
+	sb.set_content_margin_all(30)
+	box.add_theme_stylebox_override("panel", sb)
+	shade.add_child(box)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 18)
+	box.add_child(col)
+	var head := Label.new()
+	head.text = "소리 설정"
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(head, 40, Color(0.35, 0.2, 0.12))
+	col.add_child(head)
+	for item in [["배경음", Sound.music_volume(), "Music"], ["효과음", Sound.sfx_volume(), "SFX"]]:
+		var lab := Label.new()
+		lab.text = String(item[0])
+		Cute.style_label(lab, 30, Color(0.35, 0.2, 0.12))
+		col.add_child(lab)
+		var sl := HSlider.new()
+		sl.name = "Slider_" + String(item[2])
+		sl.min_value = 0.0
+		sl.max_value = 1.0
+		sl.step = 0.05
+		sl.value = float(item[1])
+		sl.custom_minimum_size = Vector2(480, 56)
+		# 아이도 잡기 쉽게 굵은 막대와 큰 동그라미
+		var track := StyleBoxFlat.new()
+		track.bg_color = Color(0.85, 0.75, 0.62)
+		track.set_corner_radius_all(12)
+		track.content_margin_top = 12
+		track.content_margin_bottom = 12
+		var fill := track.duplicate() as StyleBoxFlat
+		fill.bg_color = Color(1, 0.6, 0.3)
+		sl.add_theme_stylebox_override("slider", track)
+		sl.add_theme_stylebox_override("grabber_area", fill)
+		sl.add_theme_stylebox_override("grabber_area_highlight", fill)
+		var knob := GradientTexture2D.new()
+		knob.width = 48
+		knob.height = 48
+		knob.fill = GradientTexture2D.FILL_RADIAL
+		knob.fill_from = Vector2(0.5, 0.5)
+		knob.fill_to = Vector2(1.0, 0.5)
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 0.95, 0.85))
+		g.set_color(1, Color(1, 0.95, 0.85, 0.0))
+		g.add_point(0.78, Color(0.55, 0.35, 0.2))
+		g.add_point(0.8, Color(0.55, 0.35, 0.2, 0.0))
+		knob.gradient = g
+		sl.add_theme_icon_override("grabber", knob)
+		sl.add_theme_icon_override("grabber_highlight", knob)
+		col.add_child(sl)
+		sl.value_changed.connect(func(_v: float) -> void:
+			var m: HSlider = col.get_node("Slider_Music")
+			var f: HSlider = col.get_node("Slider_SFX")
+			Sound.set_volumes(m.value, f.value)
+			if item[2] == "SFX":
+				Sound.play("coin"))
+	var close := Cute.button("닫기", Vector2(220, 70), 30, Cute.PINK)
+	close.name = "Btn_닫기"
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close.pressed.connect(func() -> void: shade.visible = false)
+	col.add_child(close)
 
 
-func _on_continue_pressed(n: int) -> void:
-	continue_button.disabled = true
+var story_button: Button = null
+var survivor_button: Button = null
+
+
+## 처음 화면에서 바로 고르는 두 모드 (2026-11-28 사용자: "여기서 바로 스토리 모드와 서바이버 모드").
+## 스토리 모드는 이어할 장부터, 서바이버 모드는 무대·캐릭터를 고르는 곳으로 가요.
+func _add_mode_buttons() -> void:
+	var parent := start_button.get_parent()
+	var n := Save.continue_chapter(Chapters.COUNT) if Save.has_progress() else 1
+	var sub := "%d장부터 이어하기" % n if Save.has_progress() else "1장부터 시작"
+	story_button = Cute.button("스토리 모드\n" + sub, Vector2(460, 112), 32, Cute.PINK)
+	story_button.name = "StoryButton"
+	story_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	parent.add_child(story_button)
+	parent.move_child(story_button, start_button.get_index())
+	story_button.pressed.connect(_on_story_pressed.bind(n))
+	survivor_button = Cute.button("서바이버 모드\n" + SurvivorRules.STAGES[Save.survivor_stage()].name, Vector2(460, 112), 32, Color(1, 0.72, 0.25))
+	survivor_button.name = "SurvivorButton"
+	survivor_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	parent.add_child(survivor_button)
+	parent.move_child(survivor_button, start_button.get_index())
+	survivor_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(SURVIVOR_LOBBY))
+	# 자리 바꿈 (2026-11-29 사용자: "서바이버 모드와 스토리모드 자리 바꿔줘"): 서바이버가 위, 스토리가 아래
+	parent.move_child(survivor_button, story_button.get_index())
+
+
+func _on_story_pressed(n: int) -> void:
+	if not Save.has_progress():
+		story_button.disabled = true
+		_on_start_pressed(false)
+		return
+	_open_story_menu(n)
+
+
+## 스토리 모드: 이어하기 / 처음부터 고르는 작은 창
+var _story_panel: Control = null
+
+
+func _open_story_menu(n: int) -> void:
+	if _story_panel and is_instance_valid(_story_panel):
+		_story_panel.visible = true
+		return
+	var shade := ColorRect.new()
+	shade.name = "StoryMenu"
+	shade.color = Color(0, 0, 0, 0.55)
+	shade.size = Vector2(720, 1280)
+	add_child(shade)
+	_story_panel = shade
+	var box := PanelContainer.new()
+	box.position = Vector2(110, 420)
+	box.size = Vector2(500, 400)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 0.97, 0.9)
+	sb.set_corner_radius_all(26)
+	sb.border_color = Color(0.45, 0.3, 0.2)
+	sb.set_border_width_all(6)
+	sb.set_content_margin_all(30)
+	box.add_theme_stylebox_override("panel", sb)
+	shade.add_child(box)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 20)
+	box.add_child(col)
+	var head := Label.new()
+	head.text = "스토리 모드"
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(head, 40, Color(0.35, 0.2, 0.12))
+	col.add_child(head)
+	var cont := Cute.button("%d장부터 이어하기" % n, Vector2(440, 96), 32, Cute.PINK)
+	cont.name = "Btn_이어하기"
+	cont.pressed.connect(_continue_story.bind(n))
+	col.add_child(cont)
+	var fresh := Cute.button("처음부터", Vector2(440, 80), 28, Cute.CARAMEL)
+	fresh.name = "Btn_처음부터"
+	fresh.pressed.connect(_on_start_pressed.bind(false))
+	col.add_child(fresh)
+	var close := Cute.button("닫기", Vector2(440, 64), 24, Color(0.75, 0.7, 0.65))
+	close.name = "Btn_닫기"
+	close.pressed.connect(func() -> void: shade.visible = false)
+	col.add_child(close)
+
+
+func _continue_story(n: int) -> void:
+	story_button.disabled = true
 	Session.hard_mode = false
 	# 1장은 중간 저장이 있으면 거기서부터 (5·6장 중간 저장은 그 장이 알아서 불러요)
 	Session.resume_checkpoint = n == 1 and Session.has_checkpoint
@@ -75,17 +253,97 @@ func _on_start_pressed(hard: bool) -> void:
 	hard_button.disabled = true
 	Session.hard_mode = hard
 	Session.clear_checkpoint()
-	get_tree().change_scene_to_file(STAGE_SCENE)
+	get_tree().change_scene_to_file(Chapters.scene(1))
 
 
-## 제목이 살짝 통통 튀는 효과예요. 보기 좋게 천천히 움직여요.
+## 귀여운 제목 (2026-11-29 사용자: "제목 글자를 좀 더 귀엽게, 너무 밋밋해").
+## 한 가지 노란 색에 두꺼운 초코 테두리, 살짝 기울여서 하나씩 통통 튀어요.
+const TITLE_COLOR := Color(1.0, 0.8, 0.22)    # 한 가지 색: 노란 꿀색 (2026-11-29 사용자: "알록달록은 빼고")
+var _title_chars: Array[Label] = []
+
+
+const TitleLogo := preload("res://scripts/art/title_logo.gd")
+const LOGO_STYLE := 0    # 아드님 표지 글씨 (0 한 줄, 1 두 줄, 2 스티커) (2026-11-29)
+
+
 func _play_title_bounce() -> void:
-	title_label.pivot_offset = title_label.size / 2.0
-	var tween := create_tween().set_loops()
-	tween.tween_property(title_label, "scale", Vector2(1.05, 1.05), 0.8) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(title_label, "scale", Vector2.ONE, 0.8) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	title_label.modulate.a = 0.0    # 원래 제목 글은 자리만 지키고, 귀여운 글자를 위에 올려요
+	if LOGO_STYLE >= 0:
+		var logo := TitleLogo.new(LOGO_STYLE)
+		logo.name = "CuteTitle"
+		logo.position = Vector2(0, 30)
+		add_child(logo)
+		return
+	var box := Control.new()
+	box.name = "CuteTitle"
+	box.position = Vector2(0, 60)
+	box.size = Vector2(720, 170)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(box)
+	var chars := ["똥", "제", "국", "의", "위", "기"]
+	var sizes := [112, 88, 88, 88, 100, 100]
+	var xs := [88, 192, 282, 372, 506, 616]
+	for i in chars.size():
+		var l := Label.new()
+		l.text = chars[i]
+		var ls := LabelSettings.new()
+		ls.font_size = sizes[i]
+		ls.font_color = TITLE_COLOR
+		ls.outline_size = 16
+		ls.outline_color = Color(0.36, 0.17, 0.06)
+		ls.shadow_size = 0
+		ls.shadow_color = Color(0.12, 0.04, 0.02, 0.9)
+		ls.shadow_offset = Vector2(0, 9)
+		l.label_settings = ls
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.size = Vector2(130, 150)
+		l.position = Vector2(xs[i] - 65, 10 + (0 if i % 2 == 0 else 12))
+		l.pivot_offset = l.size / 2.0
+		l.rotation = deg_to_rad(-7.0 if i % 2 == 0 else 6.0)
+		# 스티커처럼 바깥에 하얀 두꺼운 테두리를 한 겹 더 (어두운 밤하늘에서도 또렷하게)
+		var back := Label.new()
+		back.text = chars[i]
+		var bs := LabelSettings.new()
+		bs.font_size = sizes[i]
+		bs.font_color = Color(1, 0.98, 0.9)
+		bs.outline_size = 40
+		bs.outline_color = Color(1, 0.98, 0.9)
+		bs.shadow_size = 1
+		bs.shadow_color = Color(0, 0, 0, 0.55)
+		bs.shadow_offset = Vector2(0, 10)
+		back.label_settings = bs
+		back.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		back.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		back.size = l.size
+		back.show_behind_parent = true
+		l.add_child(back)
+		box.add_child(l)
+		# 반짝이는 하이라이트: 같은 글자를 밝게 겹쳐 위쪽만 살짝 보이게
+		var hi := Label.new()
+		hi.text = chars[i]
+		var hs := LabelSettings.new()
+		hs.font_size = sizes[i]
+		hs.font_color = Color(1, 1, 1, 0.0)
+		hs.outline_size = 6
+		hs.outline_color = TITLE_COLOR.lightened(0.55)
+		hi.label_settings = hs
+		hi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hi.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		hi.size = l.size
+		hi.position = Vector2(-3, -4)
+		l.add_child(hi)
+		_title_chars.append(l)
+		# 하나씩 차례로 통통
+		var base_y := l.position.y
+		var tw := create_tween().set_loops()
+		tw.tween_interval(i * 0.12)
+		tw.tween_property(l, "position:y", base_y - 16.0, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(l, "scale", Vector2(0.94, 1.08), 0.25)
+		tw.tween_property(l, "position:y", base_y, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(l, "scale", Vector2(1.08, 0.93), 0.15)
+		tw.tween_property(l, "scale", Vector2.ONE, 0.15)
+		tw.tween_interval(1.6 - i * 0.12)
 
 
 var _t := 0.0
@@ -97,9 +355,9 @@ func _build_3d() -> void:
 	var view := StageView.new()
 	view.name = "View3D"
 	view.cam_height = 3.2
-	view.cam_z = 10.0
-	view.pitch_deg = 6.0
-	view.fov_deg = 44.0
+	view.cam_z = 13.0
+	view.pitch_deg = -6.0    # 화면을 살짝 올려다봐서 드래곤 얼굴이 제목 아래로 보여요 (2026-11-29 사용자 요청)
+	view.fov_deg = 62.0
 	add_child(view)
 	move_child(view, 0)
 	view.setup(Color(0.02, 0.01, 0.08), Color(0.45, 0.08, 0.15), Color(0.45, 0.4, 0.7), Color(0.75, 0.75, 1.0), 0.8)
@@ -133,18 +391,23 @@ func _build_3d() -> void:
 			_flames.append(fire)
 	# 거대한 똥 드래곤 (원작: 보라색, 가시 머리, 날카로운 이빨)
 	var dragon := Dragon3D.new()
-	dragon.position = Vector3(7.8, 0.0, -4.0)
-	dragon.scale = Vector3.ONE * 2.0
+	# 세로 화면: 드래곤이 제목 뒤 가운데에서 크게 내려다봐요 (2026-11-28 사용자: "드래곤이 잘 안 보인다")
+	dragon.position = Vector3(1.8, 1.3, -8.0)    # 날개를 펴고 하늘에 떠 있어요
+	dragon.scale = Vector3.ONE * 2.6
 	view.add_child(dragon)
-	dragon.facing = -1.0
+	dragon.facing = 1.0
+	dragon.rotation.y = -2.25    # 머리가 왼쪽 앞(왕자와 화면 쪽)을 봐요
 	dragon.mouth_open = 0.9
 	dragon.angry = 0.3
 	dragon.wings_up = true
-	dragon.head_target = Vector3(1.7, 2.6, 0)
+	dragon.head_target = Vector3(1.9, 3.0, 0.3)
 	_dragon = dragon
 	# 검을 치켜든 똥 왕자
 	var prince := Prince3D.new()
-	prince.position = Vector3(-4.3, 0.1, 1.6)
+	prince.position = Vector3(-2.3, 3.2, -1.0)
+	# 왕자는 높은 바위 위에서 드래곤과 맞서요
+	Kit.cylinder(view, 0.9, 1.4, 3.2, Color(0.32, 0.27, 0.3), Vector3(-2.3, 1.6, -1.0))
+	Kit.cylinder(view, 1.0, 0.9, 0.25, Color(0.4, 0.34, 0.36), Vector3(-2.3, 3.1, -1.0))
 	prince.scale = Vector3.ONE * 1.15
 	prince.cheer = true
 	view.add_child(prince)
