@@ -23,9 +23,10 @@ VER=4.7.stable
 TPL_DIR="${GODOT_TEMPLATES:-$HOME/.local/share/godot/export_templates/$VER}"
 PRESET="$PROJ/export_presets.cfg"
 HS="$PROJ/scenes/survivor/hero_select.gd"
+AV="$PROJ/scripts/app_version.gd"
 BAK=$(mktemp -d)
-cp "$PRESET" "$BAK/preset"; cp "$HS" "$BAK/hs"
-trap 'cp "$BAK/preset" "$PRESET"; cp "$BAK/hs" "$HS"; rm -rf "$BAK"' EXIT
+cp "$PRESET" "$BAK/preset"; cp "$HS" "$BAK/hs"; cp "$AV" "$BAK/av"
+trap 'cp "$BAK/preset" "$PRESET"; cp "$BAK/hs" "$HS"; cp "$BAK/av" "$AV"; rm -rf "$BAK"' EXIT
 
 # 1) 그래들 빌드 템플릿 (android/ 는 저장소에 넣지 않아요)
 if [ "$(cat "$PROJ/android/.build_version" 2>/dev/null)" != "$VER" ]; then
@@ -49,6 +50,9 @@ else
 fi
 [ -n "$VCODE" ] && sed -i "s/^version\/code=.*/version\/code=$VCODE/" "$PRESET"
 [ -n "$VNAME" ] && sed -i "s/^version\/name=.*/version\/name=\"$VNAME\"/" "$PRESET"
+# 앱 안의 버전 번호(업데이트 확인용)를 이번 빌드의 versionCode 와 같게
+CODE=$(sed -n 's/^version\/code=//p' "$PRESET" | head -1)
+sed -i "s/^const VERSION_CODE := .*/const VERSION_CODE := $CODE/" "$AV"
 
 # 3) 내보내기 (열쇠는 환경 변수로만 넘겨요: 저장소에 남지 않아요)
 export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$KS"
