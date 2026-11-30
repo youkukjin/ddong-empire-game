@@ -212,6 +212,7 @@ var knock_instant := false             # 시험용: 밀려나는 적을 바로 �
 var endless := false                 # 대마왕을 물리치면 무한 모드: 적이 점점 세져요
 var _mid_index := 0
 var _endless_boss_t := 0.0
+var coins_before_endless := -1         # 대마왕을 물리친 순간까지 번 몫 (무한 모드 전, 절반 안 함). -1 = 아직 무한 아님
 var chain_angle := 0.0
 var bonus := {"dmg": 1.0, "speed": 1.0, "magnet": 1.0, "cool": 1.0, "area": 1.0, "amount": 0, "armor": 0.0, "luck": 1.0, "regen": 0.0, "xp": 1.0}
 
@@ -1135,6 +1136,7 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 	if e.kind == "demon" and not boss_defeated:
 		boss_defeated = true
 		endless = true
+		coins_before_endless = _coin_base()    # 대마왕 똥전까지 여기서 묶어 둬요 (2026-11-30 주인님: "대마왕까지 번건 그대로주자")
 		ev.append({"type": "endless"})
 		if is_last_stage():    # 원작 7장: 드래곤을 완전히 물리치고 똥의 신으로 각성! 게이지를 꽉 채워 줘요
 			god_gauge = 1.0
@@ -2363,8 +2365,17 @@ func earned_coins() -> int:
 	# 3분 버틴 판 약 100, 5분 대마왕까지 약 350 (캐릭터 Lv 2는 80, 장비 100~900)
 	# 똥전 배율은 적 체력 배율(mult)과 따로 (2026-11-29: 화산 똥전이 너무 많아 2.1 → 1.5)
 	# 무한 모드는 똥전을 절반만 (2026-11-29 사용자: 무한 모드 똥전이 너무 많음, 광고 2배와 겹치면 과함)
-	var endless_mult := 0.5 if endless else 1.0
-	return int((coins + kills / 12 + minute() * 8) * float(STAGES[stage].get("coin", 1.0)) * endless_mult * Remote.num("coin_mult"))
+	# 2026-11-30 주인님 "대마왕까지 번건 그대로주자": 대마왕을 물리친 순간까지 번 몫은 그대로, 그 뒤 무한 구간에서 번 몫만 절반
+	# (예전엔 판 전체가 절반이라 대마왕 잡고 바로 끝나면 잡기 직전에 진 판보다 적었어요)
+	var base := float(_coin_base())
+	if endless and coins_before_endless >= 0:
+		base = coins_before_endless + (base - coins_before_endless) * 0.5
+	return int(base * float(STAGES[stage].get("coin", 1.0)) * Remote.num("coin_mult"))
+
+
+## 무대·원격 배율을 곱하기 전 똥전 (주운 똥전 + 처치 + 버틴 분)
+func _coin_base() -> int:
+	return coins + kills / 12 + minute() * 8
 
 
 # ------------------------------------------------------------------ 룬 (2026-11-30, docs/rune-system.md)
