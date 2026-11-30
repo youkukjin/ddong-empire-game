@@ -26,6 +26,18 @@ class DdongPgsExport extends EditorExportPlugin:
 	func _supports_platform(platform: EditorExportPlatform) -> bool:
 		return platform is EditorExportPlatformAndroid and CloudConfig.enabled()
 
+	## 그래들 빌드 폴더에 APP_ID 리소스 파일을 넣어요 (그래들이 돌기 전에 불려요)
+	func _export_begin(_features: PackedStringArray, _is_debug: bool, _path: String, _flags: int) -> void:
+		if not CloudConfig.enabled():
+			return
+		var dir := "res://android/build/res/values"
+		if not DirAccess.dir_exists_absolute(dir):
+			return    # 그래들 빌드 템플릿이 없으면(그래들 빌드 아님) 할 일이 없어요
+		var f := FileAccess.open(dir.path_join("ddong_pgs_ids.xml"), FileAccess.WRITE)
+		if f:
+			f.store_string(CloudConfig.res_values_xml())
+			f.close()
+
 	func _get_android_libraries(_platform: EditorExportPlatform, _debug: bool) -> PackedStringArray:
 		return PackedStringArray(["ddong_pgs/bin/ddong-pgs-release.aar"])
 

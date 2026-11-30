@@ -45,8 +45,9 @@ var _restored := 0
 func _run() -> void:
 	check(CloudConfig.enabled() and CloudConfig.PROJECT_ID == "594302660415", "Play 게임즈 프로젝트 ID가 들어 있어요")
 	check(CloudConfig.valid_id("123456789012") and not CloudConfig.valid_id("abc"), "프로젝트 ID는 숫자만 받아요")
-	check(CloudConfig.manifest_meta("123456789012").contains("android:value=\"\\u003123456789012\""),
-		"매니페스트에는 첫 숫자를 \\u003X 꼴로 적어 글자로 읽히게 해요")
+	check(CloudConfig.manifest_meta().contains("android:value=\"@string/ddong_pgs_app_id\""),
+		"매니페스트는 APP_ID 를 숫자 대신 글자 리소스로 가리켜요")
+	check(CloudConfig.res_values_xml().contains(">594302660415</string>"), "리소스 파일에 프로젝트 ID가 글자로 들어가요")
 	cs = CloudSaveScript.new()
 	root.add_child(cs)
 	await frames(2)
