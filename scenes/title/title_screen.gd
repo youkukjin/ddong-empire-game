@@ -27,7 +27,11 @@ const ScreenMode := preload("res://scripts/screen_mode.gd")
 @onready var title_label: Label = %TitleLabel
 
 
+var tester_gift := 0    # 이번에 켤 때 받은 테스터 감사 똥전 (0이면 없음)
+
+
 func _ready() -> void:
+	tester_gift = Save.grant_tester_gift()    # 다른 저장보다 먼저: 예전 기록이 있던 기기인지 봐요
 	ScreenMode.portrait(get_tree())
 	Sound.ensure()
 	if StageView.can_show():
@@ -73,6 +77,8 @@ func _ready() -> void:
 	select_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(SHOP_SCENE))
 	select_button.visible = false    # 상점은 일단 뺐어요 (2026-11-29 사용자: "상점은 일단 빼두자")
 	_play_title_bounce()
+	if tester_gift > 0:
+		_show_tester_gift(tester_gift)
 
 
 ## 소리 설정 창: 배경음과 효과음 크기를 따로 (2026-11-29 사용자: "초반 설정에서 소리 조정이 가능했으면")
@@ -441,3 +447,54 @@ func _process(delta: float) -> void:
 		if _roar <= 0.0:
 			_roar = 4.0
 			_view.shake(0.08, 0.4)
+
+
+## 테스터 감사 선물 창: 한 번만 떠요
+func _show_tester_gift(amount: int) -> void:
+	var shade := ColorRect.new()
+	shade.name = "TesterGift"
+	shade.color = Color(0, 0, 0, 0.55)
+	shade.size = Vector2(720, 1280)
+	add_child(shade)
+	var box := PanelContainer.new()
+	box.position = Vector2(80, 420)
+	box.size = Vector2(560, 380)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 0.97, 0.9)
+	sb.set_corner_radius_all(26)
+	sb.border_color = Color(0.45, 0.3, 0.2)
+	sb.set_border_width_all(6)
+	sb.set_content_margin_all(30)
+	box.add_theme_stylebox_override("panel", sb)
+	shade.add_child(box)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 18)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(col)
+	var head := Label.new()
+	head.text = "테스터 감사 선물"
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(head, 40, Color(0.35, 0.2, 0.12))
+	col.add_child(head)
+	var body := Label.new()
+	body.text = "먼저 놀아 줘서 고마워요!\n똥전 %s개를 드려요." % _comma(amount)
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(body, 30, Color(0.35, 0.2, 0.12))
+	col.add_child(body)
+	var ok := Cute.button("고마워요", Vector2(240, 64), 28, Color(1, 0.72, 0.3))
+	ok.name = "Btn_선물받기"
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ok.pressed.connect(shade.queue_free)
+	col.add_child(ok)
+
+
+func _comma(n: int) -> String:
+	var t := str(n)
+	var out := ""
+	var cnt := 0
+	for i in range(t.length() - 1, -1, -1):
+		out = t[i] + out
+		cnt += 1
+		if cnt % 3 == 0 and i > 0:
+			out = "," + out
+	return out

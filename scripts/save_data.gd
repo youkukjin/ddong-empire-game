@@ -313,3 +313,22 @@ static func board_place(entry: Dictionary) -> int:
 		if String(e.get("hero", "")) == String(entry.get("hero", "")) and is_equal_approx(float(e.time), float(entry.time)):
 			return i + 1
 	return 0
+
+
+# ------------------------------------------------------------------ 테스터 감사 선물 (2026-11-30 사용자: "다음 업데이트에서 테스터전용 똥전 보상 지급하자")
+## 게임은 누가 플레이 비공개 테스트에 들어 있는지 알 수 없어요. 그래서 "이 버전 전에 이미 기록이 있던 기기"에
+## 한 번만 줘요. 새로 깐 기기는 기록 파일이 없으니 받지 않고, 받았다는 표시(tester_gift_given)를 남겨 다시 안 줘요.
+const TESTER_GIFT_COINS := 10000    # 2026-11-30 사용자: "금액 만원" (만 개)
+
+
+## 앱을 켤 때 맨 먼저(다른 저장보다 앞서) 불러요. 이번에 선물을 줬으면 준 똥전 수, 아니면 0.
+static func grant_tester_gift() -> int:
+	var had_save := FileAccess.file_exists(path)
+	var cfg := _load()
+	if bool(cfg.get_value("gift", "tester_gift_given", false)):
+		return 0
+	var give := TESTER_GIFT_COINS if had_save else 0
+	cfg.set_value("survivor", "coins", int(cfg.get_value("survivor", "coins", 0)) + give)
+	cfg.set_value("gift", "tester_gift_given", true)
+	cfg.save(path)
+	return give
