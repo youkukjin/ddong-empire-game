@@ -236,6 +236,20 @@ func _play(sfx_name: String, pitch: float, db: float) -> void:
 	p.play()
 
 
+## 똥 폭풍 때 배경음을 살짝 빠르고 높게 (곡은 그대로, 같은 노래가 긴장된 느낌으로)
+static func storm_music(on: bool) -> void:
+	var n := ensure()
+	if n:
+		n._set_storm_pitch(on)
+
+
+func _set_storm_pitch(on: bool) -> void:
+	if _music == null:
+		return
+	var tw := create_tween()
+	tw.tween_property(_music, "pitch_scale", 1.12 if on else 1.0, 1.5)
+
+
 func _set_music(kind: String) -> void:
 	if kind == _music_kind:
 		return
