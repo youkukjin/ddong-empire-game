@@ -21,6 +21,7 @@ const Kit := preload("res://scripts/view3d/kit3d.gd")
 const Dragon3D := preload("res://scripts/view3d/dragon_3d.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Remote := preload("res://scripts/remote_config.gd")
+const AppVersion := preload("res://scripts/app_version.gd")
 
 @onready var start_button: Button = %StartButton
 @onready var hard_button: Button = %HardButton
@@ -488,9 +489,29 @@ static var _notice_shown := false
 
 
 ## 받기가 끝나면 (처음 화면이 이미 닫혔으면 불리지 않아요)
-func _on_remote_config(_ok: bool) -> void:
+func _on_remote_config(ok: bool) -> void:
 	if is_inside_tree():
 		_show_notice()
+		# 새 업데이트가 있으면 바로 플레이 스토어로 (2026-11-30 사용자: "껐다가 켤 때 업데이트 있으면 바로 상점으로")
+		# 지금 막 받은 설정일 때만 봐요. 받기에 실패하면 평소처럼 시작해요.
+		if ok:
+			_open_store_if_update()
+
+
+static var _store_opened := false
+
+
+## 플레이 스토어의 이 게임 페이지를 열어요. 켤 때 한 번만. 안드로이드에서만 (웹판·컴퓨터에서는 안 열어요).
+func _open_store_if_update() -> bool:
+	if _store_opened or not Remote.update_available(AppVersion.VERSION_CODE):
+		return false
+	_store_opened = true
+	if not OS.has_feature("android"):
+		print("새 업데이트가 있어요 (안드로이드가 아니라 스토어는 안 열어요)")
+		return true
+	if OS.shell_open(AppVersion.STORE_APP) != OK:
+		OS.shell_open(AppVersion.STORE_WEB)
+	return true
 
 ## 원격 설정의 알림 글 (notice). 비어 있으면 아무것도 안 떠요. 켤 때 한 번만, 아래쪽 띠로 보여요.
 func _show_notice() -> void:

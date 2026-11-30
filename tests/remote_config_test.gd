@@ -5,6 +5,7 @@ extends "res://tests/test_base.gd"
 const Remote := preload("res://scripts/remote_config.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const Ads := preload("res://scripts/ads.gd")
+const AppVersion := preload("res://scripts/app_version.gd")
 const PORT := 18765
 
 var _server := TCPServer.new()
@@ -62,6 +63,37 @@ func _run() -> void:
 	Remote.reset()
 	Remote.apply_text(FileAccess.get_file_as_string("res://config/remote_config.json"))
 	check(Remote.num("enemy_hp_mult") == 1.0 and Remote.on("ads") and Remote.on("tester_gift") and is_equal_approx(_golem_hp(), base_hp) and _mid_boss_spawns("golem"), "저장소 파일은 지금 게임과 똑같은 값")
+	check(not Remote.update_available(AppVersion.VERSION_CODE), "저장소 파일의 최신 버전 번호가 이 앱보다 크지 않아요 (잘못 스토어로 보내지 않게)")
+
+	# 7) 업데이트 확인: 앱 버전 번호 = export_presets.cfg, 더 큰 번호면 켤 때 스토어로
+	var preset := FileAccess.get_file_as_string("res://export_presets.cfg")
+	var m := RegEx.create_from_string("version/code=(\\d+)").search(preset)
+	check(m != null and int(m.get_string(1)) == AppVersion.VERSION_CODE, "앱 안 버전 번호가 export_presets.cfg 와 같아요")
+	Remote.reset()
+	DirAccess.remove_absolute(Remote.cache_path)
+	check(not Remote.update_available(AppVersion.VERSION_CODE), "설정이 없으면 업데이트 없음 (평소처럼 시작)")
+	_serve('{"format":1,"latest_version_code":%d}' % AppVersion.VERSION_CODE)
+	got = await _fetch(_url())
+	check(got and not Remote.update_available(AppVersion.VERSION_CODE), "같은 번호면 스토어로 안 가요")
+	_serve('{"format":1,"latest_version_code":%d}' % (AppVersion.VERSION_CODE + 1))
+	Remote.reset()
+	got = await _fetch(_url())
+	check(got and Remote.update_available(AppVersion.VERSION_CODE), "더 큰 번호면 새 업데이트가 있어요")
+	check(Remote.parse('{"format":1,"latest_version_code":"108"}') == null, "번호가 글자면 파일 전체를 무시해요")
+	title = await open_scene("res://scenes/title/title_screen.tscn")
+	title._store_opened = false
+	check(title._open_store_if_update() == true, "처음 화면이 업데이트를 알아채요 (안드로이드에서는 스토어가 열려요)")
+	check(title._open_store_if_update() == false, "켤 때 한 번만 열어요")
+	current_scene.queue_free()
+	await frames(2)
+	Remote.reset()
+	got = await _fetch("http://127.0.0.1:%d/none.json" % (PORT + 1))
+	title = await open_scene("res://scenes/title/title_screen.tscn")
+	title._store_opened = false
+	title._on_remote_config(got)
+	check(got == false and title._store_opened == false, "받기에 실패하면 스토어로 가지 않고 평소처럼 시작해요")
+	current_scene.queue_free()
+	await frames(2)
 
 	DirAccess.remove_absolute(Remote.cache_path)
 	_server.stop()
