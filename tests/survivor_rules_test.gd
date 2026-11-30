@@ -542,7 +542,7 @@ func _run() -> void:
 
 	# 카드 다시 뽑기 (2026-11-30 주인님: 1회 무료, 그다음 광고, 그 뒤엔 안 돼요)
 	var rer = Rules.new(21)
-	check(rer.rerolls_free_left == 1 and rer.rerolls_ad_left == 1 and rer.reroll_enabled(), "다시 뽑기: 한 판에 무료 1번, 광고 1번")
+	check(rer.rerolls_free_left == 1 and rer.rerolls_ad_left == 2 and rer.reroll_enabled(), "다시 뽑기: 한 판에 무료 1번, 광고 2번")
 	check(not rer.reroll(false), "카드가 없을 땐 다시 뽑지 않아요")
 	rer.choices = rer.make_choices()
 	var r_old: Array = rer.choices.map(func(c): return c.kind + c.id)
@@ -555,8 +555,9 @@ func _run() -> void:
 	check(not rdup, "다시 뽑은 3장 안에 같은 카드가 없어요")
 	check(r_new.filter(func(x): return r_old.has(x)).is_empty(), "되도록 방금 나온 카드와 다른 카드가 나와요")
 	check(not rer.reroll(false), "무료를 다 쓰면 무료로는 더 못 해요")
-	check(rer.reroll(true) and rer.rerolls_ad_left == 0, "광고를 보면 한 번 더")
-	check(not rer.reroll(true) and not rer.reroll(false), "그다음엔 안 돼요")
+	check(rer.reroll(true) and rer.rerolls_ad_left == 1, "광고를 보면 한 번 더")
+	check(rer.reroll(true) and rer.rerolls_ad_left == 0, "광고를 한 번 더 보면 또 한 번 (모두 3번)")
+	check(not rer.reroll(true) and not rer.reroll(false), "4번째는 안 돼요")
 	var r_kit_ok := true
 	for k in 30:
 		var rkk = Rules.new(100 + k)
