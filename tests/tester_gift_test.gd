@@ -24,4 +24,4 @@ func _run() -> void:
 
 	# 다시 켜도 또 받지 않아요
 	title = await open_scene("res://scenes/title/title_screen.tscn")
-	check(title.tester_gift == 0 and title.get_node_or_null("TesterGift") == null and Save.survivor_coins() == 600, "다시 켜면 선물 창도 똥전도 없어요")
+	check(title.tester_gift == 0 and title.get_node_or_null("TesterGift") == null and Save.survivor_coins() == 100 + Save.TESTER_GIFT_COINS, "다시 켜면 선물 창도 똥전도 없어요")

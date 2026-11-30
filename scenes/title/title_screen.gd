@@ -477,7 +477,7 @@ func _show_tester_gift(amount: int) -> void:
 	Cute.style_label(head, 40, Color(0.35, 0.2, 0.12))
 	col.add_child(head)
 	var body := Label.new()
-	body.text = "먼저 놀아 줘서 고마워요!\n똥전 %d개를 드려요." % amount
+	body.text = "먼저 놀아 줘서 고마워요!\n똥전 %s개를 드려요." % _comma(amount)
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(body, 30, Color(0.35, 0.2, 0.12))
 	col.add_child(body)
@@ -486,3 +486,15 @@ func _show_tester_gift(amount: int) -> void:
 	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	ok.pressed.connect(shade.queue_free)
 	col.add_child(ok)
+
+
+func _comma(n: int) -> String:
+	var t := str(n)
+	var out := ""
+	var cnt := 0
+	for i in range(t.length() - 1, -1, -1):
+		out = t[i] + out
+		cnt += 1
+		if cnt % 3 == 0 and i > 0:
+			out = "," + out
+	return out
