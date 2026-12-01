@@ -273,7 +273,7 @@ static func odds(stage := 0) -> Array:
 
 
 ## 전설 확률: 무대 1은 rune_p_legend, 무대가 하나 오를 때마다 rune_p_legend_step 씩 올라요
-## 2026-11-30 주인님 "전설확률 장마다 조금씩 올리는방향으로" (기본 1% → 무대 7은 4%)
+## 2026-11-30 주인님 "전설확률 장마다 조금씩 올리는방향으로" (기본 1% → 무대 7은 4%, 무대 10은 5.5%)
 static func legend_odds(stage: int) -> float:
 	return clampf(Remote.num("rune_p_legend") + Remote.num("rune_p_legend_step") * maxi(stage, 0), 0.0, 1.0)
 

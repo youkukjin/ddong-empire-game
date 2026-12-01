@@ -18,7 +18,7 @@ func _run() -> void:
 	for i in Rules.STAGES.size():
 		legs.append(Runes.pct_text(Runes.legend_odds(i)))
 	print("  무대별 전설 확률: ", legs)
-	check(legs == ["1%", "1.5%", "2%", "2.5%", "3%", "3.5%", "4%"], "전설 확률이 무대마다 0.5%%씩 올라요 (무대 7은 4%%)")
+	check(legs == ["1%", "1.5%", "2%", "2.5%", "3%", "3.5%", "4%", "4.5%", "5%", "5.5%"], "전설 확률이 무대마다 0.5%%씩 올라요 (무대 10은 5.5%%)")
 	check(is_equal_approx(float(Runes.odds(6)[4]), 0.04) and is_equal_approx(float(Runes.odds(6)[0]), 0.30), "odds(무대)는 전설만 무대에 맞춰요")
 	check(Runes.pct_text(0.02) == "2%" and Runes.pct_text(0.125) == "12.5%", "확률 글자")
 	var cfg := '{"format":1,"rune_p_legend":0.05,"rune_p_legend_step":0.01,"switches":{"runes":true}}'
@@ -140,7 +140,7 @@ func _run() -> void:
 	(sel._panel.get_child(1).find_child("Btn_룬확률", true, false) as Button).pressed.emit()
 	await frames(2)
 	var odds: Node = sel.get_node_or_null("RuneUI_odds")
-	check(odds != null and (odds.find_child("Odds_4", true, false).find_child("Pct", true, false) as Label).text == "1~4%", "룬 확률 창에 전설 1~4%%가 보여요")
+	check(odds != null and (odds.find_child("Odds_4", true, false).find_child("Pct", true, false) as Label).text == "1~5.5%", "룬 확률 창에 전설 1~5.5%%가 보여요")
 	check(odds.find_child("Pity", true, false) == null, "전설 기운(70판 보장) 칸은 없어요")
 	var l7: Label = odds.find_child("Legend_6", true, false)
 	check(l7 != null and l7.text.ends_with("4%"), "무대마다 전설 확률이 보여요 (무대 7: 4%%)")

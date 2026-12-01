@@ -73,6 +73,25 @@ const STAGE_BOSSES := [
 		"wyrm": ["그림자 드래곤", "그림자 드래곤: 빛이 너무 밝아! 눈부셔!", Color(0.25, 0.15, 0.35)],
 		"captain": ["제단 수호 대장", "제단 수호 대장: 똥의 신이 되려면 나를 넘어라!", Color(0.6, 0.45, 0.15)],
 		"demon": ["마지막 똥 드래곤", "", Color(0, 0, 0, 0)]},
+	# 2026-12-01 주인님 "10장까지 만들어줘", "이야기책에서 벗어나도됨" → 무대 8·9·10 (모두 제안: 각성 뒤 똥 제국에 온 새 위협)
+	# 8번 뭉게뭉게 구름 왕국: 하늘 위 구름 나라. 5분 보스는 천둥 방귀 대마왕 (대마왕 모습 + 구름 색)
+	{"bat": ["번개 박쥐", "번개 박쥐: 찌릿찌릿! 머리카락 다 선다!", Color(1.0, 0.85, 0.2)],
+		"golem": ["솜사탕 구름 골렘", "솜사탕 구름 골렘: 폭신폭신... 먹지 마!", Color(1.0, 0.75, 0.88)],
+		"wyrm": ["무지개 드래곤", "무지개 드래곤: 일곱 빛깔 방귀 받아라!", Color(0.45, 0.75, 1.0)],
+		"captain": ["바람 무사 대장", "바람 무사 대장: 휘이잉~ 날려 버리겠다!", Color(0.6, 0.72, 0.9)],
+		"demon": ["천둥 방귀 대마왕", "", Color(0.36, 0.4, 0.6)]},
+	# 9번 반짝반짝 우주 똥별: 우주에서 온 외계 똥들. 5분 보스는 외계 똥 대마왕 (초록 몸 + 더듬이)
+	{"bat": ["별똥별 박쥐", "별똥별 박쥐: 슈웅~ 소원 들어줄까? 아니 안 들어줘!", Color(0.95, 0.9, 0.45)],
+		"golem": ["운석 똥 골렘", "운석 똥 골렘: 쿠웅! 하늘에서 떨어졌다!", Color(0.45, 0.4, 0.42)],
+		"wyrm": ["은하수 드래곤", "은하수 드래곤: 반짝반짝 별가루 브레스!", Color(0.35, 0.3, 0.85)],
+		"captain": ["외계 무사 대장", "외계 무사 대장: 삐빅! 지구 똥 발견!", Color(0.4, 0.8, 0.45)],
+		"demon": ["외계 똥 대마왕", "", Color(0.42, 0.75, 0.38)]},
+	# 10번 거꾸로 그림자 제국: 똥 제국의 그림자 세계. 5분 보스는 그림자 똥 드래곤 (가장 셈)
+	{"bat": ["그림자 박쥐", "그림자 박쥐: 깜깜한 게 좋아~ 불 꺼!", Color(0.25, 0.2, 0.3)],
+		"golem": ["거울 똥 골렘", "거울 똥 골렘: 너랑 똑같이 생겼지? 메롱!", Color(0.7, 0.72, 0.82)],
+		"wyrm": ["그림자 꼬마 드래곤", "그림자 꼬마 드래곤: 형님 오시기 전에 혼내 줄게!", Color(0.3, 0.15, 0.45)],
+		"captain": ["그림자 무사 대장", "그림자 무사 대장: 거꾸로 제국에 온 걸 환영한다!", Color(0.2, 0.16, 0.26)],
+		"demon": ["그림자 똥 드래곤", "", Color(0.24, 0.18, 0.32)]},
 ]
 const BOSS_NAMES := {"bat": "똥 박쥐 왕", "captain": "똥 무사 대장", "golem": "바위 똥 골렘", "wyrm": "꼬마 보라 드래곤", "demon": "똥 대마왕"}
 
@@ -707,7 +726,7 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 			e.dmg = 16.0
 			e.radius = 64.0
 			e.boss = true
-			if is_dragon_stage():    # 6·7번 무대: 똥 드래곤은 가끔 확 날아서 덮쳐요
+			if is_dragon_stage():    # 6·7·10번 무대: 똥 드래곤은 가끔 확 날아서 덮쳐요
 				e.radius = 72.0
 				e.dash = 4.0
 	var pm := power_mult() * stage_mult()
@@ -791,9 +810,18 @@ const STAGES := [
 	# final: 5분 보스가 대마왕 대신 똥 드래곤이에요 (원작 6·7장 2차 보스). 둥지·제단 장식은 제안.
 	{"name": "드래곤 재도전 둥지", "mult": 3.1, "coin": 1.9, "tip": "일주일 뒤, 더 세진 똥 드래곤이 기다려요", "ground": Color(0.34, 0.25, 0.19), "wall": Color(0.36, 0.24, 0.16), "fog": Color(0.18, 0.08, 0.14),
 		"tint": Color(1.1, 0.9, 1.05), "props": "nest", "bricks": 0.0, "music": "nest", "final": "dragon", "boss_line": "똥 드래곤: 일주일 기다렸다! 이번엔 안 진다!"},
-	{"name": "똥의 신 제단", "mult": 3.7, "coin": 2.2, "tip": "마지막 무대, 똥의 신으로 각성해요", "ground": Color(0.5, 0.42, 0.3), "wall": Color(0.62, 0.5, 0.28), "fog": Color(0.24, 0.17, 0.06),
+	{"name": "똥의 신 제단", "mult": 3.7, "coin": 2.2, "tip": "똥 드래곤을 물리치고 똥의 신으로 각성해요", "ground": Color(0.5, 0.42, 0.3), "wall": Color(0.62, 0.5, 0.28), "fog": Color(0.24, 0.17, 0.06),
 		"tint": Color(1.15, 1.05, 0.8), "props": "altar", "bricks": 0.6, "music": "altar", "final": "dragon_final", "god": 1.3,
 		"boss_line": "똥 드래곤: 마지막 싸움이다! 크아아앙!"},
+	# 2026-12-01 주인님 "10장까지 만들어줘"(이야기책에서 벗어나도 됨). 무대 8·9·10은 모두 제안.
+	# 7번보다 조금씩만 세져요 (x3.7 → 4.1 → 4.5 → 5.0). 10번 5분 보스는 그림자 똥 드래곤.
+	{"name": "뭉게뭉게 구름 왕국", "mult": 4.1, "coin": 2.4, "tip": "하늘 위 구름 나라, 천둥 방귀 대마왕", "ground": Color(0.42, 0.54, 0.76), "wall": Color(0.8, 0.84, 0.94), "fog": Color(0.16, 0.28, 0.5),
+		"tint": Color(0.95, 1.0, 1.08), "props": "cloud", "bricks": 0.0, "music": "cloud", "boss_line": "천둥 방귀 대마왕: 우르르 쾅! 구름 위 변기는 내 거다!"},
+	{"name": "반짝반짝 우주 똥별", "mult": 4.5, "coin": 2.6, "tip": "별이 반짝이는 우주, 외계 똥들이 와요", "ground": Color(0.3, 0.28, 0.38), "wall": Color(0.2, 0.2, 0.32), "fog": Color(0.04, 0.03, 0.12),
+		"tint": Color(0.9, 0.95, 1.2), "props": "space", "bricks": 0.0, "music": "space", "boss_line": "외계 똥 대마왕: 삐빅! 똥 제국 변기는 이제 우주 거다!"},
+	{"name": "거꾸로 그림자 제국", "mult": 5.0, "coin": 2.8, "tip": "가장 센 무대, 그림자 똥 드래곤", "ground": Color(0.22, 0.2, 0.26), "wall": Color(0.16, 0.13, 0.2), "fog": Color(0.1, 0.04, 0.14),
+		"tint": Color(0.95, 0.85, 1.15), "props": "shadow", "bricks": 1.0, "music": "shadow", "final": "dragon_shadow",
+		"boss_line": "그림자 똥 드래곤: 빛이 있으면 그림자도 있지! 크르르!"},
 ]
 static var current_stage := 0
 var stage := 0
@@ -804,14 +832,19 @@ func set_stage(i: int) -> void:
 	current_stage = stage
 
 
-## 6·7번 무대처럼 마지막 보스가 대마왕 대신 똥 드래곤인지
+## 6·7·10번 무대처럼 마지막 보스가 대마왕 대신 똥 드래곤인지
 func is_dragon_stage() -> bool:
 	return String(STAGES[stage].get("final", "")) != ""
 
 
-## 마지막 무대인지 (드래곤을 물리치면 똥의 신 각성)
+## 마지막 무대인지
 func is_last_stage() -> bool:
 	return stage == STAGES.size() - 1
+
+
+## 똥의 신 제단(7번)인지: 드래곤을 물리치면 똥의 신으로 각성 (무대 8~10이 생겨서 마지막 무대와 따로 봐요)
+func is_god_stage() -> bool:
+	return String(STAGES[stage].get("final", "")) == "dragon_final"
 
 
 func stage_mult() -> float:
@@ -1144,7 +1177,7 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 		endless = true
 		coins_before_endless = _coin_base()    # 대마왕 똥전까지 여기서 묶어 둬요 (2026-11-30 주인님: "대마왕까지 번건 그대로주자")
 		ev.append({"type": "endless"})
-		if is_last_stage():    # 원작 7장: 드래곤을 완전히 물리치고 똥의 신으로 각성! 게이지를 꽉 채워 줘요
+		if is_god_stage():    # 원작 7장: 드래곤을 완전히 물리치고 똥의 신으로 각성! 게이지를 꽉 채워 줘요
 			god_gauge = 1.0
 			ev.append({"type": "god_ending"})
 	ev.append({"type": "kill", "enemy": e})
