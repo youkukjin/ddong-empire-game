@@ -137,6 +137,19 @@ func _run() -> void:
 	await frames(3)
 	check(t2.get_node_or_null("UpdateDialog") != null, "원격 설정 숫자가 크면 예전처럼 업데이트 창이 떠요 (백업)")
 
+	# 9) 숫자는 큰데 플레이는 받을 게 없다고 함 -> 막지 않아요 (무한 반복 방지)
+	var f5 := FakePlay.new()
+	f5.state = "none"
+	change_scene_to_file("res://scenes/title/loading_screen.tscn")
+	await frames(3)
+	_attach(f5)
+	TitleScript._update_asked = false
+	var t3 := await open_scene("res://scenes/title/title_screen.tscn")
+	await frames(10)
+	check(pu.says_latest(), "플레이가 받을 새 버전이 없다고 답했어요")
+	check(t3.get_node_or_null("UpdateDialog") == null or t3.get_node("UpdateDialog").is_queued_for_deletion(),
+		"숫자가 커도 플레이에 받을 게 없으면 업데이트 창으로 막지 않아요 (무한 반복 안 함)")
+
 	TitleScript.dialog_everywhere = false
 	_attach(null)
 	DirAccess.remove_absolute(Remote.cache_path)

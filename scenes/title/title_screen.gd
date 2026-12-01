@@ -527,7 +527,14 @@ func _notification(what: int) -> void:
 
 ## 플레이가 답했어요: 플레이 업데이트 창을 닫았거나 못 띄웠으면 닫을 수 없는 우리 창으로 막아요.
 func _on_play_update() -> void:
-	if not is_inside_tree() or not PlayUpdate.needs_dialog():
+	if not is_inside_tree():
+		return
+	# 플레이가 받을 게 없다고 하면 숫자만 보고 띄운 창을 닫아요
+	if PlayUpdate.says_latest() and _update_panel and is_instance_valid(_update_panel):
+		_update_panel.queue_free()
+		_update_panel = null
+		return
+	if not PlayUpdate.needs_dialog():
 		return
 	if not (_update_panel and is_instance_valid(_update_panel)):
 		_update_asked = false
@@ -539,7 +546,9 @@ func _check_update() -> bool:
 	if not is_inside_tree():
 		return false
 	# 원격 설정 숫자(예전 방식, 백업) 또는 플레이가 직접 알려 준 새 버전(이 창을 닫은 경우)
-	if not (Remote.update_available(AppVersion.VERSION_CODE) or PlayUpdate.needs_dialog()):
+	# 플레이가 "받을 새 버전 없음" 이라고 직접 답했으면 숫자는 무시해요 (받을 게 없는데 막으면 무한 반복이에요)
+	var by_number := Remote.update_available(AppVersion.VERSION_CODE) and not PlayUpdate.says_latest()
+	if not (by_number or PlayUpdate.needs_dialog()):
 		return false
 	if _update_panel and is_instance_valid(_update_panel):
 		return true

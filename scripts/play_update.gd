@@ -25,6 +25,7 @@ var declined := false         # 플레이 업데이트 창을 닫았거나 못 �
 var last_result := ""         # 마지막 플레이 창 결과: "ok" / "canceled" / "failed"
 var last_error := ""
 var checking := false
+var play_checked := false     # 이번에 플레이가 한 번이라도 답했는지
 var flow_open := false
 var _auto := false
 var _p: Object = null
@@ -46,6 +47,7 @@ func start() -> void:
 	declined = false
 	last_result = ""
 	checking = false
+	play_checked = false
 	flow_open = false
 	if _p == null:
 		return
@@ -97,6 +99,12 @@ func can_retry_play() -> bool:
 	return _p != null and play_available and last_result != "failed"
 
 
+## 플레이가 "이 폰에 받을 새 버전이 없어요" 라고 직접 답했는지.
+## 그러면 원격 설정 숫자가 더 커도 막지 않아요 (2026-12-01 주인님 폰: 플레이엔 업데이트가 없는데 숫자만 보고 무한 반복).
+func says_latest() -> bool:
+	return _p != null and play_checked and not play_available
+
+
 ## 우리 "새 업데이트" 창으로 막아야 하는지
 func needs_dialog() -> bool:
 	return play_available and declined and not flow_open
@@ -104,6 +112,7 @@ func needs_dialog() -> bool:
 
 func _on_checked(state: String, code: int) -> void:
 	checking = false
+	play_checked = true
 	last_error = ""
 	var auto := _auto
 	_auto = false
