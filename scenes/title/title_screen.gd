@@ -37,6 +37,9 @@ func _ready() -> void:
 	# 원격 설정 받기 (앱을 켤 때 한 번, 뒤에서). 실패해도 마지막 사본이나 기본값으로 그대로 놀아요.
 	Remote.fetch(get_tree(), _on_remote_config)
 	_check_update.call_deferred()    # 이미 받아 둔 설정(로딩 화면에서 받았거나 지난번 사본)으로 바로 확인
+	# 플레이에게 직접 새 버전이 있는지 물어봐요. 있으면 플레이의 전체 화면 업데이트 창이 바로 떠요.
+	PlayUpdate.changed.connect(_on_play_update)
+	PlayUpdate.check(not PlayUpdate.declined)
 	ScreenMode.portrait(get_tree())
 	ScreenMode.fit(self)    # 긴 폰·태블릿: 가운데 맞춤, 바탕은 화면 끝까지
 	Sound.ensure()
@@ -500,6 +503,8 @@ func _on_remote_config(_ok: bool) -> void:
 
 # ------------------------------------------------------------------ 업데이트 안내
 ## 2026-11-30 사용자: "껐다가 켤 때 업데이트 있으면 바로 상점으로" → 2026-12-01 "자동이 아니었어"
+## 2026-12-01 "최신 버전 아래면 무조건": 122 빌드부터는 플레이에게 직접 물어봐요 (scripts/play_update.gd).
+## 플레이 창을 닫으면 아래 창이 "나중에" 없이 막아요. 플레이에 못 물어보면 원격 설정 숫자(아래)로 안내해요.
 ## 예전에는 받기가 성공했을 때만, 앱을 처음 켤 때만 스토어 페이지를 몰래 열었어요.
 ## 이제는 업데이트가 있으면 처음 화면에 큰 안내 창을 띄우고, 누르면 플레이 스토어로 가요.
 ##  - 방금 받은 설정이든 지난번 사본이든 상관없이 확인해요 (받기가 늦거나 실패해도 떠요)
@@ -516,11 +521,25 @@ func _notification(what: int) -> void:
 		if not (_update_panel and is_instance_valid(_update_panel)):
 			_update_asked = false
 		Remote.refetch(get_tree(), _on_remote_config)
+		# 플레이 업데이트 창을 닫고 돌아왔으면 우리 창이 이미 막고 있어요. 아니면 플레이에게 다시 물어봐요.
+		PlayUpdate.check(not PlayUpdate.declined)
+
+
+## 플레이가 답했어요: 플레이 업데이트 창을 닫았거나 못 띄웠으면 닫을 수 없는 우리 창으로 막아요.
+func _on_play_update() -> void:
+	if not is_inside_tree() or not PlayUpdate.needs_dialog():
+		return
+	if not (_update_panel and is_instance_valid(_update_panel)):
+		_update_asked = false
+	_check_update()
 
 
 ## 업데이트가 있으면 안내 창을 띄워요. 띄웠으면(또는 이미 떠 있으면) true.
 func _check_update() -> bool:
-	if not is_inside_tree() or not Remote.update_available(AppVersion.VERSION_CODE):
+	if not is_inside_tree():
+		return false
+	# 원격 설정 숫자(예전 방식, 백업) 또는 플레이가 직접 알려 준 새 버전(이 창을 닫은 경우)
+	if not (Remote.update_available(AppVersion.VERSION_CODE) or PlayUpdate.needs_dialog()):
 		return false
 	if _update_panel and is_instance_valid(_update_panel):
 		return true
@@ -572,7 +591,8 @@ func _show_update_dialog() -> void:
 	go.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	go.pressed.connect(_open_store)
 	col.add_child(go)
-	if not Remote.on("force_update"):
+	# 플레이가 새 버전이 있다고 직접 알려 줬으면 언제나 "나중에" 없이 막아요
+	if not Remote.on("force_update") and not PlayUpdate.needs_dialog():
 		var later := Cute.button("나중에", Vector2(200, 64), 26, Color(0.85, 0.8, 0.75))
 		later.name = "Btn_나중에"
 		later.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -582,8 +602,11 @@ func _show_update_dialog() -> void:
 		col.add_child(later)
 
 
-## 플레이 스토어의 이 게임 페이지를 열어요 (안드로이드에서만)
+## 업데이트하기: 플레이 업데이트 창을 다시 띄우고, 그게 안 되면 플레이 스토어의 이 게임 페이지를 열어요 (안드로이드에서만)
 func _open_store() -> void:
+	if PlayUpdate.can_retry_play():
+		PlayUpdate.start_now()
+		return
 	if not OS.has_feature("android"):
 		print("플레이 스토어 열기 (안드로이드가 아니라 안 열어요)")
 		return

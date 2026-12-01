@@ -21,6 +21,7 @@ config/icon="res://icon.png"
 [autoload]
 
 CloudSave="*res://scripts/cloud_save.gd"
+PlayUpdate="*res://scripts/play_update.gd"
 
 [display]
 
@@ -34,7 +35,7 @@ window/handheld/orientation=1
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/ddong_admob/plugin.cfg", "res://addons/ddong_pgs/plugin.cfg")
+enabled=PackedStringArray("res://addons/ddong_admob/plugin.cfg", "res://addons/ddong_pgs/plugin.cfg", "res://addons/ddong_update/plugin.cfg")
 
 [gui]
 
