@@ -1,0 +1,99 @@
+# CODE_MAP — 어디에 뭐가 있나 (경로·함수명 위주)
+
+Godot 4.7 / GDScript. 규칙 숫자는 `*_rules.gd`에 모여 있어요. 게임 내용 요약은 [GAME_SPEC.md](GAME_SPEC.md).
+
+## 1. 디렉터리
+| 경로 | 내용 |
+|---|---|
+| `scenes/title/` | loading_screen(첫 화면, 설정 미리 받기) · title_screen · chapter_select(스토리/서바이버 고르기) · attendance_ui · ranking · profile · shop(숨김) |
+| `scenes/survivor/` | **메인 게임**. survivor.gd(화면·입력·UI) · survivor_rules.gd(모든 규칙·데이터) · view3d_survivor.gd(3D 그리기) · hero_models.gd(캐릭터 3D·Gag 몸짓) · icon3d.gd(스킬 아이콘) · hero_select · forge · wardrobe · skill_card · runes.gd(룬 데이터) · rune_ui.gd · item_nav.gd |
+| `scenes/story/story_book.gd` | 세로 그림 이야기책 + 장별 놀이 |
+| `scenes/chapter1~8/` | 옛 가로 놀이판(메뉴에서 안 열림). stageN.gd / stageN_rules.gd / view3d_chN.gd |
+| `scripts/` | 공통: save_data(Save) · remote_config · cloud_save · play_update · ads · ad_config · attendance · screen_mode · game_session · app_version · chapters · stage_base |
+| `scripts/art/` | cute.gd(Cute: 색·버튼·창·touch_scroll·paper) · title_logo · flag_icon · prince · backdrop |
+| `scripts/view3d/` | kit3d(툰+크레용 셰이더) · stage_view · side_view · dragon_3d · prince_3d · village_scene |
+| `scripts/audio/sound.gd` | 효과음·배경음(재생/합성 곡 이름 = 무대 music 키) |
+| `scripts/battle/` | 옛 5~7장 싸움 공통 |
+| `config/` | remote_config.json(원격 설정) + README.md(키 설명) |
+| `android-plugin/` | 직접 만든 플러그인: ddong-admob · ddong-pgs(플레이 게임즈 저장) · ddong-update(인앱 업데이트). 빌드 `tools/build_*_plugin.sh`, 결과는 `addons/ddong_*` |
+| `tools/` | build_android.sh · build_play_aab.sh · make_icon · music/compose.py(오케스트라 곡 합성) |
+| `tests/` | 자동 확인(`*_test.gd`)과 캡처 도우미(`*_shots.gd`) |
+| `docs/` | 이 문서들 + skill-attack-types · rune-system · play-in-app-update · play-games-setup · admob-setup · privacy-policy |
+
+## 2. 서바이버 핵심 (`scenes/survivor/survivor_rules.gd`, 약 2,500줄)
+| 찾는 것 | 위치(상수·함수) |
+|---|---|
+| 무대 10곳 데이터 | `const STAGES` (name·mult·coin·props·music·final·boss_line), `set_stage()`, `is_dragon_stage()`, `is_god_stage()`, `stage_mult()` |
+| 무대별 보스 이름·색 | `STAGE_BOSSES`, `MID_BOSSES`(1분 단위), `BOSS_NAMES`, `boss_name()` |
+| 캐릭터 | `HEROES`, `HERO_KITS`(캐릭터별 스킬 6개), `HERO_PASSIVES`, `HERO_WEAPONS`(이름·맛), `GOD_INFO`(각성), `set_hero()` |
+| 스킬 정의 | `WEAPONS`, `BASE_WEAPONS`, 발사·효과는 `_weapons()` → `_new_weapons()` / `_unique_weapons()`, 투사체 `_shoot()`/`_move_shots()`, 범위 `_strike()`/`_strike_pop()` |
+| 스킬 설명·피해 표 | `weapon_desc()`, `upgrade_text()`, `skill_power()`, `skill_hit()`, `DMG_LINE`, `damage_report()` |
+| 능력치·특성 | `PASSIVES`, `TRAITS`, `trait_choices()`, `_apply_trait()` |
+| 레벨업 | `xp_needed()`, `choose(i)` |
+| 한 틱 | `tick(delta, move)` → `_spawn`, `_move_enemies`, `_weapons`, 이벤트 배열(ev) 반환 |
+| 적 | `spawn_enemy()`, `damage()`, `_on_kill()`, `power_mult()`(무한 모드), `overtime()` |
+| 보스 | `boss()`, `BOSS_CATCHUP_DIST`(먼 보스 따라오기) |
+| 각성 | `awaken()`, `_god_burst()`, `GOD_*` |
+| 부활 | `can_revive()`, `revive()` (원격 설정 revive_*) |
+| 성장 | `HERO_LV_MAX=50`, `HERO_GROWTH`, `SKILL_LV_MAX=20`, `SKILL_DMG_PER=0.05`, `skill_lv_cost()`, `apply_skill_levels()`, `apply_hero_level()` |
+| 대장간·옷장 | `FORGE`, `forge_cost()`, `EQUIP`, `EQUIP_SLOTS` |
+| 설사·냄새 상태 | `_soak()`, `_stink()`, `DOT_*`, `SOAK_*` |
+| 룬 | `scenes/survivor/runes.gd`: `GRADES`, `KINDS`, `LEGENDS`, `odds(stage)`, `plan_run()`, `pick_up()`, `merge()`, `fx_of()` / UI는 `rune_ui.gd` |
+- 새 스킬 추가 순서: WEAPONS(또는 _unique_weapons 분기) → HERO_KITS → weapon_desc/DMG_LINE → view3d_survivor(모양, LOOK_SIZE) → icon3d(아이콘) → docs/skill-attack-types.md.
+- 새 무대 추가: STAGES에 항목 + view3d_survivor props 장식 + sound.gd 곡 + (final이면 보스 분기).
+
+## 3. 저장·원격·플러그인
+| 파일 | 역할 |
+|---|---|
+| `scripts/save_data.gd` (`Save`) | `get_value/set_value`(user://save.cfg, 섹션 progress·survivor·meta), `survivor_coins`, `skill_level`, `hero_level`, `forge_level`, `equipped`, `export_text/import_text`, `progress_score`(클라우드 비교), `grant_tester_gift`. 테스트는 `Save.path` 바꿔 씀 |
+| `scripts/cloud_save.gd` (오토로드 CloudSave) | 플레이 게임즈 업로드/내려받기·로그인 재시도. 플러그인 `DdongPgs`. 설정 `cloud_config.gd` |
+| `scripts/remote_config.gd` (`Remote`) | `fetch/refetch`, `num(key)`, `on(switch)`, `boss_hp_mult`, `attend_rewards`, `notice`, `update_available`. 범위·키 목록 `NUMBERS/SWITCHES`. 파일 틀리면 전체 무시 |
+| `scripts/play_update.gd` (오토로드 PlayUpdate) | 인앱 즉시 업데이트, 플러그인 `DdongUpdate` |
+| `scripts/ads.gd` + `ad_config.gd` | 보상형 광고 `show_rewarded(parent, place, done)`, places: revive·double_coins·reroll. `USE_TEST_ADS=true`. 광고 호출은 ads.gd 한 곳 |
+| `scripts/attendance.gd` | 30일 출석 `claim()`, `sync_season()` |
+| `scripts/app_version.gd` | `VERSION_CODE`(export_presets.cfg와 같아야 함) |
+
+## 4. 꼭 지킬 규칙
+| 규칙 | 방법 |
+|---|---|
+| 꽉 찬 화면 | 새 메뉴 화면은 `ScreenMode.fit(self)`(가운데·바탕 끝까지). 서바이버 HUD는 `pin_edges`로 위/아래 끝 |
+| 팝업 스크롤 | 새 ScrollContainer 목록엔 `Cute.touch_scroll(root)` 호출(안 하면 Panel/Button이 터치를 막음) |
+| 글꼴 | Jua + Symbols-DejaVuBold fallback. 글꼴에 없는 기호 금지(•·×→∞ 외 새 기호는 확인) |
+| 글씨 크기 | 작은 글씨는 키운 값 기준(PR #46), 글자 겹침은 긴 폰 fit 덮어쓰기 주의(PR #75) |
+| 게임 화면 문구 | "원작/제안" 같은 출처 표시 넣지 않기 |
+| 진화 연출 | 글자 넣지 않기 |
+| 어린이 앱 | 성적 연상 모양 금지(뚫어뻥·간헐천 등 둥글게) |
+| 헤드리스 | 3D는 `can_show()`가 거짓이면 생략(더미 렌더러). 테스트 입력은 `get_final_transform()`으로 좌표 변환 |
+| 개인정보 | 원격 설정·저장소에 이름·광고 ID·비밀번호 넣지 않기. 업로드 열쇠는 저장소 밖 |
+
+## 5. 테스트 실행
+Godot 4.7 바이너리: GitHub 릴리스 `Godot_v4.7-stable_linux.x86_64.zip`.
+```
+godot --headless --path . -s tests/<이름>_test.gd     # 끝에 "모든 확인 통과" 가 나와야 함
+godot --headless --path . --import                    # 처음 한 번
+```
+- 공통 `tests/test_base.gd`(TestBase: `_run()`을 채움, 실패 수 집계). SCRIPT ERROR가 떠도 "통과"가 찍힐 수 있으니 `| grep -i "error"`로 함께 확인.
+- 주요 테스트: survivor_test, survivor_rules_test, rune_test, story_test, story_touch_test, touch_scroll_test, remote_config_test, cloud_save_test, play_update_test, ads_test, attendance_test, tester_gift_test, stage1~8_test, battle_test, smoke_test, sound_test.
+- 긴 실행(전체 테스트·빌드)은 클라우드에서 바로(주인님 결정).
+
+## 6. 캡처 도우미 (창 모드, xvfb)
+```
+xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저장 폴더>
+```
+- 종류: screenshots(전체) · font_shots · title_bright_shots · attendance_shots · rune_shots · stage67_shots · story_shots · evo_shots(진화) · gag_shots(몸짓) · wardrobe_shots · kid_awaken_shots · overlap_shots · loading_shots · update_shots · skill_gallery.
+- 결과는 프로젝트 파일 `ddong-empire-game/screens/…`에 올려 주인님께 보여 줌.
+
+## 7. 빌드·출시 (AAB만, 폰 시험용 APK는 안 만듦)
+| 단계 | 방법 |
+|---|---|
+| 버전 올리기 | `export_presets.cfg` version/code·name + `scripts/app_version.gd VERSION_CODE`(PR로 머지). 지금 124, 다음 125 이상. 폰에 실제로 보인 뒤에만 원격 latest_version_code 올리기 |
+| 빌드 | `GODOT=<godot4.7> UPLOAD_KS=<p12> UPLOAD_KS_PASS=<비번> tools/build_play_aab.sh <출력폴더 미리 만들기>/ddong-empire-vX-play.aab` (그래들, CHEAT_COINS 자동 끔) |
+| 준비물 | Godot 4.7 + 내보내기 템플릿(GitHub 릴리스), JDK 17, Android SDK(sdkmanager: platforms;android-36 · build-tools;36.1.0 · ndk;29.0.14206865), gradle 8.14.3(`GRADLE_DIST_URL=file://`) |
+| 흔한 실패 | 처음 내보내기가 import 직후 한 번 실패 → 다시 실행. maven 429 → 재시도 |
+| 열쇠 | 업로드 열쇠는 프로젝트 파일 `ddong-empire-game/signing/`(저장소에 절대 넣지 않기). 플레이 앱 서명 사용 |
+| 결과물 | 프로젝트 파일 `ddong-empire-game/play-store/`. 업로드는 주인님이 Play Console에서 직접 |
+| 플러그인 다시 빌드 | `tools/build_pgs_plugin.sh`, `tools/build_update_plugin.sh` (애드몹 플러그인은 build_android.sh 그래들 빌드에 포함) |
+
+## 8. 작업 습관 (토큰 아끼기)
+- 한 번에 한 기능. 큰 파일(survivor_rules 2,500줄, view3d_survivor 2,500줄, story_book 1,600줄)은 `grep -n`으로 함수 위치 찾아 그 부분만 읽기.
+- PR: 브랜치 `claude/project-thread-*`, 확인 없이 머지(자동 권한에 막히면 질문).
