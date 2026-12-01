@@ -149,6 +149,9 @@ func _run() -> void:
 	var scroll: ScrollContainer = odds.find_child("Info", true, false).get_parent().get_parent()
 	await frames(2)
 	check(info_box.get_global_rect().end.y <= scroll.get_global_rect().end.y + 1.0, "룬 확률 창 설명글이 잘리지 않아요 (%d / %d)" % [info_box.get_global_rect().end.y, scroll.get_global_rect().end.y])
+	var it: Label = odds.find_child("InfoText", true, false)
+	var need := it.get_line_count() * it.get_line_height() + 4
+	check(need <= it.size.y and it.get_global_rect().end.y <= info_box.get_global_rect().end.y + 1.0, "설명글 줄이 상자 밖으로 넘치지 않아요 (%d줄, %d / %d)" % [it.get_line_count(), need, it.size.y])
 
 
 func _new(fx: Dictionary, hid := "kid") -> Object:
