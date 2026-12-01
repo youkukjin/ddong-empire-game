@@ -590,6 +590,7 @@ func choose(i: int) -> void:
 			weapons[c.id] = int(weapons.get(c.id, 0)) + 1
 		"evolve":
 			evolved[c.id] = true
+			_cd[c.id] = 0.0    # 진화하자마자 바뀐 모습으로 한 번 쏴요
 		"passive":
 			passives[c.id] = int(passives.get(c.id, 0)) + 1
 			_apply_passive(c.id)

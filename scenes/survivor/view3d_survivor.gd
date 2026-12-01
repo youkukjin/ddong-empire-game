@@ -182,7 +182,9 @@ func point_at(p: Vector2) -> Vector3:
 func _place_camera() -> void:
 	var p := deg_to_rad(pitch_deg)
 	var b := _cam_transform().basis
-	camera.transform = Transform3D(b, hero3 + Vector3(0, sin(p), cos(p)) * CAM_DIST + Vector3(0, 0.5, 0))
+	# 스킬 진화 순간: 카메라가 살짝 다가갔다가 돌아와요 (1초 안팎)
+	var zoom: float = 1.0 - 0.14 * sin(clampf(1.0 - _evo_spot / EVO_SPOT, 0.0, 1.0) * PI) if _evo_spot > 0.0 else 1.0
+	camera.transform = Transform3D(b, hero3 + Vector3(0, sin(p), cos(p)) * CAM_DIST * zoom + Vector3(0, 0.5, 0))
 	if _ground:
 		# 땅은 카메라와 함께 움직이고, 무늬는 마당 좌표에 붙어 있어요
 		_ground.position = Vector3(hero3.x, 0, hero3.z)
@@ -1893,8 +1895,66 @@ func evo_fire(pos2: Vector2, id: String) -> void:
 		var a := TAU * k / 6.0 + randf() * 0.4
 		var bit := Kit.sphere(self, 0.1, col, p + Vector3(0, 0.3, 0), Vector3.ONE, 1.8, false)
 		_debris.append({"node": bit, "v": Vector3(cos(a), 1.2, sin(a)) * 3.2, "life": randf_range(0.35, 0.6)})
-	if randf() < 0.3:
-		comic(screen_of(pos2) + Vector2(0, -60), "진화!", Color(1, 0.9, 0.3), 0.5)
+	# 진화 직후 잠깐은 바뀐 모습을 크게 보여 줘요 (글자 대신, 2026-12-01 주인님)
+	if _evo_spot > 0.0 and id == _evo_id:
+		ring.material_override = _fx_mat(col, 3.0)
+		_fx[-1].r = 3.2
+		_fx[-1].life = 0.5
+		_fx[-1].max = 0.5
+		for k in 8:
+			var a2 := TAU * k / 8.0
+			var star := Kit.sphere(self, 0.13, col.lightened(0.4), p + Vector3(0, 0.6, 0), Vector3.ONE, 2.6, false)
+			_debris.append({"node": star, "v": Vector3(cos(a2) * 2.2, 4.5, sin(a2) * 2.2), "life": 0.55})
+
+
+## 스킬이 진화한 순간: 글자 없이 바뀐 스킬을 강조해요 (2026-12-01 주인님 "진화 글자는 별로, 변한 모습만 강조")
+## 무기 색 충격파 두 겹 + 땅이 번쩍 + 반짝이가 솟고, 카메라가 살짝 다가가요. 1초 안에 끝나요.
+const EVO_SPOT := 1.0
+var _evo_spot := 0.0
+var _evo_id := ""
+
+
+func evo_showcase(id: String) -> void:
+	_evo_spot = EVO_SPOT
+	_evo_id = id
+	var col: Color = EVO_COL.get(id, Color(1.0, 0.85, 0.3))
+	var p := hero3 + Vector3(0, 0.15, 0)
+	# 충격파 두 겹: 무기 색 + 금빛, 조금 늦게 하나 더
+	for i in 2:
+		var ring := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.86
+		tm.outer_radius = 1.0
+		ring.mesh = tm
+		ring.material_override = _fx_mat(col if i == 0 else Color(1, 0.88, 0.4), 3.0)
+		ring.position = p
+		add_child(ring)
+		_fx.append({"node": ring, "life": 0.6, "max": 0.6, "kind": "ring_at", "r": 4.5 if i == 0 else 3.4, "wait": 0.12 * i})
+	# 땅이 무기 색으로 번쩍 (납작한 원판, 캐릭터 발밑)
+	var disc := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 1.0
+	cm.bottom_radius = 1.0
+	cm.height = 0.02
+	disc.mesh = cm
+	disc.material_override = _fx_mat(col.lightened(0.3), 2.5)
+	disc.position = hero3 + Vector3(0, 0.04, 0)
+	add_child(disc)
+	_fx.append({"node": disc, "life": 0.45, "max": 0.45, "kind": "ring_at", "r": 2.6})
+	# 반짝이가 캐릭터 둘레에서 위로 솟아요 (캐릭터를 가리지 않게 바깥쪽으로)
+	for k in 14:
+		var a := TAU * k / 14.0 + randf() * 0.2
+		var st := Kit.sphere(self, 0.12 if k % 2 else 0.09, col.lightened(0.35) if k % 2 else Color(1, 0.95, 0.6), p + Vector3(cos(a), 0.2, sin(a)) * 0.9, Vector3.ONE, 2.6, false)
+		_debris.append({"node": st, "v": Vector3(cos(a) * 3.0, randf_range(5.0, 7.0), sin(a) * 3.0), "life": randf_range(0.6, 0.85)})
+	shake(0.08, 0.2)
+
+
+func evo_slow() -> float:
+	## 진화 순간 처음 0.45초만 시간이 느려져요 (게임 속도 0.35배 → 1배로 부드럽게)
+	if _evo_spot <= 0.0:
+		return 1.0
+	var k := clampf((EVO_SPOT - _evo_spot) / 0.45, 0.0, 1.0)
+	return lerpf(0.35, 1.0, k * k)
 
 
 func fart_puff(life := 0.8) -> void:
@@ -2127,6 +2187,7 @@ func on_flee(rules) -> void:
 
 func sync(rules, delta: float) -> void:
 	_t += delta
+	_evo_spot = maxf(_evo_spot - delta, 0.0)
 	if prince3d.get_meta("hero", "prince") != rules.hero_id:
 		_swap_hero(rules.hero_id)
 	if _hero_id != rules.hero_id:
