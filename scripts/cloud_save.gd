@@ -11,6 +11,8 @@ extends Node
 ##   3) 그 뒤로는 저장이 바뀌면 조금 모았다가(UPLOAD_DELAY) 올리고, 앱을 내릴 때도 올려요.
 ##   4) 클라우드를 한 번도 못 읽었으면 절대 올리지 않아요 (더 최근 클라우드 저장을 덮지 않게).
 ## note 는 처음 화면 아래의 한 줄 상태예요 (문제 찾기용).
+## 처음 켰을 때 로그인이 안 되어 있으면 구글 로그인 창을 한 번 자동으로 띄워요 (cloud_asked 표시).
+## 그 뒤로는 상태 줄과 "구글 저장" 버튼으로만 다시 로그인할 수 있어요.
 ## 로그인이 안 되거나 인터넷이 없거나 플러그인이 없으면(컴퓨터, 웹) 기기 저장만 써요.
 
 signal restored
@@ -158,7 +160,18 @@ func _on_signed_in(ok: bool) -> void:
 	note = "구글 로그인 됨, 클라우드 확인 중" if ok else "구글 로그인 안 됨 (아래 구글 저장 버튼)"
 	if ok and not synced:
 		_load_cloud()
+	elif not ok and not _asked_before():
+		# 처음 켰을 때 한 번만 구글 로그인 창을 자동으로 띄워요 (안 되면 버튼으로 다시 할 수 있어요)
+		Save.set_value("cloud_asked", true, "meta")
+		busy = true
+		note = "구글 로그인 창을 여는 중"
+		_p.sign_in()
+		return
 	status_changed.emit()
+
+
+func _asked_before() -> bool:
+	return bool(Save.get_value("cloud_asked", false, "meta"))
 
 
 func _on_loaded(data: String, found: bool) -> void:
