@@ -380,7 +380,7 @@ func _play_process(delta: float) -> void:
 		float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
 		float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)))
 	var dir: Vector2 = move if keys == Vector2.ZERO else keys.normalized()
-	var events: Array = rules.tick(delta, dir)
+	var events: Array = rules.tick(delta * (view3d.evo_slow() if view3d else 1.0), dir)
 	for ev in events:
 		_on_event(ev)
 	if view3d and not rules.evo_fx.is_empty():
@@ -837,7 +837,10 @@ func choose_card(i: int) -> void:
 	clear_overlay()
 	Sound.play("build", 1.1, -3.0)
 	if view3d:
-		view3d.comic(CENTER + Vector2(0, -130), c.title + "!", Color(0.6, 1, 0.5), 0.8)
+		if c.kind == "evolve":    # 진화는 글자 없이 바뀐 스킬만 강조해요 (2026-12-01 주인님)
+			view3d.evo_showcase(String(c.id))
+		else:
+			view3d.comic(CENTER + Vector2(0, -130), c.title + "!", Color(0.6, 1, 0.5), 0.8)
 	_refresh_pause_button()
 	if not rules.choices.is_empty():
 		_show_cards()
