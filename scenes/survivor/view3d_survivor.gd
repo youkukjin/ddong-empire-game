@@ -808,6 +808,8 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 		match e.kind:
 			"demon":
 				_bosses[e.id] = _make_dragon_boss(String(ST.final) == "dragon_final", rules.boss_color("demon") if rules != null else Color(0, 0, 0, 0)) if ST.has("final") else _make_demon()
+			"mutant":
+				_bosses[e.id] = _make_mutant()
 			"bat":
 				_bosses[e.id] = _make_bat()
 			"golem":
@@ -817,7 +819,7 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 			_:
 				_bosses[e.id] = _make_captain()
 		# 대마왕은 8·9번 무대처럼 무대 색이 정해진 곳에서만 꾸며요 (1~5번 대마왕 모습은 그대로)
-		if rules != null and (e.kind != "demon" or (not ST.has("final") and rules.boss_color("demon").a > 0.0)):
+		if rules != null and e.kind != "mutant" and (e.kind != "demon" or (not ST.has("final") and rules.boss_color("demon").a > 0.0)):
 			_stage_boss_look(_bosses[e.id], rules.boss_color(String(e.kind)))
 	var n: Node3D = _bosses[e.id]
 	var p := to3(e.pos)
@@ -835,6 +837,13 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 	if n.has_meta("wings"):
 		for w in n.get_meta("wings"):
 			(w as Node3D).rotation.z = (w as Node3D).get_meta("side") * (-0.3 + sin(_t * 14.0) * 0.5)
+	if n.has_meta("bubbles"):
+		for b in n.get_meta("bubbles"):
+			var mb: MeshInstance3D = b
+			var ba: float = mb.get_meta("a") + _t * 0.6
+			mb.position = Vector3(cos(ba) * 0.95, float(mb.get_meta("y")) + sin(_t * 2.0 + ba * 3.0) * 0.12, sin(ba) * 0.7)
+	if _raid_mat != null:
+		_raid_mat.albedo_color.a = 0.22 + 0.2 * (0.5 + 0.5 * sin(_t * 12.0))
 	if n.has_meta("dragon"):
 		var dg = n.get_meta("dragon")
 		if white:
@@ -1034,6 +1043,79 @@ func _make_dragon_boss(final: bool, tint := Color(0, 0, 0, 0)) -> Node3D:
 	n.set_meta("parts", [])
 	n.set_meta("dragon", d)
 	return n
+
+
+## 레이드 보스 돌연변이 똥드래곤 (제안): 초록 몸에 보라 거품이 부글부글, 기괴하지만 귀엽게 (무섭거나 이상한 모양은 넣지 않아요)
+func _make_mutant() -> Node3D:
+	var n := Node3D.new()
+	add_child(n)
+	var body := Node3D.new()
+	body.name = "Body"
+	n.add_child(body)
+	var d := Dragon3D.new()
+	d.tint = Color(0.42, 0.74, 0.28)
+	d.head_target = Vector3(1.4, 2.6, 0)
+	d.rotation.y = -PI / 2.0
+	d.scale = Vector3.ONE * 0.8
+	d.position = Vector3(0, 0, -0.4)
+	body.add_child(d)
+	# 몸에 붙은 보라색·연두색 거품들 (둥둥 떠올라요)
+	var bubbles: Array = []
+	for i in 9:
+		var a := TAU * i / 9.0
+		var big := i % 3 == 0
+		var col := Color(0.62, 0.32, 0.9) if i % 2 == 0 else Color(0.55, 0.95, 0.4)
+		var b := Kit.sphere(body, 0.2 if big else 0.13, col, Vector3(cos(a) * 0.95, 1.1 + (i % 4) * 0.28, sin(a) * 0.7), Vector3.ONE, 0.5)
+		b.material_override = Kit.mat(col, 0.7)
+		b.set_meta("a", a)
+		b.set_meta("y", 1.1 + (i % 4) * 0.28)
+		bubbles.append(b)
+	n.set_meta("parts", [])
+	n.set_meta("dragon", d)
+	n.set_meta("bubbles", bubbles)
+	return n
+
+
+## 빨간 예고 동그라미 (2초 뒤 쾅!). 한 번에 하나만 있어요
+var _raid_ring: Node3D = null
+var _raid_mat: StandardMaterial3D = null
+
+
+func raid_warn(pos: Vector2, radius: float) -> void:
+	raid_clear()
+	var r := radius * K
+	var g := Node3D.new()
+	g.position = to3(pos, 0.05)
+	add_child(g)
+	var disc := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = r
+	cyl.bottom_radius = r
+	cyl.height = 0.02
+	cyl.radial_segments = 48
+	disc.mesh = cyl
+	_raid_mat = StandardMaterial3D.new()
+	_raid_mat.albedo_color = Color(1, 0.15, 0.15, 0.3)
+	_raid_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_raid_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	disc.material_override = _raid_mat
+	g.add_child(disc)
+	var tm := TorusMesh.new()
+	tm.inner_radius = r - 0.07
+	tm.outer_radius = r + 0.07
+	var ring := MeshInstance3D.new()
+	ring.mesh = tm
+	ring.scale = Vector3(1, 0.4, 1)
+	ring.material_override = Kit.mat(Color(1, 0.3, 0.25), 2.0, 0.5, true, false)
+	g.add_child(ring)
+	_raid_ring = g
+
+
+func raid_clear() -> void:
+	if _raid_ring != null and is_instance_valid(_raid_ring):
+		_raid_ring.queue_free()
+	_raid_ring = null
+	_raid_mat = null
 
 
 func _make_demon() -> Node3D:

@@ -15,6 +15,7 @@ const Remote := preload("res://scripts/remote_config.gd")
 const FlagIcon := preload("res://scripts/art/flag_icon.gd")
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const HERO_SCENE := "res://scenes/survivor/hero_select.tscn"
+const RAID_SCENE := "res://scenes/survivor/raid_select.tscn"
 const ItemNav := preload("res://scenes/survivor/item_nav.gd")
 const Runes := preload("res://scenes/survivor/runes.gd")
 const CENTER := Vector2(360, 640)    # 세로 화면 가운데
@@ -61,8 +62,10 @@ func _init() -> void:
 
 func _setup() -> void:
 	rules = Rules.new()
-	rules.set_stage(mini(Save.survivor_stage(), Save.survivor_stages_open() - 1))
-	Sound.survivor_music = String(Rules.STAGES[rules.stage].music)
+	var raid_run: bool = Rules.raid_mode    # 레이드 창에서 왔으면 한 번만 레이드로 (다시 불러오면 평소 판)
+	Rules.raid_mode = false
+	rules.set_stage(Rules.RAID_STAGE if raid_run else mini(Save.survivor_stage(), Save.survivor_stages_open() - 1))
+	Sound.survivor_music = "raid" if raid_run else String(Rules.STAGES[rules.stage].music)
 	Sound.storm_music(false)
 	var hid := Save.survivor_hero()
 	if not Save.hero_unlocked(hid, int(Rules.HEROES.get(hid, {"cost": 0}).cost)):
@@ -81,6 +84,8 @@ func _setup() -> void:
 	rules.apply_equip(eq)
 	rules.apply_runes(Runes.fx_for_hero(hid))    # 끼운 룬
 	rules.rune_plan = Runes.plan_run(rules.rng, Rules.kit_of(hid), rules.stage)    # 이번 판에 나올 룬
+	if raid_run:
+		rules.start_raid()
 	add_view3d(View)
 	_build_hud()
 	# 긴 폰·태블릿 (2026-12-01 주인님 "화면에 꽉 안 차네"): 위 표시는 위 끝, 아래 버튼은 아래 끝,
@@ -96,6 +101,9 @@ func _pin_hud() -> void:
 
 
 func _intro_pages() -> Array:
+	if rules.raid:
+		return ["혼자 하는 레이드\n\n%s이 나타났어요!\n%d분 안에 체력을 다 깎아요." % [rules.boss_name("mutant"), int(rules.raid_time() / 60.0)],
+			"어떻게 할까요?\n\n• 손가락으로 끌어서 걸어요, 공격은 알아서!\n• %d초마다 빨간 동그라미가 떠요\n  2초 뒤 쾅! 동그라미 밖으로 피해요\n• 졸개를 잡아 레벨 업, 카드로 더 강해져요\n• 쓰러지거나 시간이 끝나면 실패예요" % int(Remote.num("raid_attack_interval"))]
 	return [
 		"똥제국 서바이버\n\n%s에 똥 무사들이 끝없이 몰려와요!\n1분 40초마다 중간 보스, 5분을 버티면 %s이 나타나요." % [String(Rules.STAGES[rules.stage].name), rules.boss_name("demon")],
 		"어떻게 할까요?\n\n• 손가락으로 화면을 끌면 그쪽으로 걸어요\n• 공격은 내 똥이 알아서 해요\n• 적이 떨어뜨린 똥 구슬을 모으면 레벨 업!\n  카드 3장 중 하나를 골라 강해져요\n• 빨간 생명력 똥은 체력, 파란 자석 똥은 구슬을 몽땅 끌어와요\n• 게이지가 차면 '각성!' 버튼: 7초 동안 각성\n  공격력과 공격 속도 UP, 이동 속도 UP, 안 아파요!",
@@ -241,11 +249,16 @@ func _refresh_hud() -> void:
 	xp_bar.max_value = rules.xp_needed()
 	xp_bar.value = rules.xp
 	var left: float = maxf(Rules.BOSS_TIME - rules.time, 0.0)
-	if rules.endless:
+	if rules.raid:
+		time_label.text = time_text(maxf(rules.raid_time() - rules.time, 0.0))
+		best_label.text = ""
+	elif rules.endless:
 		time_label.text = "∞ " + time_text(rules.time)
 	else:
 		time_label.text = time_text(left) if not rules.boss_spawned else "보스!"
-	if _best_time > 0.0:
+	if rules.raid:
+		_record_shown = true
+	elif _best_time > 0.0:
 		best_label.text = ("최고 %s" % time_text(_best_time)) if rules.time < _best_time else "신기록 도전 중!"
 	if not _record_shown and rules.time > _best_time:
 		_record_shown = true
@@ -292,6 +305,8 @@ func _refresh_hud() -> void:
 		if on:
 			var b: Dictionary = bosses[i]
 			boss_labels[i].text = rules.boss_name(String(b.kind))
+			if rules.raid and String(b.kind) == "mutant":
+				boss_labels[i].text += "  %d%%" % int(ceil(100.0 * maxf(b.hp, 0.0) / maxf(b.max_hp, 1.0)))
 			boss_bars[i].max_value = b.max_hp
 			boss_bars[i].value = maxf(b.hp, 0.0)
 	god_info.position.y = 196 + maxi(bosses.size() - 1, 0) * 62
@@ -301,7 +316,9 @@ func _refresh_hud() -> void:
 func _update_theme(bosses: Array) -> void:
 	var kind := String(Rules.STAGES[rules.stage].music)
 	if not bosses.is_empty():
-		if String(bosses[0].kind) == "demon":
+		if String(bosses[0].kind) == "mutant":
+			kind = "raid"
+		elif String(bosses[0].kind) == "demon":
 			kind = "dragon" if rules.is_dragon_stage() else "demon"
 		else:
 			kind = "boss"
@@ -392,8 +409,13 @@ func _play_process(delta: float) -> void:
 	_refresh_hud()
 	joy.set_state(_touching, _origin, _finger)
 	match rules.outcome():
+		Rules.Outcome.WIN:
+			if rules.raid:
+				_finish_raid(true)
 		Rules.Outcome.LOSE:
-			if rules.can_revive() and Ads.available():
+			if rules.raid:
+				_finish_raid(false)
+			elif rules.can_revive() and Ads.available():
 				_offer_revive()
 			else:
 				_finish(rules.boss_defeated)
@@ -613,6 +635,17 @@ func _on_event(ev: Dictionary) -> void:
 			_sfx("power", 1.2, -3.0)
 			if randf() < 0.5:
 				_sfx("fart", 1.3, -6.0)
+		"raid_warn":
+			_sfx("roar", 0.6, -10.0, 0.5)
+			if view3d:
+				view3d.raid_warn(ev.pos, ev.radius)
+				view3d.comic(CENTER + Vector2(0, -200), "빨간 동그라미 밖으로 피해요!", Color(1, 0.45, 0.4), 0.8)
+		"raid_slam":
+			_sfx("boom", 0.55, -2.0, 0.3)
+			shake(7.0)
+			if view3d:
+				view3d.raid_clear()
+				view3d.on_boom(ev.pos, ev.radius, Color(0.65, 0.35, 0.9, 0.8), "쾅!")
 		"boss":
 			# 보스 등장은 작은 으르렁 한 번만, 쾅 소리 없이 글자만 (2026-11-29 사용자: "적들이 몰려올때 등장 소리가 너무 크다니깐")
 			_sfx("roar", 1.0, -14.0, 1.0)
@@ -878,6 +911,64 @@ func _watch_revive_ad() -> void:
 			view3d.on_god_wave(minf(Remote.num("revive_clear_r"), 700.0))
 			if up > 0:
 				view3d.comic(CENTER + Vector2(0, -90), "공격력 +%d%%!" % up, Color(1, 0.5, 0.3), 1.0))
+
+
+## 레이드 끝: 이기면 보상, 지면 비용만 나가요 (광고 부활·광고 2배 없음)
+func _finish_raid(win: bool) -> void:
+	if phase == Phase.RESULT:
+		return
+	phase = Phase.RESULT
+	_touching = false
+	move = Vector2.ZERO
+	_refresh_pause_button()
+	god_button.visible = false
+	var boss: Dictionary = rules.raid_boss()
+	var left := 0.0 if win or boss.is_empty() else maxf(float(boss.hp), 0.0) / maxf(float(boss.max_hp), 1.0)
+	var reward := int(Remote.num("raid_reward"))
+	Save.raid_end(win, reward, 1.0 - left)
+	Sound.jingle(win)
+	if view3d:
+		view3d.raid_clear()
+		view3d.sync(rules, 0.0)
+	var lines := ""
+	if win:
+		lines = "%s을 물리쳤어요!\n남은 시간 %s\n똥전 +%s (모은 똥전 %s)" % [rules.boss_name("mutant"), time_text(rules.raid_time() - rules.time), big_num(reward), big_num(Save.survivor_coins())]
+	else:
+		var why := "쓰러졌어요..." if rules.hp <= 0.0 else "시간이 끝났어요..."
+		lines = "%s\n보스 체력이 %d%% 남았어요\n(도전 비용은 돌려받지 못해요)\n모은 똥전 %s" % [why, int(ceil(left * 100.0)), big_num(Save.survivor_coins())]
+	lines += "\n\n" + damage_text(rules.damage_report())
+	show_panel("레이드 성공!" if win else "레이드 실패", LOSE_GAGS.pick_random() + "\n" + lines if not win else lines, [
+		["레이드 창으로", func() -> void: change_scene(RAID_SCENE)],
+		["캐릭터 강하게", func() -> void: get_tree().change_scene_to_file(HERO_SCENE)],
+		["처음으로", go_title],
+	], _me_badge())
+
+
+func _raid_give_up() -> void:
+	paused = false
+	get_tree().paused = false
+	clear_overlay()
+	rules.hp = 0.0
+	_finish_raid(false)
+
+
+## 레이드는 멈추면 '다시 하기' 대신 '포기하기' (비용을 낸 판이라 공짜로 다시 하지 못해요)
+func toggle_pause() -> void:
+	if rules == null or not rules.raid:
+		super.toggle_pause()
+		return
+	if phase != Phase.PLAY or (not paused and not _can_pause()):
+		return
+	paused = not paused
+	get_tree().paused = paused
+	if paused:
+		_on_paused()
+		show_panel("멈춤", "잠깐 쉬어요.\n포기하면 도전 비용은 돌려받지 못해요.", [
+			["계속", toggle_pause],
+			["포기하기", _raid_give_up],
+		])
+	else:
+		clear_overlay()
 
 
 ## 끝난 뒤 광고 보고 똥전 2배 (2026-11-30 사용자: "광고 보기 두배인데 실제 게임에선 50%네" -> 2배로)

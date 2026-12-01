@@ -1,0 +1,45 @@
+extends SceneTree
+## 레이드 화면 캡처 도우미 (창 모드): xvfb-run godot --path . -s tests/raid_shots.gd -- <폴더>
+const Save := preload("res://scripts/save_data.gd")
+const Rules := preload("res://scenes/survivor/survivor_rules.gd")
+var out := "user://raid_shots"
+
+
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	if a.size() > 0:
+		out = a[0]
+	DirAccess.make_dir_recursive_absolute(out)
+	Save.path = "user://raid_shot_save.cfg"
+	Save.set_value("coins", 25000, "survivor")
+	root.size = Vector2i(720, 1280)
+	_main.call_deferred()
+
+
+func _snap(name: String) -> void:
+	for i in 6:
+		await process_frame
+	root.get_texture().get_image().save_png("%s/%s.png" % [out, name])
+
+
+func _main() -> void:
+	change_scene_to_file("res://scenes/survivor/raid_select.tscn")
+	await _snap("1-raid-window")
+	Rules.raid_mode = true
+	change_scene_to_file("res://scenes/survivor/survivor.tscn")
+	for i in 10:
+		await process_frame
+	var s = current_scene
+	s.skip_intro()
+	for i in 90:
+		await process_frame
+	s.rules._raid_next = 0.05
+	while s.rules.raid_warn_left <= 0.0:
+		await process_frame
+	for i in 4:
+		await process_frame
+	await _snap("2-raid-warn")
+	for i in 150:
+		await process_frame
+	await _snap("3-raid-slam")
+	quit(0)

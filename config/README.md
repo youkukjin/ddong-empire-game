@@ -36,6 +36,11 @@
 | `switches.runes` | true | true/false | 룬 떨어뜨리기. false면 판에서 룬이 안 나와요 (가진 룬, 끼운 룬은 그대로 효과가 있어요) |
 | `switches.tester_gift` | true | true/false | 테스터 감사 선물. false면 주지 않아요(다시 true로 하면 그때 받아요) |
 | `attend_rewards` | 50, 60, … 2000 (30개) | 꼭 30개, 하나에 0 ~ 100000 | **30일 출석 똥통** 칸마다 받는 똥전 (1일째부터 30일째까지 차례로). 7·14·21·30일째는 금색 큰 똥통이에요. 개수가 30개가 아니면 파일 전체를 무시해요 |
+| `raid_boss_hp` | 30000 | 1000 ~ 1억 | **혼자 하는 레이드** 보스 체력. 가장 강하게 키운 똥이 약 4분에 잡는 양(tests/raid_sim.gd로 잼) |
+| `raid_boss_dmg` / `raid_attack_interval` | 100 / 60 | 1~1000 / 10~300초 | 큰 내려찍기 피해와 간격 |
+| `raid_cost` / `raid_reward` | 10000 / 15000 | 0 ~ 1,000,000 | 도전 비용(시작할 때)과 클리어 보상 (똥전) |
+| `raid_time` / `raid_daily_limit` | 300 / 3 | 60~900초 / 0~50 | 제한 시간, 하루 도전 횟수 (0이면 막음) |
+| `switches.raid` | true | true/false | 레이드 도전 막기 |
 | `attendance_season` | 1 | 1 ~ 100000 | **출석 시즌 번호.** 숫자를 올리면(예: 1 → 2) 모든 사람의 출석 칸이 1일째로 돌아가요. 받은 똥전은 그대로예요. 앱을 켜서 새 설정을 받은 뒤 적용되고, 클라우드 저장에서 불러온 기록도 똑같이 되돌려요. 오늘 이미 연 사람은 내일 1일째를 받아요. 숫자를 내리면 아무 일도 없어요 |
 | `switches.force_update` | true | true/false | true면 업데이트 안내 창에 '나중에' 단추가 없어요 (업데이트해야만 놀 수 있어요). 켜져 있으니 `latest_version_code`는 새 버전이 테스터에게 실제로 게시된 뒤에만 올리세요 (먼저 올리면 아무도 못 놀아요) |
 | `switches.attendance` | true | true/false | 30일 출석 똥통. false면 처음 화면에 출석 버튼이 안 나와요 (이미 받은 칸은 그대로 남아요) |
