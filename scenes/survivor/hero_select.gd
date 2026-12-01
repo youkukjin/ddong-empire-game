@@ -31,6 +31,9 @@ var skill_buttons: Dictionary = {}
 var _panel: Control = null
 var _panel_hero := ""
 var _note: Label
+var _off_y := 0.0    # 긴 폰에서 ScreenMode.fit이 가운데로 내린 만큼. 알림 글자 자리를 옮길 때 같이 더해요
+const NOTE_Y := 1110.0          # 알림 글자: 목록 아래, 시작 버튼 위
+const NOTE_Y_PANEL := 1168.0    # 스킬 강화 창이 열렸을 때
 var rows: Dictionary = {}
 var _list: Control
 
@@ -38,6 +41,7 @@ var _list: Control
 func _ready() -> void:
 	ScreenMode.portrait(get_tree())
 	ScreenMode.fit(self)    # 긴 폰·태블릿: 가운데 맞춤, 바탕은 화면 끝까지
+	_off_y = ScreenMode.extra(get_tree()).y * 0.5
 	Sound.ensure()
 	var bg := ColorRect.new()
 	bg.color = BG
@@ -102,7 +106,7 @@ func _ready() -> void:
 	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(SELECT_SCENE))
 	add_child(back)
 	_note = Label.new()
-	_note.position = Vector2(0, 1110)
+	_note.position = Vector2(0, NOTE_Y)    # 긴 폰에서는 ScreenMode.fit이 _off_y만큼 내려 줘요
 	_note.size = Vector2(720, 44)
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(_note, 24, Color(0.2, 0.6, 0.25), Color(1, 1, 1), 6)
@@ -360,11 +364,13 @@ func _open_skills(id: String) -> void:
 		Sound.play("click", 0.9, -6.0)
 		_panel.queue_free()
 		_panel = null
-		_note.position.y = 1110
+		# 2026-12-01 주인님 "강화했던 스킬 글씨가 아래에 남아있어": 창을 닫으면 강화 알림은 지워요
+		_note.position.y = NOTE_Y + _off_y
+		_note.text = ""
 		_refresh())
 	box.add_child(close)
 	move_child(_note, -1)    # 강화 알림 글자는 창 위에 보여요
-	_note.position.y = 1168
+	_note.position.y = NOTE_Y_PANEL + _off_y
 	_note.text = "스킬마다 똥전으로 강화해요"
 	_refresh_skills()
 
