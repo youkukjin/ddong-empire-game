@@ -7,6 +7,7 @@ const Session := preload("res://scripts/game_session.gd")
 const Chapters := preload("res://scripts/chapters.gd")
 const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
 const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
+const RAID_SCENE := "res://scenes/survivor/raid_select.tscn"
 const FORGE_SCENE := "res://scenes/survivor/forge.tscn"
 const SurvivorRules := preload("res://scenes/survivor/survivor_rules.gd")
 const HERO_SCENE := "res://scenes/survivor/hero_select.tscn"
@@ -37,9 +38,15 @@ func _ready() -> void:
 	story.pressed.connect(func() -> void: get_tree().change_scene_to_file(HERO_SCENE))
 	add_child(story)
 	story.add_child(_story_hero_view(clampi(Save.survivor_stage(), 0, SurvivorRules.STAGES.size() - 1)))
+	# 혼자 하는 레이드 (2026-12-01 아드님 제안): 돌연변이 똥드래곤
+	var raid := Cute.button("혼자 하는 레이드 · 돌연변이 똥드래곤", Vector2(660, 80), 29, Color(0.62, 0.4, 0.9))
+	raid.name = "Btn_레이드"
+	raid.position = Vector2(30, 1074)
+	raid.pressed.connect(func() -> void: get_tree().change_scene_to_file(RAID_SCENE))
+	add_child(raid)
 	var back := Cute.button("← 처음으로", Vector2(260, 76), 30, Cute.CARAMEL)
 	back.name = "Btn_처음으로"
-	back.position = Vector2(230, 1160)
+	back.position = Vector2(230, 1170)
 	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(TITLE_SCENE))
 	add_child(back)
 	# 서바이버 모드: 처음부터 열려 있어요

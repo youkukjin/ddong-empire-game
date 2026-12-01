@@ -578,6 +578,19 @@ def t_shadow():
         timp="X.x.X...X.x.X.r.")
 
 
+def t_raid():
+    """혼자 하는 레이드 돌연변이 똥드래곤 (제안): 느리고 묵직하게 시작해 보스가 쾅쾅 걸어오는 긴장, 부글부글 낮은 금관."""
+    return _minor_action(
+        124, 38, "harm",
+        prog=[0, 0, 3, 4, 0, 0, 5, 4, 3, 3, 4, 4, 5, 3, 4, 0],
+        A=["1:4 1:2 3:2 5:4 3:4", "4:6 3:2 2:8", "6,:4 7,:4 1:4 3:4", "7,:12 -:4",
+           "1:4 1:2 3:2 5:4 6:4", "5:6 4:2 3:8", "4:4 3:4 2:4 7,:4", "1:16"],
+        B=["3':6 2':2 1':4 7:4", "6:8 5:8", "4:4 5:4 6:4 1':4", "5:16",
+           "1':4 7:4 6:4 5:4", "4:6 3:2 2:8", "3:4 2:4 7,:4 2:4", "1:16"],
+        taiko_pat="X.....X...X.X...", snare_pat="....X.......X.xx", stabs="X.....X...X.....", choir_from=4, lead_vol=1.05,
+        timp="X.x...X.X.x...r.")
+
+
 def t_boss():
     """중간 보스 (박쥐·대장·골렘·용): 긴장감 있는 반복 (어린이용이라 무섭진 않게)."""
     return _minor_action(
@@ -670,7 +683,7 @@ def t_awaken():
 
 TRACKS = {
     "title": t_title, "happy": t_happy, "forest": t_forest, "icecave": t_icecave, "volcano": t_volcano,
-    "lair": t_lair, "nest": t_nest, "altar": t_altar, "cloud": t_cloud, "space": t_space, "shadow": t_shadow, "boss": t_boss, "demon": t_demon, "dragon": t_dragon,
+    "lair": t_lair, "nest": t_nest, "altar": t_altar, "cloud": t_cloud, "space": t_space, "shadow": t_shadow, "raid": t_raid, "boss": t_boss, "demon": t_demon, "dragon": t_dragon,
     "peace": t_peace, "awaken": t_awaken,
 }
 

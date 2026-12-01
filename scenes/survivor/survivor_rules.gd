@@ -93,7 +93,7 @@ const STAGE_BOSSES := [
 		"captain": ["그림자 무사 대장", "그림자 무사 대장: 거꾸로 제국에 온 걸 환영한다!", Color(0.2, 0.16, 0.26)],
 		"demon": ["그림자 똥 드래곤", "", Color(0.24, 0.18, 0.32)]},
 ]
-const BOSS_NAMES := {"bat": "똥 박쥐 왕", "captain": "똥 무사 대장", "golem": "바위 똥 골렘", "wyrm": "꼬마 보라 드래곤", "demon": "똥 대마왕"}
+const BOSS_NAMES := {"bat": "똥 박쥐 왕", "captain": "똥 무사 대장", "golem": "바위 똥 골렘", "wyrm": "꼬마 보라 드래곤", "demon": "똥 대마왕", "mutant": "돌연변이 똥드래곤"}
 
 
 ## 이 무대의 보스 이름
@@ -417,7 +417,7 @@ var revive_calm := 0.0    # 부활 뒤 숨 돌리는 시간 (적이 덜 나오�
 
 
 func can_revive() -> bool:
-	return hp <= 0.0 and not revived
+	return hp <= 0.0 and not revived and not raid    # 레이드는 비용을 낸 판이라 광고 부활이 없어요
 
 
 func revive() -> void:
@@ -442,6 +442,11 @@ func revive() -> void:
 func outcome() -> int:
 	if hp <= 0.0:
 		return Outcome.LOSE
+	if raid:
+		if raid_won:
+			return Outcome.WIN
+		if time >= raid_time():    # 제한 시간 안에 못 잡았어요
+			return Outcome.LOSE
 	return Outcome.ONGOING
 
 
@@ -720,6 +725,16 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 			e.radius = 52.0
 			e.boss = true
 			e.dash = 3.0
+		"mutant":
+			# 레이드 보스: 체력은 원격 설정 그대로 (무대·시간 배수를 곱하지 않아요), 몸으로 부딪쳐도 안 아파요
+			e.hp = Remote.num("raid_boss_hp")
+			e.speed = 52.0
+			e.dmg = 0.0
+			e.radius = 80.0
+			e.boss = true
+			e.max_hp = e.hp
+			enemies.append(e)
+			return e
 		"demon":
 			e.hp = 5500.0
 			e.speed = 75.0
@@ -747,6 +762,8 @@ func boss() -> Dictionary:
 
 
 func _spawn(delta: float, ev: Array) -> void:
+	if raid:
+		_raid_tick(delta, ev)
 	while _mid_index < MID_BOSSES.size() and time >= MID_BOSSES[_mid_index][0]:
 		var mb: Array = MID_BOSSES[_mid_index]
 		_mid_index += 1
@@ -761,7 +778,7 @@ func _spawn(delta: float, ev: Array) -> void:
 		ev.append({"type": "boss", "enemy": d, "text": String(STAGES[stage].boss_line)})
 	# 포위 공격: 1분 30초부터 1분마다 똥 무사들이 빙 둘러싸요 (도망만 다니면 갇혀요)
 	_ring_t += delta
-	if time >= 80.0 and _ring_t >= 45.0 and revive_calm <= 0.0:    # 중간 보스(1분마다)와 같은 때 몰려오지 않게
+	if time >= 80.0 and _ring_t >= 45.0 and revive_calm <= 0.0 and not raid:    # 중간 보스(1분마다)와 같은 때 몰려오지 않게
 		_ring_t = 0.0
 		var cnt := mini(18 + int(pace()) * 3, 48)
 		for i in cnt:
@@ -790,6 +807,75 @@ func _spawn(delta: float, ev: Array) -> void:
 		elif time > 75.0 and r > (0.9 if time < BOSS_TIME else 0.8):
 			kind = "brute"
 		spawn_enemy(kind, _edge_point())
+
+
+# ------------------------------------------------------------------ 혼자 하는 레이드 (2026-12-01 아드님 제안, 모두 [제안])
+## 돌연변이 똥드래곤 한 마리와 혼자 싸워요. 제한 시간 안에 체력을 다 깎으면 클리어.
+## 60초마다 한 번 예고 동그라미가 뜨고, 2초 뒤에 큰 내려찍기. 피하면 안 아파요.
+## 숫자(체력·공격력·간격·비용·보상·시간·횟수)는 모두 원격 설정 raid_* 예요.
+const RAID_STAGE := 5              # 드래곤 둥지 무대를 빌려 써요
+const RAID_MINION_MULT := 1.5      # 곁에 나오는 졸개 세기 (일반 무대 배수 대신)
+const RAID_WARN := 2.2             # 예고 동그라미가 떠 있는 시간 (초)
+const RAID_SLAM_R := 300.0         # 내려찍기 범위
+static var raid_mode := false      # 레이드 창이 켜 두면 서바이버 화면이 레이드로 시작해요 (한 번 쓰고 꺼요)
+var raid := false
+var raid_won := false
+var raid_slams := 0
+var raid_warn_left := 0.0
+var raid_warn_pos := Vector2.ZERO
+var _raid_next := 0.0
+var _raid_started := false
+
+
+func raid_time() -> float:
+	return Remote.num("raid_time")
+
+
+## 레이드로 시작: 중간 보스·대마왕·룬 없이 돌연변이 똥드래곤만
+func start_raid() -> void:
+	raid = true
+	boss_spawned = true
+	_mid_index = MID_BOSSES.size()
+	rune_plan = []
+	_raid_next = Remote.num("raid_attack_interval")
+
+
+func raid_boss() -> Dictionary:
+	for e in enemies:
+		if e.kind == "mutant":
+			return e
+	return {}
+
+
+func _raid_tick(delta: float, ev: Array) -> void:
+	if not _raid_started:
+		_raid_started = true
+		var m := spawn_enemy("mutant", hero + Vector2(0, -420))
+		ev.append({"type": "boss", "enemy": m, "text": "돌연변이 똥드래곤: 부글부글! 내 거품을 건드리지 마!"})
+	if raid_boss().is_empty():
+		return
+	if raid_warn_left > 0.0:
+		raid_warn_left -= delta
+		if raid_warn_left <= 0.0:
+			_raid_slam(ev)
+		return
+	_raid_next -= delta
+	if _raid_next <= 0.0:
+		_raid_next = Remote.num("raid_attack_interval")
+		raid_warn_left = RAID_WARN
+		raid_warn_pos = hero    # 지금 서 있는 곳! 움직이면 피해요
+		ev.append({"type": "raid_warn", "pos": raid_warn_pos, "radius": RAID_SLAM_R})
+
+
+func _raid_slam(ev: Array) -> void:
+	raid_slams += 1
+	ev.append({"type": "raid_slam", "pos": raid_warn_pos, "radius": RAID_SLAM_R})
+	if hero.distance_to(raid_warn_pos) < RAID_SLAM_R + HERO_RADIUS and invuln <= 0.0 and god_left <= 0.0:
+		var guard: float = bonus.armor + (0.15 if evolved.has("thorns") else 0.0)
+		var taken: float = Remote.num("raid_boss_dmg") * maxf(0.4, 1.0 - guard)
+		hp -= taken
+		invuln = HURT_INVULN
+		ev.append({"type": "hurt", "dmg": taken, "pos": hero})
 
 
 ## 서바이버 무대 (2026-11-28 사용자: "서바이버 챕터도 늘려주고", "챕터마다 배경음악도 다르게").
@@ -848,6 +934,8 @@ func is_god_stage() -> bool:
 
 
 func stage_mult() -> float:
+	if raid:
+		return RAID_MINION_MULT
 	return float(STAGES[stage].mult)
 
 
@@ -1003,7 +1091,7 @@ func _move_enemies(delta: float, ev: Array) -> void:
 		if hero_id == "rock" and not e.boss and d < e.radius + HERO_RADIUS + 4.0 and _hit_once(e, "bonk", 0.6):
 			_push(e, (e.pos - hero).normalized() * 90.0)
 			ev.append({"type": "bonk", "pos": e.pos})
-		if d < e.radius + HERO_RADIUS and invuln <= 0.0 and god_left <= 0.0:
+		if d < e.radius + HERO_RADIUS and invuln <= 0.0 and god_left <= 0.0 and float(e.dmg) > 0.0:
 			var guard: float = (bonus.armor + (0.15 if evolved.has("thorns") else 0.0)) / (1.0 + overtime() * 0.5)    # 무한 모드에선 갑옷이 점점 덜 막아요
 			var taken: float = e.dmg * maxf(0.4, 1.0 - guard)
 			hp -= taken
@@ -1148,7 +1236,7 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 			value = 5
 		"captain", "bat", "golem", "wyrm":
 			value = 40
-		"demon":
+		"demon", "mutant":
 			value = 0
 	if value > 0:
 		gems.append({"pos": e.pos, "value": value})
@@ -1170,8 +1258,10 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 	_rune_drop(e)
 	if e.boss:
 		coins += 150 if e.kind == "demon" else 30
-		if e.kind != "demon":
+		if e.kind != "demon" and e.kind != "mutant":
 			pending_traits += 1
+	if e.kind == "mutant":
+		raid_won = true
 	if e.kind == "demon" and not boss_defeated:
 		boss_defeated = true
 		endless = true
@@ -2402,6 +2492,8 @@ func _apply_passive(id: String) -> void:
 
 ## 이번 판에 받은 똥전 (판이 끝날 때 기기에 더해요)
 func earned_coins() -> int:
+	if raid:
+		return 0    # 레이드는 클리어 보상만 받아요
 	# 2026-11-28 "한 판에 똥전 너무 많이" 뒤 2026-11-29 "똥전 수급은 사용할 수 있게" → 중간쯤:
 	# 3분 버틴 판 약 100, 5분 대마왕까지 약 350 (캐릭터 Lv 2는 80, 장비 100~900)
 	# 똥전 배율은 적 체력 배율(mult)과 따로 (2026-11-29: 화산 똥전이 너무 많아 2.1 → 1.5)

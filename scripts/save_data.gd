@@ -210,6 +210,46 @@ static func survivor_coins() -> int:
 	return int(get_value("coins", 0, "survivor"))
 
 
+# ------------------------------------------------------------------ 혼자 하는 레이드 (제안)
+## 하루 도전 횟수는 기기의 오늘 날짜로 세요 (날짜가 바뀌면 0). 도전 비용은 시작할 때 내요.
+
+static func raid_tries_today() -> int:
+	if String(get_value("date", "", "raid")) != Time.get_date_string_from_system():
+		return 0
+	return int(get_value("tries", 0, "raid"))
+
+
+static func raid_clears() -> int:
+	return int(get_value("clears", 0, "raid"))
+
+
+## 보스 체력을 가장 많이 깎은 비율 (0~1)
+static func raid_best() -> float:
+	return float(get_value("best", 0.0, "raid"))
+
+
+## 도전 시작: 비용을 내고 오늘 횟수를 하나 올려요. 똥전이 모자라면 false (아무것도 안 바뀌어요).
+static func raid_begin(cost: int) -> bool:
+	if survivor_coins() < cost:
+		return false
+	set_value("coins", survivor_coins() - cost, "survivor")
+	var n := raid_tries_today() + 1
+	var cfg := _load()
+	cfg.set_value("raid", "date", Time.get_date_string_from_system())
+	cfg.set_value("raid", "tries", n)
+	_store(cfg)
+	return true
+
+
+## 도전이 끝났어요: 이기면 보상을 더하고, 깎은 비율 기록을 남겨요.
+static func raid_end(win: bool, reward: int, dealt: float) -> void:
+	if win:
+		set_value("coins", survivor_coins() + reward, "survivor")
+		set_value("clears", raid_clears() + 1, "raid")
+	if dealt > raid_best():
+		set_value("best", dealt, "raid")
+
+
 static func survivor_best() -> float:
 	return float(get_value("best_time", 0.0, "survivor"))
 
