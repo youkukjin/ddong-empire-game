@@ -14,6 +14,7 @@ const Kit := preload("res://scripts/view3d/kit3d.gd")
 const Prince3D := preload("res://scripts/view3d/prince_3d.gd")
 const Dragon3D := preload("res://scripts/view3d/dragon_3d.gd")
 const TitleLogo := preload("res://scripts/art/title_logo.gd")
+const Remote := preload("res://scripts/remote_config.gd")
 
 const NEXT_SCENE := "res://scenes/title/title_screen.tscn"
 const MIN_TIME := 2.6       # 불러오기가 빨라도 이만큼은 보여 줘요 (도움말 한 줄은 읽을 수 있게)
@@ -56,6 +57,8 @@ var _tip_card: Control
 
 
 func _ready() -> void:
+	# 원격 설정(업데이트 안내 번호 포함)은 로딩 화면이 보이는 동안 미리 받아요. 처음 화면이 결과를 이어받아요.
+	Remote.fetch(get_tree())
 	ScreenMode.portrait(get_tree())
 	if StageView.can_show():
 		_build_3d()

@@ -11,7 +11,7 @@ extends RefCounted
 ##   Remote.num("enemy_hp_mult")  /  Remote.on("ads")  /  Remote.boss_hp_mult("golem")
 
 const URL := "https://raw.githubusercontent.com/youkukjin/ddong-empire-game/main/config/remote_config.json"
-const TIMEOUT := 4.0
+const TIMEOUT := 10.0    # 폰이 막 켜져 그림 준비로 바쁠 때나 느린 모바일 데이터에서도 받을 수 있게 (예전 4초는 짧았어요)
 const FORMAT := 1    # 파일의 "format" 이 이 숫자와 다르면 (앞으로 크게 바뀐 파일이면) 이 버전은 무시해요
 
 static var cache_path := "user://remote_config.json"
@@ -24,7 +24,7 @@ const NUMBERS := {
 	"xp_mult": [1.0, 0.3, 3.0],             # 서바이버 경험치 배수
 	"storm_start_min": [7.0, 5.0, 30.0],    # 무한 모드 똥 폭풍 시작 (분). 무한 모드가 5분에 시작해서 5분보다 앞은 안 돼요
 	"ad_coin_mult": [2.0, 1.0, 3.0],        # 광고를 끝까지 보면 한 판 똥전에 곱하는 배수 (2.0 = 2배)
-	"latest_version_code": [0.0, 0.0, 100000.0],  # 플레이에 올라간 가장 새 버전 번호. 앱보다 크면 켤 때 플레이 스토어로 가요 (0 = 안 봐요)
+	"latest_version_code": [0.0, 0.0, 100000.0],  # 플레이에 올라간 가장 새 버전 번호. 앱보다 크면 처음 화면에 업데이트 안내 창이 떠요 (0 = 안 봐요)
 	"reroll_free": [1.0, 0.0, 10.0],        # 레벨업 카드 다시 뽑기: 한 판에 무료 횟수
 	"reroll_ads": [2.0, 0.0, 10.0],         # 무료를 다 쓴 뒤 광고 보고 더 뽑는 횟수 (한 판에)
 	# 광고 보고 이어하기 (부활)
@@ -51,6 +51,7 @@ const SWITCHES := {
 	"tester_gift": true,     # 테스터 감사 선물
 	"runes": true,           # 룬 떨어뜨리기 (끄면 판에서 룬이 안 나와요. 가진 룬과 끼운 룬은 그대로)
 	"attendance": true,      # 30일 출석 똥통 (끄면 처음 화면에 출석 버튼이 안 나와요. 받은 칸은 그대로)
+	"force_update": false,   # 켜면 업데이트 안내 창에 "나중에"가 없어요 (새 버전이 플레이에서 받을 수 있게 된 뒤에만)
 }
 ## 30일 출석 똥통: 칸마다 똥전 (꼭 30개, 하나에 0 ~ 100000). 개수가 틀리면 파일 전체를 무시해요.
 const ATTEND_DAYS := 30
@@ -59,6 +60,8 @@ const NOTICE_MAX := 120      # 처음 화면 알림 글자 수 제한
 
 static var _data := {}           # 검사를 통과한 값만 들어 있어요
 static var _started := false
+static var _busy := false          # 지금 받는 중
+static var _waiters: Array[Callable] = []    # 받기가 끝나면 부를 것들 (로딩 화면이 먼저 시작해도 처음 화면이 결과를 받게)
 static var _loaded_cache := false
 static var source := "default"   # default / cache / remote (확인용)
 
@@ -106,13 +109,21 @@ static func notice() -> String:
 	return String(_data.get("notice", ""))
 
 
-## 앱을 켤 때 한 번 불러요 (처음 화면). 받기는 뒤에서 하고, 게임은 기다리지 않아요.
+## 앱을 켤 때 한 번 불러요 (로딩 화면에서 시작, 처음 화면도 불러요). 받기는 뒤에서 하고, 게임은 기다리지 않아요.
 ## done 은 받기가 끝나면(성공이든 실패든) 불려요. 성공하면 true.
+## 이미 받는 중이면 done 만 줄에 세워서 같은 결과를 받아요. 이미 끝났으면 다시 받지 않고 done 도 안 불러요.
 static func fetch(tree: SceneTree, done := Callable(), url := URL) -> void:
 	_ensure_cache()
+	if _busy:
+		if done.is_valid():
+			_waiters.append(done)
+		return
 	if _started:
 		return
 	_started = true
+	_busy = true
+	if done.is_valid():
+		_waiters.append(done)
 	var http := HTTPRequest.new()
 	http.name = "RemoteConfigFetch"
 	http.timeout = TIMEOUT
@@ -123,12 +134,28 @@ static func fetch(tree: SceneTree, done := Callable(), url := URL) -> void:
 		if not ok:
 			print("원격 설정: 받지 못해서 ", source, " 값을 써요 (result=%d, code=%d)" % [result, code])
 		http.queue_free()
-		if done.is_valid():
-			done.call(ok))
-	if http.request(url) != OK:
+		_finish(ok))
+	# 깃허브가 예전 파일을 잠깐 들고 있지 않게, 주소 뒤에 매번 다른 꼬리를 붙여요
+	var tail := ("&" if "?" in url else "?") + "t=%d" % Time.get_unix_time_from_system()
+	if http.request(url + tail) != OK:
 		http.queue_free()
-		if done.is_valid():
-			done.call(false)
+		_finish(false)
+
+
+## 다시 받기 (앱을 다시 앞으로 가져왔을 때). 받는 중이면 그 결과를 같이 받아요.
+static func refetch(tree: SceneTree, done := Callable(), url := URL) -> void:
+	if not _busy:
+		_started = false
+	fetch(tree, done, url)
+
+
+static func _finish(ok: bool) -> void:
+	_busy = false
+	var list := _waiters.duplicate()
+	_waiters.clear()
+	for cb: Callable in list:
+		if cb.is_valid():
+			cb.call(ok)
 
 
 ## JSON 글을 검사해서 맞으면 적용해요. save 가 참이면 마지막 좋은 사본으로 남겨요.
@@ -217,5 +244,7 @@ static func _ensure_cache() -> void:
 static func reset() -> void:
 	_data = {}
 	_started = false
+	_busy = false
+	_waiters.clear()
 	_loaded_cache = false
 	source = "default"
