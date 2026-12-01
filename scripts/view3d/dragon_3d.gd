@@ -16,6 +16,7 @@ var facing := 1.0
 var blue_spikes := false
 var mouth_open := 0.0          # 0~1
 var chest_glow := false
+var tint := Color(0, 0, 0, 0)  # 몸 색 바꾸기 (투명이면 원래 보라). 10번 무대 그림자 드래곤
 var wings_up := false
 var dizzy := false
 var flash := 0.0               # 맞아서 하얗게 (초)
@@ -35,27 +36,29 @@ var _stars: Node3D
 
 
 func _ready() -> void:
+	var pc := tint if tint.a > 0.0 else PURPLE    # 몸 색 (tint가 있으면 그 색)
+	var pd := tint.darkened(0.4) if tint.a > 0.0 else PURPLE_DARK
 	_root = Node3D.new()
 	add_child(_root)
 	Kit.shadow(self, 1.5)
 	# 몸통 (큰 배)
-	_body_parts.append(Kit.sphere(_root, 1.0, PURPLE, Vector3(0, 1.0, 0), Vector3(1.25, 0.85, 0.85)))
+	_body_parts.append(Kit.sphere(_root, 1.0, pc, Vector3(0, 1.0, 0), Vector3(1.25, 0.85, 0.85)))
 	_chest = Kit.sphere(_root, 0.55, BELLY, Vector3(0.55, 0.95, 0.35), Vector3(0.8, 1.1, 0.7))
 	_chest_light = Kit.light(_root, Vector3(1.1, 1.0, 1.0), Color(1, 0.8, 0.3), 0.0, 4.0)
 	# 다리와 발톱
 	for p in [Vector3(0.6, 0.35, 0.5), Vector3(-0.6, 0.35, 0.5), Vector3(0.6, 0.35, -0.5), Vector3(-0.6, 0.35, -0.5)]:
-		_body_parts.append(Kit.sphere(_root, 0.36, PURPLE_DARK if p.z < 0 else PURPLE, p, Vector3(1, 1.1, 1)))
+		_body_parts.append(Kit.sphere(_root, 0.36, pd if p.z < 0 else pc, p, Vector3(1, 1.1, 1)))
 		for k in 3:
 			Kit.spike(_root, 0.06, 0.22, Color(0.95, 0.92, 0.85), p + Vector3(0.22, -0.3, (k - 1) * 0.14), Vector3(1, -0.4, 0))
 	# 등 가시
 	for i in 6:
 		var x := 0.7 - i * 0.32
 		var y := 1.75 - absf(i - 1.5) * 0.08
-		Kit.spike(_root, 0.14, 0.45 - i * 0.03, PURPLE_DARK, Vector3(x, y - 0.1, 0), Vector3(-0.3, 1, 0))
+		Kit.spike(_root, 0.14, 0.45 - i * 0.03, pd, Vector3(x, y - 0.1, 0), Vector3(-0.3, 1, 0))
 	# 꼬리 (가늘어지는 공 줄 + 끝 가시)
 	for i in 8:
 		var t := i / 7.0
-		var s := Kit.sphere(_root, lerpf(0.42, 0.14, t), PURPLE if i % 2 == 0 else PURPLE_DARK)
+		var s := Kit.sphere(_root, lerpf(0.42, 0.14, t), pc if i % 2 == 0 else pd)
 		_tail.append(s)
 	# 날개 (어두운 막)
 	for side in [-1.0, 1.0]:
@@ -63,7 +66,7 @@ func _ready() -> void:
 		w.position = Vector3(-0.35, 1.6, side * 0.5)    # 목과 겹치지 않게 등 뒤쪽에 달아요 (2026-11-28 사용자: "날개가 겹치네")
 		_root.add_child(w)
 		for k in 3:
-			var bone := Kit.cylinder(w, 0.03, 0.05, 1.6 - k * 0.3, PURPLE_DARK)
+			var bone := Kit.cylinder(w, 0.03, 0.05, 1.6 - k * 0.3, pd)
 			bone.rotation.z = 0.5 + k * 0.45
 			bone.position = Vector3(-sin(0.5 + k * 0.45) * (0.8 - k * 0.15), cos(0.5 + k * 0.45) * (0.8 - k * 0.15), 0)
 		var mem := Kit.prism(w, Vector3(1.7, 1.3, 0.04), Color(0.35, 0.12, 0.45))
@@ -73,9 +76,9 @@ func _ready() -> void:
 		_wings.append(w)
 	# 목
 	for i in 9:
-		_neck.append(Kit.sphere(_root, 0.42 - i * 0.012, PURPLE if i % 3 else PURPLE_DARK))
+		_neck.append(Kit.sphere(_root, 0.42 - i * 0.012, pc if i % 3 else pd))
 	# 머리
-	_head = build_head(_root, 0.82, PURPLE, PURPLE_DARK, SPIKE_BLUE if blue_spikes else PURPLE_DARK)
+	_head = build_head(_root, 0.82, pc, pd, SPIKE_BLUE if blue_spikes else pd)
 	# 어질어질 별 (쓰러졌을 때)
 	_stars = Node3D.new()
 	_root.add_child(_stars)
@@ -147,13 +150,14 @@ func _process(delta: float) -> void:
 	var breathe := sin(_t * 2.2)
 	_root.scale = Vector3(1.0 + breathe * 0.02, 1.0 - breathe * 0.02, 1.0)
 	# 몸 색: 맞으면 하얗게, 공격 준비면 붉게
-	var body_col := PURPLE.lerp(Color(0.9, 0.15, 0.25), angry * 0.55)
+	var base_col := tint if tint.a > 0.0 else PURPLE
+	var body_col := base_col.lerp(Color(0.9, 0.15, 0.25), angry * 0.55)
 	if flash > 0.0:
 		body_col = Color(1, 1, 1)
 	for p in _body_parts:
 		p.material_override = Kit.mat(body_col)
 	for i in _neck.size():
-		_neck[i].material_override = Kit.mat(body_col if i % 3 else PURPLE_DARK)
+		_neck[i].material_override = Kit.mat(body_col if i % 3 else (base_col.darkened(0.4) if tint.a > 0.0 else PURPLE_DARK))
 	_chest.material_override = Kit.mat(Color(1, 0.8, 0.25), 1.6 + sin(_t * 8.0) * 0.4) if chest_glow else Kit.mat(BELLY)
 	_chest_light.light_energy = 2.5 if chest_glow else 0.0
 	# 목과 머리

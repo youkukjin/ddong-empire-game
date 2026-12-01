@@ -533,6 +533,51 @@ def t_altar():
     return s
 
 
+def t_cloud():
+    """서바이버 8 뭉게뭉게 구름 왕국 (제안): 하늘을 나는 듯 시원하고 웅장하게."""
+    s = Song(120, 50, "major", 16)     # 레 장조
+    prog = [0, 4, 3, 4, 0, 5, 3, 4, 5, 2, 3, 4, 3, 4, 0, 0]
+    arrange(s, prog, bass_pat="x.......x...x...", timp="X.......x.....r.", taiko_pat="X.......X.......",
+            snare_pat="....x.......x.xx", crash_bars=(0, 8), swell_bars=(7, 15), choir_bars=range(8, 16),
+            ost={"p": "x.xxx.xxx.xxx.xx", "arp": True, "oct": 1}, ost_vol=0.7, bells=range(0, 16, 2))
+    A = ["5:4 1':4 3':6 2':2", "1':4 5:4 3:8", "4:4 6:4 1':4 6:4", "5:12 -:4",
+         "5:4 1':4 3':4 5':4", "4':6 3':2 2':8", "1':4 6:4 4:4 2:4", "5:16"]
+    B = ["6:4 1':4 4':8", "3':4 2':4 1':8", "2':4 3':4 4':4 2':4", "5':12 -:4",
+         "4':6 3':2 2':4 1':4", "6:4 1':4 3':8", "2':4 1':4 7:4 2':4", "1':16"]
+    melody(s, A + B, lambda f, d, v: brass(f, d, v), octave=1, vol=0.95, double=lambda f, d, v: bell(f, d, v))
+    melody(s, A + B, lambda f, d, v: strings(f, d, v, attack=0.1), octave=1, vol=0.55)
+    return s
+
+
+def t_space():
+    """서바이버 9 반짝반짝 우주 똥별 (제안): 반짝이는 신비 + 두근두근 모험."""
+    s = Song(116, 47, "dorian", 16)    # 시 도리안
+    prog = [0, 6, 3, 0, 0, 6, 4, 4, 5, 3, 0, 6, 3, 4, 6, 0]
+    arrange(s, prog, bass_pat="x..x..x.x..x..x.", bass_kind="stacc", ost={"p": "xxxxxxxxxxxxxxxx", "arp": True, "oct": 1},
+            ost_vol=0.55, timp="X.......x.....r.", timp_vol=0.7, taiko_pat="X.....X...X.....", snare_pat="....x.......x...",
+            crash_bars=(0, 8), swell_bars=(7, 15), choir_bars=range(0, 16), vowel="o", bells=range(16))
+    A = ["1:4 5:4 7:8", "6:4 5:4 3:8", "4:4 5:4 6:4 1':4", "7:12 -:4",
+         "1':4 7:4 5:8", "6:6 5:2 4:8", "3:4 4:4 5:4 2:4", "1:16"]
+    B = ["3':6 2':2 1':8", "7:4 1':4 2':8", "5':4 4':4 3':4 1':4", "2':16",
+         "3':4 1':4 6:4 1':4", "7:8 5:8", "6:4 5:4 4:4 2:4", "1:16"]
+    melody(s, A + B, lambda f, d, v: strings(f, d, v, attack=0.12), octave=1, vol=0.9, double=lambda f, d, v: bell(f, d, v))
+    melody(s, B + A, lambda f, d, v: brass(f, d, v, horn=True), octave=0, vol=0.6, start_bar=0)
+    return s
+
+
+def t_shadow():
+    """서바이버 10 거꾸로 그림자 제국 (제안): 가장 어둡고 빠른 마지막 무대 (무섭진 않게)."""
+    return _minor_action(
+        146, 39, "harm",
+        prog=[0, 0, 5, 4, 0, 0, 3, 4, 5, 5, 3, 4, 5, 3, 4, 4],
+        A=["1:2 1:2 5,:4 1:4 2:4", "3:6 2:2 1:8", "6,:4 7,:4 1:4 3:4", "7,:12 -:4",
+           "1:2 1:2 5,:4 1:4 3:4", "5:6 4:2 3:8", "4:4 3:4 2:4 7,:4", "1:16"],
+        B=["5:4 6:4 5:4 3:4", "1':8 7:8", "6:4 5:4 4:4 6:4", "5:16",
+           "1':4 7:4 6:4 5:4", "4:6 3:2 2:8", "3:4 2:4 7,:4 2:4", "1:16"],
+        taiko_pat="X..X..X.X..X..X.", snare_pat="....X.......X.xx", stabs="X..X......X.....", choir_from=0, lead_vol=1.05,
+        timp="X.x.X...X.x.X.r.")
+
+
 def t_boss():
     """중간 보스 (박쥐·대장·골렘·용): 긴장감 있는 반복 (어린이용이라 무섭진 않게)."""
     return _minor_action(
@@ -625,7 +670,7 @@ def t_awaken():
 
 TRACKS = {
     "title": t_title, "happy": t_happy, "forest": t_forest, "icecave": t_icecave, "volcano": t_volcano,
-    "lair": t_lair, "nest": t_nest, "altar": t_altar, "boss": t_boss, "demon": t_demon, "dragon": t_dragon,
+    "lair": t_lair, "nest": t_nest, "altar": t_altar, "cloud": t_cloud, "space": t_space, "shadow": t_shadow, "boss": t_boss, "demon": t_demon, "dragon": t_dragon,
     "peace": t_peace, "awaken": t_awaken,
 }
 

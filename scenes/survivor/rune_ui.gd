@@ -207,17 +207,18 @@ func _fill_odds() -> void:
 		var pl := _label(row, Vector2(200, 4), Vector2(150, 70), pct, 38 if g < Runes.LEGEND else 30, COCOA)
 		pl.name = "Pct"
 		_label(row, Vector2(350, 2), Vector2(266, 74), "한 판에\n" + String(Runes.GRADES[g].from), 19, COCOA.lightened(0.2))
-	# 무대마다 전설 확률: 4칸 + 3칸 두 줄
+	# 무대마다 전설 확률: 5칸씩 두 줄 (무대 10곳, 창 높이는 그대로라 스크롤 없이 한 화면)
 	var lrow := _card(Vector2(624, 176))
 	lrow.name = "LegendByStage"
 	_label(lrow, Vector2(16, 4), Vector2(600, 40), "무대마다 전설 확률 (무대가 오를수록 올라요)", 22, Color(0.85, 0.55, 0.05))
 	for i in top + 1:
 		var cell := Panel.new()
-		cell.position = Vector2(12 + (i % 4) * 151, 48 + (i / 4) * 62)
-		cell.size = Vector2(143, 56)
+		cell.position = Vector2(12 + (i % 5) * 121, 48 + (i / 5) * 62)
+		cell.size = Vector2(114, 56)
 		cell.add_theme_stylebox_override("panel", Cute.round_box(Color(1.0, 0.92, 0.72), 14))
 		lrow.add_child(cell)
-		var l := _label(cell, Vector2(0, 0), Vector2(143, 56), "무대%d  %s" % [i + 1, Runes.pct_text(Runes.legend_odds(i))], 21, COCOA)
+		var l := _label(cell, Vector2(0, 0), Vector2(114, 56), "무대%d\n%s" % [i + 1, Runes.pct_text(Runes.legend_odds(i))], 19, COCOA)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.name = "Legend_%d" % i
 	var info := _card(Vector2(624, 250))

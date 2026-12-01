@@ -4,6 +4,8 @@ extends "res://tests/test_base.gd"
 
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const Remote := preload("res://scripts/remote_config.gd")
+const Sound := preload("res://scripts/audio/sound.gd")
+const Runes := preload("res://scenes/survivor/runes.gd")
 
 
 func _run() -> void:
@@ -217,7 +219,7 @@ func _run() -> void:
 	check(Save.survivor_stages_open() == 1 and Save.clear_survivor_stage(0, Rules.STAGES.size()) and Save.survivor_stages_open() == 2, "대마왕을 물리치면 다음 무대가 열려요")
 	Save.set_value("stages_open", 1, "survivor")
 	# 무대 6·7 (2026-11-30): 7곳, 갈수록 세지고 똥전도 많아요. 5분 보스는 똥 드래곤
-	check(Rules.STAGES.size() == 7, "서바이버 무대는 7곳")
+	check(Rules.STAGES.size() == 10, "서바이버 무대는 10곳")
 	for si in range(1, Rules.STAGES.size()):
 		check(float(Rules.STAGES[si].mult) > float(Rules.STAGES[si - 1].mult) and float(Rules.STAGES[si].coin) > float(Rules.STAGES[si - 1].coin), "무대 %d가 앞 무대보다 세고 똥전이 많아요" % (si + 1))
 	var rs6 = Rules.new(1)
@@ -227,12 +229,35 @@ func _run() -> void:
 	var rs7 = Rules.new(1)
 	rs7.set_stage(6)
 	var drs7: Dictionary = rs7.spawn_enemy("demon", Vector2(500, 0))
-	check(drs7.hp > drs6.hp and rs7.is_last_stage() and not rs6.is_last_stage(), "7번 무대 드래곤이 더 세고 마지막 무대예요")
+	check(drs7.hp > drs6.hp and rs7.is_god_stage() and not rs6.is_god_stage(), "7번 무대 드래곤이 더 세고 똥의 신 제단이에요")
 	rs7.god_gauge = 0.0
 	drs7.hp = 1.0
 	rs7._on_kill(drs7, [])
 	check(rs7.boss_defeated and rs7.god_gauge >= 1.0, "7번 무대 드래곤을 물리치면 똥의 신 각성 게이지가 꽉 차요")
-	check(Save.clear_survivor_stage(5, Rules.STAGES.size()) and Save.survivor_stages_open() == 7 and not Save.clear_survivor_stage(6, Rules.STAGES.size()), "6번 무대를 깨면 7번이 열리고, 7번이 끝")
+	check(Save.clear_survivor_stage(5, Rules.STAGES.size()) and Save.survivor_stages_open() == 7, "6번 무대를 깨면 7번이 열려요")
+	# 무대 8·9·10 (2026-12-01 주인님 "10장까지"): 7번을 깨면 8번, 9번을 깨면 10번, 10번이 끝
+	check(Save.clear_survivor_stage(6, Rules.STAGES.size()) and Save.survivor_stages_open() == 8, "7번 무대를 깨면 8번 구름 왕국이 열려요")
+	check(Save.clear_survivor_stage(8, Rules.STAGES.size()) and Save.survivor_stages_open() == 10 and not Save.clear_survivor_stage(9, Rules.STAGES.size()), "9번을 깨면 10번이 열리고, 10번이 끝")
+	var rs8 = Rules.new(1)
+	rs8.set_stage(7)
+	var drs8: Dictionary = rs8.spawn_enemy("demon", Vector2(500, 0))
+	check(not rs8.is_dragon_stage() and rs8.boss_name("demon") == "천둥 방귀 대마왕" and drs8.max_hp > drs7.max_hp, "8번 무대 5분 보스는 천둥 방귀 대마왕, 7번보다 세요")
+	check(drs8.max_hp < drs7.max_hp * 1.25, "8번은 7번보다 조금만 세요 (너무 어렵지 않게)")
+	var rs9 = Rules.new(1)
+	rs9.set_stage(8)
+	check(rs9.boss_name("demon") == "외계 똥 대마왕" and rs9.boss_name("bat") == "별똥별 박쥐", "9번 무대 보스는 외계 똥 대마왕")
+	var rs10 = Rules.new(1)
+	rs10.set_stage(9)
+	var drs10: Dictionary = rs10.spawn_enemy("demon", Vector2(500, 0))
+	check(rs10.is_dragon_stage() and rs10.is_last_stage() and not rs10.is_god_stage() and drs10.has("dash") and rs10.boss_name("demon") == "그림자 똥 드래곤", "10번 무대 마지막 보스는 그림자 똥 드래곤 (돌진)")
+	rs10.god_gauge = 0.0
+	drs10.hp = 1.0
+	var ev10: Array = []
+	rs10._on_kill(drs10, ev10)
+	check(rs10.boss_defeated and rs10.endless and not ev10.any(func(x): return x.type == "god_ending"), "10번 드래곤을 물리치면 무한 모드 (각성 결말은 7번에만)")
+	for si in Rules.STAGES.size():
+		check(Sound.MUSIC.has(String(Rules.STAGES[si].music)) and ResourceLoader.exists("res://assets/music/%s.ogg" % Rules.STAGES[si].music), "무대 %d 배경음악이 있어요" % (si + 1))
+	check(is_equal_approx(Runes.legend_odds(9), 0.055), "10번 무대 전설 룬 확률 5.5%")
 	Save.set_value("stages_open", 1, "survivor")
 	Rules.current_stage = 0
 

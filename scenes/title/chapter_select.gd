@@ -229,6 +229,40 @@ func _story_hero_view(stage_idx: int) -> Control:
 				for i in 6:
 					var sy2 := gy + sz.y * (0.05 + i * 0.05)
 					scene.draw_line(Vector2(sz.x * 0.05, sy2), Vector2(sz.x * 0.95, sy2), ground_c.lightened(0.15), 2.0)
+			7:
+				# 뭉게뭉게 구름 왕국 (제안): 파란 하늘, 몽실 구름, 무지개
+				var rb := [Color(1, 0.4, 0.4), Color(1, 0.72, 0.3), Color(1, 0.95, 0.4), Color(0.45, 0.85, 0.45), Color(0.4, 0.62, 1.0), Color(0.68, 0.45, 0.95)]
+				for k in rb.size():
+					scene.draw_arc(Vector2(sz.x * 0.72, gy), sz.y * 0.5 - k * 9.0, PI, TAU, 40, rb[k], 9.0)
+				for c in [[0.15, 0.2, 34.0], [0.45, 0.12, 26.0], [0.85, 0.3, 30.0], [0.3, 0.5, 22.0]]:
+					for k in 3:
+						scene.draw_circle(Vector2(sz.x * c[0] + (k - 1) * c[2] * 0.9, sz.y * c[1] + (0.0 if k == 1 else c[2] * 0.3)), c[2] * (1.2 if k == 1 else 0.85), Color(1, 1, 1))
+				for k in 7:
+					scene.draw_circle(Vector2(sz.x * (k / 6.0), gy + 4), 30.0, Color(0.97, 0.98, 1.0))
+			8:
+				# 반짝반짝 우주 똥별 (제안): 깜깜한 우주, 별, 고리 행성
+				scene.draw_rect(Rect2(0, 0, sz.x, gy), Color(0.05, 0.04, 0.14))
+				var r := RandomNumberGenerator.new()
+				r.seed = 9
+				for i in 40:
+					scene.draw_circle(Vector2(r.randf() * sz.x, r.randf() * gy), r.randf_range(1.5, 3.5), Color(1, 1, 0.85, r.randf_range(0.5, 1.0)))
+				var pc := Vector2(sz.x * 0.8, gy * 0.38)
+				scene.draw_circle(pc, 38.0, Color(0.95, 0.6, 0.3))
+				scene.draw_arc(pc, 58.0, 0.2, PI - 0.2, 30, Color(1, 0.88, 0.55), 6.0)
+				scene.draw_circle(Vector2(sz.x * 0.16, gy * 0.3), 22.0, Color(0.85, 0.85, 0.9))
+				for i in 5:
+					scene.draw_circle(Vector2(sz.x * (0.1 + i * 0.2), gy + sz.y * 0.12), 14.0, ground_c.darkened(0.3))
+			9:
+				# 거꾸로 그림자 제국 (제안): 어두운 성벽, 보라 불꽃, 노란 눈
+				scene.draw_rect(Rect2(0, 0, sz.x, gy), wall)
+				for i in 9:
+					scene.draw_rect(Rect2(sz.x * i / 9.0 + 4, 0, sz.x / 18.0, sz.y * 0.05), wall.lightened(0.12))
+				for fx in [0.12, 0.88]:
+					scene.draw_rect(Rect2(sz.x * fx - 10, gy * 0.45, 20, gy * 0.55), Color(0.12, 0.1, 0.16))
+					scene.draw_colored_polygon(PackedVector2Array([Vector2(sz.x * fx - 16, gy * 0.45), Vector2(sz.x * fx, gy * 0.2), Vector2(sz.x * fx + 16, gy * 0.45)]), Color(0.75, 0.35, 1.0))
+				for ex in [0.35, 0.65]:
+					for sx in [-9.0, 9.0]:
+						scene.draw_circle(Vector2(sz.x * ex + sx, gy * 0.35), 5.0, Color(1, 0.85, 0.3))
 		)
 	holder.add_child(scene)
 	var box := SubViewportContainer.new()

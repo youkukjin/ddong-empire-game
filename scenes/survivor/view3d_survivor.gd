@@ -393,6 +393,62 @@ func _stage_prop(style: String, kind: int, p: Vector3, o: Dictionary) -> void:
 						var a3 := k * TAU / 5.0
 						Kit.spike(self, 0.07, 0.22, Color(1, 0.85, 0.2), p + Vector3(cos(a3) * 0.24, 0.66, sin(a3) * 0.24), Vector3.UP)
 
+		"cloud":    # 8번 뭉게뭉게 구름 왕국 (제안): 구름 덩이, 금빛 피뢰침, 구름 기둥, 무지개 다리
+			match kind:
+				0:  # 작은 구름 덩이
+					for k in 3:
+						Kit.sphere(self, 0.3 - k * 0.04, Color(1, 1, 1), p + Vector3(-0.25 + k * 0.25, 0.3 + (k % 2) * 0.12, 0), Vector3(1, 0.8, 1))
+				1:  # 금빛 피뢰침 + 번개 구슬
+					Kit.cylinder(self, 0.04, 0.06, 1.6, Color(1, 0.8, 0.3), p + Vector3(0, 0.8, 0), 0.4)
+					Kit.sphere(self, 0.13, Color(1, 0.95, 0.4), p + Vector3(0, 1.7, 0), Vector3.ONE, 2.2, false)
+				2:  # 높은 구름 기둥
+					for k in 4:
+						Kit.sphere(self, 0.6 - k * 0.08, Color(0.96, 0.97, 1.0), p + Vector3(sin(k * 2.0) * 0.12, 0.45 + k * 0.55, cos(k * 2.0) * 0.12), Vector3(1, 0.75, 1))
+					Kit.sphere(self, 0.18, Color(1, 0.9, 0.35), p + Vector3(0, 2.4, 0), Vector3.ONE, 1.5, false)
+				_:  # 무지개 다리 (반쯤 묻힌 고리) + 구름 받침
+					var rainbow := [Color(1, 0.35, 0.35), Color(1, 0.7, 0.25), Color(1, 0.95, 0.35), Color(0.4, 0.85, 0.4), Color(0.35, 0.6, 1.0), Color(0.65, 0.4, 0.95)]
+					for k in rainbow.size():
+						var ring := Kit.torus(self, 0.95 - k * 0.1, 1.05 - k * 0.1, rainbow[k], p, 0.3, k == 0)
+						ring.rotation.x = PI / 2.0
+					for sx in [-1.0, 1.0]:
+						Kit.sphere(self, 0.38, Color(1, 1, 1), p + Vector3(sx * 0.85, 0.2, 0), Vector3(1.2, 0.7, 1))
+		"space":    # 9번 반짝반짝 우주 똥별 (제안): 달 바위, 깃발 안테나, 고리 행성 기둥, 운석 구덩이
+			match kind:
+				0:  # 구멍 송송 달 바위
+					Kit.sphere(self, 0.42, Color(0.62, 0.6, 0.66), p + Vector3(0, 0.3, 0), Vector3(1, 0.75, 1))
+					for k in 3:
+						Kit.sphere(self, 0.09, Color(0.42, 0.4, 0.46), p + Vector3(cos(k * 2.1) * 0.25, 0.52, sin(k * 2.1) * 0.25 + 0.15), Vector3(1, 0.4, 1), 0.0, false)
+				1:  # 안테나 + 반짝 불빛
+					Kit.cylinder(self, 0.03, 0.05, 1.5, Color(0.75, 0.78, 0.85), p + Vector3(0, 0.75, 0), 0.3)
+					Kit.sphere(self, 0.11, Color(1, 0.3, 0.35), p + Vector3(0, 1.55, 0), Vector3.ONE, 2.5, false)
+				2:  # 고리 달린 작은 행성 (받침 위)
+					Kit.cylinder(self, 0.3, 0.45, 0.9, Color(0.35, 0.33, 0.45), p + Vector3(0, 0.45, 0))
+					Kit.sphere(self, 0.55, Color(0.95, 0.6, 0.3), p + Vector3(0, 1.45, 0), Vector3.ONE, 0.25)
+					var rg := Kit.torus(self, 0.75, 0.95, Color(1, 0.88, 0.55), p + Vector3(0, 1.45, 0), 0.6, false)
+					rg.rotation.z = 0.35
+				_:  # 운석 구덩이와 빛나는 별 조각
+					Kit.torus(self, 0.7, 0.95, Color(0.4, 0.38, 0.48), p + Vector3(0, 0.12, 0))
+					Kit.cylinder(self, 0.72, 0.72, 0.04, Color(0.18, 0.16, 0.26), p + Vector3(0, 0.05, 0), 0.0, false)
+					for k in 3:
+						Kit.sphere(self, 0.12, [Color(1, 0.95, 0.45), Color(0.5, 0.9, 1.0), Color(1, 0.55, 0.85)][k], p + Vector3(cos(k * 2.1) * 0.35, 0.18, sin(k * 2.1) * 0.35), Vector3(1, 1.3, 1), 2.0, false)
+		"shadow":    # 10번 거꾸로 그림자 제국 (제안): 보라 불 화로, 검은 깃발, 눈 달린 그림자 기둥, 보라 거울 연못
+			match kind:
+				0:  # 보라 불꽃 화로
+					Kit.cylinder(self, 0.3, 0.22, 0.55, Color(0.2, 0.17, 0.24), p + Vector3(0, 0.28, 0))
+					Kit.spike(self, 0.2, 0.5, Color(0.75, 0.35, 1.0), p + Vector3(0, 0.55, 0), Vector3.UP, false).material_override = Kit.mat(Color(0.75, 0.35, 1.0), 2.2)
+				1:  # 검은 깃대 + 보라 깃발
+					Kit.cylinder(self, 0.05, 0.05, 2.6, Color(0.15, 0.12, 0.18), p + Vector3(0, 1.3, 0))
+					var flag := Kit.box(self, Vector3(0.9, 0.55, 0.04), Color(0.45, 0.2, 0.65), p + Vector3(0.47, 2.25, 0))
+					flag.rotation.y = o.rot
+				2:  # 빛나는 눈이 있는 그림자 돌기둥
+					Kit.cylinder(self, 0.4, 0.5, 1.8, Color(0.2, 0.17, 0.25), p + Vector3(0, 0.9, 0))
+					Kit.box(self, Vector3(1.1, 0.25, 1.1), Color(0.14, 0.11, 0.18), p + Vector3(0, 1.9, 0))
+					for sx in [-0.14, 0.14]:
+						Kit.sphere(self, 0.08, Color(1, 0.85, 0.3), p + Vector3(sx, 1.2, 0.46), Vector3(1, 0.6, 0.5), 2.5, false)
+				_:  # 보라 거울 연못
+					Kit.torus(self, 0.6, 0.9, Color(0.18, 0.15, 0.22), p + Vector3(0, 0.3, 0))
+					Kit.cylinder(self, 0.66, 0.66, 0.05, Color(0.55, 0.3, 0.85), p + Vector3(0, 0.12, 0), 1.2, false)
+					Kit.sphere(self, 0.1, Color(0.9, 0.8, 1.0), p + Vector3(0.2, 0.18, 0.1), Vector3(1, 0.3, 1), 1.5, false)
 
 # ------------------------------------------------------------------ 적 (MultiMesh)
 
@@ -638,6 +694,15 @@ const ENEMY_LOOKS := {
 	"altar": {"hat_kind": "helmet", "top": Color(1.0, 0.95, 0.6),
 		"body": [Color(0.5, 0.32, 0.16), Color(0.66, 0.46, 0.2), Color(0.36, 0.22, 0.12)],
 		"hat": [Color(1.0, 0.8, 0.25), Color(1.0, 0.9, 0.45), Color(0.9, 0.62, 0.15)]},
+	"cloud": {"hat_kind": "beanie", "top": Color(1.0, 0.9, 0.25),
+		"body": [Color(0.6, 0.42, 0.3), Color(0.75, 0.55, 0.4), Color(0.45, 0.32, 0.28)],
+		"hat": [Color(1.0, 1.0, 1.0), Color(0.75, 0.88, 1.0), Color(0.85, 0.85, 0.95)]},
+	"space": {"hat_kind": "helmet", "top": Color(1.0, 0.3, 0.35),
+		"body": [Color(0.4, 0.68, 0.35), Color(0.55, 0.8, 0.45), Color(0.28, 0.5, 0.3)],
+		"hat": [Color(0.75, 0.92, 1.0), Color(0.85, 0.95, 1.0), Color(0.6, 0.75, 0.9)]},
+	"shadow": {"hat_kind": "horns", "top": Color(0.8, 0.4, 1.0),
+		"body": [Color(0.24, 0.2, 0.28), Color(0.34, 0.26, 0.42), Color(0.14, 0.11, 0.18)],
+		"hat": [Color(0.45, 0.2, 0.65), Color(0.6, 0.3, 0.85), Color(0.3, 0.12, 0.45)]},
 }
 
 
@@ -742,7 +807,7 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 	if not _bosses.has(e.id):
 		match e.kind:
 			"demon":
-				_bosses[e.id] = _make_dragon_boss(String(ST.final) == "dragon_final") if ST.has("final") else _make_demon()
+				_bosses[e.id] = _make_dragon_boss(String(ST.final) == "dragon_final", rules.boss_color("demon") if rules != null else Color(0, 0, 0, 0)) if ST.has("final") else _make_demon()
 			"bat":
 				_bosses[e.id] = _make_bat()
 			"golem":
@@ -751,7 +816,8 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 				_bosses[e.id] = _make_wyrm()
 			_:
 				_bosses[e.id] = _make_captain()
-		if rules != null and e.kind != "demon":
+		# 대마왕은 8·9번 무대처럼 무대 색이 정해진 곳에서만 꾸며요 (1~5번 대마왕 모습은 그대로)
+		if rules != null and (e.kind != "demon" or (not ST.has("final") and rules.boss_color("demon").a > 0.0)):
 			_stage_boss_look(_bosses[e.id], rules.boss_color(String(e.kind)))
 	var n: Node3D = _bosses[e.id]
 	var p := to3(e.pos)
@@ -812,6 +878,21 @@ func _stage_boss_look(n: Node3D, col: Color) -> void:
 		"altar":
 			# 제단: 금빛 고리
 			Kit.torus(body, 0.4, 0.5, Color(1, 0.85, 0.3), Vector3(0, 2.0, 0), 1.5, false)
+		"cloud":
+			# 구름 왕국: 머리 위 작은 구름 + 번개
+			for k in 3:
+				Kit.sphere(body, 0.2, Color(1, 1, 1), Vector3(-0.22 + k * 0.22, 2.15 + (k % 2) * 0.08, 0), Vector3(1, 0.75, 1))
+			Kit.spike(body, 0.08, 0.4, Color(1, 0.9, 0.2), Vector3(0.1, 2.0, 0), Vector3(0.3, -1, 0), false).material_override = Kit.mat(Color(1, 0.9, 0.2), 2.0)
+		"space":
+			# 우주 똥별: 더듬이 두 개와 반짝 구슬
+			for sx in [-1.0, 1.0]:
+				Kit.spike(body, 0.04, 0.6, Color(0.75, 0.9, 0.6), Vector3(sx * 0.2, 1.75, 0), Vector3(sx * 0.4, 1, 0))
+				Kit.sphere(body, 0.1, Color(1, 0.35, 0.45), Vector3(sx * 0.42, 2.3, 0), Vector3.ONE, 2.2, false)
+		"shadow":
+			# 그림자 제국: 보라로 빛나는 눈썹 뿔 + 보라 불꽃
+			for sx in [-1.0, 1.0]:
+				Kit.spike(body, 0.1, 0.45, Color(0.3, 0.15, 0.45), Vector3(sx * 0.3, 1.85, 0), Vector3(sx * 0.5, 1, 0))
+			Kit.spike(body, 0.16, 0.5, Color(0.75, 0.35, 1.0), Vector3(0, 2.0, 0), Vector3.UP, false).material_override = Kit.mat(Color(0.75, 0.35, 1.0), 2.0)
 		"lair":
 			# 원작 드래곤처럼 등에 보라 가시
 			for k in 5:
@@ -934,8 +1015,8 @@ func _make_wyrm() -> Node3D:
 	return n
 
 
-## 6·7번 무대 5분 보스: 대마왕 대신 똥 드래곤 (원작 6장 그림처럼 파란 큰 가시). 7번 무대는 가슴이 금빛으로 빛나요(제안)
-func _make_dragon_boss(final: bool) -> Node3D:
+## 6·7·10번 무대 5분 보스: 대마왕 대신 똥 드래곤 (원작 6장 그림처럼 파란 큰 가시). 7번 무대는 가슴이 금빛으로 빛나요(제안)
+func _make_dragon_boss(final: bool, tint := Color(0, 0, 0, 0)) -> Node3D:
 	var n := Node3D.new()
 	add_child(n)
 	var body := Node3D.new()
@@ -944,6 +1025,7 @@ func _make_dragon_boss(final: bool) -> Node3D:
 	var d := Dragon3D.new()
 	d.blue_spikes = true
 	d.chest_glow = final
+	d.tint = tint    # 10번 그림자 똥 드래곤: 어두운 몸 (제안)
 	d.head_target = Vector3(1.4, 2.6, 0)
 	d.rotation.y = -PI / 2.0    # 드래곤 머리(+x)가 왕자 쪽(+z)을 보게
 	d.scale = Vector3.ONE * 0.72
