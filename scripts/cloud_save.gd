@@ -11,7 +11,7 @@ extends Node
 ##   3) 그 뒤로는 저장이 바뀌면 조금 모았다가(UPLOAD_DELAY) 올리고, 앱을 내릴 때도 올려요.
 ##   4) 클라우드를 한 번도 못 읽었으면 절대 올리지 않아요 (더 최근 클라우드 저장을 덮지 않게).
 ## note 는 처음 화면 아래의 한 줄 상태예요 (문제 찾기용).
-## 처음 켰을 때 로그인이 안 되어 있으면 구글 로그인 창을 한 번 자동으로 띄워요 (cloud_asked 표시).
+## 켤 때마다 로그인이 안 되어 있으면 구글 로그인 창을 한 번 자동으로 띄워요 (최대 AUTO_SIGNIN_MAX 번, meta.cloud_asks 로 세요).
 ## 그 뒤로는 상태 줄과 "구글 연동" 버튼으로만 다시 로그인할 수 있어요.
 ## 로그인이 안 되거나 인터넷이 없거나 플러그인이 없으면(컴퓨터, 웹) 기기 저장만 써요.
 
@@ -21,8 +21,9 @@ signal status_changed
 const CloudConfig := preload("res://scripts/cloud_config.gd")
 const Save := preload("res://scripts/save_data.gd")
 const SINGLETON := "DdongPgs"
-const UPLOAD_DELAY := 20.0
+const UPLOAD_DELAY := 5.0
 const RETRY_DELAY := 60.0
+const AUTO_SIGNIN_MAX := 5
 
 ## 시험할 때 가짜 플러그인을 끼워 넣는 자리 (tests/cloud_save_test.gd)
 static var plugin_override: Object = null
@@ -35,6 +36,7 @@ var last_error := ""
 var note := "클라우드 꺼짐 (이 기기에서는 쓸 수 없어요)"    # 화면에 보여 주는 한 줄 상태 (문제를 찾을 때 봐요)
 var _p: Object = null
 var _upload_wait := 0.0
+var _auto_tried := false    # 이번 실행에서 자동 로그인 창을 이미 띄웠는지 (실행마다 한 번)
 var _retry_wait := 0.0
 
 
@@ -53,6 +55,7 @@ func start() -> void:
 	synced = false
 	busy = false
 	dirty = false
+	_auto_tried = false
 	if _p == null:
 		note = "클라우드 꺼짐 (이 기기에서는 쓸 수 없어요)"
 		Save.on_saved = Callable()
@@ -160,9 +163,10 @@ func _on_signed_in(ok: bool) -> void:
 	note = "구글 로그인 됨, 클라우드 확인 중" if ok else "구글 연동 안 됨 (위의 구글 연동 버튼)"
 	if ok and not synced:
 		_load_cloud()
-	elif not ok and not _asked_before():
-		# 처음 켰을 때 한 번만 구글 로그인 창을 자동으로 띄워요 (안 되면 버튼으로 다시 할 수 있어요)
-		Save.set_value("cloud_asked", true, "meta")
+	elif not ok and not _auto_tried and _auto_signin_left() > 0:
+		# 켤 때마다 한 번씩 구글 로그인 창을 자동으로 띄워요 (최대 AUTO_SIGNIN_MAX 번, 연동될 때까지)
+		_auto_tried = true
+		Save.set_value("cloud_asks", int(Save.get_value("cloud_asks", 0, "meta")) + 1, "meta")
 		busy = true
 		note = "구글 로그인 창을 여는 중"
 		_p.sign_in()
@@ -170,22 +174,21 @@ func _on_signed_in(ok: bool) -> void:
 	status_changed.emit()
 
 
-func _asked_before() -> bool:
-	return bool(Save.get_value("cloud_asked", false, "meta"))
+func _auto_signin_left() -> int:
+	return AUTO_SIGNIN_MAX - int(Save.get_value("cloud_asks", 0, "meta"))
 
 
 func _on_loaded(data: String, found: bool) -> void:
 	busy = false
 	last_error = ""
-	var first := not Save.cloud_synced()
 	var local_t := Save.saved_at()
 	var cloud_t := Save.saved_at_of_text(data) if found else -1
 	var take_cloud := false
 	if cloud_t >= 0:
-		if first and not Save.has_any_progress():
-			take_cloud = true      # 새로 깐 폰: 클라우드 기록을 그대로 받아요
+		if not Save.has_game_progress():
+			take_cloud = true      # 놀이 기록이 없는 폰(새로 깐 폰): 클라우드 기록을 그대로 받아요
 		else:
-			take_cloud = cloud_t > local_t
+			take_cloud = cloud_t > local_t   # 둘 다 있으면 더 최근 쪽
 	synced = true
 	if take_cloud and Save.import_text(data):
 		Save.set_cloud_synced()
@@ -208,8 +211,13 @@ func _on_saved() -> void:
 
 
 func _on_failed(op: String, message: String) -> void:
-	busy = false
 	last_error = "%s: %s" % [op, message]
+	if op == "signin":
+		# 로그인 실패 이유를 상태 줄에 보여 줘요 (busy 는 signed_in 쪽이 정해요)
+		note = "구글 연동 실패: %s" % message
+		status_changed.emit()
+		return
+	busy = false
 	note = "클라우드 %s 실패: %s" % ["읽기" if op == "load" else "저장", message]
 	if op == "save":
 		dirty = true               # 다음에 다시 올려요

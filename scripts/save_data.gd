@@ -64,6 +64,16 @@ static func has_any_progress() -> bool:
 	return has_progress() or survivor_coins() > 0 or survivor_best() > 0.0
 
 
+## 놀이 기록(이야기 진행, 서바이버 캐릭터·스킬·똥전·옷장 등)이 하나라도 있는지.
+## 새로 깐 폰은 설정(sound)·선물(gift)·meta 만 있을 수 있어서, 이것만 보고 "새 폰"인지 판단해요.
+static func has_game_progress() -> bool:
+	var cfg := _load()
+	for section in ["progress", "survivor"]:
+		if cfg.has_section(section) and not cfg.get_section_keys(section).is_empty():
+			return true
+	return false
+
+
 ## 이 기기에서 클라우드와 한 번이라도 맞춰 봤는지 (처음 맞출 때는 새 폰의 빈 저장이 클라우드를 덮지 않게 해요)
 static func cloud_synced() -> bool:
 	return bool(get_value("cloud_synced", false, "meta"))

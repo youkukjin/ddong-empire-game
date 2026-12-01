@@ -124,24 +124,34 @@ func _run() -> void:
 	await _tick(CloudSaveScript.RETRY_DELAY + 0.5)
 	check(fake5.loads >= 2 and cs.synced, "조금 뒤 다시 읽어 봐요")
 
-	# 7) 로그인 안 됨 -> 처음 한 번만 자동 로그인 창, 그다음은 버튼으로만
+	# 7) 로그인 안 됨 -> 켤 때마다 한 번 자동 로그인 창 (최대 5번), 연동되면 클라우드에서 받아요
 	_detach(fake5)
 	var fake6 := FakePgs.new()
 	fake6.logged_in = false
 	fake6.allow_signin = false
 	fake6 = await _attach(fake6)
-	check(fake6.sign_in_calls == 1, "처음 켰을 때 구글 로그인 창을 자동으로 한 번 띄워요")
+	check(fake6.sign_in_calls == 1, "켤 때 구글 로그인 창을 자동으로 한 번 띄워요")
 	check(not cs.signed_in and fake6.loads == 0, "로그인이 안 되면 클라우드를 건드리지 않아요")
+	check(Save.get_value("cloud_asks", 0, "meta") == 1, "자동으로 띄운 횟수를 세요")
 	_detach(fake6)
 	var fake7 := FakePgs.new()
 	fake7.logged_in = false
 	fake7.allow_signin = true
 	fake7 = await _attach(fake7)
-	check(fake7.sign_in_calls == 0, "이미 한 번 물어봤으면 다시 자동으로 띄우지 않아요")
+	check(fake7.sign_in_calls == 1 and cs.signed_in and fake7.loads == 1,
+		"다음에 켰을 때 자동 로그인이 되면 클라우드에서 받아요")
+	_detach(fake7)
+	# 다섯 번을 넘으면 더 이상 자동으로 띄우지 않고, 버튼으로만 해요
+	Save.set_value("cloud_asks", CloudSaveScript.AUTO_SIGNIN_MAX, "meta")
+	var fake8 := FakePgs.new()
+	fake8.logged_in = false
+	fake8.allow_signin = false
+	fake8 = await _attach(fake8)
+	check(fake8.sign_in_calls == 0, "다섯 번 넘게 물었으면 자동으로 띄우지 않아요")
 	cs.sign_in()
 	await frames(3)
-	check(cs.signed_in and fake7.loads == 1, "구글 저장 버튼을 누르면 로그인하고 맞춰요")
-	_detach(fake7)
+	check(fake8.sign_in_calls == 1, "구글 연동 버튼은 언제든 로그인 창을 띄워요")
+	_detach(fake8)
 	cs.queue_free()
 
 

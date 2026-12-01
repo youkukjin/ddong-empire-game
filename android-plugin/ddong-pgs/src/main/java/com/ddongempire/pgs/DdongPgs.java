@@ -32,7 +32,7 @@ import java.util.Set;
  *   signed_in(ok: bool)                     <- 로그인 확인/로그인 버튼 결과
  *   cloud_loaded(data: String, found: bool) <- found=false 면 아직 클라우드에 저장이 없어요
  *   cloud_saved()
- *   cloud_failed(op: String, message: String)  op = "load" 또는 "save"
+ *   cloud_failed(op: String, message: String)  op = "load", "save", "signin"
  */
 public class DdongPgs extends GodotPlugin {
     private static final String TAG = "DdongPgs";
@@ -82,8 +82,11 @@ public class DdongPgs extends GodotPlugin {
         }
         activity.runOnUiThread(() -> {
             GamesSignInClient c = PlayGames.getGamesSignInClient(activity);
-            c.isAuthenticated().addOnCompleteListener(t ->
-                emitSignal("signed_in", t.isSuccessful() && t.getResult() != null && t.getResult().isAuthenticated()));
+            c.isAuthenticated().addOnCompleteListener(t -> {
+                boolean ok = t.isSuccessful() && t.getResult() != null && t.getResult().isAuthenticated();
+                emitSignal("signed_in", ok);
+                if (!t.isSuccessful()) emitSignal("cloud_failed", "signin", msg(t));
+            });
         });
     }
 
@@ -97,8 +100,11 @@ public class DdongPgs extends GodotPlugin {
         }
         activity.runOnUiThread(() -> {
             GamesSignInClient c = PlayGames.getGamesSignInClient(activity);
-            c.signIn().addOnCompleteListener(t ->
-                emitSignal("signed_in", t.isSuccessful() && t.getResult() != null && t.getResult().isAuthenticated()));
+            c.signIn().addOnCompleteListener(t -> {
+                boolean ok = t.isSuccessful() && t.getResult() != null && t.getResult().isAuthenticated();
+                emitSignal("signed_in", ok);
+                if (!ok) emitSignal("cloud_failed", "signin", msg(t));
+            });
         });
     }
 
