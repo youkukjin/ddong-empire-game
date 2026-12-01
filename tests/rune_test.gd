@@ -144,6 +144,11 @@ func _run() -> void:
 	check(odds.find_child("Pity", true, false) == null, "전설 기운(70판 보장) 칸은 없어요")
 	var l7: Label = odds.find_child("Legend_6", true, false)
 	check(l7 != null and l7.text.ends_with("4%"), "무대마다 전설 확률이 보여요 (무대 7: 4%%)")
+	# 설명 상자까지 스크롤 없이 창 안에 다 보여요
+	var info_box: Control = odds.find_child("Info", true, false)
+	var scroll: ScrollContainer = odds.find_child("Info", true, false).get_parent().get_parent()
+	await frames(2)
+	check(info_box.get_global_rect().end.y <= scroll.get_global_rect().end.y + 1.0, "룬 확률 창 설명글이 잘리지 않아요 (%d / %d)" % [info_box.get_global_rect().end.y, scroll.get_global_rect().end.y])
 
 
 func _new(fx: Dictionary, hid := "kid") -> Object:

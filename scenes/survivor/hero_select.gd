@@ -87,6 +87,8 @@ func _ready() -> void:
 	for id in Rules.HEROES:
 		_row(String(id), Vector2(16, y))
 		y += ROW_H + 10.0
+	_list.mouse_filter = Control.MOUSE_FILTER_PASS
+	Cute.touch_scroll(_list)    # 손가락으로 끌어 목록 밀기
 	var play := Cute.button("시작!", Vector2(400, 90), 36, Color(1, 0.72, 0.25))
 	play.name = "Btn_시작"
 	play.position = Vector2(16, 1110 + 60)

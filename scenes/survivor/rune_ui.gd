@@ -74,6 +74,7 @@ func _ready() -> void:
 	_list = VBoxContainer.new()
 	_list.custom_minimum_size = Vector2(624, 0)
 	_list.add_theme_constant_override("separation", 10)
+	_list.mouse_filter = Control.MOUSE_FILTER_PASS
 	scroll.add_child(_list)
 	var close := Cute.button("닫기", Vector2(220, 80), 30, Cute.CARAMEL)
 	close.name = "Btn_닫기"
@@ -116,6 +117,7 @@ func _fill() -> void:
 			_fill_odds()
 		"pick":
 			_fill_pick()
+	Cute.touch_scroll(_list)
 
 
 # ------------------------------------------------------------------ 룬 주머니
@@ -188,32 +190,39 @@ func _fill_odds() -> void:
 	_note.text = "게임 안 확률을 그대로 보여 줘요. 룬은 플레이로만 얻어요"
 	var p := Runes.odds(0)
 	var top := Rules.STAGES.size() - 1
+	# 2026-12-01 주인님 "설명글 아래쪽 짤려서안보이네": 스크롤 없이 창 하나에 다 보이게 촘촘히
 	for g in 5:
-		var row := _card(Vector2(624, 90))
+		var row := _card(Vector2(624, 78))
 		row.name = "Odds_%d" % g
 		var chip := RuneChip.new()
 		chip.rid = ("split:%d" % g) if g < Runes.LEGEND else "L:sword:0"
-		chip.position = Vector2(10, 15)
+		chip.position = Vector2(10, 9)
 		chip.size = Vector2(60, 60)
 		row.add_child(chip)
-		_label(row, Vector2(84, 6), Vector2(130, 78), String(Runes.GRADES[g].name), 32, (Runes.GRADES[g].color as Color).darkened(0.25))
+		_label(row, Vector2(84, 4), Vector2(130, 70), String(Runes.GRADES[g].name), 32, (Runes.GRADES[g].color as Color).darkened(0.25))
 		var pct := Runes.pct_text(float(p[g]))
 		if g == Runes.LEGEND:
 			pct = "%s~%s" % [Runes.pct_text(Runes.legend_odds(0)).trim_suffix("%"), Runes.pct_text(Runes.legend_odds(top))]
-		var pl := _label(row, Vector2(200, 6), Vector2(150, 78), pct, 38 if g < Runes.LEGEND else 30, COCOA)
+		var pl := _label(row, Vector2(200, 4), Vector2(150, 70), pct, 38 if g < Runes.LEGEND else 30, COCOA)
 		pl.name = "Pct"
-		_label(row, Vector2(350, 4), Vector2(266, 82), "한 판에\n" + String(Runes.GRADES[g].from), 19, COCOA.lightened(0.2))
-	# 무대마다 전설 확률 (무대가 오를수록 조금씩 올라요)
-	var lrow := _card(Vector2(624, 66 + 44 * (top + 1)))
+		_label(row, Vector2(350, 2), Vector2(266, 74), "한 판에\n" + String(Runes.GRADES[g].from), 19, COCOA.lightened(0.2))
+	# 무대마다 전설 확률: 4칸 + 3칸 두 줄
+	var lrow := _card(Vector2(624, 176))
 	lrow.name = "LegendByStage"
-	_label(lrow, Vector2(16, 6), Vector2(600, 42), "무대마다 전설 확률", 26, Color(0.85, 0.55, 0.05))
+	_label(lrow, Vector2(16, 4), Vector2(600, 40), "무대마다 전설 확률 (무대가 오를수록 올라요)", 22, Color(0.85, 0.55, 0.05))
 	for i in top + 1:
-		var l := _label(lrow, Vector2(16, 54 + i * 44), Vector2(600, 42),
-			"무대 %d  %s  :  %s" % [i + 1, String(Rules.STAGES[i].name), Runes.pct_text(Runes.legend_odds(i))], 21, COCOA)
+		var cell := Panel.new()
+		cell.position = Vector2(12 + (i % 4) * 151, 48 + (i / 4) * 62)
+		cell.size = Vector2(143, 56)
+		cell.add_theme_stylebox_override("panel", Cute.round_box(Color(1.0, 0.92, 0.72), 14))
+		lrow.add_child(cell)
+		var l := _label(cell, Vector2(0, 0), Vector2(143, 56), "무대%d  %s" % [i + 1, Runes.pct_text(Runes.legend_odds(i))], 21, COCOA)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.name = "Legend_%d" % i
-	var info := _card(Vector2(624, 300))
-	_label(info, Vector2(16, 8), Vector2(600, 284),
-		"- 확률은 등급마다 따로 굴려요\n   (한 판에 많아야 %d개, 전설은 1개)\n- 일반·고급은 보통 적, 희귀·영웅은 중간 보스,\n   전설은 똥 대마왕이 들고 있어요\n- 물리치고 주워야 가져요\n- 전설 룬은 그 판 캐릭터의 스킬 6개 중 하나,\n   그 스킬 전설 3가지 중 하나가 똑같은 확률로 나와요\n- 서바이버 모드에서만 나와요" % Runes.max_per_run(), 18, COCOA)
+	var info := _card(Vector2(624, 214))
+	info.name = "Info"
+	_label(info, Vector2(16, 6), Vector2(600, 202),
+		"- 등급마다 따로 굴려요 (한 판에 많아야 %d개, 전설은 1개)\n- 일반·고급은 보통 적, 희귀·영웅은 중간 보스, 전설은 똥 대마왕이 들고 있어요. 물리치고 주워야 가져요\n- 전설 룬은 그 판 캐릭터 스킬 하나의 전설로 나와요\n- 서바이버 모드에서만 나와요" % Runes.max_per_run(), 19, COCOA)
 
 
 # ------------------------------------------------------------------ 룬 칸에 끼우기

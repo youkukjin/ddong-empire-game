@@ -385,6 +385,7 @@ godot --headless --path . -s tests/stage6_test.gd
 godot --headless --path . -s tests/stage7_test.gd
 godot --headless --path . -s tests/stage8_test.gd
 godot --headless --path . -s tests/rune_test.gd      # 룬: 확률·합치기·끼우기·효과
+godot --headless --path . -s tests/touch_scroll_test.gd   # 손가락으로 끌어 목록·팝업 밀기
 ```
 
 확인마다 마지막에 `모든 확인 통과`가 나오면 성공이에요.

@@ -33,6 +33,15 @@ const CHAPTER_COLORS := [PEACH, PINK, CARAMEL, SKY, LILAC, MINT, LEMON, PINK]
 # ---------------------------------------------------------------- 버튼과 창
 
 ## 통통한 젤리 버튼이에요. 아래쪽 두꺼운 테두리가 그림자처럼 보이고, 누르면 쏙 들어가요.
+## 폰에서 손가락으로 끌어 목록을 밀 수 있게: 목록 안 칸·단추가 터치를 붙잡지 않고 ScrollContainer까지 넘겨요.
+## (Panel·Control·Button 기본값 STOP 이면 그 위에서 끌어도 안 움직여요) 2026-12-01 주인님 "팝업이 아래로 스크롤이 안되는것같아"
+static func touch_scroll(root: Node) -> void:
+	for c in root.get_children():
+		if c is Control and (c as Control).mouse_filter == Control.MOUSE_FILTER_STOP:
+			(c as Control).mouse_filter = Control.MOUSE_FILTER_PASS
+		touch_scroll(c)
+
+
 static func button(text: String, min_size: Vector2, font_size: int, color := CARAMEL) -> Button:
 	var btn := Button.new()
 	btn.text = text
