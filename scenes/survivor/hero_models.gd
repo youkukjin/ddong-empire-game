@@ -280,10 +280,10 @@ class HeroPoop extends Node3D:
 		_face_y = face_y
 		_build_god_form(s, top, face_y)
 		_glow = Kit.sphere(self, 1.2, _god_col, Vector3(0, 0.8, 0), Vector3.ONE, 2.0, false)
-		_glow.material_override = Kit.mat(Color(_god_col.r, _god_col.g, _god_col.b, 0.22), 2.0, 0.5, true, false)
+		_glow.material_override = Kit.mat(Color(_god_col.r, _god_col.g, _god_col.b, 0.1 if id == "kid" else 0.22), 2.0, 0.5, true, false)
 		_glow.visible = false
 
-	## 각성 모습: 꼬마 = 황금 왕똥(큰 왕관·망토), 설사 = 소용돌이 물보라와 불꽃 눈썹, 방귀 = 초록 핵 구름이 빙글빙글,
+	## 각성 모습: 꼬마 = 새싹이 활짝 핀 꽃 왕똥(초록 잎·알통, 왕관·망토는 왕자 것이라 안 씀), 설사 = 소용돌이 물보라와 불꽃 눈썹, 방귀 = 초록 핵 구름이 빙글빙글,
 	## 얼음 = 빛나는 얼음 결정 왕관과 눈꽃, 돌 = 용암이 갈라져 빛나는 거인 주먹
 	func _build_god_form(s: float, top: float, face_y: float) -> void:
 		_god_form = Node3D.new()
@@ -292,16 +292,51 @@ class HeroPoop extends Node3D:
 		_god_form.add_child(_orbit)
 		match id:
 			"kid":
-				_god_col = Color(1, 0.8, 0.2)
-				Kit.cylinder(_god_form, 0.34, 0.3, 0.26, Color(1, 0.8, 0.15), Vector3(0, top + 0.22, 0), 0.8)
-				for k in 5:
-					var a := TAU * k / 5.0
-					Kit.spike(_god_form, 0.07, 0.25, Color(1, 0.8, 0.15), Vector3(cos(a) * 0.28, top + 0.38, sin(a) * 0.28), Vector3.UP)
-					Kit.sphere(_god_form, 0.05, Color(0.9, 0.1, 0.2), Vector3(cos(a) * 0.33, top + 0.24, sin(a) * 0.33), Vector3.ONE, 1.0)
-				var cape := Kit.prism(_god_form, Vector3(1.3, 1.1, 0.08), Color(0.85, 0.1, 0.15), Vector3(0, 0.7 * s, -0.6 * s))
-				cape.rotation.x = -0.2
+				# 2026-12-01 주인님: "꼬마똥 각성이 왕똥인데 똥왕자랑 겹치는 것 같아"
+				# 왕관·빨간 망토·금빛은 똥 왕자 것이라 빼요. 왕똥은 머리 새싹이 활짝 핀 큰 꽃이 되고,
+				# 초록 잎사귀가 빙글빙글 도는 '새싹 거인'이에요. 몸은 갈색 그대로 반짝반짝.
+				_god_col = Color(0.45, 0.95, 0.4)
+				var bloom := Node3D.new()
+				bloom.position = Vector3(0, top, 0)
+				_god_form.add_child(bloom)
+				Kit.cylinder(bloom, 0.05, 0.06, 0.42, Color(0.28, 0.62, 0.22), Vector3(0, 0.2, 0))
+				# 줄기 옆 커다란 잎 두 장
+				for sx in [-1.0, 1.0]:
+					var leaf := Kit.sphere(bloom, 0.2, Color(0.38, 0.78, 0.28), Vector3(sx * 0.24, 0.24, 0.02), Vector3(1.6, 0.42, 0.9))
+					leaf.rotation.z = sx * 0.5
+					Kit.box(leaf, Vector3(0.24, 0.02, 0.02), Color(0.25, 0.55, 0.2), Vector3(0, 0.12, 0), 0.0, false)
+				# 꽃: 분홍 꽃잎 여섯 장 + 노란 웃는 얼굴 가운데
+				var flower := Node3D.new()
+				flower.position = Vector3(0, 0.5, 0.06)
+				flower.rotation.x = 0.35
+				flower.scale = Vector3.ONE * 1.3
+				bloom.add_child(flower)
 				for k in 6:
-					Kit.sphere(_orbit, 0.09, Color(1, 0.9, 0.3), Vector3(cos(TAU * k / 6.0), 0.9, sin(TAU * k / 6.0)) * 1.0, Vector3.ONE, 2.5, false)
+					var a := TAU * k / 6.0
+					var pet := Kit.sphere(flower, 0.14, Color(1, 0.42, 0.62), Vector3(cos(a) * 0.19, sin(a) * 0.19, 0), Vector3(1.0, 0.75, 0.38))
+					pet.rotation.z = a
+				Kit.sphere(flower, 0.13, Color(1, 0.86, 0.3), Vector3(0, 0, 0.05), Vector3(1, 1, 0.55), 0.4)
+				Kit.sphere(flower, 0.022, Kit.INK, Vector3(-0.045, 0.025, 0.12), Vector3.ONE, 0.0, false)
+				Kit.sphere(flower, 0.022, Kit.INK, Vector3(0.045, 0.025, 0.12), Vector3.ONE, 0.0, false)
+				for sx in [-1.0, 1.0]:
+					Kit.box(flower, Vector3(0.045, 0.016, 0.02), Kit.INK, Vector3(sx * 0.02, -0.045, 0.12), 0.0, false).rotation.z = sx * 0.5
+				# 불끈! 양팔을 번쩍 들어 알통 자랑
+				for sx in [-1.0, 1.0]:
+					var sh := Vector3(sx * 0.5 * s, 0.72 * s, 0.1)
+					var el := Vector3(sx * 0.86 * s, 0.86 * s, 0.14)
+					var fi := Vector3(sx * 0.84 * s, 1.24 * s, 0.16)
+					var up := Kit.cylinder(_god_form, 0.11, 0.11, 1.0, _col, Vector3.ZERO)
+					Kit.stretch_between(up, sh, el)
+					Kit.sphere(_god_form, 0.15, _col.lightened(0.08), (sh + el) * 0.5 + Vector3(0, 0.07, 0.03), Vector3(1.1, 0.95, 1))
+					var lo := Kit.cylinder(_god_form, 0.09, 0.1, 1.0, _col, Vector3.ZERO)
+					Kit.stretch_between(lo, el, fi)
+					Kit.sphere(_god_form, 0.14, _col, fi, Vector3.ONE)
+				# 빙글빙글 도는 초록 잎사귀와 분홍 꽃잎
+				for k in 8:
+					var a := TAU * k / 8.0
+					var col := Color(0.4, 0.85, 0.25) if k % 2 == 0 else Color(1, 0.45, 0.65)
+					var o := Kit.sphere(_orbit, 0.1, col, Vector3(cos(a) * 1.05, 0.75 + (k % 2) * 0.25, sin(a) * 1.05), Vector3(1.5, 0.35, 0.8), 0.6)
+					o.rotation.y = -a
 			"runny":
 				_god_col = Color(0.95, 0.6, 0.15)
 				for sx in [-1.0, 1.0]:
@@ -406,11 +441,20 @@ class HeroPoop extends Node3D:
 		visible = blink <= 0.0 or int(_t * 16.0) % 2 == 0
 		_glow.visible = god
 		_god_form.visible = god
+		if _sprout:
+			_sprout.visible = not god    # 각성하면 새싹이 큰 꽃으로 피어요
 		if god != _was_god:
 			_was_god = god
-			var tint: Color = _col.lerp(_god_col, 0.25 if id == "rock" else 0.55) if god else _col
+			var mix := 0.55
+			if id == "rock":
+				mix = 0.25
+			elif id == "kid":
+				mix = 0.0    # 왕똥은 금빛 대신 갈색 그대로 (금빛은 똥 왕자 각성)
+			var tint: Color = _col.lerp(_god_col, mix) if god else _col
+			if god and id == "kid":
+				tint = _col.darkened(0.22)    # 진한 초콜릿 갈색으로 묵직하게
 			for m in _tiers:
-				m.material_override = Kit.mat(tint, 0.5 if god else 0.0)
+				m.material_override = Kit.mat(tint, (0.0 if id == "kid" else 0.5) if god else 0.0)
 		if god:
 			_glow.scale = Vector3.ONE * (1.0 + sin(_t * 6.0) * 0.08)
 			_orbit.rotation.y = _t * (6.0 if id == "runny" else 2.5)
@@ -810,7 +854,7 @@ class Gag extends Node3D:
 				var w := 1.0 + absf(sin(k * PI * 3.0)) * 0.3 * (1.0 - k * 0.5)
 				body.scale = Vector3(w, 1.0 + (w - 1.0) * 0.6, w)
 				if _at("big", k, 0.7):
-					_say("왕똥이다!!", Color(1, 0.8, 0.2), true)
+					_say("왕똥이다!!", Color(0.55, 1.0, 0.4), true)
 					_sfx("roar", 0.55, -6.0)
 			"gassy":
 				if k < 0.65:
