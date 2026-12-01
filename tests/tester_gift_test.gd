@@ -9,6 +9,11 @@ func _run() -> void:
 	Save.set_value("coins", 50, "survivor")
 	check(Save.grant_tester_gift() == 0 and Save.survivor_coins() == 50, "새 기기는 판을 해도 나중에 선물이 안 생겨요")
 
+	# 새로 깐 기기인데 켜자마자 설정·로그인 횟수로 파일이 생긴 경우도 선물이 없어요 (2026-12-01)
+	DirAccess.remove_absolute(Save.path)
+	Save.set_value("cloud_asks", 1, "meta")
+	check(Save.grant_tester_gift() == 0 and Save.survivor_coins() == 0, "기록 없이 파일만 있는 새 기기도 선물을 받지 않아요")
+
 	# 예전 버전(0.15.1)을 하던 기기: 기록 파일이 이미 있어요
 	DirAccess.remove_absolute(Save.path)
 	Save.set_value("coins", 100, "survivor")

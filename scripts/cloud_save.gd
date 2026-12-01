@@ -17,6 +17,8 @@ extends Node
 
 signal restored
 signal status_changed
+## 구글 계정 저장과 맞췄어요 (처음 화면에 "구글 연동됨" 알림을 잠깐 띄워요). got_cloud = 클라우드 기록을 받았는지
+signal synced_now(got_cloud: bool)
 
 const CloudConfig := preload("res://scripts/cloud_config.gd")
 const Save := preload("res://scripts/save_data.gd")
@@ -38,6 +40,8 @@ var _p: Object = null
 var _upload_wait := 0.0
 var _auto_tried := false    # 이번 실행에서 자동 로그인 창을 이미 띄웠는지 (실행마다 한 번)
 var _retry_wait := 0.0
+## 처음 화면에 띄울 "구글 연동됨" 알림 (""이면 없음). 클라우드 기록을 받으면 화면이 다시 그려지므로 여기 남겨 둬요.
+var welcome := ""
 
 
 func _ready() -> void:
@@ -187,8 +191,12 @@ func _on_loaded(data: String, found: bool) -> void:
 	if cloud_t >= 0:
 		if not Save.has_game_progress():
 			take_cloud = true      # 놀이 기록이 없는 폰(새로 깐 폰): 클라우드 기록을 그대로 받아요
+		elif not Save.cloud_synced():
+			# 이 기기에서 처음 맞출 때 (새로 깐 폰에서 로그인 전에 한 판 했거나 선물을 받은 경우 등):
+			# 시각은 새 폰이 늘 더 최근이라 믿을 수 없어요. 더 많이 키운 쪽을 지켜요 (같으면 클라우드).
+			take_cloud = Save.progress_score_of_text(data) >= Save.progress_score()
 		else:
-			take_cloud = cloud_t > local_t   # 둘 다 있으면 더 최근 쪽
+			take_cloud = cloud_t > local_t   # 이미 맞춰 본 기기: 더 최근 쪽
 	synced = true
 	if take_cloud and Save.import_text(data):
 		Save.set_cloud_synced()
@@ -201,6 +209,8 @@ func _on_loaded(data: String, found: bool) -> void:
 			_upload_wait = 0.0     # 바로 올려요
 	note = "클라우드 맞춤 (%s)" % ("클라우드 기록을 받음" if take_cloud else "이 기기 기록을 씀")
 	status_changed.emit()
+	welcome = "구글 계정에서 기록을 불러왔어요" if take_cloud else "구글 연동됨! 기록이 구글 계정에 저장돼요"
+	synced_now.emit(take_cloud)
 
 
 func _on_saved() -> void:
