@@ -18,13 +18,11 @@ func _run() -> void:
 		var t0 := Time.get_ticks_msec()
 		var s := Sound.music_stream(kind)
 		var ms := Time.get_ticks_msec() - t0
-		var b := Sound.build_music(kind)
-		var rms := 0.0
-		var clip := 0
-		for x in b:
-			rms += x * x
-			if absf(x) > 1.0:
-				clip += 1
-		rms = sqrt(rms / b.size())
-		check(s != null and s.loop_mode == AudioStreamWAV.LOOP_FORWARD and rms > 0.03 and clip < b.size() / 50, "배경음 '%s' %.1f초, 만드는 데 %dms, 크기 %.2f, 넘침 %d" % [kind, b.size() / float(Sound.MRATE), ms, rms, clip])
-	check(Sound.music_for_scene("res://scenes/chapter6/stage6.tscn") == "dragon" and Sound.music_for_scene("res://scenes/title/title_screen.tscn") == "happy", "장마다 배경음이 달라요")
+		check(s is AudioStreamOggVorbis and s.loop and s.get_length() > 20.0, "배경음 '%s' (%s) %.1f초, 불러오는 데 %dms" % [kind, Sound.MUSIC[kind], s.get_length() if s else 0.0, ms])
+	check(ResourceLoader.exists("res://assets/music/awaken.ogg"), "각성 팡파르가 있어요")
+	check(Sound.music_for_scene("res://scenes/chapter6/stage6.tscn") == "dragon" and Sound.music_for_scene("res://scenes/title/title_screen.tscn") == "title", "장마다 배경음이 달라요")
+	var R := preload("res://scenes/survivor/survivor_rules.gd")
+	for st in R.STAGES:
+		check(Sound.MUSIC.has(String(st.music)), "서바이버 '%s' 무대 곡 '%s'이 있어요" % [st.name, st.music])
+	for k in Sound.CHAPTER_MUSIC:
+		check(Sound.MUSIC.has(k), "이야기 장 곡 '%s'이 있어요" % k)
