@@ -284,6 +284,7 @@ func _refresh_hud() -> void:
 	else:
 		god_button.text = "%d%%" % int(rules.god_gauge * 100.0)
 	var bosses: Array = _bosses()
+	_update_theme(bosses)
 	for i in boss_bars.size():
 		var on := i < bosses.size()
 		boss_labels[i].visible = on
@@ -294,6 +295,22 @@ func _refresh_hud() -> void:
 			boss_bars[i].max_value = b.max_hp
 			boss_bars[i].value = maxf(b.hp, 0.0)
 	god_info.position.y = 196 + maxi(bosses.size() - 1, 0) * 62
+
+
+## 보스가 있으면 보스 곡 (대마왕·드래곤은 더 웅장하게), 없으면 무대 곡
+func _update_theme(bosses: Array) -> void:
+	var kind := String(Rules.STAGES[rules.stage].music)
+	if not bosses.is_empty():
+		if String(bosses[0].kind) == "demon":
+			kind = "dragon" if rules.is_dragon_stage() else "demon"
+		else:
+			kind = "boss"
+	if kind != _theme:
+		_theme = kind
+		Sound.survivor_theme(kind)
+
+
+var _theme := ""
 
 
 ## 화면에 있는 보스들 (대마왕이 맨 위)
@@ -678,6 +695,7 @@ func _on_awaken() -> void:
 		impact(CENTER + Vector2(0, -140), String(gi.name), Color(1, 0.85, 0.2), 1.8)
 		god_info.visible = true
 		Sound.play("flash", 1.0, 0.0)
+		Sound.awaken_fanfare()
 		if view3d:
 			view3d.gag_awaken()
 

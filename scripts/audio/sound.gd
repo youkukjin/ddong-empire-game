@@ -10,9 +10,8 @@ extends Node
 ## 화면이 없는 자동 확인(headless)에서는 소리를 내지 않아요.
 
 const RATE := 22050          # 효과음
-const MRATE := 16000         # 배경음 (가볍게)
 const SFX_DB := -3.0
-const MUSIC_DB := -11.0
+const MUSIC_DB := -12.0    # 오케스트라 곡은 꽉 차서 조금 작게
 const VOICES := 10
 const Save := preload("res://scripts/save_data.gd")
 
@@ -183,19 +182,57 @@ func _process(_delta: float) -> void:
 static var survivor_music := "happy"     # 서바이버 무대마다 다른 곡 (survivor.gd가 정해요)
 
 
+## 이야기 장마다 곡: 1 드래곤 등장(보스) 2 준비(행진) 3 구멍(동굴) 4 성벽(화산) 5 무사·대마왕 6 재도전(드래곤) 7 각성(제단) 8 평화
+const CHAPTER_MUSIC := ["title", "boss", "happy", "icecave", "volcano", "demon", "dragon", "altar", "peace"]
+
+
 static func music_for_scene(path: String) -> String:
 	if path.contains("survivor/survivor"):
 		return survivor_music
 	if path.contains("survivor/"):
-		return "happy"
+		return "title"
 	if path.contains("story/"):
 		# 이야기책도 장마다 그 장의 곡 (놀이가 들어가서 신나게)
 		var ch := int(load("res://scripts/chapters.gd").story_chapter)
-		return ["happy", "fire", "train", "cave", "siege", "battle", "dragon", "final", "peace"][clampi(ch, 0, 8)]
+		return CHAPTER_MUSIC[clampi(ch, 0, 8)]
 	for i in range(8, 0, -1):
 		if path.contains("chapter%d/" % i):
-			return ["", "fire", "train", "cave", "siege", "battle", "dragon", "final", "peace"][i]
-	return "happy"
+			return CHAPTER_MUSIC[i]
+	return "title"
+
+
+## 서바이버에서 보스가 나오면 보스 곡, 물리치면 무대 곡으로 (survivor.gd가 매 순간 불러요)
+static func survivor_theme(kind: String) -> void:
+	survivor_music = kind
+	var n := ensure()
+	if n and n._last_scene and String(n._last_scene.scene_file_path).contains("survivor/survivor"):
+		n._set_music(kind)
+
+
+## 각성! 짧고 장엄한 팡파르 (배경음 음량을 따르고, 그동안 배경음은 작게)
+static func awaken_fanfare() -> void:
+	var n := ensure()
+	if n:
+		n._play_fanfare()
+
+
+var _fanfare: AudioStreamPlayer
+
+
+func _play_fanfare() -> void:
+	var path := "res://assets/music/awaken.ogg"
+	if not ResourceLoader.exists(path):
+		return
+	if _fanfare == null:
+		_fanfare = AudioStreamPlayer.new()
+		_fanfare.bus = "Music"
+		add_child(_fanfare)
+	var s: AudioStreamOggVorbis = load(path)
+	s.loop = false
+	_fanfare.stream = s
+	_fanfare.volume_db = MUSIC_DB + 2.0
+	_fanfare.play()
+	_duck(3.2)
 
 
 func _on_node_added(n: Node) -> void:
@@ -247,7 +284,7 @@ func _set_storm_pitch(on: bool) -> void:
 	if _music == null:
 		return
 	var tw := create_tween()
-	tw.tween_property(_music, "pitch_scale", 1.12 if on else 1.0, 1.5)
+	tw.tween_property(_music, "pitch_scale", 1.06 if on else 1.0, 1.5)    # 오케스트라라 너무 높이면 어색해서 살짝만
 
 
 func _set_music(kind: String) -> void:
@@ -260,11 +297,12 @@ func _set_music(kind: String) -> void:
 		tw.tween_property(_music, "volume_db", -40.0, 0.4)
 	tw.tween_callback(func() -> void:
 		_music.stream = s
-		_music.volume_db = MUSIC_DB
+		_music.volume_db = MUSIC_DB - 18.0
 		if s:
 			_music.play()
 		else:
 			_music.stop())
+	tw.tween_property(_music, "volume_db", MUSIC_DB, 0.6)    # 곡이 바뀔 때 부드럽게 커져요
 
 
 func _duck(sec: float) -> void:
@@ -459,233 +497,39 @@ static func _roar(b: PackedFloat32Array, rate: int, r: RandomNumberGenerator) ->
 		b[i] += clampf(x * 1.8, -1.0, 1.0) * env * 0.8
 
 
-# ------------------------------------------------------------------ 배경음 만들기
+# ------------------------------------------------------------------ 배경음 (웅장한 오케스트라)
 
-## 배경음 설정: bpm, 으뜸음(midi), 음계, 4마디 화음, 북 박자(16칸), 멜로디 소리 모양
+## 2026-12-01 테스터 "배경음악을 더 웅장하게, 너무 평화로워" → 직접 작곡해 합성한 오케스트라 곡으로 바꿨어요.
+## 곡은 tools/music/compose.py로 만들어 assets/music/*.ogg에 있어요 (끝과 처음이 이어져 끊김 없이 반복).
+## 폰에서 곡을 그 자리에서 만들지 않으니 화면 바뀔 때 멈칫하지도 않아요.
 const MUSIC := {
-	# 흥겹고 잔잔한 곡 (2026-11-28 사용자: "애들이 좋아하게 흥겹고 잔잔하게"). 처음 화면과 서바이버.
-	# 멜로디를 손으로 써 둔 곡이라 tune: true (build_music이 _build_tune으로 만들어요)
-	"happy": {"tune": "happy", "bpm": 100, "root": 48, "seed": 5, "lead": "bell", "minor": false},    # 2026-11-29 사용자: "배경음악도 더 동화스럽게" → 종소리 + 느리고 조용한 리듬
-	# 서바이버 무대마다 다른 곡 (2026-11-28 사용자: "챕터마다 배경음악도 다르게")
-	"forest": {"tune": "forest", "bpm": 124, "root": 53, "seed": 6, "lead": "wood", "minor": false},
-	"icecave": {"tune": "icecave", "bpm": 92, "root": 50, "seed": 7, "lead": "bell", "minor": false},
-	"volcano": {"tune": "volcano", "bpm": 136, "root": 43, "seed": 8, "lead": "square", "minor": true},
-	"lair": {"tune": "volcano", "bpm": 120, "root": 41, "seed": 11, "lead": "bell", "minor": true},    # 드래곤 본거지 (제안): 화산 곡을 낮고 느리게
-	"nest": {"tune": "volcano", "bpm": 144, "root": 40, "seed": 12, "lead": "square", "minor": true},    # 드래곤 재도전 둥지 (제안): 화산 곡을 더 빠르게
-	"altar": {"tune": "happy", "bpm": 112, "root": 52, "seed": 13, "lead": "bell", "minor": false},    # 똥의 신 제단 (제안): 처음 곡을 높고 밝게
-	"title": {"bpm": 104, "root": 50, "scale": [0, 2, 3, 5, 7, 8, 10], "prog": [0, 5, 3, 4],
-		"kick": "x...x...x...x.x.", "snare": "....x.......x...", "hat": "..x...x...x...x.",
-		"bass": "x..x..x.x..x..x.", "lead": "x...x.x.x...x...", "wave": 2, "seed": 3, "boom": true},
-	"fire": {"bpm": 138, "root": 45, "scale": [0, 2, 3, 5, 7, 8, 10], "prog": [0, 0, 5, 4],
-		"kick": "x..x..x.x..x..x.", "snare": "....x.......x..x", "hat": "x.x.x.x.x.x.x.x.",
-		"bass": "x.xxx.xxx.xxx.xx", "lead": "x..x..x.x.x.x...", "wave": 1, "seed": 11, "boom": false},
-	"train": {"bpm": 126, "root": 48, "scale": [0, 2, 4, 5, 7, 9, 11], "prog": [0, 4, 5, 3],
-		"kick": "x...x...x...x...", "snare": "....x.......x...", "hat": "x.xxx.xxx.xxx.xx",
-		"bass": "x.x.x.x.x.x.x.x.", "lead": "x.x.x...x.x.xx..", "wave": 1, "seed": 5, "boom": false},
-	"cave": {"bpm": 118, "root": 40, "scale": [0, 2, 3, 5, 7, 8, 10], "prog": [0, 5, 0, 6],
-		"kick": "x.....x...x.....", "snare": "........x.......", "hat": "..x...x...x...x.",
-		"bass": "x.....x...x.....", "lead": "x.....x...x...x.", "wave": 3, "seed": 21, "boom": false},
-	"siege": {"bpm": 130, "root": 50, "scale": [0, 2, 3, 5, 7, 8, 10], "prog": [0, 6, 5, 4],
-		"kick": "x...x...x...x...", "snare": "..x.x.xx..x.x.xx", "hat": "x...x...x...x...",
-		"bass": "x..xx..xx..xx..x", "lead": "x...x.x.x...x.x.", "wave": 2, "seed": 8, "boom": true},
-	"battle": {"bpm": 148, "root": 45, "scale": [0, 2, 3, 5, 7, 8, 10], "prog": [0, 5, 6, 4],
-		"kick": "x.x...x.x.x...x.", "snare": "....x.......x...", "hat": "x.x.x.x.x.x.x.x.",
-		"bass": "xxx.xxx.xxx.xxx.", "lead": "x.x.x..xx.x.x...", "wave": 2, "seed": 13, "boom": false},
-	"dragon": {"bpm": 152, "root": 43, "scale": [0, 1, 3, 5, 7, 8, 10], "prog": [0, 1, 0, 6],
-		"kick": "x.x.x.x.x.x.x.x.", "snare": "....x.......x.x.", "hat": "xxxxxxxxxxxxxxxx",
-		"bass": "x.xxx.xxx.xxx.xx", "lead": "x..x..x.x..x..x.", "wave": 2, "seed": 31, "boom": true},
-	"final": {"bpm": 156, "root": 50, "scale": [0, 2, 3, 5, 7, 8, 11], "prog": [0, 5, 3, 4],
-		"kick": "x.x.x.x.x.x.x.x.", "snare": "....x..x....x.xx", "hat": "xxxxxxxxxxxxxxxx",
-		"bass": "xxxxxxxxxxxxxxxx", "lead": "x.x.x.xxx.x.x.x.", "wave": 2, "seed": 41, "boom": true},
-	"peace": {"bpm": 92, "root": 53, "scale": [0, 2, 4, 5, 7, 9, 11], "prog": [0, 3, 4, 0],
-		"kick": "x.......x.......", "snare": "", "hat": "....x.......x...",
-		"bass": "x.......x...x...", "lead": "x...x.x.x.....x.", "wave": 3, "seed": 2, "boom": false},
+	"title": "처음 화면·메뉴: 영웅 팡파르",
+	"happy": "서바이버 1 똥 마을: 씩씩한 행진곡",
+	"forest": "서바이버 2 방귀 숲: 달리는 모험",
+	"icecave": "서바이버 3 얼음 동굴: 반짝이는 합창",
+	"volcano": "서바이버 4 똥 화산: 빠른 단조 모험",
+	"lair": "서바이버 5 드래곤 본거지: 묵직한 금관",
+	"nest": "서바이버 6 재도전 둥지: 가장 빠른 싸움",
+	"altar": "서바이버 7 똥의 신 제단: 합창과 금관",
+	"boss": "중간 보스: 긴장감",
+	"demon": "똥 대마왕: 쿵쿵 무겁게",
+	"dragon": "똥 드래곤: 가장 웅장하게",
+	"peace": "평화: 크고 따뜻한 찬가",
 }
 
 
-static func music_stream(kind: String) -> AudioStreamWAV:
+static func music_stream(kind: String) -> AudioStream:
 	if not MUSIC.has(kind):
 		return null
 	if _music_cache.has(kind):
 		return _music_cache[kind]
-	var s := to_wav(build_music(kind), MRATE, true)
+	var path := "res://assets/music/%s.ogg" % kind
+	if not ResourceLoader.exists(path):
+		return null
+	var s: AudioStreamOggVorbis = load(path)
+	s.loop = true
 	_music_cache[kind] = s
 	return s
-
-
-## 손으로 쓴 멜로디: 마디마다 [시작 칸, 길이 칸, 음(MIDI)]. 한 마디 16칸. 음은 C 기준으로 쓰고 root만큼 옮겨요.
-const TUNE_CHORDS := [0, 4, 5, 3, 0, 4, 3, 0]     # C G Am F | C G F C
-const TUNES := {
-	# 방귀 숲: 통통 튀는 나무 실로폰 (깡충깡충)
-	"forest": {"chords": [0, 3, 4, 0, 5, 3, 4, 0], "notes": [
-		[[0, 1, 72], [2, 1, 76], [4, 2, 79], [6, 1, 76], [8, 2, 72], [12, 2, 74], [14, 2, 76]],
-		[[0, 2, 77], [2, 1, 81], [4, 2, 77], [8, 2, 76], [10, 2, 74], [12, 4, 72]],
-		[[0, 1, 74], [2, 1, 79], [4, 2, 83], [6, 1, 79], [8, 2, 74], [12, 4, 79]],
-		[[0, 2, 76], [2, 2, 72], [4, 4, 79], [10, 2, 76], [12, 4, 72]],
-		[[0, 1, 69], [2, 1, 72], [4, 2, 76], [6, 2, 81], [8, 4, 79], [12, 4, 76]],
-		[[0, 2, 77], [2, 2, 76], [4, 2, 74], [6, 2, 72], [8, 4, 77], [12, 4, 81]],
-		[[0, 2, 79], [2, 1, 77], [4, 1, 76], [6, 2, 74], [8, 4, 71], [12, 4, 74]],
-		[[0, 2, 76], [2, 2, 79], [4, 4, 84], [8, 8, 72]],
-	]},
-	# 얼음 동굴: 느리고 반짝이는 종소리 (자장가처럼)
-	"icecave": {"chords": [0, 5, 3, 4, 0, 5, 3, 4], "notes": [
-		[[0, 4, 76], [4, 4, 79], [8, 8, 84]],
-		[[0, 4, 81], [4, 4, 79], [8, 8, 76]],
-		[[0, 4, 77], [4, 4, 81], [8, 4, 84], [12, 4, 81]],
-		[[0, 8, 79], [8, 8, 74]],
-		[[0, 4, 76], [4, 4, 79], [8, 4, 84], [12, 4, 86]],
-		[[0, 4, 88], [4, 4, 84], [8, 8, 81]],
-		[[0, 4, 77], [4, 4, 76], [8, 4, 74], [12, 4, 77]],
-		[[0, 8, 74], [8, 8, 72]],
-	]},
-	# 똥 화산: 빠르고 신나는 단조 (두근두근 모험)
-	"volcano": {"chords": [0, 0, 5, 6, 0, 0, 3, 4], "notes": [
-		[[0, 2, 72], [2, 2, 72], [4, 2, 75], [6, 2, 77], [8, 4, 79], [12, 2, 77], [14, 2, 75]],
-		[[0, 2, 72], [2, 2, 72], [4, 2, 75], [6, 2, 77], [8, 6, 75]],
-		[[0, 2, 80], [2, 2, 79], [4, 2, 77], [6, 2, 75], [8, 4, 77], [12, 4, 80]],
-		[[0, 2, 82], [2, 2, 80], [4, 2, 79], [6, 2, 77], [8, 8, 79]],
-		[[0, 2, 72], [2, 2, 72], [4, 2, 75], [6, 2, 77], [8, 4, 79], [12, 2, 82], [14, 2, 84]],
-		[[0, 4, 84], [4, 2, 82], [6, 2, 80], [8, 8, 79]],
-		[[0, 2, 77], [2, 2, 79], [4, 2, 80], [6, 2, 77], [8, 4, 75], [12, 4, 74]],
-		[[0, 4, 75], [4, 4, 74], [8, 8, 72]],
-	]},
-}
-const TUNE := [
-	[[0, 2, 76], [2, 2, 79], [4, 2, 79], [6, 2, 76], [8, 4, 72], [12, 2, 74], [14, 2, 76]],
-	[[0, 2, 74], [2, 2, 71], [4, 2, 74], [6, 2, 79], [8, 4, 77], [12, 2, 76], [14, 2, 74]],
-	[[0, 2, 72], [2, 2, 76], [4, 4, 81], [8, 2, 79], [10, 2, 76], [12, 4, 72]],
-	[[0, 4, 74], [4, 2, 77], [6, 2, 81], [8, 6, 79]],
-	[[0, 2, 76], [2, 2, 79], [4, 4, 84], [8, 2, 83], [10, 2, 81], [12, 4, 79]],
-	[[0, 2, 77], [2, 2, 76], [4, 4, 74], [8, 2, 79], [10, 2, 77], [12, 4, 74]],
-	[[0, 2, 72], [2, 2, 74], [4, 2, 76], [6, 2, 77], [8, 4, 81], [12, 4, 79]],
-	[[0, 4, 76], [4, 4, 74], [8, 8, 72]],
-]
-
-
-static func _build_tune(m: Dictionary) -> PackedFloat32Array:
-	var step: float = 60.0 / float(m.bpm) / 4.0
-	var notes: Array = TUNE
-	var chords: Array = TUNE_CHORDS
-	if TUNES.has(String(m.tune)):
-		notes = TUNES[m.tune].notes
-		chords = TUNES[m.tune].chords
-	var shift := int(m.root) - 48
-	var lead := String(m.get("lead", "xylo"))
-	var bars := notes.size()
-	var b := _buf(step * 16 * bars, MRATE)
-	var r := RandomNumberGenerator.new()
-	r.seed = m.seed
-	var major := [0, 2, 3, 5, 7, 8, 10] if m.get("minor", false) else [0, 2, 4, 5, 7, 9, 11]
-	var calm := lead == "bell"
-	for bar in bars:
-		var t0: float = bar * 16 * step
-		var chord: int = chords[bar]
-		# 통통 튀는 북: 작은 북, 손뼉, 셰이커
-		for i in 16:
-			var t: float = t0 + i * step
-			if calm:
-				# 얼음 동굴은 북 없이 살짝 반짝이는 소리만
-				if i % 4 == 2:
-					_noise(b, MRATE, r, t, 0.04, 0.03, 0.95, 60, 0.0)
-				continue
-			if i == 0 or i == 8 or (i == 10 and bar % 2 == 1) or (lead == "square" and i % 4 == 0):
-				_tone(b, MRATE, t, 0.16, 120, 50, 0, 0.45, 0.001, 18)
-			if i == 4 or i == 12:
-				_noise(b, MRATE, r, t, 0.09, 0.16, 0.6, 30, 0.0)
-			if lead == "wood" and (i == 6 or i == 14):
-				_tone(b, MRATE, t, 0.05, 900, 850, 0, 0.12, 0.001, 60)
-			if i % 2 == 0:
-				_noise(b, MRATE, r, t, 0.03, 0.05 if i % 4 else 0.07, 0.95, 80, 0.0)
-		# 깡충 베이스 (근음, 5음 왔다 갔다)
-		for i in ([0, 8] if calm else ([0, 2, 4, 6, 8, 10, 12, 14] if lead == "square" else [0, 3, 6, 8, 11, 14])):
-			var up := 4 if i == 6 or i == 14 else 0
-			var f: float = midi_hz(m.root - 12 + _note(major, chord + up))
-			_tone(b, MRATE, t0 + i * step, step * (6.0 if calm else 1.8), f, f, 3, 0.2 if calm else 0.24, 0.004, 2 if calm else 7)
-		# 우쿨렐레처럼 뒷박에 짧게 긁는 화음
-		for i in ([] if calm else [2, 6, 10, 14]):
-			for k in [0, 2, 4]:
-				var f: float = midi_hz(m.root + 12 + _note(major, chord + k))
-				_tone(b, MRATE, t0 + i * step + k * 0.012, step * 1.5, f, f, 3, 0.045, 0.003, 10)
-		# 아주 옅게 깔리는 화음
-		for k in [0, 2, 4]:
-			var f: float = midi_hz(m.root + _note(major, chord + k))
-			_tone(b, MRATE, t0, step * 16, f, f * 1.002, 0, 0.06 if calm else 0.03, 0.2, 0.3)
-		# 멜로디: 실로폰(사인 + 한 옥타브 위 살짝) + 부드러운 피리
-		for n in notes[bar]:
-			var f: float = midi_hz(n[2] + shift)
-			var t: float = t0 + n[0] * step
-			var d: float = n[1] * step
-			match lead:
-				"wood":
-					# 나무 실로폰: 짧고 통통
-					_tone(b, MRATE, t, step * 1.5, f, f, 0, 0.16, 0.001, 14)
-					_tone(b, MRATE, t, step * 0.8, f * 3.0, f * 3.0, 0, 0.04, 0.001, 30)
-				"bell":
-					# 종: 길게 울리고 위 배음이 반짝
-					_tone(b, MRATE, t, d + step * 4.0, f, f, 0, 0.12, 0.002, 1.6)
-					_tone(b, MRATE, t, d + step * 2.0, f * 2.76, f * 2.76, 0, 0.03, 0.001, 4.0)
-				"square":
-					# 네모 소리: 게임기 같은 신나는 소리 (부드럽게 작게)
-					_tone(b, MRATE, t, d * 0.9, f, f, 1, 0.07, 0.004, 3.0)
-					_tone(b, MRATE, t, d * 0.9, f * 1.005, f * 1.005, 3, 0.06, 0.004, 3.0)
-				_:
-					_tone(b, MRATE, t, d + step, f, f, 0, 0.14, 0.002, 5.5)
-					_tone(b, MRATE, t, d * 0.6, f * 2.0, f * 2.0, 0, 0.04, 0.001, 12)
-					_tone(b, MRATE, t, d * 0.95, f, f, 3, 0.04, 0.03, 1.5)
-	return b
-
-
-static func build_music(kind: String) -> PackedFloat32Array:
-	var m: Dictionary = MUSIC[kind]
-	if m.has("tune"):
-		return _build_tune(m)
-	var step: float = 60.0 / float(m.bpm) / 4.0
-	var bars := 4
-	var b := _buf(step * 16 * bars, MRATE)
-	var r := RandomNumberGenerator.new()
-	r.seed = m.seed
-	var scale: Array = m.scale
-	var deg := 0
-	for bar in bars:
-		var chord: int = m.prog[bar]
-		var t0: float = bar * 16 * step
-		# 북
-		for i in 16:
-			var t: float = t0 + i * step
-			if _on(m.kick, i):
-				_kick(b, MRATE, t, 0.9)
-			if _on(m.snare, i):
-				_snare(b, MRATE, r, t, 0.45)
-			if _on(m.hat, i):
-				_noise(b, MRATE, r, t, 0.035, 0.16 if i % 4 else 0.22, 0.95, 70, 0.0)
-		if m.boom and bar % 2 == 0:
-			_tone(b, MRATE, t0, 1.2, 70, 38, 0, 0.55, 0.004, 2.5)
-			_noise(b, MRATE, r, t0, 0.9, 0.25, 0.12, 3.5, 0.0)
-		# 베이스 (근음과 5음)
-		for i in 16:
-			if _on(m.bass, i):
-				var bn: int = m.root - 12 + _note(scale, chord + (4 if i % 8 == 6 else 0))
-				var f: float = midi_hz(bn)
-				_tone(b, MRATE, t0 + i * step, step * 1.6, f, f, 2, 0.26, 0.004, 9)
-		# 깔리는 화음
-		for k in [0, 2, 4]:
-			var f: float = midi_hz(m.root + _note(scale, chord + k))
-			_tone(b, MRATE, t0, step * 16, f, f * 1.003, 3, 0.05, 0.08, 0.6)
-		# 멜로디: 화음 음을 중심으로 한 칸씩 움직여요
-		for i in 16:
-			if not _on(m.lead, i):
-				continue
-			if i == 0:
-				deg = chord + [0, 2, 4][r.randi() % 3]
-			else:
-				deg += [-2, -1, -1, 1, 1, 2, 0][r.randi() % 7]
-				deg = clampi(deg, chord - 2, chord + 9)
-			var length := 1
-			while i + length < 16 and not _on(m.lead, i + length) and length < 4:
-				length += 1
-			var f: float = midi_hz(m.root + 12 + _note(scale, deg))
-			_tone(b, MRATE, t0 + i * step, step * length * 0.95, f, f, m.wave, 0.15, 0.006, 3.5)
-	return b
 
 
 static func _on(pattern: String, i: int) -> bool:
