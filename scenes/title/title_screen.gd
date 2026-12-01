@@ -39,6 +39,7 @@ func _ready() -> void:
 	# 원격 설정 받기 (앱을 켤 때 한 번, 뒤에서). 실패해도 마지막 사본이나 기본값으로 그대로 놀아요.
 	Remote.fetch(get_tree(), _on_remote_config)
 	ScreenMode.portrait(get_tree())
+	ScreenMode.fit(self)    # 긴 폰·태블릿: 가운데 맞춤, 바탕은 화면 끝까지
 	Sound.ensure()
 	if StageView.can_show():
 		$Background.visible = false

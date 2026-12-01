@@ -858,18 +858,23 @@ static func push_out(pos: Vector2, radius: float) -> Vector2:
 const SPAWN_MIN := Vector2(-760.0, -1500.0)
 const SPAWN_MAX := Vector2(680.0, 640.0)
 
+## 긴 폰은 세로로 더 보여요 (1.0 = 16:9). 적이 화면 안에서 갑자기 생기지 않게 위아래 테두리를 넓혀요.
+var view_stretch := 1.0
+
 func _edge_point() -> Vector2:
 	var t := rng.randf()
 	var p: Vector2
+	var lo := Vector2(SPAWN_MIN.x, SPAWN_MIN.y * view_stretch)
+	var hi := Vector2(SPAWN_MAX.x, SPAWN_MAX.y * view_stretch)
 	match rng.randi() % 4:
 		0:
-			p = Vector2(lerpf(SPAWN_MIN.x, SPAWN_MAX.x, t), SPAWN_MIN.y)
+			p = Vector2(lerpf(lo.x, hi.x, t), lo.y)
 		1:
-			p = Vector2(lerpf(SPAWN_MIN.x, SPAWN_MAX.x, t), SPAWN_MAX.y)
+			p = Vector2(lerpf(lo.x, hi.x, t), hi.y)
 		2:
-			p = Vector2(SPAWN_MIN.x, lerpf(SPAWN_MIN.y, SPAWN_MAX.y, t))
+			p = Vector2(lo.x, lerpf(lo.y, hi.y, t))
 		_:
-			p = Vector2(SPAWN_MAX.x, lerpf(SPAWN_MIN.y, SPAWN_MAX.y, t))
+			p = Vector2(hi.x, lerpf(lo.y, hi.y, t))
 	# 성벽 밖이면 반대쪽으로 (적이 벽을 뚫고 오지 않게)
 	var half := ARENA / 2.0 - 60.0
 	var q := hero + p

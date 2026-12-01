@@ -17,6 +17,7 @@ var chosen := "KR"
 
 func _ready() -> void:
 	ScreenMode.portrait(get_tree())
+	ScreenMode.fit(self)    # 긴 폰·태블릿: 가운데 맞춤, 바탕은 화면 끝까지
 	Sound.ensure()
 	var bg := ColorRect.new()
 	bg.color = Cute.CREAM

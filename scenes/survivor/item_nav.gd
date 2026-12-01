@@ -3,6 +3,7 @@ extends Control
 ## (2026-11-29 사용자: "떨어진 아이템 네비게이션 보여줘", "네비 ui도 바꿔 귀엽게")
 
 const Cute := preload("res://scripts/art/cute.gd")
+const ScreenMode := preload("res://scripts/screen_mode.gd")
 const LOOK := {
 	"heal": Color(1.0, 0.55, 0.62),
 	"magnet": Color(0.5, 0.75, 1.0),
@@ -22,7 +23,7 @@ var _t := 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	size = SCREEN.size
+	size = ScreenMode.view_size(get_tree())
 
 
 func _process(delta: float) -> void:
@@ -33,7 +34,11 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if stage == null or stage.rules == null:
 		return
-	var center := EDGE.get_center()
+	# 긴 폰·태블릿: 늘어난 화면만큼 테두리도 넓혀요 (위는 체력·시간 카드 아래 그대로)
+	var ex := ScreenMode.extra(get_tree())
+	var edge := Rect2(EDGE.position + Vector2(0, ScreenMode.safe_insets(get_tree()).x), EDGE.size + ex)
+	var screen := Rect2(Vector2.ZERO, ScreenMode.view_size(get_tree()))
+	var center := edge.get_center()
 	var i := 0
 	# 화면 밖 보스도 핀으로 알려줘요 (2026-11-30 테스터: "바위 똥 골렘이 안보여")
 	var targets: Array = []
@@ -44,7 +49,7 @@ func _draw() -> void:
 	for it in targets:
 		i += 1
 		var p: Vector2 = stage.world_to_screen(it.pos)
-		if SCREEN.grow(-20).has_point(p):
+		if screen.grow(-20).has_point(p):
 			continue    # 화면 안에 보이면 핀은 필요 없어요
 		# 방향은 캐릭터 기준 3D 방향을 화면에 그대로 옮겨요 (카메라 뒤·가까운 곳에서 화면 좌표가 뒤집히는 버그 방지)
 		var hero_p: Vector2 = stage.world_to_screen(stage.rules.hero)
@@ -55,7 +60,7 @@ func _draw() -> void:
 			var a1: Vector2 = stage.world_to_screen(stage.rules.hero + dw * 80.0)
 			if (a1 - a0).length() > 0.5:
 				dir = (a1 - a0).normalized()
-		var k := minf(absf((EDGE.size.x * 0.5) / dir.x) if dir.x != 0.0 else INF, absf((EDGE.size.y * 0.5) / dir.y) if dir.y != 0.0 else INF)
+		var k := minf(absf((edge.size.x * 0.5) / dir.x) if dir.x != 0.0 else INF, absf((edge.size.y * 0.5) / dir.y) if dir.y != 0.0 else INF)
 		var bob := absf(sin(_t * 5.0 + i)) * 7.0
 		var at := center + dir * (k - bob)
 		var col: Color = LOOK.get(String(it.kind), Color.WHITE)
