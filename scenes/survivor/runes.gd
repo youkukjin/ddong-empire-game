@@ -61,6 +61,7 @@ const LEGENDS := {
 	"candy": [["롤리팝 폭탄", "터진 자리가 한 번 더 아파요", "echo0.6 sticky0.3"], ["팝콘 사탕", "작은 사탕이 톡톡 튀어요", "chain4"], ["왕왕사탕", "느리지만 크고 아주 세게 평", "giant2.0 dmg1.0 cool-0.3"]],
 	"rope": [["올가미", "줄에 걸린 적을 끌어와요", "magnet90"], ["불꽃 줄넘기", "줄이 지나간 자리가 또 아파요", "echo0.8"], ["두 줄 돌리기", "줄이 하나 더 돌아요", "echo1.0 giant1.2"]],
 	# 쌩쌩이
+	"flies": [["설사 파리 떼", "문 적 옆으로 설사가 튀어요", "chain3"], ["왕파리", "한 번 물면 아주 세게, 미끌미끌", "dmg1.0 sticky0.4"], ["윙윙 메아리", "문 자리를 한 번 더 물어요", "echo0.7 split2"]],
 	"banana": [["바나나 리모콘", "꽈당한 적이 다음 적에게 미끄러져요", "chain3"], ["황금 바나나", "껍질이 더 많이, 더 세게", "dmg0.5 split3"], ["바나나 나무", "껍질을 계속 떨궈요", "split4 cool0.3"]],
 	"spray": [["설사 제트", "굵게 뿜어 쭉 뚫어요", "giant1.5 pierce3"], ["끌어당기는 물줄기", "맞은 적을 끌어와요", "magnet90"], ["설사 우물", "사방으로 콸콸", "split6"]],
 	"flush": [["블랙홀 변기", "빨아들인 적을 한꺼번에 쾅", "magnet120 dmg0.6"], ["두 변기", "소용돌이가 둘", "split2 echo0.5"], ["거꾸로 변기", "빨아들인 뒤 넓게 뿜어내요", "giant1.6 echo0.6"]],
@@ -396,6 +397,34 @@ static func block_reason(hid: String, sid: String, slot: int, rid: String) -> St
 		if other != "" and not other.begins_with("L:") and kind_of(other) == kind_of(rid):
 			return "같은 룬을 한 스킬에 두 개 끼울 수 없어요"
 	return ""
+
+
+## 2026-12-01 쌩쌩이 바나나 껍질이 파리 떼로 바뀌었어요: 바나나에 쓴 강화 Lv·끼운 룬·바나나 전설 룬을 파리 떼로 한 번 옮겨요.
+static func migrate_banana_to_flies() -> void:
+	if int(Save.get_value("mig_banana_flies", 0, "survivor")) == 1:
+		return
+	var lv := Save.skill_level("runny", "banana")
+	if lv > 0:
+		Save.set_value("sk_runny_flies", Save.skill_level("runny", "flies") + lv, "survivor")
+		Save.set_value("sk_runny_banana", 0, "survivor")
+	for slot in 2:
+		var on := equipped("runny", "banana", slot)
+		if on == "":
+			continue
+		if on.begins_with("L:banana:"):
+			on = "L:flies:" + on.get_slice(":", 2)
+		if equipped("runny", "flies", slot) == "":
+			_set_equipped("runny", "flies", slot, on)
+		else:
+			add(on, 1)
+		_set_equipped("runny", "banana", slot, "")
+	for k in 3:
+		var old := "L:banana:%d" % k
+		var n := count(old)
+		if n > 0:
+			add("L:flies:%d" % k, n)
+			add(old, -n)
+	Save.set_value("mig_banana_flies", 1, "survivor")
 
 
 static func _hero_skills(hid: String) -> Array:

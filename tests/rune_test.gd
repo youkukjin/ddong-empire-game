@@ -85,7 +85,7 @@ func _run() -> void:
 		for k in 3:
 			if not Runes.fx_of("L:%s:%d" % [s, k]).is_empty():
 				all_legend += 1
-	check(all_legend == 108, "전설 룬 108가지 모두 효과가 있어요")
+	check(all_legend == Runes.LEGENDS.size() * 3, "전설 룬 %d가지 모두 효과가 있어요" % all_legend)
 	var kits_ok := true
 	for h in Rules.HERO_KITS:
 		for s in Rules.HERO_KITS[h]:
@@ -152,6 +152,37 @@ func _run() -> void:
 	var it: Label = odds.find_child("InfoText", true, false)
 	var need := it.get_line_count() * it.get_line_height() + 4
 	check(need <= it.size.y and it.get_global_rect().end.y <= info_box.get_global_rect().end.y + 1.0, "설명글 줄이 상자 밖으로 넘치지 않아요 (%d줄, %d / %d)" % [it.get_line_count(), need, it.size.y])
+
+	# ---- 2026-12-01 쌩쌩이 바나나 → 파리 떼: 강화 Lv·끼운 룬·바나나 전설 룬이 파리 떼로 한 번 옮겨져요
+	check(Rules.HERO_KITS.runny.has("flies") and not Rules.HERO_KITS.runny.has("banana") and Runes.LEGENDS.has("flies"), "쌩쌩이 스킬에 바나나 대신 파리 떼")
+	Save.set_value("mig_banana_flies", 0, "survivor")
+	Save.set_value("sk_runny_banana", 11, "survivor")
+	Save.set_value("sk_runny_flies", 0, "survivor")
+	Save.set_value("sk_rune_runny_banana_0", "L:banana:1", "survivor")
+	Save.set_value("sk_rune_runny_banana_1", "", "survivor")
+	Save.set_value("sk_rune_runny_flies_0", "", "survivor")
+	Save.set_value("sk_rune_runny_flies_1", "", "survivor")
+	Save.set_value("rune_L_banana_2", 2, "survivor")
+	Save.set_value("rune_L_flies_2", 0, "survivor")
+	Runes.migrate_banana_to_flies()
+	check(Save.skill_level("runny", "flies") == 11 and Save.skill_level("runny", "banana") == 0, "바나나 강화 Lv이 파리 떼로 옮겨져요")
+	check(Runes.equipped("runny", "flies", 0) == "L:flies:1" and Runes.equipped("runny", "banana", 0) == "", "끼운 바나나 전설 룬은 파리 떼 전설 룬으로")
+	check(Runes.count("L:flies:2") == 2 and Runes.count("L:banana:2") == 0, "주머니의 바나나 전설 룬도 파리 떼 것으로")
+	Save.set_value("sk_runny_banana", 3, "survivor")
+	Runes.migrate_banana_to_flies()
+	check(Save.skill_level("runny", "flies") == 11, "옮기기는 한 번만")
+	for k in ["sk_runny_banana", "sk_runny_flies", "sk_rune_runny_flies_0", "rune_L_flies_2", "mig_banana_flies"]:
+		Save.set_value(k, "" if k.begins_with("sk_rune") else 0, "survivor")
+	# 쌩쌩이 파리 떼: 문 피해가 파리 떼로 기록되고 설사가 묻어요
+	var rf = Rules.new(12)
+	rf.set_hero("runny")
+	rf.weapons = {"flies": 3}
+	var ef = rf.spawn_enemy("warrior", rf.hero + Vector2(150, 0))
+	ef.speed = 0.0
+	ef.hp = 9999.0
+	for i2 in 40:
+		rf.tick(0.05, Vector2.ZERO)
+	check(float(rf.dmg_by.get("flies", 0.0)) > 0.0 and ef.has("soaks") and ef.soaks.has("flies"), "파리 떼가 물면 파리 떼 피해로 남고 설사가 묻어요 (%.0f)" % float(rf.dmg_by.get("flies", 0.0)))
 
 
 func _new(fx: Dictionary, hid := "kid") -> Object:

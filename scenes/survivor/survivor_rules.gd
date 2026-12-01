@@ -252,7 +252,7 @@ const HEROES := {
 ## 똥 왕자만 12개 전부 나와요.
 const HERO_KITS := {
 	"kid": ["marbles", "slingshot", "plane", "squirt", "candy", "rope"],
-	"runny": ["banana", "spray", "flush", "slide", "plunger", "geyser"],
+	"runny": ["flies", "spray", "flush", "slide", "plunger", "geyser"],    # 2026-12-01 주인님 "쌩쌩이 바나나 버리고 파리떼 넣어"
 	"gassy": ["stink", "mine", "gasball", "twister", "bombard", "beans"],
 	"icy": ["snowball", "frost", "icicle", "shard", "blizzard", "iceway"],
 	"rock": ["boulder", "quake", "gravel", "stomp", "spikes", "meteor"],
@@ -1266,6 +1266,8 @@ func _weapons(delta: float, ev: Array) -> void:
 			ev.append({"type": "boom", "pos": b.pos, "radius": br})
 	# 똥파리 떼: 레벨만큼 파리가 날아가 물어요. 진화: 말벌 16마리
 	lv = lv_of("flies")
+	if lv > 0:
+		_src = "flies"    # 피해 기록·스킬 강화·룬·설사 묻히기가 파리 떼로 잡히게
 	var fly_count := 0 if lv == 0 else (16 if evolved.has("flies") else lv * 2 + amount * 2)
 	while flies.size() < fly_count:
 		flies.append({"pos": hero, "target": -1, "bite": 0.0, "phase": flies.size() * 1.7})
@@ -1279,7 +1281,7 @@ func _weapons(delta: float, ev: Array) -> void:
 		f.pos = (f.pos as Vector2).move_toward(goal, (330.0 if not evolved.has("flies") else 450.0) * delta)
 		f.bite -= delta
 		if not target.is_empty() and (f.pos - target.pos).length() < target.radius + 8.0 and f.bite <= 0.0:
-			f.bite = 0.6
+			f.bite = _cool(0.6) / maxf(1.0 + _rune("flies", "cool"), 0.5)    # 공격 속도·룬도 무는 빠르기에 쳐요
 			damage(target, (4.0 + lv * 2.0) * (2.0 if evolved.has("flies") else 1.0), ev)
 	# 보라 광선: 가까운 적 쪽으로 쭉, 줄 위의 적 모두. 진화: 빙글 도는 무지개 광선
 	lv = lv_of("beam")
