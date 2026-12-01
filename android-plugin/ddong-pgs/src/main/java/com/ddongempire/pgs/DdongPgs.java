@@ -2,9 +2,12 @@ package com.ddongempire.pgs;
 
 import android.app.Activity;
 import android.util.Log;
+import android.view.View;
 
 import androidx.annotation.NonNull;
 
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.common.api.CommonStatusCodes;
 import com.google.android.gms.games.GamesSignInClient;
 import com.google.android.gms.games.PlayGames;
 import com.google.android.gms.games.PlayGamesSdk;
@@ -60,6 +63,16 @@ public class DdongPgs extends GodotPlugin {
         return s;
     }
 
+    /**
+     * 앱이 켜질 때 바로 Play 게임즈를 준비해요. 구글의 자동 로그인(과 "~님, 안녕하세요" 인사)은
+     * 화면이 처음 뜰 때 일어나서, 늦게 준비하면 첫 확인이 '로그인 안 됨'으로 나왔어요 (2026-12-01).
+     */
+    @Override
+    public View onMainCreate(Activity activity) {
+        if (activity != null) ensureSdk(activity);
+        return super.onMainCreate(activity);
+    }
+
     private boolean ensureSdk(Activity activity) {
         if (sdkReady) return true;
         try {
@@ -103,7 +116,15 @@ public class DdongPgs extends GodotPlugin {
             c.signIn().addOnCompleteListener(t -> {
                 boolean ok = t.isSuccessful() && t.getResult() != null && t.getResult().isAuthenticated();
                 emitSignal("signed_in", ok);
-                if (!ok) emitSignal("cloud_failed", "signin", msg(t));
+                if (!ok) {
+                    if (!t.isSuccessful()) {
+                        emitSignal("cloud_failed", "signin", msg(t));
+                    } else {
+                        // 오류 없이 '로그인 안 됨'만 오면 이유를 알 수 없어요("unknown").
+                        // 플레이어 정보를 한 번 물어보면 구글이 진짜 이유 코드를 줘요 (예: 10 DEVELOPER_ERROR = 콘솔 설정 문제).
+                        diagnose(activity);
+                    }
+                }
             });
         });
     }
@@ -190,8 +211,28 @@ public class DdongPgs extends GodotPlugin {
             .continueWithTask(n -> resolve(client, n, tries + 1));
     }
 
+    private void diagnose(final Activity activity) {
+        try {
+            PlayGames.getPlayersClient(activity).getCurrentPlayer().addOnCompleteListener(p -> {
+                String why = p.isSuccessful() ? "NOT_SIGNED_IN (창 닫힘?)" : msg(p);
+                Log.w(TAG, "sign-in not authenticated: " + why);
+                emitSignal("cloud_failed", "signin", why);
+            });
+        } catch (Throwable e) {
+            emitSignal("cloud_failed", "signin", "NOT_SIGNED_IN " + e.getClass().getSimpleName());
+        }
+    }
+
+    /** 실패 이유를 사람이 볼 수 있게: ApiException 이면 상태 코드 번호와 이름을 같이 써요 (예: "8 INTERNAL_ERROR"). */
     private static String msg(Task<?> t) {
         Exception e = t.getException();
-        return e == null ? "unknown" : String.valueOf(e.getMessage());
+        if (e == null) return t.isCanceled() ? "CANCELED" : "unknown";
+        Throwable c = e;
+        while (c != null && !(c instanceof ApiException)) c = c.getCause();
+        if (c instanceof ApiException) {
+            int code = ((ApiException) c).getStatusCode();
+            return code + " " + CommonStatusCodes.getStatusCodeString(code);
+        }
+        return e.getClass().getSimpleName() + ": " + e.getMessage();
     }
 }
