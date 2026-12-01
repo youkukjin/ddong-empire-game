@@ -110,7 +110,7 @@ func open_attendance() -> Control:
 			AttendanceUI.refresh_button(attend_button))
 
 
-## 클라우드 저장 (구글 Play 게임즈). 로그인이 안 됐을 때만 "구글 저장" 버튼이 보여요.
+## 클라우드 저장 (구글 Play 게임즈). 처음에는 "구글 연동" 버튼, 연동되면 "구글 연동됨"으로 바뀌어요.
 ## 클라우드에서 더 최근 저장을 받으면 처음 화면을 다시 그려요 (똥전·기록이 바로 보이게).
 var _cloud_btn: Button = null
 
@@ -133,7 +133,7 @@ func _add_cloud_button(row: Control) -> void:
 	st.text = cloud.note
 	if not cloud.available():
 		return
-	_cloud_btn = Cute.button("구글 저장", Vector2(180, 60), 24, Color(0.55, 0.85, 0.6))
+	_cloud_btn = Cute.button("구글 연동", Vector2(180, 60), 24, Color(0.55, 0.85, 0.6))
 	_cloud_btn.name = "Btn_구글저장"
 	_cloud_btn.pressed.connect(func() -> void: cloud.sign_in())
 	row.add_child(_cloud_btn)
@@ -144,7 +144,9 @@ func _add_cloud_button(row: Control) -> void:
 func _refresh_cloud_button() -> void:
 	var cloud := get_node_or_null("/root/CloudSave")
 	if _cloud_btn and is_instance_valid(_cloud_btn) and cloud:
-		_cloud_btn.visible = not cloud.signed_in and not cloud.busy
+		# 연동 전: "구글 연동" (누르면 구글 로그인 창). 연동 뒤: "구글 연동됨" (저장·불러오기는 자동)
+		_cloud_btn.text = "구글 연동됨" if cloud.signed_in else "구글 연동"
+		_cloud_btn.disabled = cloud.signed_in or cloud.busy
 
 
 func _on_cloud_restored() -> void:
