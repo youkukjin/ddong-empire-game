@@ -2,7 +2,7 @@ extends Control
 ## 타이틀 화면: 게임 제목과 시작 버튼을 보여줘요.
 ## 시작하기를 누르면 1장 '등장' 스테이지로 가요.
 ## "상점"은 나중에 물건을 팔 자리예요 (지금은 준비 중).
-## 배경은 3D 무대예요 (제안): 불타는 밤 마을, 거대한 보라색 가시 드래곤, 검을 치켜든 3D 똥 왕자.
+## 배경은 로딩 화면과 같은 맑은 낮 똥 제국 마을이에요 (scripts/view3d/village_scene.gd).
 
 const Sound := preload("res://scripts/audio/sound.gd")
 const STAGE_SCENE := "res://scenes/chapter1/stage1.tscn"
@@ -16,9 +16,7 @@ const Save := preload("res://scripts/save_data.gd")
 const Chapters := preload("res://scripts/chapters.gd")
 const Cute := preload("res://scripts/art/cute.gd")
 const StageView := preload("res://scripts/view3d/stage_view.gd")
-const Prince3D := preload("res://scripts/view3d/prince_3d.gd")
-const Kit := preload("res://scripts/view3d/kit3d.gd")
-const Dragon3D := preload("res://scripts/view3d/dragon_3d.gd")
+const Village := preload("res://scripts/view3d/village_scene.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const AppVersion := preload("res://scripts/app_version.gd")
@@ -436,98 +434,18 @@ func _play_title_bounce() -> void:
 var _t := 0.0
 
 
+## 맑은 낮 똥 제국 마을 (2026-12-01 주인님: "로딩화면을 첫화면으로 써줘, 기존 거는 너무 어둡다").
+## 로딩 화면과 같은 장면·같은 카메라라서 넘어올 때 그림이 그대로 이어져요.
 func _build_3d() -> void:
-	# 박력 있는 타이틀 (제안): 원작 표지처럼 밤 마을에 보라색 가시 드래곤이 나타나고,
-	# 똥 왕자가 검을 치켜들고 맞서요.
-	var view := StageView.new()
-	view.name = "View3D"
-	view.cam_height = 3.2
-	view.cam_z = 13.0
-	view.pitch_deg = -6.0    # 화면을 살짝 올려다봐서 드래곤 얼굴이 제목 아래로 보여요 (2026-11-29 사용자 요청)
-	view.fov_deg = 62.0
-	add_child(view)
-	move_child(view, 0)
-	view.setup(Color(0.02, 0.01, 0.08), Color(0.45, 0.08, 0.15), Color(0.45, 0.4, 0.7), Color(0.75, 0.75, 1.0), 0.8)
-	# 땅과 검은 도로 (원작 표지: 차선 있는 도로)
-	Kit.box(view, Vector3(80, 1, 60), Color(0.14, 0.16, 0.16), Vector3(0, -0.5, -20)).material_override = Kit.matte(Color(0.14, 0.16, 0.16))
-	Kit.box(view, Vector3(80, 0.04, 3.0), Color(0.06, 0.05, 0.08), Vector3(0, 0.02, 1.0)).material_override = Kit.matte(Color(0.06, 0.05, 0.08))
-	var x := -20.0
-	while x < 20.0:
-		Kit.box(view, Vector3(1.1, 0.05, 0.18), Color(1, 0.85, 0.3), Vector3(x, 0.05, 1.0), 0.3, false)
-		x += 2.2
-	# 붉은 달과 별
-	Kit.sphere(view, 2.2, Color(0.9, 0.15, 0.1), Vector3(-9, 9.5, -30), Vector3.ONE, 1.2, false)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 9
-	for i in 50:
-		Kit.sphere(view, rng.randf_range(0.04, 0.1), Color(1, 1, 0.85), Vector3(rng.randf_range(-30, 30), rng.randf_range(4, 16), -31), Vector3.ONE, 2.0, false)
-	# 불타는 마을 (원작 그림: 드래곤이 마을에 불을 냄)
-	for i in 7:
-		var hx := -11.0 + i * 3.6
-		var hz := -7.0 - (i % 2) * 1.6
-		Kit.box(view, Vector3(1.6, 1.4, 1.3), Color(0.35, 0.3, 0.42), Vector3(hx, 0.7, hz))
-		Kit.prism(view, Vector3(1.9, 1.0, 1.5), Color(0.5, 0.12, 0.15), Vector3(hx, 1.9, hz))
-		Kit.box(view, Vector3(0.4, 0.4, 0.05), Color(1, 0.7, 0.3), Vector3(hx + 0.35, 0.8, hz + 0.67), 2.0, false)
-		if i % 2 == 0:
-			var fire := Node3D.new()
-			fire.position = Vector3(hx - 0.3, 2.3, hz)
-			view.add_child(fire)
-			for j in 3:
-				Kit.spike(fire, 0.4 - j * 0.08, 1.3 - j * 0.3, Color(1, 0.3 + j * 0.2, 0.05), Vector3((j - 1) * 0.3, -0.3, j * 0.1), Vector3((j - 1) * 0.2, 1, 0), false).material_override = Kit.mat(Color(1, 0.3 + j * 0.2, 0.05), 2.5)
-			Kit.light(fire, Vector3(0, 0.5, 1.0), Color(1, 0.5, 0.15), 2.5, 6.0)
-			_flames.append(fire)
-	# 거대한 똥 드래곤 (원작: 보라색, 가시 머리, 날카로운 이빨)
-	var dragon := Dragon3D.new()
-	# 세로 화면: 드래곤이 제목 뒤 가운데에서 크게 내려다봐요 (2026-11-28 사용자: "드래곤이 잘 안 보인다")
-	dragon.position = Vector3(1.8, 1.3, -8.0)    # 날개를 펴고 하늘에 떠 있어요
-	dragon.scale = Vector3.ONE * 2.6
-	view.add_child(dragon)
-	dragon.facing = 1.0
-	dragon.rotation.y = -2.25    # 머리가 왼쪽 앞(왕자와 화면 쪽)을 봐요
-	dragon.mouth_open = 0.9
-	dragon.angry = 0.3
-	dragon.wings_up = true
-	dragon.head_target = Vector3(1.9, 3.0, 0.3)
-	_dragon = dragon
-	# 검을 치켜든 똥 왕자
-	var prince := Prince3D.new()
-	prince.position = Vector3(-2.3, 3.2, -1.0)
-	# 왕자는 높은 바위 위에서 드래곤과 맞서요
-	Kit.cylinder(view, 0.9, 1.4, 3.2, Color(0.32, 0.27, 0.3), Vector3(-2.3, 1.6, -1.0))
-	Kit.cylinder(view, 1.0, 0.9, 0.25, Color(0.4, 0.34, 0.36), Vector3(-2.3, 3.1, -1.0))
-	prince.scale = Vector3.ONE * 1.15
-	prince.cheer = true
-	view.add_child(prince)
-	prince.facing = 1.0
-	_view = view
-	# 제목 글자도 박력 있게: 주황빛 글자에 굵은 검은 테두리
-	var ls: LabelSettings = title_label.label_settings.duplicate()
-	ls.font_color = Color(1, 0.72, 0.15)
-	ls.outline_color = Kit.INK
-	ls.outline_size = 28
-	ls.shadow_color = Color(0.8, 0.08, 0.05, 0.95)
-	ls.shadow_size = 4
-	ls.shadow_offset = Vector2(6, 10)
-	title_label.label_settings = ls
+	_scene = Village.build(self)
 
 
-var _flames: Array[Node3D] = []
-var _dragon: Node3D
-var _view: Node3D
-var _roar := 3.0
+var _scene := {}
 
 
 func _process(delta: float) -> void:
 	_t += delta
-	for i in _flames.size():
-		_flames[i].scale = Vector3(1, 1.0 + sin(_t * 9.0 + i) * 0.12, 1)
-	# 가끔 드래곤이 크게 울부짖어요 (화면이 흔들려요)
-	if _dragon:
-		_roar -= delta
-		_dragon.mouth_open = 0.6 + 0.4 * absf(sin(_t * 1.5))
-		if _roar <= 0.0:
-			_roar = 4.0
-			_view.shake(0.08, 0.4)
+	Village.animate(_scene, _t, delta)
 
 
 static var _notice_shown := false

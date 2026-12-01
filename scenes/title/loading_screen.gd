@@ -10,11 +10,9 @@ extends Control
 const Cute := preload("res://scripts/art/cute.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const StageView := preload("res://scripts/view3d/stage_view.gd")
-const Kit := preload("res://scripts/view3d/kit3d.gd")
-const Prince3D := preload("res://scripts/view3d/prince_3d.gd")
-const Dragon3D := preload("res://scripts/view3d/dragon_3d.gd")
 const TitleLogo := preload("res://scripts/art/title_logo.gd")
 const Remote := preload("res://scripts/remote_config.gd")
+const Village := preload("res://scripts/view3d/village_scene.gd")
 
 const NEXT_SCENE := "res://scenes/title/title_screen.tscn"
 const MIN_TIME := 2.6       # 불러오기가 빨라도 이만큼은 보여 줘요 (도움말 한 줄은 읽을 수 있게)
@@ -44,10 +42,7 @@ var _packed: PackedScene = null
 var _tip_i := 0
 var _tip_t := 0.0
 
-var _view: Node3D
-var _prince: Node3D
-var _dragon: Node3D
-var _clouds: Array[Node3D] = []
+var _scene := {}
 var _bar: Control
 var _runner: Control
 var _percent: Label
@@ -73,92 +68,9 @@ func _ready() -> void:
 
 # ------------------------------------------------------------------ 3D 그림
 
+## 맑은 낮 똥 제국 마을 (처음 화면과 같은 장면, scripts/view3d/village_scene.gd)
 func _build_3d() -> void:
-	var view := StageView.new()
-	view.name = "View3D"
-	view.cam_height = 3.0
-	view.cam_z = 11.5
-	view.pitch_deg = 8.0
-	view.fov_deg = 60.0
-	add_child(view)
-	# 긴 폰은 세로가 길어진 만큼 위아래를 더 보여 줘요 (그림이 커져서 옆이 잘리지 않게)
-	var vs := ScreenMode.view_size(get_tree())
-	var tall := maxf(1.0, (vs.y / maxf(vs.x, 1.0)) / (1280.0 / 720.0))
-	# 맑은 낮 하늘 (처음 화면의 밤과 짝이 되게)
-	view.setup(Color(0.25, 0.55, 0.95), Color(0.95, 0.82, 0.62), Color(0.55, 0.52, 0.55), Color(1, 0.93, 0.82), 0.85)
-	view.camera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(30.0)) * tall))
-	_view = view
-	# 풀밭과 흙길
-	Kit.box(view, Vector3(90, 1, 70), Color(0.45, 0.75, 0.3), Vector3(0, -0.5, -20)).material_override = Kit.matte(Color(0.45, 0.75, 0.3))
-	Kit.box(view, Vector3(3.4, 0.04, 30), Color(0.86, 0.68, 0.42), Vector3(0, 0.02, -6)).material_override = Kit.matte(Color(0.86, 0.68, 0.42))
-	# 멀리 둥근 언덕
-	for h in [[-14.0, -26.0, 7.0], [-3.0, -30.0, 9.0], [10.0, -27.0, 8.0], [20.0, -24.0, 6.0]]:
-		Kit.sphere(view, h[2], Color(0.38, 0.66, 0.32), Vector3(h[0], -h[2] * 0.45, h[1]), Vector3(1.4, 1.0, 1.0))
-	# 해
-	Kit.sphere(view, 2.0, Color(1, 0.88, 0.35), Vector3(-8.5, 12.5, -32), Vector3.ONE, 1.4, false)
-	# 똥 제국 마을: 똥 모양 지붕 집들
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 21
-	for i in 8:
-		var side := -1.0 if i % 2 == 0 else 1.0
-		var hx := side * (3.6 + (i / 2) * 2.6) + rng.randf_range(-0.4, 0.4)
-		var hz := -4.5 - (i / 2) * 3.2
-		_poop_house(view, Vector3(hx, 0, hz), rng.randf_range(0.85, 1.2), i)
-	# 꽃
-	for i in 26:
-		var p := Vector3(rng.randf_range(-9, 9), 0.12, rng.randf_range(-3, 5))
-		if absf(p.x) < 2.2:
-			continue
-		var col: Color = [Color(1, 0.45, 0.6), Color(1, 0.9, 0.3), Color(1, 1, 1)][i % 3]
-		Kit.sphere(view, 0.14, col, p, Vector3.ONE, 0.3, false)
-	# 구름
-	for c in [[-6.0, 9.5, -18.0], [5.0, 11.0, -22.0], [12.0, 8.0, -20.0], [-13.0, 7.0, -21.0]]:
-		var cloud := Node3D.new()
-		cloud.position = Vector3(c[0], c[1], c[2])
-		view.add_child(cloud)
-		for k in 4:
-			Kit.sphere(cloud, 1.0 + (k % 2) * 0.4, Color(1, 1, 1), Vector3((k - 1.5) * 1.2, (k % 2) * 0.4, 0), Vector3(1, 0.8, 0.8), 0.4)
-		_clouds.append(cloud)
-	# 하늘의 똥 드래곤 (보라색, 가시 머리)
-	var dragon := Dragon3D.new()
-	dragon.position = Vector3(3.0, 1.0, -6.0)
-	dragon.scale = Vector3.ONE * 1.3
-	view.add_child(dragon)
-	dragon.facing = 1.0
-	dragon.rotation.y = -2.4
-	dragon.wings_up = true
-	dragon.mouth_open = 0.5
-	dragon.head_target = Vector3(1.7, 2.6, 0.3)
-	for c in dragon.get_children():
-		if c is MeshInstance3D:
-			c.visible = false    # 하늘에 떠 있으니 발밑 그림자는 숨겨요
-	_dragon = dragon
-	# 앞의 똥 왕자
-	var prince := Prince3D.new()
-	prince.position = Vector3(-1.5, 0.0, 1.0)
-	prince.scale = Vector3.ONE * 1.0
-	prince.cheer = true
-	view.add_child(prince)
-	prince.facing = 1.0
-	_prince = prince
-
-
-## 똥 모양 지붕 집 하나
-func _poop_house(parent: Node3D, at: Vector3, s: float, i: int) -> void:
-	var house := Node3D.new()
-	house.position = at
-	house.scale = Vector3.ONE * s
-	parent.add_child(house)
-	var wall: Color = [Color(1, 0.93, 0.8), Color(1, 0.85, 0.75), Color(0.95, 0.9, 0.98)][i % 3]
-	Kit.box(house, Vector3(1.6, 1.2, 1.4), wall, Vector3(0, 0.6, 0))
-	Kit.box(house, Vector3(0.45, 0.7, 0.05), Color(0.55, 0.32, 0.16), Vector3(0, 0.35, 0.71))
-	Kit.box(house, Vector3(0.35, 0.35, 0.05), Color(0.55, 0.8, 1.0), Vector3(0.5, 0.8, 0.71), 0.3, false)
-	# 지붕: 세 겹 똥
-	var brown := Color(0.6, 0.35, 0.15)
-	Kit.sphere(house, 0.95, brown, Vector3(0, 1.45, 0), Vector3(1.0, 0.5, 0.9))
-	Kit.sphere(house, 0.68, brown, Vector3(0, 1.88, 0), Vector3(1.0, 0.55, 0.9))
-	Kit.sphere(house, 0.42, brown, Vector3(0, 2.22, 0), Vector3(1.0, 0.6, 0.9))
-	Kit.spike(house, 0.16, 0.4, brown, Vector3(0.05, 2.42, 0), Vector3(0.3, 1, 0))
+	_scene = Village.build(self)
 
 
 # ------------------------------------------------------------------ 글과 막대
@@ -274,15 +186,7 @@ func _process(delta: float) -> void:
 		_tip_i = (_tip_i + 1) % TIPS.size()
 		_show_tip()
 	# 3D 움직임
-	if _dragon:
-		_dragon.position = Vector3(3.0 + sin(_t * 0.7) * 1.0, 1.0 + sin(_t * 1.8) * 0.3, -6.0)
-		_dragon.rotation.y = -2.4 + sin(_t * 0.7) * 0.25
-	if _prince:
-		_prince.position.y = absf(sin(_t * 3.2)) * 0.35
-	for i in _clouds.size():
-		_clouds[i].position.x += delta * (0.35 + i * 0.1)
-		if _clouds[i].position.x > 18.0:
-			_clouds[i].position.x = -18.0
+	Village.animate(_scene, _t, delta)
 	if _loaded and _shown >= 1.0 and not _leaving:
 		_leave()
 
