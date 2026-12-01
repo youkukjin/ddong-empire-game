@@ -26,6 +26,9 @@ const SINGLETON := "DdongPgs"
 const UPLOAD_DELAY := 5.0
 const RETRY_DELAY := 60.0
 const AUTO_SIGNIN_MAX := 5
+## 이미 연동했던 폰은 켤 때 로그인 확인이 늦게 끝날 수 있어요. 창을 띄우지 않고 이만큼 다시 조용히 확인해요.
+const RECHECK_MAX := 3
+const RECHECK_DELAY := 2.0
 
 ## 시험할 때 가짜 플러그인을 끼워 넣는 자리 (tests/cloud_save_test.gd)
 static var plugin_override: Object = null
@@ -40,6 +43,7 @@ var _p: Object = null
 var _upload_wait := 0.0
 var _auto_tried := false    # 이번 실행에서 자동 로그인 창을 이미 띄웠는지 (실행마다 한 번)
 var _retry_wait := 0.0
+var _rechecks := 0
 ## 처음 화면에 띄울 "구글 연동됨" 알림 (""이면 없음). 클라우드 기록을 받으면 화면이 다시 그려지므로 여기 남겨 둬요.
 var welcome := ""
 
@@ -60,6 +64,7 @@ func start() -> void:
 	busy = false
 	dirty = false
 	_auto_tried = false
+	_rechecks = 0
 	if _p == null:
 		note = "클라우드 꺼짐 (이 기기에서는 쓸 수 없어요)"
 		Save.on_saved = Callable()
@@ -162,12 +167,22 @@ func _upload() -> void:
 
 
 func _on_signed_in(ok: bool) -> void:
+	if not ok and linked_before() and _rechecks < RECHECK_MAX:
+		# 2026-12-01 주인님: "껐다 켤 때마다 연동창 뜨네". 연동했던 폰은 창 대신 잠깐 뒤 조용히 다시 확인해요.
+		_rechecks += 1
+		note = "구글 로그인 확인 중"
+		get_tree().create_timer(RECHECK_DELAY).timeout.connect(func() -> void:
+			if _p != null:
+				_p.check_signed_in())
+		return
 	busy = false
 	signed_in = ok
+	if ok and not linked_before():
+		Save.set_meta_flag("cloud_linked", true)
 	note = "구글 로그인 됨, 클라우드 확인 중" if ok else "구글 연동 안 됨 (위의 구글 연동 버튼)"
 	if ok and not synced:
 		_load_cloud()
-	elif not ok and not _auto_tried and _auto_signin_left() > 0:
+	elif not ok and not _auto_tried and not linked_before() and _auto_signin_left() > 0:
 		# 켤 때마다 한 번씩 구글 로그인 창을 자동으로 띄워요 (최대 AUTO_SIGNIN_MAX 번, 연동될 때까지)
 		_auto_tried = true
 		Save.set_value("cloud_asks", int(Save.get_value("cloud_asks", 0, "meta")) + 1, "meta")
@@ -176,6 +191,11 @@ func _on_signed_in(ok: bool) -> void:
 		_p.sign_in()
 		return
 	status_changed.emit()
+
+
+## 이 폰에서 구글 연동에 한 번이라도 성공했는지. 그랬으면 켤 때 로그인 창을 자동으로 띄우지 않아요 (버튼으로만).
+static func linked_before() -> bool:
+	return bool(Save.get_value("cloud_linked", false, "meta"))
 
 
 func _auto_signin_left() -> int:
@@ -200,6 +220,7 @@ func _on_loaded(data: String, found: bool) -> void:
 	synced = true
 	if take_cloud and Save.import_text(data):
 		Save.set_cloud_synced()
+		Save.set_meta_flag("cloud_linked", true)    # 받은 글에 없을 수 있어서 다시 적어요
 		dirty = false
 		restored.emit()
 	else:
@@ -209,7 +230,12 @@ func _on_loaded(data: String, found: bool) -> void:
 			_upload_wait = 0.0     # 바로 올려요
 	note = "클라우드 맞춤 (%s)" % ("클라우드 기록을 받음" if take_cloud else "이 기기 기록을 씀")
 	status_changed.emit()
-	welcome = "구글 계정에서 기록을 불러왔어요" if take_cloud else "구글 연동됨! 기록이 구글 계정에 저장돼요"
+	# 알림 띠는 이 폰에서 처음 연동했을 때나 클라우드 기록을 받았을 때만 (매번 켤 때는 조용히)
+	if take_cloud:
+		welcome = "구글 계정에서 기록을 불러왔어요"
+	elif not bool(Save.get_value("cloud_welcomed", false, "meta")):
+		welcome = "구글 연동됨! 기록이 구글 계정에 저장돼요"
+	Save.set_meta_flag("cloud_welcomed", true)
 	synced_now.emit(take_cloud)
 
 

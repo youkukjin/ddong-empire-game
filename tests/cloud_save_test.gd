@@ -126,6 +126,7 @@ func _run() -> void:
 
 	# 7) 로그인 안 됨 -> 켤 때마다 한 번 자동 로그인 창 (최대 5번), 연동되면 클라우드에서 받아요
 	_detach(fake5)
+	Save.set_meta_flag("cloud_linked", false)    # 아직 한 번도 연동 못 한 폰
 	var fake6 := FakePgs.new()
 	fake6.logged_in = false
 	fake6.allow_signin = false
@@ -189,6 +190,34 @@ func _run() -> void:
 	check(_restored == 0 and Save.skill_level("kid", "fart") == 8, "이 폰을 더 키웠으면 이 폰 기록을 지켜요")
 	check(fake10.saves == 1, "그리고 클라우드에 올려요")
 	_detach(fake10)
+
+	# 11) 2026-12-01 주인님: "껐다 켤 때마다 연동창 뜨네" -> 연동했던 폰은 로그인 창을 자동으로 띄우지 않아요
+	check(CloudSaveScript.linked_before(), "연동에 성공하면 이 폰에 연동 표시가 남아요")
+	Save.set_value("cloud_asks", 0, "meta")
+	cs.welcome = ""    # 앞에서 처음 화면이 이미 띄웠다고 쳐요
+	var fake11 := FakePgs.new()
+	fake11.logged_in = false       # 켤 때 확인이 늦게 끝나서 처음엔 '아니요'
+	fake11.allow_signin = true
+	CloudSaveScript.plugin_override = fake11
+	cs.start()
+	await frames(2)
+	fake11.logged_in = true        # 잠깐 뒤에는 로그인 확인됨
+	await create_timer(CloudSaveScript.RECHECK_DELAY + 0.5).timeout
+	await frames(3)
+	check(fake11.sign_in_calls == 0, "연동했던 폰은 켤 때 로그인 창을 띄우지 않아요")
+	check(cs.signed_in and cs.synced, "조용히 다시 확인해서 연동돼요")
+	check(cs.welcome == "", "두 번째부터는 연동 알림 띠도 안 떠요")
+	_detach(fake11)
+	# 계속 로그인이 안 되면 창 대신 버튼으로만
+	var fake12 := FakePgs.new()
+	fake12.logged_in = false
+	fake12.allow_signin = false
+	CloudSaveScript.plugin_override = fake12
+	cs.start()
+	await create_timer((CloudSaveScript.RECHECK_DELAY + 0.2) * (CloudSaveScript.RECHECK_MAX + 1)).timeout
+	await frames(3)
+	check(fake12.sign_in_calls == 0 and not cs.signed_in and not cs.busy, "다시 확인해도 안 되면 창 없이 '구글 연동' 버튼으로 둬요")
+	_detach(fake12)
 	cs.queue_free()
 
 
