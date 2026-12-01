@@ -87,12 +87,11 @@ func _run() -> void:
 	var seen_w := {}
 	var dup := false
 	for hid in Rules.HERO_KITS:
-		if hid == "prince":
-			continue    # 왕자는 기본 무기 6개 (기본 무기는 모두의 공통 무기라 겹침 검사에서 뺌)
+		# 2026-12-01 쌩쌩이는 왕자가 안 쓰는 기본 무기 '파리 떼'를 써요. 캐릭터끼리 겹치지만 않으면 돼요
 		for w in Rules.HERO_KITS[hid]:
-			dup = dup or seen_w.has(w) or Rules.BASE_WEAPONS.has(w)
+			dup = dup or seen_w.has(w)
 			seen_w[w] = true
-	check(not dup, "똥마다 스킬 6개가 모두 달라요 (겹치는 스킬 없음)")
+	check(not dup, "캐릭터마다 스킬 6개가 서로 겹치지 않아요")
 	var r10 = Rules.new(14)
 	r10.weapons = {"sword": 5}
 	r10.passives = {"dumbbell": 1}
@@ -263,11 +262,11 @@ func _run() -> void:
 
 	# 스킬별 강화: 캐릭터·스킬마다 따로, 그 스킬 피해만 세져요
 	Save.set_value("coins", 500, "survivor")
-	check(Save.skill_level("runny", "banana") == 0 and Save.level_up_skill("runny", "banana", Rules.skill_lv_cost(0)) and Save.skill_level("runny", "banana") == 1 and Save.skill_level("kid", "banana") == 0 and Save.skill_level("runny", "slide") == 0, "설사 똥 바나나만 강화 Lv 1")
+	check(Save.skill_level("runny", "flies") == 0 and Save.level_up_skill("runny", "flies", Rules.skill_lv_cost(0)) and Save.skill_level("runny", "flies") == 1 and Save.skill_level("kid", "flies") == 0 and Save.skill_level("runny", "slide") == 0, "설사 똥 파리 떼만 강화 Lv 1")
 	var rsu = Rules.new(6)
 	rsu.set_hero("runny")
 	rsu.crit_bonus = -5.0
-	rsu.apply_skill_levels({"banana": 2})
+	rsu.apply_skill_levels({"flies": 2})
 	var esk: Dictionary = rsu.spawn_enemy("warrior", rsu.hero + Vector2(300, 0))
 	esk.hp = 9999.0
 	var evsk: Array = []
@@ -275,11 +274,11 @@ func _run() -> void:
 	rsu.damage(esk, 10.0, evsk)
 	var plain: float = 9999.0 - esk.hp
 	esk.hp = 9999.0
-	rsu._src = "banana"
+	rsu._src = "flies"
 	rsu.damage(esk, 10.0, evsk)
-	check(absf((9999.0 - esk.hp) - plain * 1.1) < 0.01, "바나나 강화 Lv 2: 피해 +10%% (%.1f / %.1f)" % [9999.0 - esk.hp, plain])
+	check(absf((9999.0 - esk.hp) - plain * 1.1) < 0.01, "파리 떼 강화 Lv 2: 피해 +10%% (%.1f / %.1f)" % [9999.0 - esk.hp, plain])
 	Save.set_value("coins", 0, "survivor")
-	Save.set_value("sk_runny_banana", 0, "survivor")
+	Save.set_value("sk_runny_flies", 0, "survivor")
 
 	# 설사똥: 부글 설사길은 묻으면 계속 아프고(도트), 바나나는 밟으면 꽈당 날아가요
 	var rdt = Rules.new(7)

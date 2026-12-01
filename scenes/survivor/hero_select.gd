@@ -65,6 +65,7 @@ func _ready() -> void:
 		coin_label.gui_input.connect(_on_coin_tap)
 	# 예전 똥 대장간에 쓴 똥전은 한 번 돌려줘요 (대장간은 빠졌어요)
 	var back_coins := Save.refund_forge(_forge_costs())
+	Runes.migrate_banana_to_flies()    # 쌩쌩이 바나나 → 파리 떼 (강화·룬 옮기기, 한 번만)
 	# 룬 주머니 (2026-11-30): 모은 룬 보기, 합치기, 룬 확률
 	var bag := Cute.button("룬 주머니", Vector2(160, 46), 22, Color(0.55, 0.6, 0.95))
 	bag.name = "Btn_룬주머니"
