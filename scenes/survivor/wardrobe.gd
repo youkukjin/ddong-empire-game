@@ -31,6 +31,7 @@ signal switch_hero(to_id: String)
 func _ready() -> void:
 	if not overlay:
 		ScreenMode.portrait(get_tree())
+		ScreenMode.fit(self)    # 긴 폰·태블릿: 가운데 맞춤
 	Sound.ensure()
 	var bg := ColorRect.new()
 	bg.color = BG

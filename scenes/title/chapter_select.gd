@@ -19,6 +19,7 @@ const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 
 func _ready() -> void:
 	ScreenMode.portrait(get_tree())
+	ScreenMode.fit(self)    # 긴 폰·태블릿: 가운데 맞춤, 바탕은 화면 끝까지
 	Sound.ensure()
 	add_child(Cute.Paper.new())
 	var title := Label.new()

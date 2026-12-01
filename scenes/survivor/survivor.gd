@@ -83,6 +83,16 @@ func _setup() -> void:
 	rules.rune_plan = Runes.plan_run(rules.rng, Rules.kit_of(hid), rules.stage)    # 이번 판에 나올 룬
 	add_view3d(View)
 	_build_hud()
+	# 긴 폰·태블릿 (2026-12-01 주인님 "화면에 꽉 안 차네"): 위 표시는 위 끝, 아래 버튼은 아래 끝,
+	# 카드·결과·멈춤 창은 가운데. 적이 나오는 테두리도 더 보이는 만큼 넓혀요.
+	ScreenMode.fit(overlay_root)
+	_pin_hud.call_deferred()
+	var vs := ScreenMode.view_size(get_tree())
+	rules.view_stretch = maxf(1.0, (vs.y / vs.x) / (1280.0 / 720.0))
+
+
+func _pin_hud() -> void:
+	ScreenMode.pin_edges(hud_root)
 
 
 func _intro_pages() -> Array:
@@ -159,6 +169,7 @@ func _build_hud() -> void:
 	skills_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	skills_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	var nav := ItemNav.new()    # 떨어진 아이템 길잡이 화살표
+	nav.set_meta("_fit_done", true)    # 화면 전체에 그려요 (긴 폰 맞춤에서 옮기지 않게)
 	nav.stage = self
 	hud_root.add_child(nav)
 	joy = Joystick.new()
@@ -986,7 +997,8 @@ func _flush_lever() -> void:
 		return
 	var lv := FlushLever.new()
 	lv.name = "FlushLever"
-	lv.position = Vector2(720 - 150, 430)
+	var ex := ScreenMode.extra(get_tree())
+	lv.position = Vector2(720 - 150, 430) + Vector2(ex.x, ex.y * 0.5)
 	lv.size = Vector2(140, 170)
 	lv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_root.add_child(lv)
