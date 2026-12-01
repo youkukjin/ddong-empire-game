@@ -187,6 +187,7 @@ var _rings: Array = []
 var _bot_t := 0.0
 var _off := Vector2.ZERO        # 긴 폰·태블릿에서 가운데로 옮긴 만큼 (ScreenMode.fit)
 var _view_h := 1280.0           # 실제 화면 높이 (캔버스 단위)
+var _base_fs := 34              # 지금 글 상자의 기본 글자 크기 (_panel_mode가 정하고, 긴 글은 _fit_text가 줄여요)
 
 
 func _ready() -> void:
@@ -286,6 +287,8 @@ func _build_ui() -> void:
 	panel.add_theme_stylebox_override("panel", sb)
 	# 글 상자는 누르는 곳이 아니에요. 놀이 중에 글 상자를 톡 해도 놀이로 받아요 (2026-12-01 2장 버그)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# 자리는 _panel_mode가 _off까지 넣어 정해요. fit이 한 번 더 내리면 '다음' 버튼에 가려요 (2026-12-01)
+	_pin(panel)
 	add_child(panel)
 	text_label = Label.new()
 	text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -430,6 +433,20 @@ func _show_page() -> void:
 	else:
 		pic_layer.visible = false
 		text_label.text = String(pg)
+	_fit_text()
+
+
+## 긴 글은 글자를 조금씩 줄여서 글 상자 안에 다 들어가게 해요 (상자가 커져 '다음' 버튼을 덮지 않게)
+func _fit_text() -> void:
+	var box := text_label.custom_minimum_size
+	var font := text_label.get_theme_font("font")
+	var fs := _base_fs
+	while fs > 22:
+		var h := font.get_multiline_string_size(text_label.text, HORIZONTAL_ALIGNMENT_CENTER, box.x, fs).y
+		if h <= box.y:
+			break
+		fs -= 2
+	text_label.add_theme_font_size_override("font_size", fs)
 
 
 func _next_page() -> void:
@@ -458,22 +475,23 @@ func _panel_mode(playing: bool, dodge := false) -> void:
 	# 긴 폰에서는 ScreenMode.fit이 옮긴 만큼(_off) 같이 옮겨요.
 	if playing and dodge:
 		text_label.custom_minimum_size = Vector2(380, PLAY_PANEL_H - 48)
-		text_label.add_theme_font_size_override("font_size", 28)
+		_base_fs = 28
 		panel.position = Vector2(150, _view_h - PLAY_PANEL_FROM_BOTTOM)
 		panel.size = Vector2(420, PLAY_PANEL_H)
 	elif playing:
 		# ◀ ▶ 가 없는 놀이는 글 상자를 넓게
 		text_label.custom_minimum_size = Vector2(600, PLAY_PANEL_H - 48)
-		text_label.add_theme_font_size_override("font_size", 30)
+		_base_fs = 30
 		panel.position = Vector2(30, _view_h - PLAY_PANEL_FROM_BOTTOM)
 		panel.size = Vector2(660, PLAY_PANEL_H)
 	else:
 		text_label.custom_minimum_size = Vector2(600, 208)
-		text_label.add_theme_font_size_override("font_size", 34)
+		_base_fs = 34
 		panel.position = Vector2(30, 900) + _off
 		panel.size = Vector2(660, 256)
 	left_button.position = Vector2(20, _view_h - ARROW_FROM_BOTTOM)
 	right_button.position = Vector2(580, _view_h - ARROW_FROM_BOTTOM)
+	_fit_text()
 
 
 # ------------------------------------------------------------------ 놀이 시작·끝
@@ -493,6 +511,7 @@ func start_game(spec: Dictionary) -> void:
 	var dodge := kind == "run" or kind == "boss"
 	_panel_mode(true, dodge)
 	text_label.text = String(spec.say)
+	_fit_text()
 	_lane_guides(dodge)
 	left_button.visible = dodge
 	right_button.visible = dodge
@@ -591,6 +610,7 @@ func _game_won() -> void:
 	progress_label.text = "잘했어요!"
 	bar_root.visible = false
 	text_label.text = _praise()
+	_fit_text()
 	get_tree().create_timer(1.3).timeout.connect(func() -> void:
 		if is_instance_valid(prince):
 			prince.cheer = false
@@ -624,6 +644,7 @@ func _game_lost() -> void:
 	_panel_mode(false)    # 글 상자를 '다시 하기' 위 제자리로
 	progress_label.text = "으앙!"
 	text_label.text = "아야야! 하트가 다 떨어졌어요.\n한 번 더 해 볼까요?"
+	_fit_text()
 	retry_button.visible = true
 
 
@@ -1422,6 +1443,7 @@ func _finish() -> void:
 	if unlocked.get("hero_new", false):
 		lines += "\n\n스토리 완성 선물!\n서바이버에서 돌 똥을 쓸 수 있어요!"
 	text_label.text = lines
+	_fit_text()
 	next_button.visible = false
 	Sound.play("win", 1.0, -2.0)
 	var b: Button
