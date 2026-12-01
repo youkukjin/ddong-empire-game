@@ -191,6 +191,7 @@ func _fill_odds() -> void:
 	var p := Runes.odds(0)
 	var top := Rules.STAGES.size() - 1
 	# 2026-12-01 주인님 "설명글 아래쪽 짤려서안보이네": 스크롤 없이 창 하나에 다 보이게 촘촘히
+	# 2026-12-01 주인님 "등급마다 따로 굴려요는 무슨 말이야?": plan_run 규칙 그대로 쉬운 말로 (등급마다 한 번 뽑기, 같은 등급 1개, 합쳐 최대 rune_max)
 	for g in 5:
 		var row := _card(Vector2(624, 78))
 		row.name = "Odds_%d" % g
@@ -219,10 +220,11 @@ func _fill_odds() -> void:
 		var l := _label(cell, Vector2(0, 0), Vector2(143, 56), "무대%d  %s" % [i + 1, Runes.pct_text(Runes.legend_odds(i))], 21, COCOA)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.name = "Legend_%d" % i
-	var info := _card(Vector2(624, 214))
+	var info := _card(Vector2(624, 250))
 	info.name = "Info"
-	_label(info, Vector2(16, 6), Vector2(600, 202),
-		"- 등급마다 따로 굴려요 (한 판에 많아야 %d개, 전설은 1개)\n- 일반·고급은 보통 적, 희귀·영웅은 중간 보스, 전설은 똥 대마왕이 들고 있어요. 물리치고 주워야 가져요\n- 전설 룬은 그 판 캐릭터 스킬 하나의 전설로 나와요\n- 서바이버 모드에서만 나와요" % Runes.max_per_run(), 19, COCOA)
+	var il := _label(info, Vector2(16, 6), Vector2(600, 238),
+		"- 판을 시작할 때 등급마다 따로 뽑아요. 룬이 0개인 판도, 2개인 판도 있어요\n- 같은 등급은 한 판에 1개, 모두 합쳐 최대 %d개예요\n- 일반·고급은 보통 적, 희귀·영웅은 중간 보스, 전설은 똥 대마왕이 들고 있어요. 물리치고 주워야 가져요\n- 전설은 그 판 캐릭터 스킬 하나에 맞춰 나와요. 서바이버 모드에서만 나와요" % Runes.max_per_run(), 19, COCOA)
+	il.name = "InfoText"
 
 
 # ------------------------------------------------------------------ 룬 칸에 끼우기
