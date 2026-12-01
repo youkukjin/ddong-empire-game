@@ -122,14 +122,20 @@ func _add_cloud_button(row: Control) -> void:
 		return
 	cloud.restored.connect(_on_cloud_restored)
 	# 맨 아래 작은 글씨로 클라우드 상태를 한 줄 보여 줘요 (문제를 찾을 때 봐요)
+	# 버튼 줄 아래, 같은 세로 줄(Center)에 넣어서 버튼과 겹치지 않게 해요
 	var st := Label.new()
 	st.name = "CloudStatus"
-	st.position = Vector2(20, 1230)
-	st.size = Vector2(680, 40)
-	st.add_theme_font_size_override("font_size", 18)
-	st.add_theme_color_override("font_color", Color(0.3, 0.25, 0.2))
+	st.custom_minimum_size = Vector2(600, 0)
+	st.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	st.add_theme_font_size_override("font_size", 22)
+	st.add_theme_color_override("font_color", Color(1, 1, 1, 0.9))
+	st.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.02))
+	st.add_theme_constant_override("outline_size", 8)
 	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(st)
+	var vb: Node = row.get_parent()
+	vb.add_child(st)
+	vb.move_child(st, row.get_index() + 1)
 	cloud.status_changed.connect(func() -> void: st.text = cloud.note)
 	st.text = cloud.note
 	if not cloud.available():
