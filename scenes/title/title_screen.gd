@@ -120,6 +120,10 @@ func _add_cloud_button(row: Control) -> void:
 	if cloud == null:
 		return
 	cloud.restored.connect(_on_cloud_restored)
+	cloud.synced_now.connect(func(got_cloud: bool) -> void:
+		if not got_cloud:    # 클라우드 기록을 받으면 화면을 다시 그리니, 새 화면이 띄워요
+			_show_cloud_welcome())
+	_show_cloud_welcome.call_deferred()
 	# 맨 아래 작은 글씨로 클라우드 상태를 한 줄 보여 줘요 (문제를 찾을 때 봐요)
 	# 버튼 줄 아래, 같은 세로 줄(Center)에 넣어서 버튼과 겹치지 않게 해요
 	var st := Label.new()
@@ -153,6 +157,39 @@ func _refresh_cloud_button() -> void:
 		# 연동 전: "구글 연동" (누르면 구글 로그인 창). 연동 뒤: "구글 연동됨" (저장·불러오기는 자동)
 		_cloud_btn.text = "구글 연동됨" if cloud.signed_in else "구글 연동"
 		_cloud_btn.disabled = cloud.signed_in or cloud.busy
+
+
+## 구글 연동 알림: 위쪽에 둥근 띠로 3초 (2026-12-01 주인님: 다른 게임은 켤 때 "~님, 안녕하세요"가 떠서 연동된 걸 알 수 있음)
+func _show_cloud_welcome() -> void:
+	var cloud := get_node_or_null("/root/CloudSave")
+	if cloud == null or String(cloud.welcome) == "" or not is_inside_tree():
+		return
+	var text := String(cloud.welcome)
+	cloud.welcome = ""
+	var band := PanelContainer.new()
+	band.name = "CloudWelcome"
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	band.add_theme_stylebox_override("panel", Cute.round_box(Color(0.16, 0.17, 0.19, 0.94), 40))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	band.add_child(row)
+	var dot := Label.new()
+	dot.text = "G"
+	Cute.style_label(dot, 34, Color(0.45, 0.85, 0.5))
+	row.add_child(dot)
+	var l := Label.new()
+	l.text = text
+	Cute.style_label(l, 26, Color(1, 1, 1))
+	row.add_child(l)
+	(band.get_theme_stylebox("panel") as StyleBoxFlat).set_content_margin_all(18)
+	add_child(band)
+	band.reset_size()
+	band.position = Vector2((720.0 - band.size.x) / 2.0, -band.size.y)
+	var tw := band.create_tween()
+	tw.tween_property(band, "position:y", 40.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(3.0)
+	tw.tween_property(band, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(band.queue_free)
 
 
 func _on_cloud_restored() -> void:

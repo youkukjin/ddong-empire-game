@@ -74,6 +74,38 @@ static func has_game_progress() -> bool:
 	return false
 
 
+## 저장이 얼마나 "키워졌는지" 점수 (기기에서 처음 클라우드와 맞출 때 더 키운 쪽을 고르려고 써요).
+## 강화·캐릭터 Lv·해금·무대·이야기 진행을 크게 치고, 똥전은 조금만 쳐요 (선물 똥전만 있는 새 폰이 이기지 않게).
+static func progress_score_of(cfg: ConfigFile) -> int:
+	var score := 0
+	for section in ["progress", "survivor"]:
+		if not cfg.has_section(section):
+			continue
+		for key in cfg.get_section_keys(section):
+			var v: Variant = cfg.get_value(section, key)
+			if key == "coins":
+				score += int(v) / 1000
+			elif key in ["hero", "stage", "best_time", "last_chapter"]:
+				continue
+			elif v is bool:
+				score += 10 if v else 0
+			elif v is int:
+				score += clampi(v, 0, 1000) * 10
+	return score
+
+
+static func progress_score() -> int:
+	return progress_score_of(_load())
+
+
+## 클라우드 글의 점수. 읽을 수 없으면 -1.
+static func progress_score_of_text(text: String) -> int:
+	var cfg := ConfigFile.new()
+	if text.is_empty() or cfg.parse(text) != OK:
+		return -1
+	return progress_score_of(cfg)
+
+
 ## 이 기기에서 클라우드와 한 번이라도 맞춰 봤는지 (처음 맞출 때는 새 폰의 빈 저장이 클라우드를 덮지 않게 해요)
 static func cloud_synced() -> bool:
 	return bool(get_value("cloud_synced", false, "meta"))
@@ -396,7 +428,9 @@ const TESTER_GIFT_COINS := 10000    # 2026-11-30 사용자: "금액 만원" (만
 static func grant_tester_gift() -> int:
 	if not preload("res://scripts/remote_config.gd").on("tester_gift"):
 		return 0    # 원격 설정으로 꺼 두면 주지 않아요 (받았다는 표시도 안 남겨서, 다시 켜면 받아요)
-	var had_save := FileAccess.file_exists(path)
+	# 파일이 있는지만 보면 안 돼요: 새로 깐 폰도 켜자마자 구글 로그인 횟수(meta) 등으로 파일이 생겨요.
+	# 그러면 새 폰이 선물을 받고, 그 똥전 때문에 "기록 있는 최신 폰"으로 보여 클라우드 기록을 덮었어요 (2026-12-01).
+	var had_save := has_game_progress()
 	var cfg := _load()
 	if bool(cfg.get_value("gift", "tester_gift_given", false)):
 		return 0

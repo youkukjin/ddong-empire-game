@@ -152,6 +152,43 @@ func _run() -> void:
 	await frames(3)
 	check(fake8.sign_in_calls == 1, "구글 연동 버튼은 언제든 로그인 창을 띄워요")
 	_detach(fake8)
+
+	# 9) 2026-12-01 실제 사고: 강화한 폰을 지우고 다시 깔았더니 강화가 사라지고 테스터 선물을 새로 받음.
+	#    새 폰도 켜자마자 로그인 횟수(meta)로 파일이 생기고 -> 선물 똥전 -> "기록 있는 최신 폰"으로 보여 클라우드를 덮었어요.
+	var strong := ConfigFile.new()
+	strong.set_value("survivor", "coins", 300)
+	strong.set_value("survivor", "sk_kid_fart", 5)
+	strong.set_value("survivor", "hero_lv_kid", 4)
+	strong.set_value("gift", "tester_gift_given", true)
+	strong.set_value("meta", "saved_at", 1000)
+	var strong_text := strong.encode_to_text()
+	DirAccess.remove_absolute(Save.path)
+	Save.set_value("cloud_asks", 1, "meta")     # 새로 깐 폰: 로그인 창을 띄우며 파일이 생김
+	check(Save.grant_tester_gift() == 0 and Save.survivor_coins() == 0, "새로 깐 폰은 파일이 있어도 테스터 선물을 받지 않아요")
+	Save.set_value("coins", 40, "survivor")      # 로그인 전에 한 판 놀았음 (시각은 더 최근)
+	var fake9 := FakePgs.new()
+	fake9.cloud = strong_text
+	_restored = 0
+	fake9 = await _attach(fake9)
+	await _tick(0.5)
+	check(_restored == 1 and Save.skill_level("kid", "fart") == 5 and Save.hero_level("kid") == 4,
+		"처음 맞출 때는 시각이 아니라 더 키운 쪽(클라우드 강화)을 받아요")
+	check(fake9.saves == 0 and ConfigFileText.coins(fake9.cloud) == 300, "강화 기록이 있는 클라우드를 덮지 않아요")
+	check(cs.welcome != "", "처음 화면에 구글 연동 알림을 띄울 글이 있어요")
+	_detach(fake9)
+
+	# 10) 오래 놀던 폰이 처음 연동할 때 클라우드가 더 약하면 이 폰 기록을 올려요
+	DirAccess.remove_absolute(Save.path)
+	Save.set_value("sk_kid_fart", 8, "survivor")
+	Save.set_value("hero_lv_kid", 9, "survivor")
+	var fake10 := FakePgs.new()
+	fake10.cloud = strong_text
+	_restored = 0
+	fake10 = await _attach(fake10)
+	await _tick(0.5)
+	check(_restored == 0 and Save.skill_level("kid", "fart") == 8, "이 폰을 더 키웠으면 이 폰 기록을 지켜요")
+	check(fake10.saves == 1, "그리고 클라우드에 올려요")
+	_detach(fake10)
 	cs.queue_free()
 
 
