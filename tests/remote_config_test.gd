@@ -81,19 +81,37 @@ func _run() -> void:
 	check(got and Remote.update_available(AppVersion.VERSION_CODE), "더 큰 번호면 새 업데이트가 있어요")
 	check(Remote.parse('{"format":1,"latest_version_code":"108"}') == null, "번호가 글자면 파일 전체를 무시해요")
 	title = await open_scene("res://scenes/title/title_screen.tscn")
-	title._store_opened = false
-	check(title._open_store_if_update() == true, "처음 화면이 업데이트를 알아채요 (안드로이드에서는 스토어가 열려요)")
-	check(title._open_store_if_update() == false, "켤 때 한 번만 열어요")
+	title._update_asked = false
+	title.dialog_everywhere = true
+	check(title._check_update() == true and title.get_node_or_null("UpdateDialog") != null, "처음 화면에 업데이트 안내 창이 떠요")
+	check(title.get_node("UpdateDialog").find_child("Btn_업데이트", true, false) != null and title.get_node("UpdateDialog").find_child("Btn_나중에", true, false) != null, "업데이트하기·나중에 단추가 있어요")
+	title.get_node("UpdateDialog").find_child("Btn_나중에", true, false).pressed.emit()
+	await frames(2)
+	check(title.get_node_or_null("UpdateDialog") == null and title._check_update() == false, "나중에를 누르면 닫히고 이번에는 다시 안 떠요")
+	title._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	check(title._update_asked == false, "앱을 다시 앞으로 가져오면 다시 안내해요")
 	current_scene.queue_free()
 	await frames(2)
+	# 받기에 실패해도 마지막 사본에 새 번호가 있으면 안내해요 (예전에는 건너뛰었어요)
 	Remote.reset()
 	got = await _fetch("http://127.0.0.1:%d/none.json" % (PORT + 1))
+	check(got == false and Remote.update_available(AppVersion.VERSION_CODE), "받기 실패해도 사본의 새 번호를 써요")
 	title = await open_scene("res://scenes/title/title_screen.tscn")
-	title._store_opened = false
+	title._update_asked = false
 	title._on_remote_config(got)
-	check(got == false and title._store_opened == false, "받기에 실패하면 스토어로 가지 않고 평소처럼 시작해요")
+	check(title.get_node_or_null("UpdateDialog") != null, "받기에 실패해도 사본에 새 버전이 있으면 안내 창이 떠요")
 	current_scene.queue_free()
 	await frames(2)
+	# 받는 중에 또 부르면 둘 다 결과를 받아요 (로딩 화면이 먼저 시작, 처음 화면이 이어받기)
+	Remote.reset()
+	var calls := [0]
+	Remote.fetch(self, func(_ok: bool) -> void: calls[0] += 1, "http://127.0.0.1:%d/none.json" % (PORT + 1))
+	Remote.fetch(self, func(_ok: bool) -> void: calls[0] += 1)
+	var t1 := Time.get_ticks_msec()
+	while calls[0] < 2 and Time.get_ticks_msec() - t1 < 15000:
+		await frames(1)
+	check(calls[0] == 2, "받는 중에 부른 쪽도 결과를 받아요")
+	preload("res://scenes/title/title_screen.gd").dialog_everywhere = false
 
 	DirAccess.remove_absolute(Remote.cache_path)
 	_server.stop()

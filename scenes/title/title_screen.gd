@@ -38,6 +38,7 @@ func _ready() -> void:
 	tester_gift = Save.grant_tester_gift()    # 다른 저장보다 먼저: 예전 기록이 있던 기기인지 봐요
 	# 원격 설정 받기 (앱을 켤 때 한 번, 뒤에서). 실패해도 마지막 사본이나 기본값으로 그대로 놀아요.
 	Remote.fetch(get_tree(), _on_remote_config)
+	_check_update.call_deferred()    # 이미 받아 둔 설정(로딩 화면에서 받았거나 지난번 사본)으로 바로 확인
 	ScreenMode.portrait(get_tree())
 	ScreenMode.fit(self)    # 긴 폰·태블릿: 가운데 맞춤, 바탕은 화면 끝까지
 	Sound.ensure()
@@ -124,10 +125,16 @@ func _add_cloud_button(row: Control) -> void:
 	# 맨 아래 작은 글씨로 클라우드 상태를 한 줄 보여 줘요 (문제를 찾을 때 봐요)
 	var st := Label.new()
 	st.name = "CloudStatus"
-	st.position = Vector2(20, 1230)
-	st.size = Vector2(680, 40)
+	# 화면 아래 끝에 붙여요 (긴 폰에서 가운데로 밀려 스토리 모드 버튼과 겹치지 않게, 2026-12-01)
+	st.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	st.offset_left = 20
+	st.offset_right = -20
+	st.offset_top = -48
+	st.offset_bottom = -8
 	st.add_theme_font_size_override("font_size", 18)
-	st.add_theme_color_override("font_color", Color(0.3, 0.25, 0.2))
+	st.add_theme_color_override("font_color", Color(1, 0.95, 0.85))    # 어두운 바닥 위라 밝은 글씨에 테두리
+	st.add_theme_color_override("font_outline_color", Color(0.3, 0.2, 0.12))
+	st.add_theme_constant_override("outline_size", 6)
 	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(st)
 	cloud.status_changed.connect(func() -> void: st.text = cloud.note)
@@ -527,32 +534,106 @@ static var _notice_shown := false
 
 
 ## 받기가 끝나면 (처음 화면이 이미 닫혔으면 불리지 않아요)
-func _on_remote_config(ok: bool) -> void:
+func _on_remote_config(_ok: bool) -> void:
 	if is_inside_tree():
 		_show_notice()
 		# 새 설정에 출석 시즌이 바뀌었을 수 있어요 (빨간 점·똥통 다시 그리기)
 		if attend_button and is_instance_valid(attend_button):
 			AttendanceUI.refresh_button(attend_button)
-		# 새 업데이트가 있으면 바로 플레이 스토어로 (2026-11-30 사용자: "껐다가 켤 때 업데이트 있으면 바로 상점으로")
-		# 지금 막 받은 설정일 때만 봐요. 받기에 실패하면 평소처럼 시작해요.
-		if ok:
-			_open_store_if_update()
+		_check_update()
 
 
-static var _store_opened := false
+# ------------------------------------------------------------------ 업데이트 안내
+## 2026-11-30 사용자: "껐다가 켤 때 업데이트 있으면 바로 상점으로" → 2026-12-01 "자동이 아니었어"
+## 예전에는 받기가 성공했을 때만, 앱을 처음 켤 때만 스토어 페이지를 몰래 열었어요.
+## 이제는 업데이트가 있으면 처음 화면에 큰 안내 창을 띄우고, 누르면 플레이 스토어로 가요.
+##  - 방금 받은 설정이든 지난번 사본이든 상관없이 확인해요 (받기가 늦거나 실패해도 떠요)
+##  - 앱을 껐다 켜지 않고 다시 앞으로 가져와도 설정을 다시 받아서 확인해요
+##  - "나중에"로 닫아도 앱을 다시 켜거나 앞으로 가져오면 또 떠요 (원격 설정 switches.force_update 가 켜져 있으면 "나중에"가 없어요)
+static var _update_asked := false        # 이번에 이미 안내했는지
+static var dialog_everywhere := false    # 확인용: 안드로이드가 아니어도 안내 창을 띄워요
+var _update_panel: Control = null
 
 
-## 플레이 스토어의 이 게임 페이지를 열어요. 켤 때 한 번만. 안드로이드에서만 (웹판·컴퓨터에서는 안 열어요).
-func _open_store_if_update() -> bool:
-	if _store_opened or not Remote.update_available(AppVersion.VERSION_CODE):
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and is_inside_tree():
+		# 스토어에 다녀왔는데 아직 옛 버전이면 다시 안내해요
+		if not (_update_panel and is_instance_valid(_update_panel)):
+			_update_asked = false
+		Remote.refetch(get_tree(), _on_remote_config)
+
+
+## 업데이트가 있으면 안내 창을 띄워요. 띄웠으면(또는 이미 떠 있으면) true.
+func _check_update() -> bool:
+	if not is_inside_tree() or not Remote.update_available(AppVersion.VERSION_CODE):
 		return false
-	_store_opened = true
-	if not OS.has_feature("android"):
-		print("새 업데이트가 있어요 (안드로이드가 아니라 스토어는 안 열어요)")
+	if _update_panel and is_instance_valid(_update_panel):
 		return true
+	if _update_asked:
+		return false
+	_update_asked = true
+	if not OS.has_feature("android") and not dialog_everywhere:
+		print("새 업데이트가 있어요 (안드로이드가 아니라 안내 창은 안 띄워요)")
+		return true
+	_show_update_dialog()
+	return true
+
+
+func _show_update_dialog() -> void:
+	var shade := ColorRect.new()
+	shade.name = "UpdateDialog"
+	shade.color = Color(0, 0, 0, 0.6)
+	shade.size = Vector2(720, 1280)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(shade)
+	_update_panel = shade
+	var box := PanelContainer.new()
+	box.position = Vector2(80, 400)
+	box.size = Vector2(560, 420)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 0.97, 0.9)
+	sb.set_corner_radius_all(26)
+	sb.border_color = Color(0.45, 0.3, 0.2)
+	sb.set_border_width_all(6)
+	sb.set_content_margin_all(30)
+	box.add_theme_stylebox_override("panel", sb)
+	shade.add_child(box)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 22)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(col)
+	var head := Label.new()
+	head.text = "새 업데이트가 나왔어요!"
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(head, 40, Color(0.35, 0.2, 0.12))
+	col.add_child(head)
+	var body := Label.new()
+	body.text = "플레이 스토어에서 업데이트하고\n새 버전으로 놀아요"
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(body, 28, Color(0.4, 0.28, 0.18))
+	col.add_child(body)
+	var go := Cute.button("업데이트하기", Vector2(340, 90), 34, Color(0.55, 0.85, 0.6))
+	go.name = "Btn_업데이트"
+	go.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	go.pressed.connect(_open_store)
+	col.add_child(go)
+	if not Remote.on("force_update"):
+		var later := Cute.button("나중에", Vector2(200, 64), 26, Color(0.85, 0.8, 0.75))
+		later.name = "Btn_나중에"
+		later.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		later.pressed.connect(func() -> void:
+			shade.queue_free()
+			_update_panel = null)
+		col.add_child(later)
+
+
+## 플레이 스토어의 이 게임 페이지를 열어요 (안드로이드에서만)
+func _open_store() -> void:
+	if not OS.has_feature("android"):
+		print("플레이 스토어 열기 (안드로이드가 아니라 안 열어요)")
+		return
 	if OS.shell_open(AppVersion.STORE_APP) != OK:
 		OS.shell_open(AppVersion.STORE_WEB)
-	return true
 
 ## 원격 설정의 알림 글 (notice). 비어 있으면 아무것도 안 떠요. 켤 때 한 번만, 아래쪽 띠로 보여요.
 func _show_notice() -> void:
