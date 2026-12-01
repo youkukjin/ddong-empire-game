@@ -1,0 +1,28 @@
+// 똥제국 자동 업데이트 플러그인 (구글 플레이 인앱 업데이트 "즉시 업데이트", Godot 4.7 안드로이드 플러그인 v2)
+// 만들기: gradle assembleRelease  ->  build/outputs/aar/ddong-update-release.aar
+// 만든 AAR은 addons/ddong_update/bin/ 에 넣어요 (tools/build_update_plugin.sh 가 해 줘요).
+plugins {
+    id 'com.android.library' version '8.6.1'
+}
+
+android {
+    namespace 'com.ddongempire.update'
+    compileSdk 36
+    defaultConfig {
+        minSdk 24
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes {
+        release { minifyEnabled false }
+    }
+}
+
+dependencies {
+    // 게임에 이미 들어 있는 Godot 라이브러리 (컴파일할 때만 써요)
+    compileOnly 'org.godotengine:godot:4.7.0.stable'
+    // 플레이 인앱 업데이트 라이브러리는 게임을 내보낼 때 addons/ddong_update 쪽에서 같은 버전을 넣어요
+    compileOnly 'com.google.android.play:app-update:2.1.0'
+}
