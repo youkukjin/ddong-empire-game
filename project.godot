@@ -10,13 +10,17 @@ config_version=5
 
 [application]
 
-config/name="똥제국의 위기"
+config/name="똥 제국의 위기 서바이버"
 config/description="동화책을 바탕으로 한 어린이용 모바일 게임"
 config/version="0.1.0"
 run/main_scene="res://scenes/title/title_screen.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(1, 0.969, 0.91, 1)
-config/icon="res://icon.svg"
+config/icon="res://icon.png"
+
+[autoload]
+
+CloudSave="*res://scripts/cloud_save.gd"
 
 [display]
 
@@ -27,6 +31,10 @@ window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/ddong_admob/plugin.cfg", "res://addons/ddong_pgs/plugin.cfg")
 
 [gui]
 
@@ -41,11 +49,3 @@ pointing/emulate_touch_from_mouse=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
-
-[autoload]
-
-CloudSave="*res://scripts/cloud_save.gd"
-
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/ddong_admob/plugin.cfg", "res://addons/ddong_pgs/plugin.cfg")

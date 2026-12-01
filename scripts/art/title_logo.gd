@@ -7,6 +7,7 @@ const CARAMEL := Color(0.86, 0.6, 0.33)
 const RED := Color(0.9, 0.16, 0.14)
 const INK := Color(0.3, 0.14, 0.05)
 const CREAM := Color(1, 0.98, 0.9)
+const SKY := Color(0.3, 0.72, 1.0)
 
 var style := 0
 var _t := 0.0
@@ -85,6 +86,8 @@ func _line_layout() -> void:
 	_letter("제국", Vector2(338, 168), 84, CARAMEL, 3.0)
 	_letter("의", Vector2(452, 186), 46, CARAMEL)
 	_letter("위기", Vector2(568, 164), 92, RED, -5.0)
+	# 2026-12-01 앱 이름을 "똥 제국의 위기 서바이버"로: 아래에 하늘색 "서바이버" (아이콘 바탕과 같은 색)
+	_letter("서바이버", Vector2(410, 262), 60, SKY, 2.0)
 
 
 ## 두 줄: 가운데 아주 큰 "또"와 똥 받침, 아래 줄에 "제국의 위기"
