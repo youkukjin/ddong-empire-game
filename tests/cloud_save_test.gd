@@ -218,6 +218,21 @@ func _run() -> void:
 	await frames(3)
 	check(fake12.sign_in_calls == 0 and not cs.signed_in and not cs.busy, "다시 확인해도 안 되면 창 없이 '구글 연동' 버튼으로 둬요")
 	_detach(fake12)
+
+	# 13) 2026-12-01: '구글 연동 실패: unknown'이 떠도 조금 뒤 로그인이 끝나 있던 경우 -> 뒤에서 다시 확인해서 연동돼요
+	Save.set_meta_flag("cloud_linked", false)
+	Save.set_value("cloud_asks", 0, "meta")
+	var fake13 := FakePgs.new()
+	fake13.logged_in = false
+	fake13.allow_signin = false     # 자동 로그인 창은 '안 됨'으로 끝남
+	fake13 = await _attach(fake13)
+	check(fake13.sign_in_calls == 1 and not cs.signed_in, "처음엔 로그인 창 한 번, 실패")
+	fake13.logged_in = true         # 구글 자동 로그인이 뒤늦게 끝남
+	await _tick(CloudSaveScript.BG_CHECK_DELAY + 0.5)
+	await frames(3)
+	check(cs.signed_in and cs.synced and fake13.sign_in_calls == 1, "창을 더 띄우지 않고 뒤에서 다시 확인해 연동돼요")
+	check(not cs.note.begins_with("구글 연동 실패"), "상태 줄의 '연동 실패'도 사라져요")
+	_detach(fake13)
 	cs.queue_free()
 
 

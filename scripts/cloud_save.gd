@@ -29,6 +29,9 @@ const AUTO_SIGNIN_MAX := 5
 ## 이미 연동했던 폰은 켤 때 로그인 확인이 늦게 끝날 수 있어요. 창을 띄우지 않고 이만큼 다시 조용히 확인해요.
 const RECHECK_MAX := 3
 const RECHECK_DELAY := 2.0
+## 로그인이 안 된 채로 있으면 뒤에서 조용히 다시 확인해요 (구글 자동 로그인이 늦게 끝나는 경우). 창은 안 띄워요.
+const BG_CHECK_DELAY := 6.0
+const BG_CHECK_MAX := 5
 
 ## 시험할 때 가짜 플러그인을 끼워 넣는 자리 (tests/cloud_save_test.gd)
 static var plugin_override: Object = null
@@ -44,6 +47,8 @@ var _upload_wait := 0.0
 var _auto_tried := false    # 이번 실행에서 자동 로그인 창을 이미 띄웠는지 (실행마다 한 번)
 var _retry_wait := 0.0
 var _rechecks := 0
+var _bg_checks := 0
+var _bg_wait := BG_CHECK_DELAY
 ## 처음 화면에 띄울 "구글 연동됨" 알림 (""이면 없음). 클라우드 기록을 받으면 화면이 다시 그려지므로 여기 남겨 둬요.
 var welcome := ""
 
@@ -65,6 +70,8 @@ func start() -> void:
 	dirty = false
 	_auto_tried = false
 	_rechecks = 0
+	_bg_checks = 0
+	_bg_wait = BG_CHECK_DELAY
 	if _p == null:
 		note = "클라우드 꺼짐 (이 기기에서는 쓸 수 없어요)"
 		Save.on_saved = Callable()
@@ -131,7 +138,17 @@ func _can_upload() -> bool:
 
 
 func _process(delta: float) -> void:
-	if _p == null or busy or not signed_in:
+	if _p == null or busy:
+		return
+	if not signed_in:
+		# 2026-12-01: '구글 연동 실패: unknown'이 떠도 실제로는 조금 뒤 로그인이 끝나 있었어요. 뒤에서 다시 확인해요.
+		if _bg_checks < BG_CHECK_MAX:
+			_bg_wait -= delta
+			if _bg_wait <= 0.0:
+				_bg_checks += 1
+				_bg_wait = BG_CHECK_DELAY
+				busy = true
+				_p.check_signed_in()
 		return
 	if not synced:
 		_retry_wait -= delta
@@ -148,6 +165,10 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST \
 			or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		flush()
+	elif what == NOTIFICATION_APPLICATION_RESUMED and _p != null and not signed_in:
+		# 다른 앱(구글 로그인 창 등)에서 돌아오면 곧 다시 확인해요
+		_bg_checks = 0
+		_bg_wait = 1.0
 
 
 func _load_cloud() -> void:
