@@ -117,6 +117,13 @@ static func set_cloud_synced() -> void:
 	cfg.save(path)    # 저장 시각은 그대로 둬요 (놀이 기록이 바뀐 게 아니라서)
 
 
+## meta 칸에 표시만 남겨요 (저장 시각은 그대로: 놀이 기록이 바뀐 게 아니라서 클라우드 비교에 안 끼어요)
+static func set_meta_flag(key: String, value: Variant) -> void:
+	var cfg := _load()
+	cfg.set_value("meta", key, value)
+	cfg.save(path)
+
+
 ## 클라우드 저장으로 이 기기 저장을 통째로 바꿔요. 글이 깨졌으면 아무것도 안 하고 false.
 static func import_text(text: String) -> bool:
 	var cfg := ConfigFile.new()
