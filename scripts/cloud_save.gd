@@ -10,6 +10,9 @@ extends Node
 ##      - 이 기기에서 처음 맞출 때는, 놀아서 생긴 기록이 없는 새 폰 저장이 클라우드를 덮지 않아요.
 ##   3) 그 뒤로는 저장이 바뀌면 조금 모았다가(UPLOAD_DELAY) 올리고, 앱을 내릴 때도 올려요.
 ##   4) 클라우드를 한 번도 못 읽었으면 절대 올리지 않아요 (더 최근 클라우드 저장을 덮지 않게).
+## note 는 처음 화면 아래의 한 줄 상태예요 (문제 찾기용).
+## 처음 켰을 때 로그인이 안 되어 있으면 구글 로그인 창을 한 번 자동으로 띄워요 (cloud_asked 표시).
+## 그 뒤로는 상태 줄과 "구글 연동" 버튼으로만 다시 로그인할 수 있어요.
 ## 로그인이 안 되거나 인터넷이 없거나 플러그인이 없으면(컴퓨터, 웹) 기기 저장만 써요.
 
 signal restored
@@ -29,6 +32,7 @@ var synced := false        # 이번에 켠 뒤 클라우드를 한 번 읽어서
 var busy := false
 var dirty := false
 var last_error := ""
+var note := ""             # 화면에 보여 주는 한 줄 상태 (문제를 찾을 때 봐요)
 var _p: Object = null
 var _upload_wait := 0.0
 var _retry_wait := 0.0
@@ -50,7 +54,9 @@ func start() -> void:
 	busy = false
 	dirty = false
 	if _p == null:
+		note = "클라우드 꺼짐 (이 기기에서는 쓸 수 없어요)"
 		Save.on_saved = Callable()
+		status_changed.emit()
 		return
 	_p.connect("signed_in", _on_signed_in)
 	_p.connect("cloud_loaded", _on_loaded)
@@ -58,6 +64,7 @@ func start() -> void:
 	_p.connect("cloud_failed", _on_failed)
 	Save.on_saved = mark_dirty
 	busy = true
+	note = "구글 로그인 확인 중"
 	_p.check_signed_in()
 
 
@@ -85,9 +92,13 @@ func available() -> bool:
 
 ## "구글에 저장하기" 버튼: 로그인 창을 띄워요.
 func sign_in() -> void:
-	if _p == null or busy:
+	if _p == null:
 		return
+	# 바쁜 상태(처음 로그인 확인 중 등)여도 버튼은 항상 로그인 창을 띄우게 해요.
+	# 예전에는 busy 가 남아 있으면 버튼이 아무 일도 안 했어요.
 	busy = true
+	note = "구글 로그인 창을 여는 중"
+	status_changed.emit()
 	_p.sign_in()
 
 
@@ -146,9 +157,21 @@ func _upload() -> void:
 func _on_signed_in(ok: bool) -> void:
 	busy = false
 	signed_in = ok
+	note = "구글 로그인 됨, 클라우드 확인 중" if ok else "구글 연동 안 됨 (아래 구글 연동 버튼)"
 	if ok and not synced:
 		_load_cloud()
+	elif not ok and not _asked_before():
+		# 처음 켰을 때 한 번만 구글 로그인 창을 자동으로 띄워요 (안 되면 버튼으로 다시 할 수 있어요)
+		Save.set_value("cloud_asked", true, "meta")
+		busy = true
+		note = "구글 로그인 창을 여는 중"
+		_p.sign_in()
+		return
 	status_changed.emit()
+
+
+func _asked_before() -> bool:
+	return bool(Save.get_value("cloud_asked", false, "meta"))
 
 
 func _on_loaded(data: String, found: bool) -> void:
@@ -173,18 +196,21 @@ func _on_loaded(data: String, found: bool) -> void:
 		if local_t > 0 and (cloud_t < 0 or local_t > cloud_t):
 			dirty = true
 			_upload_wait = 0.0     # 바로 올려요
+	note = "클라우드 맞춤 (%s)" % ("클라우드 기록을 받음" if take_cloud else "이 기기 기록을 씀")
 	status_changed.emit()
 
 
 func _on_saved() -> void:
 	busy = false
 	last_error = ""
+	note = "클라우드에 저장함 (%s)" % Time.get_time_string_from_system()
 	status_changed.emit()
 
 
 func _on_failed(op: String, message: String) -> void:
 	busy = false
 	last_error = "%s: %s" % [op, message]
+	note = "클라우드 %s 실패: %s" % ["읽기" if op == "load" else "저장", message]
 	if op == "save":
 		dirty = true               # 다음에 다시 올려요
 		_upload_wait = RETRY_DELAY

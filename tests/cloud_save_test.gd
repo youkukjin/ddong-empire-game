@@ -13,6 +13,8 @@ class FakePgs extends Object:
 	signal cloud_failed(op: String, message: String)
 
 	var logged_in := true
+	var allow_signin := true   # sign_in()(로그인 창)이 성공하는지
+	var sign_in_calls := 0
 	var cloud := ""        # 클라우드에 있는 저장 글
 	var fail_load := false
 	var loads := 0
@@ -22,8 +24,9 @@ class FakePgs extends Object:
 		signed_in.emit.call_deferred(logged_in)
 
 	func sign_in() -> void:
-		logged_in = true
-		signed_in.emit.call_deferred(true)
+		sign_in_calls += 1
+		logged_in = allow_signin
+		signed_in.emit.call_deferred(logged_in)
 
 	func load_cloud(_slot: String) -> void:
 		loads += 1
@@ -121,16 +124,24 @@ func _run() -> void:
 	await _tick(CloudSaveScript.RETRY_DELAY + 0.5)
 	check(fake5.loads >= 2 and cs.synced, "조금 뒤 다시 읽어 봐요")
 
-	# 7) 로그인 안 됨 -> 버튼으로 로그인
+	# 7) 로그인 안 됨 -> 처음 한 번만 자동 로그인 창, 그다음은 버튼으로만
 	_detach(fake5)
 	var fake6 := FakePgs.new()
 	fake6.logged_in = false
+	fake6.allow_signin = false
 	fake6 = await _attach(fake6)
-	check(not cs.signed_in and fake6.loads == 0, "로그인 안 됐으면 클라우드를 건드리지 않아요")
+	check(fake6.sign_in_calls == 1, "처음 켰을 때 구글 로그인 창을 자동으로 한 번 띄워요")
+	check(not cs.signed_in and fake6.loads == 0, "로그인이 안 되면 클라우드를 건드리지 않아요")
+	_detach(fake6)
+	var fake7 := FakePgs.new()
+	fake7.logged_in = false
+	fake7.allow_signin = true
+	fake7 = await _attach(fake7)
+	check(fake7.sign_in_calls == 0, "이미 한 번 물어봤으면 다시 자동으로 띄우지 않아요")
 	cs.sign_in()
 	await frames(3)
-	check(cs.signed_in and fake6.loads == 1, "구글 저장 버튼을 누르면 로그인하고 맞춰요")
-	_detach(fake6)
+	check(cs.signed_in and fake7.loads == 1, "구글 저장 버튼을 누르면 로그인하고 맞춰요")
+	_detach(fake7)
 	cs.queue_free()
 
 
