@@ -31,7 +31,11 @@ const CAM_FOV := 64.0
 const BOSS_SPOT := Vector3(1.8, -1.7, -19.0)
 const BAR_W := 500.0
 const BAR_H := 46.0
-const PLAY_BOTTOM := 950.0           # 이 아래(글 상자·버튼)는 놀이 터치로 안 받아요
+## 놀이 중 글 상자 자리 (2026-12-01 주인님 "글씨도 캐릭터를 가리네"):
+## 왕자·길이 보이게 화면 맨 아래에서 잰 자리에 얇게 둬요. 긴 폰이면 더 아래로 내려가요.
+const PLAY_PANEL_FROM_BOTTOM := 265.0
+const PLAY_PANEL_H := 150.0
+const ARROW_FROM_BOTTOM := 280.0     # ◀ ▶ 버튼 윗변 (높이 150)
 
 ## 장마다 이야기 흐름. 동화책 그림(assets/book)을 한 장씩 보여 주며 그림 속 장면 그대로 읽어 줘요
 ## (2026-11-29 사용자: "스토리 모드 너무 스킵했다, 동화책 내용과 똑같이").
@@ -181,11 +185,15 @@ var zone_w := 0.3
 var power := 0.0                # 연타 놀이 힘
 var _rings: Array = []
 var _bot_t := 0.0
+var _off := Vector2.ZERO        # 긴 폰·태블릿에서 가운데로 옮긴 만큼 (ScreenMode.fit)
+var _view_h := 1280.0           # 실제 화면 높이 (캔버스 단위)
 
 
 func _ready() -> void:
 	ScreenMode.portrait(get_tree())
 	ScreenMode.fit(self)    # 긴 폰·태블릿: 가운데 맞춤, 바탕은 화면 끝까지
+	_off = ScreenMode.extra(get_tree()) * 0.5
+	_view_h = maxf(1280.0, ScreenMode.view_size(get_tree()).y)
 	Sound.ensure()
 	chapter = clampi(Chapters.story_chapter, 1, Chapters.COUNT)
 	Save.set_last_chapter(chapter)
@@ -220,6 +228,7 @@ func _build_ui() -> void:
 	top.size = Vector2(720, 70)
 	top.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(top, 52, Color(1, 0.78, 0.25), Color(0.1, 0.05, 0.05), 12)
+	_pin(top)
 	add_child(top)
 	progress_label = Label.new()
 	progress_label.name = "Progress"
@@ -227,6 +236,7 @@ func _build_ui() -> void:
 	progress_label.size = Vector2(720, 56)
 	progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(progress_label, 38, Color(1, 0.85, 0.3), Color(0.1, 0.05, 0.05), 10)
+	_pin(progress_label)
 	add_child(progress_label)
 	_build_bar()
 	# 동화책 그림: 3D 위에 액자처럼 크게
@@ -274,12 +284,15 @@ func _build_ui() -> void:
 	sb.content_margin_top = 24
 	sb.content_margin_bottom = 24
 	panel.add_theme_stylebox_override("panel", sb)
+	# 글 상자는 누르는 곳이 아니에요. 놀이 중에 글 상자를 톡 해도 놀이로 받아요 (2026-12-01 2장 버그)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(panel)
 	text_label = Label.new()
 	text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	text_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	text_label.custom_minimum_size = Vector2(600, 208)
+	text_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Cute.style_label(text_label, 34, Color(0.3, 0.18, 0.12))
 	panel.add_child(text_label)
 	next_button = Cute.button("다음 ▶", Vector2(300, 96), 36, Cute.PINK)
@@ -299,18 +312,27 @@ func _build_ui() -> void:
 	left_button.position = Vector2(20, 960)
 	left_button.visible = false
 	left_button.pressed.connect(func() -> void: move_lane(-1))
+	_pin(left_button)
 	add_child(left_button)
 	right_button = Cute.button("▶", Vector2(120, 150), 60, Cute.CARAMEL)
 	right_button.name = "Btn_오른쪽"
 	right_button.position = Vector2(580, 960)
 	right_button.visible = false
 	right_button.pressed.connect(func() -> void: move_lane(1))
+	_pin(right_button)
 	add_child(right_button)
-	var home := Cute.button("처음으로", Vector2(170, 64), 24, Cute.CARAMEL)
+	# 2026-12-01: 큼직해서 놀이 중에 잘못 누르기 쉬웠어요 → 작게, 왼쪽 위 구석으로
+	var home := Cute.button("처음으로", Vector2(124, 50), 20, Cute.CARAMEL)
 	home.name = "Btn_처음으로"
-	home.position = Vector2(530, 1196)
+	home.position = Vector2(12, 12)
 	home.pressed.connect(func() -> void: get_tree().change_scene_to_file(TITLE_SCENE))
+	_pin(home)
 	add_child(home)
+
+
+## 긴 폰에서 가운데로 옮기지 않고 제자리(화면 위 끝 등)에 두는 것
+func _pin(c: Control) -> void:
+	c.set_meta("_fit_done", true)
 
 
 ## 화면 위쪽 막대: 타이밍(바늘과 노란 칸), 보스 체력, 연타 힘
@@ -321,6 +343,7 @@ func _build_bar() -> void:
 	bar_root.size = Vector2(BAR_W, BAR_H)
 	bar_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar_root.visible = false
+	_pin(bar_root)    # 긴 폰에서도 맨 위에 (내려오면 드래곤 얼굴을 가려요)
 	add_child(bar_root)
 	var edge := ColorRect.new()
 	edge.color = Kit.INK
@@ -431,22 +454,26 @@ func _panel_mode(playing: bool, dodge := false) -> void:
 	progress_label.position = Vector2(0, 62) if playing else Vector2(0, 104)
 	progress_label.size.y = 52 if playing else 56
 	# 글 칸 크기를 먼저 바꿔야 상자가 줄어들어요
+	# 놀이 중에는 글 상자를 아래로 얇게 내려서 왕자·아령이 보이게 해요.
+	# 긴 폰에서는 ScreenMode.fit이 옮긴 만큼(_off) 같이 옮겨요.
 	if playing and dodge:
-		text_label.custom_minimum_size = Vector2(380, 142)
+		text_label.custom_minimum_size = Vector2(380, PLAY_PANEL_H - 48)
 		text_label.add_theme_font_size_override("font_size", 28)
-		panel.position = Vector2(150, 960)
-		panel.size = Vector2(420, 190)
+		panel.position = Vector2(150, _view_h - PLAY_PANEL_FROM_BOTTOM)
+		panel.size = Vector2(420, PLAY_PANEL_H)
 	elif playing:
-		# ◀ ▶ 가 없는 놀이는 글 상자를 넓고 글씨를 크게
-		text_label.custom_minimum_size = Vector2(600, 142)
-		text_label.add_theme_font_size_override("font_size", 34)
-		panel.position = Vector2(30, 960)
-		panel.size = Vector2(660, 190)
+		# ◀ ▶ 가 없는 놀이는 글 상자를 넓게
+		text_label.custom_minimum_size = Vector2(600, PLAY_PANEL_H - 48)
+		text_label.add_theme_font_size_override("font_size", 30)
+		panel.position = Vector2(30, _view_h - PLAY_PANEL_FROM_BOTTOM)
+		panel.size = Vector2(660, PLAY_PANEL_H)
 	else:
 		text_label.custom_minimum_size = Vector2(600, 208)
 		text_label.add_theme_font_size_override("font_size", 34)
-		panel.position = Vector2(30, 900)
+		panel.position = Vector2(30, 900) + _off
 		panel.size = Vector2(660, 256)
+	left_button.position = Vector2(20, _view_h - ARROW_FROM_BOTTOM)
+	right_button.position = Vector2(580, _view_h - ARROW_FROM_BOTTOM)
 
 
 # ------------------------------------------------------------------ 놀이 시작·끝
@@ -594,6 +621,7 @@ func _game_lost() -> void:
 	if prince:
 		prince.pose = Prince3D.Pose.HURT
 	Sound.play("fail", 1.0, -2.0)
+	_panel_mode(false)    # 글 상자를 '다시 하기' 위 제자리로
 	progress_label.text = "으앙!"
 	text_label.text = "아야야! 하트가 다 떨어졌어요.\n한 번 더 해 볼까요?"
 	retry_button.visible = true
@@ -661,16 +689,22 @@ func _hud() -> void:
 
 # ------------------------------------------------------------------ 터치
 
+## 2026-12-01 테스터 "스토리모드 2장 안 넘어가져":
+##  - 폰에서 손가락 한 번이 터치와 (흉내 낸) 마우스 두 번으로 들어와서 한 번 톡이 두 번 셌어요.
+##    아령 놀이는 맞힌 바로 뒤에 노란 칸이 옮겨져 두 번째가 늘 '뿡!' 실수가 됐어요. → 터치 한 번만 받아요.
+##  - 글 상자와 그 아래(왕자·아령이 있는 곳)를 톡 하면 아무 일도 없었어요. → 화면 어디를 톡 해도 받아요.
+##    (◀ ▶·다음·처음으로 버튼은 버튼이 먼저 받아서 놀이로 세지 않아요)
 func _gui_input(event: InputEvent) -> void:
 	if not game_on:
 		return
-	var pressed: bool = (event is InputEventMouseButton and event.pressed) or (event is InputEventScreenTouch and event.pressed)
-	if not pressed:
-		return
-	var pos: Vector2 = event.position
-	if pos.y > PLAY_BOTTOM:
-		return
-	tap(pos)
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			tap(event.position)
+	elif event is InputEventMouseButton:
+		# 마우스는 터치로 바뀌어 들어오지 않을 때만 (PC 창·웹에서 마우스 흉내가 꺼진 경우)
+		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.device != InputEvent.DEVICE_ID_EMULATION \
+				and not ProjectSettings.get_setting("input_devices/pointing/emulate_touch_from_mouse", false):
+			tap(event.position)
 
 
 func _unhandled_input(event: InputEvent) -> void:
