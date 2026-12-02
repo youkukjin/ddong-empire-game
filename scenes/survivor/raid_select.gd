@@ -9,6 +9,8 @@ const Cute := preload("res://scripts/art/cute.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const Remote := preload("res://scripts/remote_config.gd")
+const Ads := preload("res://scripts/ads.gd")
+const Runes := preload("res://scenes/survivor/runes.gd")
 const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const HERO_SCENE := "res://scenes/survivor/hero_select.tscn"
@@ -56,8 +58,9 @@ func _row_text() -> Array:
 		["보스 체력", big_num(Remote.num("raid_boss_hp"))],
 		["큰 공격", "%d초마다 쾅! 피해 %d" % [int(Remote.num("raid_attack_interval")), int(Remote.num("raid_boss_dmg"))]],
 		["제한 시간", "%d분 %02d초" % [secs / 60, secs % 60]],
-		["도전 비용", "똥전 %s" % big_num(Remote.num("raid_cost"))],
-		["클리어 보상", "똥전 %s" % big_num(Remote.num("raid_reward"))],
+		["무료 도전", "하루 %d번" % int(Remote.num("raid_free"))],
+		["그다음 도전", "광고 보고 도전"],
+		["클리어 보상", "랜덤 %s 룬 1개" % Runes.GRADES[int(Remote.num("raid_reward_grade"))].name],
 		["오늘 남은 횟수", "%d / %d" % [_left_today(), int(Remote.num("raid_daily_limit"))]],
 		["나갈 똥", hero_name],
 		["내 최고 기록", ("체력 %d%% 깎음" % int(best * 100.0)) if best > 0.0 else "아직 없어요"],
@@ -90,9 +93,9 @@ func _info_card() -> void:
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		Cute.style_label(v, 33, Cute.COCOA)
 		card.add_child(v)
-		y += 50.0
+		y += 46.0
 	var rule := Label.new()
-	rule.text = "확률은 없어요. 이기면 보상은 늘 같아요.\n지면 도전 비용은 돌려받지 못해요."
+	rule.text = "룬 등급은 늘 같고 종류만 무작위예요.\n지면 그 도전 기회는 돌아오지 않아요."
 	rule.position = Vector2(26, y + 10)
 	rule.size = Vector2(610, 76)
 	rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -101,7 +104,7 @@ func _info_card() -> void:
 
 
 func _buttons() -> void:
-	_go = Cute.button("도전하기", Vector2(660, 100), 44, Color(0.62, 0.4, 0.9))
+	_go = Cute.button("무료로 도전하기", Vector2(660, 100), 44, Color(0.62, 0.4, 0.9))
 	_go.name = "Btn_도전"
 	_go.position = Vector2(30, 988)
 	_go.pressed.connect(_ask)
@@ -133,15 +136,20 @@ func block_reason() -> String:
 		return "지금은 레이드를 쉬어요"
 	if _left_today() <= 0:
 		return "오늘 도전은 다 했어요. 내일 또 와요!"
-	var cost := int(Remote.num("raid_cost"))
-	if Save.survivor_coins() < cost:
-		return "똥전이 모자라요 (내 똥전 %s)" % big_num(Save.survivor_coins())
+	if _needs_ad() and not Ads.available():
+		return "지금은 광고를 볼 수 없어요"
 	return ""
+
+
+## 이번 도전은 광고를 봐야 하는지 (오늘 무료 횟수를 다 썼으면)
+func _needs_ad() -> bool:
+	return Save.raid_tries_today() >= int(Remote.num("raid_free"))
 
 
 func _refresh() -> void:
 	var why := block_reason()
 	_go.disabled = why != ""
+	_go.text = "광고 보고 도전하기" if _needs_ad() else "무료로 도전하기"
 	_note.text = why
 
 
@@ -160,14 +168,14 @@ func _ask() -> void:
 	box.size = Vector2(600, 440)
 	dim.add_child(box)
 	var t := Label.new()
-	t.text = "똥전 %s을 내고\n도전할까요?" % big_num(Remote.num("raid_cost"))
+	t.text = "광고를 보고\n도전할까요?" if _needs_ad() else "무료로\n도전할까요?"
 	t.position = Vector2(20, 40)
 	t.size = Vector2(560, 130)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(t, 42, Cute.COCOA)
 	box.add_child(t)
 	var sub := Label.new()
-	sub.text = "이기면 똥전 %s을 받아요" % big_num(Remote.num("raid_reward"))
+	sub.text = "이기면 %s 룬을 받아요" % Runes.GRADES[int(Remote.num("raid_reward_grade"))].name
 	sub.position = Vector2(20, 180)
 	sub.size = Vector2(560, 50)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -188,8 +196,25 @@ func _ask() -> void:
 func _start() -> void:
 	if block_reason() != "":
 		return
-	if not Save.raid_begin(int(Remote.num("raid_cost"))):
+	if _needs_ad():
+		if _busy:
+			return
+		_busy = true
+		Ads.show_rewarded(self, "raid", func(ok: bool) -> void:
+			_busy = false
+			if ok:
+				_go_fight()
+			elif has_node("Confirm"):
+				get_node("Confirm").queue_free())
 		return
+	_go_fight()
+
+
+var _busy := false
+
+
+func _go_fight() -> void:
+	Save.raid_begin()
 	Rules.raid_mode = true
 	get_tree().change_scene_to_file(SURVIVOR_SCENE)
 
