@@ -41,6 +41,20 @@ static func submit(stage: int, time_sec: float, hero: String, country: String) -
 	plugin().submit_score(board_id(stage), int(time_sec * 1000.0), make_tag(hero, country))
 
 
+## 이 기기에 있는 무대별 최고 기록을 순위표에 한 번 더 올려요 (순위표가 생기기 전에 한 판들은 안 올라갔어요).
+## 순위표는 가장 좋은 점수만 남기니까 여러 번 불러도 괜찮아요. 순위표 화면을 열 때마다 불러요.
+static func submit_local_bests(board_of: Callable) -> int:
+	var n := 0
+	for stage in CloudConfig.BOARD_IDS.size():
+		var rows: Array = board_of.call(stage)
+		if rows.is_empty() or not available(stage):
+			continue
+		var best: Dictionary = rows[0]    # 오래 버틴 순으로 정렬되어 있어요
+		submit(stage, float(best.time), String(best.get("hero", "")), String(best.get("country", "KR")))
+		n += 1
+	return n
+
+
 static func load_board(stage: int) -> void:
 	if available(stage):
 		plugin().load_board(board_id(stage), TOP_COUNT)

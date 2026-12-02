@@ -42,6 +42,12 @@ func _run() -> void:
 	Leaderboard.submit(0, 0.0, "prince", "KR")
 	check(fake.submits.size() == 1, "ID 없는 무대·0초는 안 올려요")
 
+	Save.add_survivor_rank({"time": 80.0, "level": 5, "kills": 1, "cleared": false, "hero": "prince", "country": "KR", "stage": 0, "name": "a"})
+	Save.add_survivor_rank({"time": 120.5, "level": 5, "kills": 1, "cleared": false, "hero": "kid", "country": "JP", "stage": 0, "name": "a"})
+	fake.submits.clear()
+	check(Leaderboard.submit_local_bests(Save.survivor_board) == 1, "옛 기록은 무대마다 최고 하나만 올려요")
+	check(fake.submits == [["B0", 120500, "kid|JP"]], "가장 오래 버틴 기록이 올라가요")
+	fake.submits.clear()
 	var parsed := Leaderboard.parse('{"top":[{"rank":1,"name":"가가","score":200500,"tag":"kid|US"},{"rank":2,"name":"나나","score":100000,"tag":""}],"me":{"rank":2,"name":"나나","score":100000,"tag":""}}')
 	check(parsed.top.size() == 2 and is_equal_approx(parsed.top[0].time, 200.5), "순위표 글 읽기(시간)")
 	check(parsed.top[0].hero == "kid" and parsed.top[0].country == "US", "이름표에서 영웅·나라")

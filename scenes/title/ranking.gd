@@ -94,6 +94,7 @@ func _ready() -> void:
 	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(TITLE_SCENE))
 	add_child(back)
 	_plugin = Leaderboard.plugin()
+	Leaderboard.submit_local_bests(Save.survivor_board)    # 옛 기록도 세계 순위표에 올려요
 	if _plugin != null:
 		_plugin.connect("board_loaded", _on_board_loaded)
 		_plugin.connect("board_failed", _on_board_failed)
