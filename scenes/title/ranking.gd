@@ -10,12 +10,20 @@ const FlagIcon := preload("res://scripts/art/flag_icon.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const StageBase := preload("res://scripts/stage_base.gd")
 const HeroModels := preload("res://scenes/survivor/hero_models.gd")
+const Leaderboard := preload("res://scripts/leaderboard.gd")
 const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
 const MEDALS := [Color(1, 0.8, 0.2), Color(0.78, 0.8, 0.85), Color(0.85, 0.55, 0.3)]
 
 var stage := 0
 var stage_label: Label
 var list: VBoxContainer
+var head: Label
+var scroll: ScrollContainer
+## 보는 순위표: false = 이 기기 기록, true = 세계 순위 (구글 연동 때, [제안])
+var world := false
+var tab_mine: Button
+var tab_world: Button
+var _plugin: Object = null
 
 
 func _ready() -> void:
@@ -53,24 +61,55 @@ func _ready() -> void:
 	stage_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	Cute.style_label(stage_label, 38, Cute.COCOA)
 	add_child(stage_label)
-	var head := Label.new()
-	head.text = "캐릭터마다 가장 오래 버틴 기록"
-	head.position = Vector2(0, 230)
+	tab_mine = Cute.button("내 기록", Vector2(250, 64), 30, Cute.CARAMEL)
+	tab_mine.name = "Btn_내기록"
+	tab_mine.position = Vector2(100, 224)
+	tab_mine.pressed.connect(_set_world.bind(false))
+	add_child(tab_mine)
+	tab_world = Cute.button("세계 순위", Vector2(250, 64), 30, Cute.CARAMEL)
+	tab_world.name = "Btn_세계순위"
+	tab_world.position = Vector2(370, 224)
+	tab_world.pressed.connect(_set_world.bind(true))
+	add_child(tab_world)
+	head = Label.new()
+	head.position = Vector2(0, 296)
 	head.size = Vector2(720, 40)
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(head, 26, Color(0.55, 0.42, 0.32))
 	add_child(head)
+	scroll = ScrollContainer.new()
+	scroll.name = "Scroll"
+	scroll.position = Vector2(40, 346)
+	scroll.size = Vector2(640, 770)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
 	list = VBoxContainer.new()
 	list.name = "List"
-	list.position = Vector2(40, 290)
-	list.size = Vector2(640, 800)
+	list.custom_minimum_size = Vector2(640, 0)
 	list.add_theme_constant_override("separation", 14)
-	add_child(list)
+	scroll.add_child(list)
 	var back := Cute.button("처음으로", Vector2(300, 96), 36, Cute.PINK)
 	back.name = "Btn_처음으로"
 	back.position = Vector2(210, 1140)
 	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(TITLE_SCENE))
 	add_child(back)
+	_plugin = Leaderboard.plugin()
+	if _plugin != null:
+		_plugin.connect("board_loaded", _on_board_loaded)
+		_plugin.connect("board_failed", _on_board_failed)
+	_fill()
+
+
+func _exit_tree() -> void:
+	if _plugin != null and is_instance_valid(_plugin):
+		if _plugin.is_connected("board_loaded", _on_board_loaded):
+			_plugin.disconnect("board_loaded", _on_board_loaded)
+		if _plugin.is_connected("board_failed", _on_board_failed):
+			_plugin.disconnect("board_failed", _on_board_failed)
+
+
+func _set_world(on: bool) -> void:
+	world = on
 	_fill()
 
 
@@ -81,8 +120,19 @@ func _shift(d: int) -> void:
 
 func _fill() -> void:
 	stage_label.text = String(Rules.STAGES[stage].name)
+	tab_mine.modulate = Color.WHITE if not world else Color(1, 1, 1, 0.55)
+	tab_world.modulate = Color.WHITE if world else Color(1, 1, 1, 0.55)
 	for c in list.get_children():
 		c.queue_free()
+	if world:
+		head.text = "전 세계에서 가장 오래 버틴 기록"
+		if Leaderboard.available(stage):
+			_message("불러오는 중...")
+			Leaderboard.load_board(stage)
+		else:
+			_message("구글 연동을 하면\n전 세계 순위를 볼 수 있어요!")
+		return
+	head.text = "캐릭터마다 가장 오래 버틴 기록"
 	var board: Array = Save.survivor_board(stage)
 	if board.is_empty():
 		var empty := Label.new()
@@ -95,6 +145,50 @@ func _fill() -> void:
 		return
 	for i in board.size():
 		list.add_child(_row(i + 1, board[i]))
+	Cute.touch_scroll(list)
+
+
+func _message(text: String) -> void:
+	for c in list.get_children():
+		c.queue_free()
+	var m := Label.new()
+	m.name = "Msg"
+	m.text = text
+	m.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	m.custom_minimum_size = Vector2(640, 200)
+	m.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	Cute.style_label(m, 32, Color(0.55, 0.42, 0.32))
+	list.add_child(m)
+
+
+## 세계 순위를 받았어요 (지금 보는 무대 것일 때만 그려요)
+func _on_board_loaded(id: String, json: String) -> void:
+	if not world or id != Leaderboard.board_id(stage):
+		return
+	show_world(Leaderboard.parse(json))
+
+
+func _on_board_failed(id: String, _why: String) -> void:
+	if world and id == Leaderboard.board_id(stage):
+		_message("세계 순위를 못 불러왔어요.\n구글 연동과 인터넷을 확인해 봐요.")
+
+
+## 세계 순위 그리기: parsed = Leaderboard.parse 결과
+func show_world(parsed: Dictionary) -> void:
+	for c in list.get_children():
+		c.queue_free()
+	var top: Array = parsed.top
+	if top.is_empty():
+		_message("아직 아무도 기록이 없어요.\n첫 번째가 되어 봐요!")
+		return
+	for e in top:
+		list.add_child(_row(int(e.rank), e))
+	var me: Dictionary = parsed.me
+	if not me.is_empty() and int(me.rank) > int(top[top.size() - 1].rank):
+		var mine := me.duplicate()
+		mine["mine"] = true
+		list.add_child(_row(int(me.rank), mine))
+	Cute.touch_scroll(list)
 
 
 func _row(place: int, r: Dictionary) -> Control:
@@ -104,6 +198,8 @@ func _row(place: int, r: Dictionary) -> Control:
 	sb.bg_color = Color.WHITE if place > 3 else MEDALS[place - 1].lightened(0.7)
 	sb.set_corner_radius_all(20)
 	sb.border_color = Color(0.75, 0.6, 0.45) if place > 3 else MEDALS[place - 1].darkened(0.1)
+	if r.get("mine", false):
+		sb.border_color = Color(0.25, 0.6, 0.9)    # 내 기록 (세계 순위)
 	sb.set_border_width_all(5)
 	sb.content_margin_left = 18
 	sb.content_margin_right = 18
@@ -122,6 +218,8 @@ func _row(place: int, r: Dictionary) -> Control:
 	row.add_child(num)
 	# 그 판에 쓴 똥 캐릭터 모습 (2026-11-29 사용자: "캐릭터 모습과 사용자가 설정한 닉네임으로")
 	var hid := String(r.get("hero", "prince"))
+	if hid == "":
+		hid = "prince"
 	if Rules.HEROES.has(hid):
 		row.add_child(_hero_view(hid, Vector2(96, 100)))
 	var mid := VBoxContainer.new()
@@ -131,16 +229,17 @@ func _row(place: int, r: Dictionary) -> Control:
 	var who := HBoxContainer.new()
 	who.add_theme_constant_override("separation", 10)
 	mid.add_child(who)
-	var f := FlagIcon.new(String(r.get("country", "KR")))
+	var f := FlagIcon.new(String(r.get("country", "KR") if String(r.get("country", "KR")) != "" else "KR"))
 	f.custom_minimum_size = Vector2(42, 28)
 	f.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	who.add_child(f)
 	var nm := Label.new()
-	nm.text = String(r.get("name", Save.nickname()))
+	nm.text = String(r.get("name", Save.nickname())).left(10)
 	Cute.style_label(nm, 32, Cute.COCOA)
 	who.add_child(nm)
 	var hero := Label.new()
-	hero.text = "%s   Lv%d" % [String(Rules.HEROES[hid].name) if Rules.HEROES.has(hid) else hid, int(r.get("level", 1))]
+	var hname: String = String(Rules.HEROES[hid].name) if Rules.HEROES.has(hid) else hid
+	hero.text = "%s   Lv%d" % [hname, int(r.level)] if r.has("level") else hname
 	Cute.style_label(hero, 22, Color(0.5, 0.38, 0.3))
 	mid.add_child(hero)
 	var right := VBoxContainer.new()

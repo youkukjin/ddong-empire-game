@@ -11,7 +11,11 @@ import com.google.android.gms.common.api.CommonStatusCodes;
 import com.google.android.gms.games.GamesSignInClient;
 import com.google.android.gms.games.PlayGames;
 import com.google.android.gms.games.PlayGamesSdk;
+import com.google.android.gms.games.LeaderboardsClient;
 import com.google.android.gms.games.SnapshotsClient;
+import com.google.android.gms.games.leaderboard.LeaderboardScore;
+import com.google.android.gms.games.leaderboard.LeaderboardScoreBuffer;
+import com.google.android.gms.games.leaderboard.LeaderboardVariant;
 import com.google.android.gms.games.snapshot.Snapshot;
 import com.google.android.gms.games.snapshot.SnapshotMetadataChange;
 import com.google.android.gms.tasks.Task;
@@ -25,6 +29,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 /**
  * 똥제국의 위기 클라우드 저장 (구글 Play 게임즈 서비스 v2, 저장된 게임).
  *
@@ -36,6 +43,8 @@ import java.util.Set;
  *   cloud_loaded(data: String, found: bool) <- found=false 면 아직 클라우드에 저장이 없어요
  *   cloud_saved()
  *   cloud_failed(op: String, message: String)  op = "load", "save", "signin"
+ *   board_loaded(id: String, json: String)     <- 세계 순위표 (load_board 결과, json 모양은 load_board 설명)
+ *   board_failed(id: String, message: String)
  */
 public class DdongPgs extends GodotPlugin {
     private static final String TAG = "DdongPgs";
@@ -60,6 +69,8 @@ public class DdongPgs extends GodotPlugin {
         s.add(new SignalInfo("cloud_loaded", String.class, Boolean.class));
         s.add(new SignalInfo("cloud_saved"));
         s.add(new SignalInfo("cloud_failed", String.class, String.class));
+        s.add(new SignalInfo("board_loaded", String.class, String.class));
+        s.add(new SignalInfo("board_failed", String.class, String.class));
         return s;
     }
 
@@ -184,6 +195,86 @@ public class DdongPgs extends GodotPlugin {
                 });
             });
         });
+    }
+
+
+    /**
+     * 세계 순위표(Play 게임즈 순위표)에 점수를 올려요. 로그인이 안 되어 있으면 아무 일도 안 해요.
+     * 인터넷이 없으면 구글이 알아서 모아 뒀다가 올려 줘요. tag = 영웅 이름표와 나라 (최대 64자).
+     */
+    @UsedByGodot
+    public void submit_score(final String boardId, final long score, final String tag) {
+        final Activity activity = getActivity();
+        if (activity == null || !ensureSdk(activity)) return;
+        activity.runOnUiThread(() -> {
+            try {
+                PlayGames.getLeaderboardsClient(activity).submitScore(boardId, score, tag);
+            } catch (Throwable t) {
+                Log.w(TAG, "submitScore failed", t);
+            }
+        });
+    }
+
+    /**
+     * 순위표 위쪽 count 명과 내 순위를 읽어요. 결과는 board_loaded(id, json) 또는 board_failed(id, 이유).
+     * json = {"top":[{"rank":1,"name":"...","score":123000,"tag":"..."}, ...], "me":{"rank":7,"score":..,"tag":".."} 또는 null}
+     */
+    @UsedByGodot
+    public void load_board(final String boardId, final int count) {
+        final Activity activity = getActivity();
+        if (activity == null || !ensureSdk(activity)) {
+            emitSignal("board_failed", boardId, "no sdk");
+            return;
+        }
+        activity.runOnUiThread(() -> {
+            final LeaderboardsClient lb = PlayGames.getLeaderboardsClient(activity);
+            lb.loadTopScores(boardId, LeaderboardVariant.TIME_SPAN_ALL_TIME,
+                    LeaderboardVariant.COLLECTION_PUBLIC, count).addOnCompleteListener(t -> {
+                if (!t.isSuccessful() || t.getResult() == null || t.getResult().get() == null) {
+                    emitSignal("board_failed", boardId, msg(t));
+                    return;
+                }
+                final JSONArray top = new JSONArray();
+                LeaderboardsClient.LeaderboardScores scores = t.getResult().get();
+                LeaderboardScoreBuffer buf = scores.getScores();
+                try {
+                    for (int i = 0; i < buf.getCount(); i++) {
+                        LeaderboardScore s = buf.get(i);
+                        top.put(entry(s));
+                    }
+                } catch (Exception e) {
+                    buf.release();
+                    emitSignal("board_failed", boardId, String.valueOf(e.getMessage()));
+                    return;
+                }
+                buf.release();
+                lb.loadCurrentPlayerLeaderboardScore(boardId, LeaderboardVariant.TIME_SPAN_ALL_TIME,
+                        LeaderboardVariant.COLLECTION_PUBLIC).addOnCompleteListener(m -> {
+                    JSONObject out = new JSONObject();
+                    try {
+                        out.put("top", top);
+                        if (m.isSuccessful() && m.getResult() != null && m.getResult().get() != null) {
+                            out.put("me", entry(m.getResult().get()));
+                        } else {
+                            out.put("me", JSONObject.NULL);
+                        }
+                    } catch (Exception e) {
+                        emitSignal("board_failed", boardId, String.valueOf(e.getMessage()));
+                        return;
+                    }
+                    emitSignal("board_loaded", boardId, out.toString());
+                });
+            });
+        });
+    }
+
+    private static JSONObject entry(LeaderboardScore s) throws Exception {
+        JSONObject o = new JSONObject();
+        o.put("rank", s.getRank());
+        o.put("name", s.getScoreHolderDisplayName());
+        o.put("score", s.getRawScore());
+        o.put("tag", s.getScoreTag());
+        return o;
     }
 
     /**

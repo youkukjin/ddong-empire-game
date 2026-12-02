@@ -1,0 +1,70 @@
+extends "res://tests/test_base.gd"
+## 세계 순위표(구글 Play 게임즈 순위표) 자동 확인이에요. 가짜 플러그인을 끼워요.
+## 실행: godot --headless --path . -s tests/leaderboard_test.gd
+const Leaderboard := preload("res://scripts/leaderboard.gd")
+const CloudSaveScript := preload("res://scripts/cloud_save.gd")
+
+
+class FakePgs extends Object:
+	signal signed_in(ok: bool)
+	signal cloud_loaded(data: String, found: bool)
+	signal cloud_saved
+	signal cloud_failed(op: String, message: String)
+	signal board_loaded(id: String, json: String)
+	signal board_failed(id: String, message: String)
+	var submits: Array = []
+	var loads: Array = []
+
+	func check_signed_in() -> void:
+		signed_in.emit.call_deferred(false)
+
+	func submit_score(id: String, score: int, tag: String) -> void:
+		submits.append([id, score, tag])
+
+	func load_board(id: String, count: int) -> void:
+		loads.append([id, count])
+
+
+func _run() -> void:
+	# 플러그인 없음: 아무 일도 안 해요
+	check(not Leaderboard.available(0), "플러그인이 없으면 세계 순위 없음")
+	Leaderboard.submit(0, 100.0, "prince", "KR")
+
+	var fake := FakePgs.new()
+	CloudSaveScript.plugin_override = fake
+	check(not Leaderboard.available(0), "순위표 ID가 비어 있으면 세계 순위 없음")
+	Leaderboard.ids_override = ["B0", "B1", "B2", "", "", "", "", "", "", ""]
+	check(Leaderboard.available(1) and not Leaderboard.available(4), "ID 있는 무대만 켜짐")
+	Leaderboard.submit(1, 123.456, "prince", "JP")
+	check(fake.submits == [["B1", 123456, "prince|JP"]], "점수는 밀리초 + 영웅|나라 이름표로 올려요")
+	Leaderboard.submit(4, 50.0, "prince", "KR")
+	Leaderboard.submit(0, 0.0, "prince", "KR")
+	check(fake.submits.size() == 1, "ID 없는 무대·0초는 안 올려요")
+
+	var parsed := Leaderboard.parse('{"top":[{"rank":1,"name":"가가","score":200500,"tag":"kid|US"},{"rank":2,"name":"나나","score":100000,"tag":""}],"me":{"rank":2,"name":"나나","score":100000,"tag":""}}')
+	check(parsed.top.size() == 2 and is_equal_approx(parsed.top[0].time, 200.5), "순위표 글 읽기(시간)")
+	check(parsed.top[0].hero == "kid" and parsed.top[0].country == "US", "이름표에서 영웅·나라")
+	check(not parsed.top[0].mine and parsed.top[1].mine, "내 줄 표시")
+	check(Leaderboard.parse("엉터리").top.is_empty(), "엉터리 글은 빈 순위")
+
+	# 화면
+	var scene := await open_scene("res://scenes/title/ranking.tscn")
+	scene._set_world(true)
+	await frames(2)
+	check(fake.loads == [["B0", Leaderboard.TOP_COUNT]], "세계 순위 단추: 이 무대 순위표를 불러요")
+	fake.board_loaded.emit("B0", '{"top":[{"rank":1,"name":"가가","score":200500,"tag":"kid|US"}],"me":{"rank":57,"name":"나","score":9000,"tag":"prince|KR"}}')
+	await frames(2)
+	check(scene.list.get_child_count() == 2, "상위 1줄 + 밖이면 내 줄")
+	fake.board_loaded.emit("OTHER", '{"top":[],"me":null}')
+	await frames(2)
+	check(scene.list.get_child_count() == 2, "다른 무대 신호는 무시")
+	fake.board_failed.emit("B0", "net")
+	await frames(2)
+	check(scene.list.get_child_count() == 1, "실패하면 안내 글")
+	scene._set_world(false)
+	await frames(2)
+	check(not scene.world and scene.list.get_child_count() >= 1, "내 기록으로 돌아옴")
+	scene.queue_free()
+	CloudSaveScript.plugin_override = null
+	Leaderboard.ids_override = []
+	fake.free()
