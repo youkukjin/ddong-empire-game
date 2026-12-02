@@ -2,6 +2,7 @@ extends Control
 ## 떨어진 아이템 길잡이: 화면 밖 아이템 쪽 가장자리에 귀여운 말풍선 핀이 떠요.
 ## (2026-11-29 사용자: "떨어진 아이템 네비게이션 보여줘", "네비 ui도 바꿔 귀엽게")
 
+const Runes := preload("res://scenes/survivor/runes.gd")
 const Cute := preload("res://scripts/art/cute.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const LOOK := {
@@ -64,6 +65,8 @@ func _draw() -> void:
 		var bob := absf(sin(_t * 5.0 + i)) * 7.0
 		var at := center + dir * (k - bob)
 		var col: Color = LOOK.get(String(it.kind), Color.WHITE)
+		if it.has("rid"):
+			col = Runes.color_of(String(it.rid))    # 룬은 등급 색 핀
 		_pin(at, dir, col)
 		_icon(String(it.kind), at, col)
 
@@ -113,5 +116,8 @@ func _icon(kind: String, c: Vector2, col: Color) -> void:
 			Cute.eye(self, c + Vector2(7, 2), 4.5)
 			draw_line(c + Vector2(-13, -9), c + Vector2(-3, -4), Color(0.25, 0.08, 0.2), 4.0, true)
 			draw_line(c + Vector2(13, -9), c + Vector2(3, -4), Color(0.25, 0.08, 0.2), 4.0, true)
+		"rune":    # 반짝 수정 마름모
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -17), c + Vector2(12, 0), c + Vector2(0, 17), c + Vector2(-12, 0)]), Color(1, 1, 1))
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -12), c + Vector2(8, 0), c + Vector2(0, 12), c + Vector2(-8, 0)]), col.darkened(0.15))
 		_:
 			draw_circle(c, 8.0, Color.WHITE)

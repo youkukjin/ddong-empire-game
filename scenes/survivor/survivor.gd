@@ -1181,11 +1181,11 @@ func _on_rune(rid: String, pos: Vector2) -> void:
 	Runes.pick_up(rid)
 	var g := Runes.grade_of(rid)
 	var col := Runes.color_of(rid)
-	var text := "%s %s!" % [Runes.grade_name(rid), Runes.name_of(rid)]
+	var text := "룬 획득! %s %s" % [Runes.grade_name(rid), Runes.name_of(rid)]
 	if g == Runes.LEGEND:
 		Sound.play("win", 1.0, 0.0)
 		Sound.play("roar", 1.3, -6.0)
-		impact(CENTER + Vector2(0, -200), "전설 룬! " + Runes.name_of(rid), col, 2.4)
+		impact(CENTER + Vector2(0, -200), "룬 획득! 전설 " + Runes.name_of(rid), col, 2.4)
 		shake(6.0)
 		if view3d:
 			view3d.on_rune_pillar(pos, col, true)

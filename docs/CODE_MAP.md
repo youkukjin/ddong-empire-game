@@ -98,3 +98,5 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 ## 8. 작업 습관 (토큰 아끼기)
 - 한 번에 한 기능. 큰 파일(survivor_rules 2,500줄, view3d_survivor 2,500줄, story_book 1,600줄)은 `grep -n`으로 함수 위치 찾아 그 부분만 읽기.
 - PR: 브랜치 `claude/project-thread-*`, 확인 없이 머지(자동 권한에 막히면 질문).
+
+- 떨어진 아이템 3D 모양·이름표: view3d_survivor.gd `_make_item`·`make_rune`·`_item_label`, 화면 밖 핀 item_nav.gd, 룬 획득 글자 survivor.gd `_on_rune` (2026-12-02)

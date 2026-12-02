@@ -1232,10 +1232,13 @@ func _make_item(kind: String) -> Node3D:
 	var n := Node3D.new()
 	add_child(n)
 	if kind == "bread":
+		_item_label(n, "썩은 빵", Color(1.0, 0.82, 0.5), 1.5)
 		return _make_bread(n)
 	if kind == "rocket":
+		_item_label(n, "방귀 로켓", Color(0.7, 0.92, 0.5), 1.8)
 		return _make_rocket(n)
 	if kind == "bean":
+		_item_label(n, "방귀 콩", Color(0.7, 0.92, 0.5), 1.4)
 		return _make_bean(n)
 	if kind.begins_with("rune|"):
 		return make_rune(n, kind.get_slice("|", 1))
@@ -2650,23 +2653,49 @@ const Runes := preload("res://scenes/survivor/runes.gd")
 
 ## 룬: 등급 빛깔의 동글동글 보석 젤리에 똘망한 눈. 전설은 금빛 왕관 가시가 둘러요.
 static func make_rune(n: Node3D, rid: String) -> Node3D:
+	# 2026-12-02 주인님 "뭔지 모르네": 똥 젤리 얼굴 대신 얼굴 없는 반짝 수정 + 도는 고리 + 하늘 빛줄기로 한눈에 룬
 	var c: Color = Runes.color_of(rid)
 	var g := Runes.grade_of(rid)
-	Kit.sphere(n, 0.34, c, Vector3(0, 0.5, 0), Vector3(1, 1.15, 0.8), 0.5 + g * 0.25)
-	Kit.spike(n, 0.26, 0.34, c.lightened(0.15), Vector3(0, 0.82, 0), Vector3.UP)
-	Kit.spike(n, 0.26, 0.3, c.darkened(0.15), Vector3(0, 0.2, 0), Vector3.DOWN)
-	Kit.sphere(n, 0.08, Color(1, 1, 1), Vector3(-0.14, 0.7, 0.22), Vector3.ONE, 1.0, false)    # 반짝
-	Kit.eye(n, Vector3(-0.1, 0.52, 0.26), 0.07)
-	Kit.eye(n, Vector3(0.1, 0.52, 0.26), 0.07)
-	Kit.blush(n, Vector3(-0.2, 0.43, 0.24), 0.05)
-	Kit.blush(n, Vector3(0.2, 0.43, 0.24), 0.05)
+	Kit.spike(n, 0.3, 0.55, c.lightened(0.2), Vector3(0, 0.95, 0), Vector3.UP)
+	Kit.spike(n, 0.3, 0.55, c.darkened(0.1), Vector3(0, 0.95, 0), Vector3.DOWN)
+	Kit.sphere(n, 0.07, Color(1, 1, 1), Vector3(-0.1, 1.1, 0.2), Vector3.ONE, 1.0, false)    # 반짝
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.5
+	tm.outer_radius = 0.58
+	ring.mesh = tm
+	var rm := StandardMaterial3D.new()
+	rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	rm.albedo_color = Color(1, 1, 1)
+	ring.material_override = rm
+	ring.position = Vector3(0, 0.95, 0)
+	ring.rotation.x = 0.35
+	n.add_child(ring)
 	if g == Runes.LEGEND:
 		for k in 5:
 			var a := TAU * k / 5.0
-			Kit.spike(n, 0.06, 0.2, Color(1, 0.9, 0.35), Vector3(cos(a) * 0.22, 1.02, sin(a) * 0.22), Vector3(cos(a) * 0.3, 1, sin(a) * 0.3).normalized(), false)
-	var glow := Kit.sphere(n, 0.55 + g * 0.08, c, Vector3(0, 0.02, 0), Vector3(1, 0.08, 1), 0.8, false)
-	glow.transparency = 0.5
+			Kit.spike(n, 0.06, 0.2, Color(1, 0.9, 0.35), Vector3(cos(a) * 0.4, 1.5, sin(a) * 0.4), Vector3.UP, false)
+	var beam := Kit.cylinder(n, 0.12, 0.2, 5.0, c, Vector3(0, 2.6, 0), 1.0, false)    # 멀리서도 보이는 빛줄기
+	beam.transparency = 0.7
+	var glow := Kit.sphere(n, 0.6 + g * 0.08, c, Vector3(0, 0.02, 0), Vector3(1, 0.08, 1), 0.8, false)
+	glow.transparency = 0.4
+	_item_label(n, "%s 룬" % Runes.grade_name(rid), c.lightened(0.35), 2.0)
 	return n
+
+
+## 떨어진 아이템 위에 이름표가 떠요 (뭔지 몰라서 버그로 오해하던 것 방지)
+static func _item_label(n: Node3D, text: String, col: Color, y: float) -> void:
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = 40
+	l.outline_size = 14
+	l.modulate = col
+	l.outline_modulate = Color(0.08, 0.04, 0.05)
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.pixel_size = 0.011
+	l.position = Vector3(0, y, 0)
+	n.add_child(l)
 
 
 ## 룬을 주웠을 때: 빛 기둥 (전설은 크고 오래, 황금빛)
