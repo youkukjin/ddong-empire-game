@@ -12,6 +12,7 @@ class FakePgs extends Object:
 	signal cloud_failed(op: String, message: String)
 	signal board_loaded(id: String, json: String)
 	signal board_failed(id: String, message: String)
+	signal score_submitted(id: String, ok: bool, message: String)
 	var submits: Array = []
 	var loads: Array = []
 
@@ -71,6 +72,10 @@ func _run() -> void:
 	scene._set_world(false)
 	await frames(2)
 	check(not scene.world and scene.list.get_child_count() >= 1, "내 기록으로 돌아옴")
+	fake.score_submitted.emit("B0", false, "17 NETWORK_ERROR")
+	check(Leaderboard.last_submit.contains("실패") and scene.debug_line.text.contains("17 NETWORK_ERROR"), "점수 올리기 실패 이유가 진단 줄에 보여요")
+	fake.score_submitted.emit("B0", true, "new best")
+	check(scene.debug_line.text.contains("올리기 성공"), "성공도 진단 줄에 보여요")
 	# 비어 있으면(올린 직후) 한 번 다시 불러요
 	scene._set_world(true)
 	await frames(2)

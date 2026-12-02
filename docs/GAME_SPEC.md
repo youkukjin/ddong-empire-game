@@ -129,6 +129,7 @@
 - 글씨 크게(작은 글씨 +25~30%), 화면 꽉 채우기, 팝업 터치 스크롤.
 - 앱 이름 "똥 제국의 위기 서바이버", 바탕화면 "똥제국 서바이버".
 - 광고: 시험용만, 13세 이상 일반 앱(가족 아님), 맞춤 광고 끔.
+- 세계 순위 진단 줄: 순위표 화면 아래 작은 글씨(원격 설정 switches.leaderboard_debug=false 로 끔). 구글 로그인·올리기 결과·불러온 인원을 보여 줌.
 - 세계 순위: 콘솔에서 순위표 10개를 만들고 ID를 cloud_config.gd BOARD_IDS에 넣어야 켜짐 → docs/play-games-setup.md '순위표'. 새 AAR·AAB 필요.
 - 보류: 그레이트 빅똥 추가, 진짜 광고 ID, 유료 상품.
 - 정식 오픈 전 할 일: hero_select.gd CHEAT_COINS=false(AAB 빌드는 자동으로 끔), 테스터 선물 정리, 진짜 AdMob ID.

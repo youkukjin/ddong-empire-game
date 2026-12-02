@@ -11,6 +11,10 @@ const TOP_COUNT := 20
 static var ids_override: Array = []
 
 
+## 마지막으로 점수를 올린 결과 (순위표 화면 아래 진단 줄에 보여요)
+static var last_submit := ""
+
+
 static func plugin() -> Object:
 	return CloudSaveScript._find_plugin()
 
@@ -38,6 +42,7 @@ static func parse_tag(tag: String) -> Dictionary:
 static func submit(stage: int, time_sec: float, hero: String, country: String) -> void:
 	if not available(stage) or time_sec <= 0.0:
 		return
+	last_submit = "올리는 중"
 	plugin().submit_score(board_id(stage), int(time_sec * 1000.0), make_tag(hero, country))
 
 
