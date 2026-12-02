@@ -223,14 +223,19 @@ class HeroPoop extends Node3D:
 			"rock":
 				_col = Color(0.52, 0.5, 0.52)
 				s = 0.95
+			"ddonggun":
+				# 똥건 [제안·시안] 귀여운 웃는 똥 머리 + 둥근 근육 몸통 + 알통 + 파리 3마리
+				_col = Color(0.55, 0.36, 0.18)
+				s = 1.0
 		var stack := [[0.0, 0.85, 0.58], [0.56, 0.66, 0.62], [1.0, 0.45, 0.66]]
 		if id == "runny":
 			stack = [[0.0, 0.95, 0.4], [0.42, 0.7, 0.5], [0.78, 0.45, 0.6]]
+		var lift := 0.55 if id == "ddonggun" else 0.0
 		for t in stack:
-			_tiers.append(Kit.sphere(_body, t[1] * s, _col, Vector3(0, (0.42 + t[0]) * s, 0), Vector3(1, t[2], 0.92)))
-		var top: float = (0.42 + float(stack[2][0])) * s + 0.3 * s
+			_tiers.append(Kit.sphere(_body, t[1] * s, _col, Vector3(0, (0.42 + t[0] + lift) * s, 0), Vector3(1, t[2], 0.92)))
+		var top: float = (0.42 + float(stack[2][0]) + lift) * s + 0.3 * s
 		_tiers.append(Kit.sphere(_body, 0.18 * s, _col, Vector3(0.05, top, 0), Vector3(1, 1.1, 1)))
-		var face_y: float = (0.42 + float(stack[1][0])) * s + 0.05
+		var face_y: float = (0.42 + float(stack[1][0]) + lift) * s + 0.05
 		var er := 0.15 * s if id != "kid" else 0.19 * s
 		Kit.eye(_body, Vector3(-0.2 * s, face_y, 0.55 * s), er)
 		Kit.eye(_body, Vector3(0.2 * s, face_y, 0.55 * s), er)
@@ -275,6 +280,8 @@ class HeroPoop extends Node3D:
 				Kit.brow(_body, Vector3(-0.2 * s, face_y + 0.2, 0.6 * s), 0.25, -0.3)
 				Kit.brow(_body, Vector3(0.2 * s, face_y + 0.2, 0.6 * s), 0.25, 0.3)
 				Kit.sphere(_body, 0.3, Color(0.35, 0.5, 0.22), Vector3(0.1, top, 0), Vector3(1.2, 0.35, 1.0))
+			"ddonggun":
+				_build_ddonggun(s, top, face_y)
 		_s = s
 		_top = top
 		_face_y = face_y
@@ -282,6 +289,44 @@ class HeroPoop extends Node3D:
 		_glow = Kit.sphere(self, 1.2, _god_col, Vector3(0, 0.8, 0), Vector3.ONE, 2.0, false)
 		_glow.material_override = Kit.mat(Color(_god_col.r, _god_col.g, _god_col.b, 0.1 if id == "kid" else 0.22), 2.0, 0.5, true, false)
 		_glow.visible = false
+
+	## 똥건 시안: 근육 몸통(가슴·6팩·알통 팔), 찡그린 눈썹, 드러낸 이빨, 머리 위 파리 3마리(_flies 가 도는 건 _process 에서)
+	var _flies: Node3D
+
+	func _build_ddonggun(s: float, top: float, face_y: float) -> void:
+		# 주인님 참고 그림(2026-12-02 "이런 느낌"): 귀여운 웃는 똥 머리 + 둥글둥글 근육 몸통 + 알통 든 팔 + 파리 3마리
+		var skin := Color(0.98, 0.72, 0.52)
+		var dark := skin.darkened(0.3)
+		# 몸통: 둥근 배 + 큼직한 가슴 두 덩이(가운데 골) + 6팩(2×3)
+		Kit.sphere(_body, 0.7 * s, skin, Vector3(0, 0.55 * s, 0.05), Vector3(1.25, 1.0, 0.9))
+		for sx in [-1.0, 1.0]:
+			Kit.sphere(_body, 0.4 * s, skin, Vector3(sx * 0.36 * s, 0.78 * s, 0.38 * s), Vector3(1.2, 0.8, 0.7))
+			for k in 3:
+				Kit.sphere(_body, 0.16 * s, skin, Vector3(sx * 0.2 * s, (0.5 - k * 0.2) * s, 0.55 * s), Vector3(1.0, 0.8, 0.5))
+		Kit.box(_body, Vector3(0.03, 0.6, 0.03), dark, Vector3(0, 0.3 * s, 0.7 * s), 0.0, false)
+		# 알통 팔: 왼쪽은 굽혀 내린 팔, 오른쪽은 번쩍 든 알통과 주먹
+		Kit.sphere(_body, 0.34 * s, skin, Vector3(-1.0 * s, 0.7 * s, 0.1), Vector3(0.95, 1.0, 0.95))
+		Kit.sphere(_body, 0.2 * s, skin, Vector3(-0.98 * s, 0.35 * s, 0.2))
+		Kit.sphere(_body, 0.34 * s, skin, Vector3(0.95 * s, 0.95 * s, 0.1), Vector3(0.95, 1.0, 0.95))
+		Kit.sphere(_body, 0.3 * s, skin, Vector3(1.02 * s, 1.35 * s, 0.1))
+		Kit.sphere(_body, 0.22 * s, skin, Vector3(0.88 * s, 1.72 * s, 0.1), Vector3(1.0, 0.95, 1.0))
+		# 얼굴: 큰 눈 + 볼터치 + 활짝 웃는 입
+		Kit.blush(_body, Vector3(-0.42 * s, face_y - 0.12, 0.5 * s), 0.1)
+		Kit.blush(_body, Vector3(0.42 * s, face_y - 0.12, 0.5 * s), 0.1)
+		Kit.sphere(_body, 0.13 * s, Color(0.6, 0.12, 0.12), Vector3(0, face_y - 0.3, 0.6 * s), Vector3(1.9, 0.75, 0.4), 0.0, false)
+		Kit.sphere(_body, 0.07 * s, Color(1, 0.55, 0.55), Vector3(0, face_y - 0.34, 0.63 * s), Vector3(1.9, 0.5, 0.4), 0.0, false)
+		# 머리 위 파리 3마리
+		_flies = Node3D.new()
+		_flies.position = Vector3(0, top + 0.4, 0)
+		_body.add_child(_flies)
+		for k in 3:
+			var a := TAU * k / 3.0
+			var f := Node3D.new()
+			f.position = Vector3(cos(a) * 0.55, 0.1 * k, sin(a) * 0.55)
+			_flies.add_child(f)
+			Kit.sphere(f, 0.1, Color(0.08, 0.08, 0.1), Vector3.ZERO, Vector3(1, 0.8, 1.3))
+			for wx in [-1.0, 1.0]:
+				Kit.sphere(f, 0.09, Color(0.85, 0.92, 1.0), Vector3(wx * 0.09, 0.08, 0), Vector3(0.5, 0.2, 1.2), 0.2, false)
 
 	## 각성 모습: 꼬마 = 새싹이 활짝 핀 꽃 왕똥(초록 잎·알통, 왕관·망토는 왕자 것이라 안 씀), 설사 = 소용돌이 물보라와 불꽃 눈썹, 방귀 = 초록 핵 구름이 빙글빙글,
 	## 얼음 = 빛나는 얼음 결정 왕관과 눈꽃, 돌 = 용암이 갈라져 빛나는 거인 주먹
@@ -377,6 +422,8 @@ class HeroPoop extends Node3D:
 		_god_form.visible = false
 
 	func _process(delta: float) -> void:
+		if _flies:
+			_flies.rotation.y += delta * 3.0
 		_t += delta
 		var hop := absf(sin(_t * (12.0 if id == "runny" else 8.0))) * 0.08
 		_body.position.y = hop
