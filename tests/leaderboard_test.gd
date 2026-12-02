@@ -32,6 +32,7 @@ func _run() -> void:
 
 	var fake := FakePgs.new()
 	CloudSaveScript.plugin_override = fake
+	Leaderboard.ids_override = ["", "", ""]
 	check(not Leaderboard.available(0), "순위표 ID가 비어 있으면 세계 순위 없음")
 	Leaderboard.ids_override = ["B0", "B1", "B2", "", "", "", "", "", "", ""]
 	check(Leaderboard.available(1) and not Leaderboard.available(4), "ID 있는 무대만 켜짐")
