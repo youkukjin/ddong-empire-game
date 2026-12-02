@@ -19,6 +19,7 @@ const StageView := preload("res://scripts/view3d/stage_view.gd")
 const Village := preload("res://scripts/view3d/village_scene.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Remote := preload("res://scripts/remote_config.gd")
+const PowerSaver := preload("res://scripts/power_saver.gd")
 const AppVersion := preload("res://scripts/app_version.gd")
 const Attendance := preload("res://scripts/attendance.gd")
 const AttendanceUI := preload("res://scenes/title/attendance_ui.gd")
@@ -215,8 +216,8 @@ func _open_sound_settings() -> void:
 	add_child(shade)
 	_sound_panel = shade
 	var box := PanelContainer.new()
-	box.position = Vector2(80, 380)
-	box.size = Vector2(560, 440)
+	box.position = Vector2(80, 320)
+	box.size = Vector2(560, 570)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(1, 0.97, 0.9)
 	sb.set_corner_radius_all(26)
@@ -277,6 +278,22 @@ func _open_sound_settings() -> void:
 			Sound.set_volumes(m.value, f.value)
 			if item[2] == "SFX":
 				Sound.play("coin"))
+	# 절전 모드 (2026-12-02 주인님: 폰 발열): 초당 30번만 그려서 폰이 덜 뜨거워져요
+	var saver := CheckButton.new()
+	saver.name = "Check_절전"
+	saver.text = "절전 모드 (30프레임)"
+	saver.button_pressed = PowerSaver.saver_on()
+	saver.add_theme_font_size_override("font_size", 30)
+	saver.add_theme_color_override("font_color", Color(0.35, 0.2, 0.12))
+	saver.add_theme_color_override("font_pressed_color", Color(0.35, 0.2, 0.12))
+	saver.add_theme_color_override("font_hover_color", Color(0.35, 0.2, 0.12))
+	saver.custom_minimum_size = Vector2(480, 64)
+	saver.toggled.connect(func(on: bool) -> void: PowerSaver.set_saver(on))
+	col.add_child(saver)
+	var hint := Label.new()
+	hint.text = "폰이 뜨거우면 켜 보세요. 조금 덜 부드러워요."
+	Cute.style_label(hint, 24, Color(0.5, 0.35, 0.25))
+	col.add_child(hint)
 	var close := Cute.button("닫기", Vector2(220, 70), 30, Cute.PINK)
 	close.name = "Btn_닫기"
 	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -493,6 +510,7 @@ static var _notice_shown := false
 
 ## 받기가 끝나면 (처음 화면이 이미 닫혔으면 불리지 않아요)
 func _on_remote_config(_ok: bool) -> void:
+	PowerSaver.apply()    # 새 설정의 프레임 제한 반영
 	if is_inside_tree():
 		_show_notice()
 		# 새 설정에 출석 시즌이 바뀌었을 수 있어요 (빨간 점·똥통 다시 그리기)

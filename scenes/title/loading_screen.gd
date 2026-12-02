@@ -12,6 +12,7 @@ const ScreenMode := preload("res://scripts/screen_mode.gd")
 const StageView := preload("res://scripts/view3d/stage_view.gd")
 const TitleLogo := preload("res://scripts/art/title_logo.gd")
 const Remote := preload("res://scripts/remote_config.gd")
+const PowerSaver := preload("res://scripts/power_saver.gd")
 const Village := preload("res://scripts/view3d/village_scene.gd")
 
 const NEXT_SCENE := "res://scenes/title/title_screen.tscn"
@@ -53,6 +54,7 @@ var _tip_card: Control
 
 func _ready() -> void:
 	# 원격 설정(업데이트 안내 번호 포함)은 로딩 화면이 보이는 동안 미리 받아요. 처음 화면이 결과를 이어받아요.
+	PowerSaver.apply()    # 폰이 뜨거워지지 않게 초당 그림 수 제한 (2026-12-02)
 	Remote.fetch(get_tree())
 	ScreenMode.portrait(get_tree())
 	if StageView.can_show():

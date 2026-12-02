@@ -9,7 +9,7 @@ Godot 4.7 / GDScript. 규칙 숫자는 `*_rules.gd`에 모여 있어요. 게임 
 | `scenes/survivor/` | **메인 게임**. survivor.gd(화면·입력·UI) · survivor_rules.gd(모든 규칙·데이터) · view3d_survivor.gd(3D 그리기) · hero_models.gd(캐릭터 3D·Gag 몸짓) · icon3d.gd(스킬 아이콘) · hero_select · forge · wardrobe · skill_card · runes.gd(룬 데이터) · rune_ui.gd · item_nav.gd |
 | `scenes/story/story_book.gd` | 세로 그림 이야기책 + 장별 놀이 |
 | `scenes/chapter1~8/` | 옛 가로 놀이판(메뉴에서 안 열림). stageN.gd / stageN_rules.gd / view3d_chN.gd |
-| `scripts/` | 공통: save_data(Save) · remote_config · cloud_save · play_update · ads · ad_config · attendance · screen_mode · game_session · app_version · chapters · stage_base |
+| `scripts/` | 공통: save_data(Save) · remote_config · power_saver(프레임 제한·절전 모드) · cloud_save · play_update · ads · ad_config · attendance · screen_mode · game_session · app_version · chapters · stage_base |
 | `scripts/art/` | cute.gd(Cute: 색·버튼·창·touch_scroll·paper) · title_logo · flag_icon · prince · backdrop |
 | `scripts/view3d/` | kit3d(툰+크레용 셰이더) · stage_view · side_view · dragon_3d · prince_3d · village_scene |
 | `scripts/audio/sound.gd` | 효과음·배경음(재생/합성 곡 이름 = 무대 music 키) |
