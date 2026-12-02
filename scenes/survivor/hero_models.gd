@@ -410,6 +410,15 @@ class HeroPoop extends Node3D:
 					var f := Kit.box(_orbit, Vector3(0.22, 0.04, 0.04), Color(1, 1, 1), Vector3(cos(a), 0.9 + sin(a * 2.0) * 0.2, sin(a)) * 1.0, 2.0, false)
 					var f2 := Kit.box(_orbit, Vector3(0.04, 0.04, 0.22), Color(1, 1, 1), f.position, 2.0, false)
 					f2.rotation.y = 0.0
+			"ddonggun":
+				# 슈퍼 똥건: 빨갛게 달아오른 근육, 불꽃 똥파리 셋이 빙글빙글
+				_god_col = Color(1, 0.5, 0.15)
+				for k in 3:
+					var a := TAU * k / 3.0
+					var fl := Kit.sphere(_orbit, 0.14, Color(1, 0.55, 0.1), Vector3(cos(a) * 1.0, top * 0.8, sin(a) * 1.0), Vector3(1, 0.8, 1.3), 1.8, false)
+					Kit.spike(fl, 0.06, 0.25, Color(1, 0.85, 0.2), Vector3(0, 0.1, -0.15), Vector3(0, 0.4, -1))
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(_god_form, 0.2, Color(1, 0.45, 0.2), Vector3(sx * 1.0 * s, 1.2 * s, 0.2), Vector3.ONE, 1.5, false)
 			"rock":
 				_god_col = Color(1, 0.45, 0.1)
 				for k in 8:
@@ -551,7 +560,7 @@ class Gag extends Node3D:
 	var _crown_y := 1.78
 	var _arm_y := 1.0
 
-	const IDLE_LEN := {"kid": 2.2, "runny": 1.8, "gassy": 2.4, "icy": 2.6, "rock": 2.6, "prince": 3.0}
+	const IDLE_LEN := {"kid": 2.2, "runny": 1.8, "gassy": 2.4, "icy": 2.6, "rock": 2.6, "prince": 3.0, "ddonggun": 2.4}
 
 	func _ready() -> void:
 		_next = randf_range(1.2, 3.5)

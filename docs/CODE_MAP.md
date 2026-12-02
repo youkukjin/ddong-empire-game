@@ -101,3 +101,13 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 - PR: 브랜치 `claude/project-thread-*`, 확인 없이 머지(자동 권한에 막히면 질문).
 
 - 떨어진 아이템 3D 모양·이름표: view3d_survivor.gd `_make_item`·`make_rune`·`_item_label`, 화면 밖 핀 item_nav.gd, 룬 획득 글자 survivor.gd `_on_rune` (2026-12-02)
+
+## 똥건 (2026-12-02 [제안])
+| 찾는 것 | 위치 |
+|---|---|
+| 능력치·키트·무기 6개 정의 | survivor_rules.gd HEROES["ddonggun"], HERO_KITS, WEAPONS(headbutt…musclearmor), DMG_LINE |
+| 근육 게이지·처치 회복 | survivor_rules.gd `muscle`, `MUSCLE_MAX`, `_on_kill`, `damage_mult`, `_ar` |
+| 스킬 동작 | survivor_rules.gd tick 안 `# 똥건 [제안]` 블록, 똥파리는 flies 블록의 `orbit_flies` |
+| 3D 모습·각성 | hero_models.gd `_build_ddonggun`, `_build_god_form` ddonggun |
+| 스킬 그림 | icon3d.gd `_ICON_ALIAS`(기존 그림 빌림) |
+| 확인 | tests/survivor_rules_test.gd(똥건 5개), 캡처 도우미 tests/ddonggun_shots.gd·ddonggun_game_shots.gd |

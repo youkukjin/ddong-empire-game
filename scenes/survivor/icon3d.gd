@@ -86,6 +86,9 @@ static func _badge(vp: Node, hid: String) -> void:
 		"prince":
 			bg = Color(0.5, 0.28, 0.65)
 			rim = Color(1.0, 0.78, 0.2)
+		"ddonggun":
+			bg = Color(0.98, 0.72, 0.52)
+			rim = Color(0.55, 0.3, 0.15)
 	var disc := Kit.cylinder(holder, 1.0, 1.0, 0.08, bg, Vector3.ZERO, 0.0, false)
 	disc.rotation.x = PI / 2.0
 	var ring := Kit.torus(holder, 0.92, 1.04, rim, Vector3(0, 0, 0.03), 0.3 if hid == "prince" else 0.0)
@@ -149,7 +152,12 @@ static func _poop(p: Node3D, s: float, col: Color, pos := Vector3.ZERO) -> void:
 	Kit.spike(p, 0.1 * s, 0.25 * s, col, pos + Vector3(0, 0.9 * s, 0), Vector3(0.4, 1, 0))
 
 
+## 똥건 스킬은 닮은 기존 그림을 빌려 써요 [제안: 전용 그림은 나중에]
+const _ICON_ALIAS := {"headbutt": "fist", "tackle": "sword", "pushup": "stomp", "dungfly": "flies", "mob": "puddle", "musclearmor": "thorns"}
+
+
 static func build(p: Node3D, id: String) -> void:
+	id = String(_ICON_ALIAS.get(id, id))
 	match id:
 		"sword":
 			var n := Node3D.new()
@@ -796,7 +804,7 @@ static func build(p: Node3D, id: String) -> void:
 			_poop(p, 0.8, POOP, Vector3(0, -0.5, 0))
 			for sx in [-1.0, 1.0]:
 				Kit.sphere(p, 0.09, Color(1, 1, 1), Vector3(sx * 0.17, 0.0, 0.42))
-		"trait_kid", "trait_runny", "trait_gassy", "trait_icy", "trait_rock", "trait_prince":
+		"trait_kid", "trait_runny", "trait_gassy", "trait_icy", "trait_rock", "trait_prince", "trait_ddonggun":
 			# 캐릭터 특성: 그 똥 캐릭터 모형 + 반짝이 별
 			var h := HeroModels.make(id.trim_prefix("trait_"))
 			h.position = Vector3(0, -0.9, 0)

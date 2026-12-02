@@ -85,7 +85,7 @@ func _run() -> void:
 		r9.choices = []
 	check(seen.has("beam") and seen.has("bolt") and r9.shots.size() + r9.puddles.size() > 0 or seen.has("ice"), "광선, 번개, 얼음, 웅덩이가 나와요")
 	check(r9.cloud_radius() > 0.0, "방귀 구름이 둘레에 있어요")
-	check(Rules.WEAPONS.size() == 42 and Rules.BASE_WEAPONS.size() == 12 and Rules.PASSIVES.size() == 11, "무기 42개(왕자 기본 12 + 똥마다 자기만의 스킬 6개씩 30), 능력치 11개")
+	check(Rules.WEAPONS.size() == 48 and Rules.BASE_WEAPONS.size() == 12 and Rules.PASSIVES.size() == 11, "무기 48개(왕자 기본 12 + 똥마다 자기만의 스킬 6개씩 36), 능력치 11개")
 	var seen_w := {}
 	var dup := false
 	for hid in Rules.HERO_KITS:
@@ -423,17 +423,17 @@ func _run() -> void:
 				if c.kind == "weapon" and int(rsk.weapons.get(c.id, 0)) == 0 and not Rules.HERO_KITS[hid].has(c.id):
 					bad = true
 		check(not bad, "%s 레벨업 카드엔 자기 무기만 나와요" % hid)
-	var rg = Rules.new(32)
-	rg.set_hero("icy")
-	rg.weapons = {}
-	rg.hp = 1e9
-	var fe: Dictionary = rg.spawn_enemy("warrior", rg.hero + Vector2(300, 0))
-	rg.god_gauge = 1.0
-	rg.awaken()
-	rg.tick(0.05, Vector2.ZERO)
+	var rdg = Rules.new(32)
+	rdg.set_hero("icy")
+	rdg.weapons = {}
+	rdg.hp = 1e9
+	var fe: Dictionary = rdg.spawn_enemy("warrior", rdg.hero + Vector2(300, 0))
+	rdg.god_gauge = 1.0
+	rdg.awaken()
+	rdg.tick(0.05, Vector2.ZERO)
 	var fx: float = fe.pos.x
 	for i in 10:
-		rg.tick(0.05, Vector2.ZERO)
+		rdg.tick(0.05, Vector2.ZERO)
 	check(absf(fe.pos.x - fx) < 1.0, "얼음 똥 각성: 적이 얼어서 못 움직여요")
 	var rgas = Rules.new(33)
 	rgas.set_hero("gassy")
@@ -668,4 +668,30 @@ func _run() -> void:
 	var d2: float = rv2.bonus.dmg
 	rv2.revive()
 	check(rv2.hp == rv2.max_hp * 0.5 and rv2.invuln == 3.0 and rv2.bonus.dmg == d2, "부활 숫자는 원격 설정으로 바꿔요")
+	# 똥건 [제안]: 근접 스킬 여섯, 똥파리 둘레 돌기, 근육 게이지, 처치 회복
+	var rgun = Rules.new(41)
+	rgun.set_hero("ddonggun")
+	check(rgun.max_hp == 134.0 and rgun.bonus.speed == 0.9 and Rules.HEROES["ddonggun"].cost == 3500, "똥건: 체력 134, 속도 0.9, 해금 3500")
+	check(rgun.weapons.has("headbutt") and Rules.HERO_KITS["ddonggun"].size() == 6, "똥건: 시작 스킬 박치기, 스킬 6개")
+	rgun.weapons = {"headbutt": 5, "tackle": 5, "pushup": 5, "dungfly": 5, "mob": 5, "musclearmor": 5}
+	for i in 40:
+		rgun.spawn_enemy("warrior", Vector2(randf_range(-250, 250), randf_range(-250, 250)))
+	var gk := {}
+	rgun.hp = 20.0
+	for i in 160:
+		for ev in rgun.tick(0.05, Vector2(0.4, 0.1)):
+			gk[ev.type] = true
+		while not rgun.choices.is_empty():
+			rgun.choose(0)
+		rgun.hp = maxf(rgun.hp, 20.0)
+	check(rgun.kills >= 20 and gk.has("slam") and rgun.muscle > 0.0, "똥건: 근접 스킬로 적을 쓸고 근육 게이지가 차요 (%d마리, 근육 %.2f)" % [rgun.kills, rgun.muscle])
+	check(rgun.flies.size() == 2 + 5, "똥건: 똥파리 레벨5면 7마리")
+	var rgun2 = Rules.new(42)
+	rgun2.set_hero("ddonggun")
+	rgun2.hp = 10.0
+	rgun2.kills = 29
+	var e30 := {"pos": Vector2(900, 900), "hp": 1.0, "boss": false, "kind": "warrior", "radius": 20.0, "id": 777}
+	rgun2.enemies.append(e30)
+	rgun2._on_kill(e30, [])
+	check(rgun2.hp > 10.0 and rgun2.muscle > 0.0, "똥건: 30마리 처치하면 체력 회복, 근육 게이지 +")
 	Remote.reset()
