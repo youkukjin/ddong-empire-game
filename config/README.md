@@ -32,6 +32,8 @@
 | `rune_max` | 2 | 1 ~ 5 | 한 판에 나오는 룬 최대 개수 (전설은 늘 1개까지) |
 | `boss_hp_mult` | 모두 1.0 | 0.2 ~ 5.0 | 보스별 체력 배수: `bat` 똥 박쥐 왕, `captain` 똥 무사 대장, `golem` 바위 똥 골렘, `wyrm` 꼬마 보라 드래곤, `demon` 똥 대마왕 |
 | `mid_boss_off` | `[]` | 보스 이름 목록 | 서바이버에서 잠시 나오지 않게 할 중간 보스 (예: `["golem"]`) |
+| `fps_normal` / `fps_saver` | 60 / 30 | 30~120 / 20~60 | **폰 발열 줄이기**: 보통 모드·절전 모드의 초당 최대 그림 수. 안드로이드는 제한이 없으면 화면 주사율(갤럭시 S24는 120)만큼 그려서 뜨거워져요. 설정 창 '절전 모드'로 주인님이 바꿔요 |
+| `switches.power_save_default` | false | true/false | 절전 모드를 **처음부터 켜 둘지**. 설정에서 한 번이라도 고른 폰은 그 선택을 따라요 |
 | `switches.ads` | true | true/false | 보상형 광고 버튼(이어하기, 똥전 더 받기). false면 버튼이 안 나와요 |
 | `switches.runes` | true | true/false | 룬 떨어뜨리기. false면 판에서 룬이 안 나와요 (가진 룬, 끼운 룬은 그대로 효과가 있어요) |
 | `switches.tester_gift` | true | true/false | 테스터 감사 선물. false면 주지 않아요(다시 true로 하면 그때 받아요) |
