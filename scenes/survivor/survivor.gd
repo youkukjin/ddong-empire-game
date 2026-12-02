@@ -913,7 +913,7 @@ func _watch_revive_ad() -> void:
 				view3d.comic(CENTER + Vector2(0, -90), "공격력 +%d%%!" % up, Color(1, 0.5, 0.3), 1.0))
 
 
-## 레이드 끝: 이기면 보상, 지면 비용만 나가요 (광고 부활·광고 2배 없음)
+## 레이드 끝: 이기면 룬 보상, 지면 그 도전 기회만 써요 (광고 부활·광고 2배 없음)
 func _finish_raid(win: bool) -> void:
 	if phase == Phase.RESULT:
 		return
@@ -924,18 +924,22 @@ func _finish_raid(win: bool) -> void:
 	god_button.visible = false
 	var boss: Dictionary = rules.raid_boss()
 	var left := 0.0 if win or boss.is_empty() else maxf(float(boss.hp), 0.0) / maxf(float(boss.max_hp), 1.0)
-	var reward := int(Remote.num("raid_reward"))
-	Save.raid_end(win, reward, 1.0 - left)
+	Save.raid_end(win, 1.0 - left)
+	var rune_text := ""
+	if win:    # 클리어 보상: 랜덤 룬 한 개 (등급은 원격 설정, 기본 고급)
+		var rid := "%s:%d" % [Runes.KIND_ORDER[rules.rng.randi() % Runes.KIND_ORDER.size()], int(Remote.num("raid_reward_grade"))]
+		Runes.add(rid, 1)
+		rune_text = "%s(%s)" % [Runes.name_of(rid), Runes.grade_name(rid)]
 	Sound.jingle(win)
 	if view3d:
 		view3d.raid_clear()
 		view3d.sync(rules, 0.0)
 	var lines := ""
 	if win:
-		lines = "%s을 물리쳤어요!\n남은 시간 %s\n똥전 +%s (모은 똥전 %s)" % [rules.boss_name("mutant"), time_text(rules.raid_time() - rules.time), big_num(reward), big_num(Save.survivor_coins())]
+		lines = "%s을 물리쳤어요!\n남은 시간 %s\n보상 룬: %s" % [rules.boss_name("mutant"), time_text(rules.raid_time() - rules.time), rune_text]
 	else:
 		var why := "쓰러졌어요..." if rules.hp <= 0.0 else "시간이 끝났어요..."
-		lines = "%s\n보스 체력이 %d%% 남았어요\n(도전 비용은 돌려받지 못해요)\n모은 똥전 %s" % [why, int(ceil(left * 100.0)), big_num(Save.survivor_coins())]
+		lines = "%s\n보스 체력이 %d%% 남았어요\n(그 도전 기회는 돌아오지 않아요)" % [why, int(ceil(left * 100.0))]
 	lines += "\n\n" + damage_text(rules.damage_report())
 	show_panel("레이드 성공!" if win else "레이드 실패", LOSE_GAGS.pick_random() + "\n" + lines if not win else lines, [
 		["레이드 창으로", func() -> void: change_scene(RAID_SCENE)],
@@ -952,7 +956,7 @@ func _raid_give_up() -> void:
 	_finish_raid(false)
 
 
-## 레이드는 멈추면 '다시 하기' 대신 '포기하기' (비용을 낸 판이라 공짜로 다시 하지 못해요)
+## 레이드는 멈추면 '다시 하기' 대신 '포기하기' (기회를 쓴 판이라 공짜로 다시 하지 못해요)
 func toggle_pause() -> void:
 	if rules == null or not rules.raid:
 		super.toggle_pause()
@@ -963,7 +967,7 @@ func toggle_pause() -> void:
 	get_tree().paused = paused
 	if paused:
 		_on_paused()
-		show_panel("멈춤", "잠깐 쉬어요.\n포기하면 도전 비용은 돌려받지 못해요.", [
+		show_panel("멈춤", "잠깐 쉬어요.\n포기하면 그 도전 기회는 돌아오지 않아요.", [
 			["계속", toggle_pause],
 			["포기하기", _raid_give_up],
 		])

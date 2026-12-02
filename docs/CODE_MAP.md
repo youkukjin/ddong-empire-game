@@ -38,7 +38,7 @@ Godot 4.7 / GDScript. 규칙 숫자는 `*_rules.gd`에 모여 있어요. 게임 
 | 성장 | `HERO_LV_MAX=50`, `HERO_GROWTH`, `SKILL_LV_MAX=20`, `SKILL_DMG_PER=0.05`, `skill_lv_cost()`, `apply_skill_levels()`, `apply_hero_level()` |
 | 대장간·옷장 | `FORGE`, `forge_cost()`, `EQUIP`, `EQUIP_SLOTS` |
 | 설사·냄새 상태 | `_soak()`, `_stink()`, `DOT_*`, `SOAK_*` |
-| 레이드 | survivor_rules.gd `raid_mode`(창이 켜는 한 번짜리 깃발)·`start_raid()`·`_raid_tick`·`_raid_slam`·"mutant" 적(체력은 Remote raid_boss_hp, 배수 안 곱함)·`outcome()` WIN/LOSE. 화면 survivor.gd `_finish_raid`·`toggle_pause`(포기하기)·`raid_warn` 이벤트, 보스·예고 동그라미 view3d `_make_mutant`·`raid_warn`. 창 `scenes/survivor/raid_select.gd`, 저장 Save `raid_begin/raid_end/raid_tries_today`, 곡 raid(compose.py t_raid), 체력 계산 tests/raid_sim.gd |
+| 레이드 | survivor_rules.gd `raid_mode`(창이 켜는 한 번짜리 깃발)·`start_raid()`·`_raid_tick`·`_raid_slam`·"mutant" 적(체력은 Remote raid_boss_hp, 배수 안 곱함)·`outcome()` WIN/LOSE. 화면 survivor.gd `_finish_raid`·`toggle_pause`(포기하기)·`raid_warn` 이벤트, 보스·예고 동그라미 view3d `_make_mutant`·`raid_warn`. 창 `scenes/survivor/raid_select.gd`, 저장 Save `raid_begin/raid_end/raid_tries_today`(무료 1번 뒤엔 Ads place "raid" 광고, 클리어하면 Runes.add 고급 룬), 곡 raid(compose.py t_raid), 체력 계산 tests/raid_sim.gd |
 | 룬 | `scenes/survivor/runes.gd`: `GRADES`, `KINDS`, `LEGENDS`, `odds(stage)`, `plan_run()`, `pick_up()`, `merge()`, `fx_of()` / UI는 `rune_ui.gd` |
 - 새 스킬 추가 순서: WEAPONS(또는 _unique_weapons 분기) → HERO_KITS → weapon_desc/DMG_LINE → view3d_survivor(모양, LOOK_SIZE) → icon3d(아이콘) → docs/skill-attack-types.md.
 - 새 무대 추가: STAGES에 항목 + view3d_survivor props 장식 + sound.gd 곡 + (final이면 보스 분기).
