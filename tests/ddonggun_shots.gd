@@ -27,13 +27,25 @@ func _main() -> void:
 	r3.add_child(sun)
 	var cam := Camera3D.new()
 	r3.add_child(cam)
-	cam.position = Vector3(0, 2.2, 5.5)
-	cam.look_at(Vector3(0, 1.2, 0))
-	var ids := ["rock", "ddonggun", "prince"]
+	cam.position = Vector3(0, 8.0, 10.5)
+	cam.look_at(Vector3(0, 0.3, -0.5))
+	var ids := ["kid", "runny", "gassy", "icy", "rock", "prince", "ddonggun"]
+	var names := ["쪼꼬미", "쌩쌩이", "뿌웅이", "꽁꽁이", "우직돌", "금똥왕", "똥건"]
 	for i in ids.size():
 		var h: Node3D = HeroModels.make(ids[i])
-		h.position = Vector3(-2.6 + i * 2.6, 0, 0)
+		var col := i % 4 if i < 4 else i - 4
+		var rowz := -3.5 if i < 4 else 2.5
+		var xo := -3.3 + col * 2.2 if i < 4 else -2.2 + col * 2.2
+		h.position = Vector3(xo, 0, rowz)
 		h.scale = Vector3.ONE * 0.9
+		var lb := Label3D.new()
+		lb.text = names[i]
+		lb.font_size = 72
+		lb.pixel_size = 0.006
+		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		lb.no_depth_test = true
+		lb.position = Vector3(xo, -0.35, rowz + 0.8)
+		r3.add_child(lb)
 		r3.add_child(h)
 		var g = HeroModels.gag_of(h)
 		if g:
