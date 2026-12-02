@@ -24,6 +24,7 @@ var world := false
 var tab_mine: Button
 var tab_world: Button
 var _plugin: Object = null
+var _retried := {}    # 올린 직후엔 순위표가 비어 보일 수 있어서, 비면 무대마다 한 번 다시 불러요
 
 
 func _ready() -> void:
@@ -166,7 +167,16 @@ func _message(text: String) -> void:
 func _on_board_loaded(id: String, json: String) -> void:
 	if not world or id != Leaderboard.board_id(stage):
 		return
-	show_world(Leaderboard.parse(json))
+	var parsed := Leaderboard.parse(json)
+	if parsed.top.is_empty() and not _retried.has(stage) and not Save.survivor_board(stage).is_empty():
+		_retried[stage] = true
+		_message("불러오는 중...")
+		var st := stage
+		get_tree().create_timer(3.0).timeout.connect(func() -> void:
+			if world and stage == st and is_inside_tree():
+				Leaderboard.load_board(st))
+		return
+	show_world(parsed)
 
 
 func _on_board_failed(id: String, _why: String) -> void:

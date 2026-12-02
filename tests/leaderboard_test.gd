@@ -71,6 +71,16 @@ func _run() -> void:
 	scene._set_world(false)
 	await frames(2)
 	check(not scene.world and scene.list.get_child_count() >= 1, "내 기록으로 돌아옴")
+	# 비어 있으면(올린 직후) 한 번 다시 불러요
+	scene._set_world(true)
+	await frames(2)
+	var before: int = fake.loads.size()
+	fake.board_loaded.emit("B0", '{"top":[],"me":null}')
+	await create_timer(3.3).timeout
+	check(fake.loads.size() == before + 1, "비었으면 3초 뒤 한 번 다시 불러요")
+	fake.board_loaded.emit("B0", '{"top":[],"me":null}')
+	await frames(2)
+	check(scene.list.get_child_count() == 1 and scene._retried.has(0), "두 번째로 비면 '아직 아무도' 안내")
 	scene.queue_free()
 	CloudSaveScript.plugin_override = null
 	Leaderboard.ids_override = []
