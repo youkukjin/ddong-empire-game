@@ -48,7 +48,7 @@ Godot 4.7 / GDScript. 규칙 숫자는 `*_rules.gd`에 모여 있어요. 게임 
 |---|---|
 | `scripts/save_data.gd` (`Save`) | `get_value/set_value`(user://save.cfg, 섹션 progress·survivor·meta), `survivor_coins`, `skill_level`, `hero_level`, `forge_level`, `equipped`, `export_text/import_text`, `progress_score`(클라우드 비교), `grant_tester_gift`. 테스트는 `Save.path` 바꿔 씀 |
 | `scripts/cloud_save.gd` (오토로드 CloudSave) | 플레이 게임즈 업로드/내려받기·로그인 재시도. 플러그인 `DdongPgs`. 설정 `cloud_config.gd` |
-| `scripts/leaderboard.gd` | 세계 순위표(플레이 게임즈 순위표): 점수 올리기(submit, 판 끝에 survivor.gd가 부름)·불러오기·읽기. 플러그인 `submit_score`·`load_board`·신호 `board_loaded/failed`. ID는 `cloud_config.gd` BOARD_IDS. 화면 `scenes/title/ranking.gd`(내 기록/세계 순위 탭). 시험 leaderboard_test |
+| `scripts/leaderboard.gd` | 세계 순위표(플레이 게임즈 순위표): 점수 올리기(submit, 판 끝에 survivor.gd가 부름)·불러오기·읽기. 플러그인 `submit_score`·`load_board`·신호 `board_loaded/failed`. ID는 `cloud_config.gd` BOARD_IDS. 화면 `scenes/title/ranking.gd`(내 기록/세계 순위 탭). 순위표 화면을 열면 옛 기록도 올림, 비면 3초 뒤 한 번 다시 불러옴, 아래 작은 진단 줄(올리기 결과·불러온 인원, 원격 설정 switches.leaderboard_debug 로 끔). 시험 leaderboard_test |
 | `scripts/remote_config.gd` (`Remote`) | `fetch/refetch`, `num(key)`, `on(switch)`, `boss_hp_mult`, `attend_rewards`, `notice`, `update_available`. 범위·키 목록 `NUMBERS/SWITCHES`. 파일 틀리면 전체 무시 |
 | `scripts/play_update.gd` (오토로드 PlayUpdate) | 인앱 즉시 업데이트, 플러그인 `DdongUpdate` |
 | `scripts/ads.gd` + `ad_config.gd` | 보상형 광고 `show_rewarded(parent, place, done)`, places: revive·double_coins·reroll. `USE_TEST_ADS=true`. 광고 호출은 ads.gd 한 곳 |

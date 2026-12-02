@@ -12,6 +12,7 @@ class FakePgs extends Object:
 	signal cloud_failed(op: String, message: String)
 	signal board_loaded(id: String, json: String)
 	signal board_failed(id: String, message: String)
+	signal score_submitted(id: String, ok: bool, message: String)
 	var submits: Array = []
 	var loads: Array = []
 
@@ -42,6 +43,12 @@ func _run() -> void:
 	Leaderboard.submit(0, 0.0, "prince", "KR")
 	check(fake.submits.size() == 1, "ID 없는 무대·0초는 안 올려요")
 
+	Save.add_survivor_rank({"time": 80.0, "level": 5, "kills": 1, "cleared": false, "hero": "prince", "country": "KR", "stage": 0, "name": "a"})
+	Save.add_survivor_rank({"time": 120.5, "level": 5, "kills": 1, "cleared": false, "hero": "kid", "country": "JP", "stage": 0, "name": "a"})
+	fake.submits.clear()
+	check(Leaderboard.submit_local_bests(Save.survivor_board) == 1, "옛 기록은 무대마다 최고 하나만 올려요")
+	check(fake.submits == [["B0", 120500, "kid|JP"]], "가장 오래 버틴 기록이 올라가요")
+	fake.submits.clear()
 	var parsed := Leaderboard.parse('{"top":[{"rank":1,"name":"가가","score":200500,"tag":"kid|US"},{"rank":2,"name":"나나","score":100000,"tag":""}],"me":{"rank":2,"name":"나나","score":100000,"tag":""}}')
 	check(parsed.top.size() == 2 and is_equal_approx(parsed.top[0].time, 200.5), "순위표 글 읽기(시간)")
 	check(parsed.top[0].hero == "kid" and parsed.top[0].country == "US", "이름표에서 영웅·나라")
@@ -65,6 +72,20 @@ func _run() -> void:
 	scene._set_world(false)
 	await frames(2)
 	check(not scene.world and scene.list.get_child_count() >= 1, "내 기록으로 돌아옴")
+	fake.score_submitted.emit("B0", false, "17 NETWORK_ERROR")
+	check(Leaderboard.last_submit.contains("실패") and scene.debug_line.text.contains("17 NETWORK_ERROR"), "점수 올리기 실패 이유가 진단 줄에 보여요")
+	fake.score_submitted.emit("B0", true, "new best")
+	check(scene.debug_line.text.contains("올리기 성공"), "성공도 진단 줄에 보여요")
+	# 비어 있으면(올린 직후) 한 번 다시 불러요
+	scene._set_world(true)
+	await frames(2)
+	var before: int = fake.loads.size()
+	fake.board_loaded.emit("B0", '{"top":[],"me":null}')
+	await create_timer(3.3).timeout
+	check(fake.loads.size() == before + 1, "비었으면 3초 뒤 한 번 다시 불러요")
+	fake.board_loaded.emit("B0", '{"top":[],"me":null}')
+	await frames(2)
+	check(scene.list.get_child_count() == 1 and scene._retried.has(0), "두 번째로 비면 '아직 아무도' 안내")
 	scene.queue_free()
 	CloudSaveScript.plugin_override = null
 	Leaderboard.ids_override = []

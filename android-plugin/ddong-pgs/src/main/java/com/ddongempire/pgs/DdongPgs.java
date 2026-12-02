@@ -16,6 +16,7 @@ import com.google.android.gms.games.SnapshotsClient;
 import com.google.android.gms.games.leaderboard.LeaderboardScore;
 import com.google.android.gms.games.leaderboard.LeaderboardScoreBuffer;
 import com.google.android.gms.games.leaderboard.LeaderboardVariant;
+import com.google.android.gms.games.leaderboard.ScoreSubmissionData;
 import com.google.android.gms.games.snapshot.Snapshot;
 import com.google.android.gms.games.snapshot.SnapshotMetadataChange;
 import com.google.android.gms.tasks.Task;
@@ -45,6 +46,7 @@ import org.json.JSONObject;
  *   cloud_failed(op: String, message: String)  op = "load", "save", "signin"
  *   board_loaded(id: String, json: String)     <- 세계 순위표 (load_board 결과, json 모양은 load_board 설명)
  *   board_failed(id: String, message: String)
+ *   score_submitted(id: String, ok: bool, message: String)  <- submit_score 결과 (진단용, ok면 message = "새 최고"/"기존 기록 유지")
  */
 public class DdongPgs extends GodotPlugin {
     private static final String TAG = "DdongPgs";
@@ -71,6 +73,7 @@ public class DdongPgs extends GodotPlugin {
         s.add(new SignalInfo("cloud_failed", String.class, String.class));
         s.add(new SignalInfo("board_loaded", String.class, String.class));
         s.add(new SignalInfo("board_failed", String.class, String.class));
+        s.add(new SignalInfo("score_submitted", String.class, Boolean.class, String.class));
         return s;
     }
 
@@ -205,12 +208,26 @@ public class DdongPgs extends GodotPlugin {
     @UsedByGodot
     public void submit_score(final String boardId, final long score, final String tag) {
         final Activity activity = getActivity();
-        if (activity == null || !ensureSdk(activity)) return;
+        if (activity == null || !ensureSdk(activity)) {
+            emitSignal("score_submitted", boardId, false, "no sdk");
+            return;
+        }
         activity.runOnUiThread(() -> {
             try {
-                PlayGames.getLeaderboardsClient(activity).submitScore(boardId, score, tag);
+                // 결과를 알 수 있게 바로 올리기(Immediate)를 써요. 결과는 score_submitted 신호.
+                PlayGames.getLeaderboardsClient(activity).submitScoreImmediate(boardId, score, tag)
+                    .addOnCompleteListener(t -> {
+                        if (!t.isSuccessful() || t.getResult() == null) {
+                            emitSignal("score_submitted", boardId, false, msg(t));
+                            return;
+                        }
+                        ScoreSubmissionData.Result r = t.getResult().getScoreResult(LeaderboardVariant.TIME_SPAN_ALL_TIME);
+                        emitSignal("score_submitted", boardId, true,
+                            r != null && r.newBest ? "new best" : "kept old best");
+                    });
             } catch (Throwable t) {
                 Log.w(TAG, "submitScore failed", t);
+                emitSignal("score_submitted", boardId, false, t.getClass().getSimpleName());
             }
         });
     }

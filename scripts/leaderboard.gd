@@ -11,6 +11,10 @@ const TOP_COUNT := 20
 static var ids_override: Array = []
 
 
+## 마지막으로 점수를 올린 결과 (순위표 화면 아래 진단 줄에 보여요)
+static var last_submit := ""
+
+
 static func plugin() -> Object:
 	return CloudSaveScript._find_plugin()
 
@@ -38,7 +42,22 @@ static func parse_tag(tag: String) -> Dictionary:
 static func submit(stage: int, time_sec: float, hero: String, country: String) -> void:
 	if not available(stage) or time_sec <= 0.0:
 		return
+	last_submit = "올리는 중"
 	plugin().submit_score(board_id(stage), int(time_sec * 1000.0), make_tag(hero, country))
+
+
+## 이 기기에 있는 무대별 최고 기록을 순위표에 한 번 더 올려요 (순위표가 생기기 전에 한 판들은 안 올라갔어요).
+## 순위표는 가장 좋은 점수만 남기니까 여러 번 불러도 괜찮아요. 순위표 화면을 열 때마다 불러요.
+static func submit_local_bests(board_of: Callable) -> int:
+	var n := 0
+	for stage in CloudConfig.BOARD_IDS.size():
+		var rows: Array = board_of.call(stage)
+		if rows.is_empty() or not available(stage):
+			continue
+		var best: Dictionary = rows[0]    # 오래 버틴 순으로 정렬되어 있어요
+		submit(stage, float(best.time), String(best.get("hero", "")), String(best.get("country", "KR")))
+		n += 1
+	return n
 
 
 static func load_board(stage: int) -> void:

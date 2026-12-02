@@ -10,6 +10,7 @@ const FlagIcon := preload("res://scripts/art/flag_icon.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const StageBase := preload("res://scripts/stage_base.gd")
 const HeroModels := preload("res://scenes/survivor/hero_models.gd")
+const Remote := preload("res://scripts/remote_config.gd")
 const Leaderboard := preload("res://scripts/leaderboard.gd")
 const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
 const MEDALS := [Color(1, 0.8, 0.2), Color(0.78, 0.8, 0.85), Color(0.85, 0.55, 0.3)]
@@ -24,6 +25,9 @@ var world := false
 var tab_mine: Button
 var tab_world: Button
 var _plugin: Object = null
+var debug_line: Label
+var _loaded_note := ""
+var _retried := {}    # 올린 직후엔 순위표가 비어 보일 수 있어서, 비면 무대마다 한 번 다시 불러요
 
 
 func _ready() -> void:
@@ -93,10 +97,22 @@ func _ready() -> void:
 	back.position = Vector2(210, 1140)
 	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(TITLE_SCENE))
 	add_child(back)
+	debug_line = Label.new()
+	debug_line.name = "DebugLine"
+	debug_line.position = Vector2(20, 1110)
+	debug_line.size = Vector2(680, 30)
+	debug_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	debug_line.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	Cute.style_label(debug_line, 16, Color(0.5, 0.4, 0.35))
+	add_child(debug_line)
 	_plugin = Leaderboard.plugin()
+	Leaderboard.submit_local_bests(Save.survivor_board)    # 옛 기록도 세계 순위표에 올려요
 	if _plugin != null:
 		_plugin.connect("board_loaded", _on_board_loaded)
 		_plugin.connect("board_failed", _on_board_failed)
+		if _plugin.has_signal("score_submitted"):
+			_plugin.connect("score_submitted", _on_score_submitted)
+	_refresh_debug()
 	_fill()
 
 
@@ -106,6 +122,23 @@ func _exit_tree() -> void:
 			_plugin.disconnect("board_loaded", _on_board_loaded)
 		if _plugin.is_connected("board_failed", _on_board_failed):
 			_plugin.disconnect("board_failed", _on_board_failed)
+		if _plugin.has_signal("score_submitted") and _plugin.is_connected("score_submitted", _on_score_submitted):
+			_plugin.disconnect("score_submitted", _on_score_submitted)
+
+
+func _on_score_submitted(_id: String, ok: bool, message: String) -> void:
+	Leaderboard.last_submit = ("올리기 성공 (%s)" if ok else "올리기 실패 (%s)") % message
+	_refresh_debug()
+
+
+## 문제 찾기용 작은 글씨 (원격 설정 switches.leaderboard_debug 로 끌 수 있어요)
+func _refresh_debug() -> void:
+	debug_line.visible = Remote.on("leaderboard_debug")
+	var signed := "?"
+	if get_tree().root.has_node("CloudSave"):
+		signed = "로그인됨" if get_node("/root/CloudSave").signed_in else "로그인 안 됨"
+	var avail := "켜짐" if Leaderboard.available(stage) else "꺼짐(플러그인·ID 없음)"
+	debug_line.text = "순위표 %s · 구글 %s · %s · %s" % [avail, signed, Leaderboard.last_submit if Leaderboard.last_submit != "" else "올린 적 없음", _loaded_note]
 
 
 func _set_world(on: bool) -> void:
@@ -165,10 +198,23 @@ func _message(text: String) -> void:
 func _on_board_loaded(id: String, json: String) -> void:
 	if not world or id != Leaderboard.board_id(stage):
 		return
-	show_world(Leaderboard.parse(json))
+	var parsed := Leaderboard.parse(json)
+	_loaded_note = "불러옴 %d명%s" % [parsed.top.size(), (", 내 순위 %d" % int(parsed.me.rank)) if not parsed.me.is_empty() else ", 내 기록 없음"]
+	_refresh_debug()
+	if parsed.top.is_empty() and not _retried.has(stage) and not Save.survivor_board(stage).is_empty():
+		_retried[stage] = true
+		_message("불러오는 중...")
+		var st := stage
+		get_tree().create_timer(3.0).timeout.connect(func() -> void:
+			if world and stage == st and is_inside_tree():
+				Leaderboard.load_board(st))
+		return
+	show_world(parsed)
 
 
-func _on_board_failed(id: String, _why: String) -> void:
+func _on_board_failed(id: String, why: String) -> void:
+	_loaded_note = "불러오기 실패 (%s)" % why
+	_refresh_debug()
 	if world and id == Leaderboard.board_id(stage):
 		_message("세계 순위를 못 불러왔어요.\n구글 연동과 인터넷을 확인해 봐요.")
 
