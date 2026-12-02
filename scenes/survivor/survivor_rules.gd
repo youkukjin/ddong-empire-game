@@ -170,6 +170,13 @@ const WEAPONS := {
 	"gravel": {"name": "자갈 던지기", "desc": "가까운 적에게 자갈을 퍽퍽", "pair": "power", "evo": "자갈 폭풍", "evo_desc": "자갈이 다섯 개씩"},
 	"stomp": {"name": "쿵쾅 발구르기", "desc": "쿵쾅! 둘레 적을 멀리 밀어내요", "pair": "dumbbell", "evo": "거인 발구르기", "evo_desc": "더 넓게, 잠깐 기절"},
 	"spikes": {"name": "돌가시 길", "desc": "앞으로 돌가시가 뾰족뾰족 솟아요", "pair": "cape", "evo": "돌가시 산맥", "evo_desc": "세 줄로 솟아요"},
+	# 똥건 [제안] 2026-12-02 아드님 그림. 근접 몸통. docs/character-ddonggun.md
+	"headbutt": {"name": "6팩 박치기", "desc": "머리로 쾅! 가까운 적을 밀어내요", "pair": "heart", "evo": "돌머리 박치기", "evo_desc": "더 넓게, 더 세게 쾅!"},
+	"tackle": {"name": "돌진 어깨치기", "desc": "앞으로 어깨로 받아 길 위의 적을 쓸어요", "pair": "swift", "evo": "불도저 돌진", "evo_desc": "사방으로 길게 쓸어요"},
+	"pushup": {"name": "팔굽혀 쿵", "desc": "쿵! 땅을 울려 안쪽과 바깥쪽 적을 밀어내요", "pair": "dumbbell", "evo": "지진 쿵", "evo_desc": "충격파가 더 넓게, 적이 잠깐 멈춰요"},
+	"dungfly": {"name": "똥파리", "desc": "몸 둘레를 도는 똥파리가 닿는 적을 물어요", "pair": "magnet", "evo": "똥파리 대군", "evo_desc": "8마리, 더 넓게, 물린 적이 멈칫해요"},
+	"mob": {"name": "똥 무리 응원", "desc": "졸개 똥 무리가 서 있는 자리가 적을 아프게 해요", "pair": "milk", "evo": "똥 군단", "evo_desc": "무리가 훨씬 넓게 따라와요"},
+	"musclearmor": {"name": "근육 갑옷", "desc": "방어력이 오르고 부딪힌 적을 튕겨 내요", "pair": "armor", "evo": "강철 근육", "evo_desc": "튕겨 내는 힘이 두 배"},
 	"meteor": {"name": "운석 떨구기", "desc": "가끔 커다란 운석이 콰광!", "pair": "milk", "evo": "운석 비", "evo_desc": "운석이 세 개씩"},
 }
 const BASE_WEAPONS := ["sword", "chain", "fist", "bomb", "flies", "beam", "boomerang", "cloud", "lightning", "thorns", "puddle", "ice"]
@@ -266,6 +273,9 @@ const HEROES := {
 		"skill": "단단: 방어력 +15%", "desc": "튼튼해요! 스토리를 끝까지 깨도 열려요"},
 	"prince": {"name": "금똥왕 (똥 왕자)", "short": "신", "hp": 120.0, "speed": 1.1, "weapon": "sword", "cost": 2500,
 		"skill": "왕의 힘: 공격력+25%, 크리티컬+8%, 각성 빨리", "desc": "철퇴도 들고 시작! 똥 제국에서 가장 강해요"},
+	# 똥건 [제안] 2026-12-02 아드님 그림. 근접 몸통 전용. 근육 게이지 + 30마리 처치마다 체력 3% 회복. docs/character-ddonggun.md
+	"ddonggun": {"name": "똥건 (근육 똥)", "short": "근육", "hp": 134.0, "speed": 0.9, "weapon": "headbutt", "cost": 3500,
+		"skill": "근육 게이지: 잡을수록 범위·공격력 UP (최대 +30%), 30마리마다 체력 3% 회복", "desc": "근육질 몸으로 부딪쳐요! 똥파리가 따라다녀요"},
 }
 ## 캐릭터마다 레벨업 카드에 나오는 무기가 달라요 (2026-11-28 사용자: "케릭터마다 스킬이 달라야").
 ## 똥 왕자만 12개 전부 나와요.
@@ -277,6 +287,7 @@ const HERO_KITS := {
 	"rock": ["boulder", "quake", "gravel", "stomp", "spikes", "meteor"],
 	# 똥 왕자도 6개 (2026-11-29 사용자: 캐릭터마다 무기 수는 같고 스타일만 다르게). 기본 무기 중 왕자에게 맞는 6개
 	"prince": ["sword", "chain", "fist", "bomb", "beam", "lightning"],
+	"ddonggun": ["headbutt", "tackle", "pushup", "dungfly", "mob", "musclearmor"],    # 박치기·어깨치기·팔굽혀 쿵·똥파리·똥 무리·근육 갑옷
 }
 ## 캐릭터마다 나오는 능력치 카드도 달라요 (8개씩, 똥 왕자만 11개 전부). 진화 짝은 꼭 들어 있어요.
 const HERO_PASSIVES := {
@@ -285,6 +296,7 @@ const HERO_PASSIVES := {
 	"gassy": ["book", "cape", "crown", "magnet", "milk", "power", "heart", "armor"],
 	"icy": ["armor", "book", "crown", "dumbbell", "luck", "power", "magnet", "swift"],
 	"rock": ["armor", "cape", "dumbbell", "heart", "power", "swift", "milk", "crown"],
+	"ddonggun": ["heart", "dumbbell", "magnet", "swift", "armor", "power", "crown", "milk"],
 }
 ## 똥마다 자기만의 무기 이름과 맛 (2026-11-28 사용자: "스킬들이 중복이 많네"). 똥 왕자는 원래 이름 그대로.
 ## 맞은 적에게 붙는 효과도 똥마다 달라요: 설사=미끌미끌, 방귀=냄새로 비틀, 얼음=꽁꽁, 돌=쾅 밀쳐요.
@@ -367,7 +379,7 @@ func weapon_desc(id: String) -> String:
 
 
 ## 캐릭터 특기와 어울리는 능력치 카드가 더 자주 나와요
-const HERO_FAVORITE := {"kid": "book", "runny": "swift", "gassy": "cape", "icy": "dumbbell", "rock": "armor", "prince": "power"}
+const HERO_FAVORITE := {"ddonggun": "dumbbell", "kid": "book", "runny": "swift", "gassy": "cape", "icy": "dumbbell", "rock": "armor", "prince": "power"}
 var hero_id := "prince"
 
 
@@ -406,6 +418,9 @@ func set_hero(id: String) -> void:
 			crit_bonus = 0.08
 			god_rate = 1.5
 			weapons["chain"] = 1
+		"ddonggun":
+			bonus.dmg += 0.15
+			bonus.area += 0.15
 
 
 ## 광고 보고 이어하기 (한 판에 한 번)
@@ -487,8 +502,14 @@ func pace() -> float:
 	return 10.0 + (time - BOSS_TIME) / 60.0 * 2.5    # 5분 뒤엔 더 빨리 늘어요
 
 
+## 똥건 근육 게이지 [제안]: 잡을수록 커지고(최대 +30%) 맞으면 줄어요. 범위와 공격력에 곱해져요.
+const MUSCLE_MAX := 0.3
+var muscle := 0.0
+var muscle_max_add := 0.0    # 특성 '근육 똥'으로 늘어나요
+
+
 func damage_mult() -> float:
-	return bonus.dmg * (god_dmg() if god_left > 0.0 else 1.0)
+	return bonus.dmg * (god_dmg() if god_left > 0.0 else 1.0) * (1.0 + muscle)
 
 
 ## 캐릭터마다 각성이 달라요 (2026-11-28 사용자: "각성효과도 다 다르게"). 모두 7초 동안 안 아파요.
@@ -499,6 +520,7 @@ const GOD_INFO := {
 	"icy": {"name": "꽁꽁 얼음 왕국!", "short": "얼음", "desc": "화면의 적이 전부 얼어서 못 움직여요"},
 	"rock": {"name": "돌 거인!", "short": "거인", "desc": "몸이 커지고, 부딪힌 적이 튕겨 나가요"},
 	"prince": {"name": "똥의 신!", "short": "신", "desc": "공격력 2배, 공격 속도 UP, 이동 속도 UP"},
+	"ddonggun": {"name": "슈퍼 똥건!", "short": "근육", "desc": "근육이 터질 듯 부풀고, 0.8초마다 쾅! 박치기가 저절로 나가요"},
 }
 var _god_fx_t := 0.0
 
@@ -567,6 +589,15 @@ func _god_special(delta: float, ev: Array) -> void:
 			for e in enemies:
 				if e.hp > 0.0 and e.pos.distance_to(hero) < HERO_RADIUS + float(e.radius) + 30.0 and _hit_once(e, "rock_god", 0.3):
 					damage(e, 45.0, ev, 160.0)
+		"ddonggun":
+			muscle = MUSCLE_MAX
+			if _god_fx_t <= 0.0:
+				_god_fx_t = 0.8
+				var rr := 190.0 * _ar()
+				for e in enemies:
+					if e.hp > 0.0 and e.pos.distance_to(hero) < rr + float(e.radius):
+						damage(e, 40.0, ev, 160.0)
+				ev.append({"type": "slam", "radius": rr, "evolved": true})
 
 
 ## 똥의 신 각성 (10초): 공격 3배, 무기 2배 빨리, 이동 1.4배, 무적,
@@ -871,7 +902,7 @@ func _raid_slam(ev: Array) -> void:
 	raid_slams += 1
 	ev.append({"type": "raid_slam", "pos": raid_warn_pos, "radius": RAID_SLAM_R})
 	if hero.distance_to(raid_warn_pos) < RAID_SLAM_R + HERO_RADIUS and invuln <= 0.0 and god_left <= 0.0:
-		var guard: float = bonus.armor + (0.15 if evolved.has("thorns") else 0.0)
+		var guard: float = bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")
 		var taken: float = Remote.num("raid_boss_dmg") * maxf(0.4, 1.0 - guard)
 		hp -= taken
 		invuln = HURT_INVULN
@@ -1092,9 +1123,11 @@ func _move_enemies(delta: float, ev: Array) -> void:
 			_push(e, (e.pos - hero).normalized() * 90.0)
 			ev.append({"type": "bonk", "pos": e.pos})
 		if d < e.radius + HERO_RADIUS and invuln <= 0.0 and god_left <= 0.0 and float(e.dmg) > 0.0:
-			var guard: float = (bonus.armor + (0.15 if evolved.has("thorns") else 0.0)) / (1.0 + overtime() * 0.5)    # 무한 모드에선 갑옷이 점점 덜 막아요
+			var guard: float = (bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")) / (1.0 + overtime() * 0.5)    # 무한 모드에선 갑옷이 점점 덜 막아요
 			var taken: float = e.dmg * maxf(0.4, 1.0 - guard)
 			hp -= taken
+			if hero_id == "ddonggun":
+				muscle = maxf(muscle - 0.03, 0.0)
 			invuln = HURT_INVULN / (1.0 + overtime() * 0.4)
 			ev.append({"type": "hurt", "dmg": taken, "pos": hero})
 			_thorn_burst(ev)
@@ -1228,6 +1261,10 @@ func crit_chance() -> float:
 func _on_kill(e: Dictionary, ev: Array) -> void:
 	enemies.erase(e)
 	kills += 1
+	if hero_id == "ddonggun":
+		muscle = minf(muscle + 0.006, MUSCLE_MAX + muscle_max_add)
+		if kills % 30 == 0:
+			hp = minf(hp + max_hp * 0.03, max_hp)
 	if god_left <= 0.0:    # 각성 중에 물리친 적은 게이지에 안 쳐요
 		god_gauge = minf(god_gauge + (8.0 if e.boss else 1.0) * god_rate * float(STAGES[stage].get("god", 1.0)) / GOD_KILLS, 1.0)
 	var value := 1
@@ -1388,13 +1425,30 @@ func _weapons(delta: float, ev: Array) -> void:
 						_slow(e, 0.6, 1.0)
 			ev.append({"type": "boom", "pos": b.pos, "radius": br})
 	# 똥파리 떼: 레벨만큼 파리가 날아가 물어요. 진화: 말벌 16마리
-	lv = lv_of("flies")
+	var fkey := "dungfly" if hero_id == "ddonggun" else "flies"
+	lv = lv_of(fkey)
 	if lv > 0:
-		_src = "flies"    # 피해 기록·스킬 강화·룬·설사 묻히기가 파리 떼로 잡히게
-	var fly_count := 0 if lv == 0 else (16 if evolved.has("flies") else lv * 2 + amount * 2)
+		_src = fkey    # 피해 기록·스킬 강화·룬·설사 묻히기가 파리 떼로 잡히게
+	var orbit_flies := hero_id == "ddonggun"    # 똥건의 똥파리는 쫓아가지 않고 몸 둘레를 돌아요
+	var fly_count := 0 if lv == 0 else (16 if evolved.has(fkey) else lv * 2 + amount * 2)
+	if orbit_flies and lv > 0:
+		fly_count = 8 if evolved.has(fkey) else 2 + lv + amount
 	while flies.size() < fly_count:
 		flies.append({"pos": hero, "target": -1, "bite": 0.0, "phase": flies.size() * 1.7})
 	for f in flies:
+		if orbit_flies:
+			var oa: float = time * 3.0 + float(f.phase) * 2.0
+			f.pos = hero + Vector2(cos(oa), sin(oa)) * (90.0 + 10.0 * lv) * _ar() * (1.5 if evolved.has(fkey) else 1.0)
+			f.bite -= delta
+			if f.bite <= 0.0:
+				for e in enemies:
+					if e.hp > 0.0 and (f.pos - e.pos).length() < e.radius + 14.0:
+						f.bite = _cool(0.5)
+						damage(e, (4.0 + lv * 2.0) * (2.0 if evolved.has(fkey) else 1.0), ev)
+						if evolved.has(fkey):
+							_slow(e, 0.0, 0.5)
+						break
+			continue
 		var target := _enemy_by_id(int(f.target))
 		if target.is_empty():
 			var near := _nearest(500.0, rng.randi() % 3)
@@ -1463,6 +1517,12 @@ func _weapons(delta: float, ev: Array) -> void:
 			var e: Dictionary = near.pop_at(rng.randi() % near.size())
 			_strike(e.pos, (50.0 if not evo else 90.0) * _ar(), (25.0 + lv * 10.0) * (1.4 if evo else 1.0), ev)
 	# 가시 갑옷: 부딪힌 적을 찔러요
+	lv = lv_of("musclearmor")
+	if lv > 0 and _ready_weapon("musclearmor", 0.8, delta):
+		_src = "musclearmor"
+		for e in enemies:
+			if (e.pos - hero).length() < HERO_RADIUS + e.radius + 30.0 * _ar():
+				damage(e, 6.0 + lv * 3.0, ev, 70.0 * (2.0 if evolved.has("musclearmor") else 1.0))
 	lv = lv_of("thorns")
 	if lv > 0 and _ready_weapon("thorns", 0.8, delta):
 		for e in enemies:
@@ -1796,6 +1856,43 @@ func _unique_weapons(delta: float, ev: Array, _area: float, amount: int) -> void
 				if evo:
 					_slow(e, 0.0, 0.8)
 		ev.append({"type": "ring", "r": rr, "color": Color(0.6, 0.5, 0.4), "word": "쿵쾅!", "fx": "stomp"})
+	# 똥건 [제안]: 몸으로 부딪치는 근접 스킬 여섯
+	lv = lv_of("headbutt")
+	if lv > 0 and _ready_weapon("headbutt", (2.6 - lv * 0.2) * (0.8 if evolved.has("headbutt") else 1.0), delta):
+		var evo2 := evolved.has("headbutt")
+		var rr := (140.0 + 16.0 * lv) * _ar() * (1.4 if evo2 else 1.0)
+		for e in enemies:
+			if e.pos.distance_to(hero) < rr + e.radius:
+				damage(e, (18.0 + lv * 9.0) * (1.8 if evo2 else 1.0), ev, 0.0 if e.boss else 170.0)
+		ev.append({"type": "slam", "radius": rr, "evolved": evo2})
+	lv = lv_of("tackle")
+	if lv > 0 and _ready_weapon("tackle", (2.8 - lv * 0.2) * (0.8 if evolved.has("tackle") else 1.0), delta):
+		var evo2 := evolved.has("tackle")
+		var reach := (210.0 + lv * 22.0) * _ar()
+		var half := (46.0 + lv * 4.0) * _ar()
+		var dirs := [facing, -facing, facing.orthogonal(), -facing.orthogonal()] if evo2 else [facing]
+		for dir in dirs:
+			for e in enemies:
+				var to: Vector2 = e.pos - hero
+				var along := to.dot(dir)
+				if along > -e.radius and along < reach and absf(to.dot(dir.orthogonal())) < half + e.radius:
+					damage(e, 14.0 + lv * 6.0, ev, 0.0 if e.boss else 130.0)
+		ev.append({"type": "swing", "dirs": dirs, "reach": reach, "evolved": evo2})
+	lv = lv_of("pushup")
+	if lv > 0 and _ready_weapon("pushup", 3.2 - lv * 0.2, delta):
+		var evo2 := evolved.has("pushup")
+		var rr := (130.0 + 14.0 * lv) * _ar() * (1.3 if evo2 else 1.0)
+		for e in enemies:
+			var d: float = e.pos.distance_to(hero)
+			if d < rr * 1.6 + e.radius:
+				damage(e, (16.0 + lv * 7.0) * (1.0 if d < rr + e.radius else 0.6), ev, 0.0 if e.boss else 180.0)
+				if evo2:
+					_slow(e, 0.0, 0.8)
+		ev.append({"type": "ring", "r": rr * 1.6, "color": Color(0.9, 0.65, 0.45), "word": "쿵!", "fx": "stomp"})
+	lv = lv_of("mob")
+	if lv > 0 and _ready_weapon("mob", 3.4 - lv * 0.2, delta):
+		var evo2 := evolved.has("mob")
+		puddles.append({"pos": hero, "r": (80.0 + lv * 10.0) * _ar() * (1.6 if evo2 else 1.0), "life": 2.4 + lv * 0.3, "dmg": 5.0 + lv * 3.0, "follow": evo2, "color": Color(0.62, 0.4, 0.2, 0.5)})
 	lv = lv_of("spikes")
 	if lv > 0 and _ready_weapon("spikes", 2.0 - lv * 0.12, delta):
 		evo = evolved.has("spikes")
@@ -1944,6 +2041,7 @@ const DMG_LINE := {
 	"twister": [12, 5], "bombard": [15, 6], "beans": [7, 2], "icicle": [14, 6], "shard": [13, 6],
 	"blizzard": [5, 2], "iceway": [4, 2], "stomp": [14, 6], "meteor": [45, 18],
 	"gasball": [25, 9], "gravel": [12, 5], "spikes": [14, 6],
+	"headbutt": [18, 9], "tackle": [14, 6], "pushup": [16, 7], "dungfly": [4, 2], "mob": [5, 3], "musclearmor": [6, 3],
 }
 
 
@@ -2021,6 +2119,7 @@ const TRAITS := {
 	"trait_icy": {"name": "냉동 똥", "desc": "때린 적이 꽁꽁 느려져요, 크리티컬 +5%"},
 	"trait_rock": {"name": "바위 똥", "desc": "방어력 +10%, 부딪힌 적이 아파하고 튕겨 나가요"},
 	"trait_prince": {"name": "황금 똥", "desc": "공격력 +15%, 각성 게이지 1.5배 빨리"},
+	"trait_ddonggun": {"name": "근육 똥", "desc": "근육 게이지 최대치 +20%, 방어력 +5%"},
 }
 var traits := {}
 var pending_traits := 0
@@ -2063,6 +2162,10 @@ func _apply_trait(id: String) -> void:
 			bonus.dmg += 0.15
 			god_rate *= 1.5
 			return
+		"trait_ddonggun":
+			bonus.armor += 0.05
+			muscle_max_add += 0.2
+			return
 	if id == "trait_hp":
 		max_hp += 40.0
 		hp += 40.0
@@ -2084,6 +2187,7 @@ const HERO_GROWTH := {
 	"icy": {"hp": 4.0, "dmg": 0.025, "crit": 0.006},
 	"rock": {"hp": 7.0, "dmg": 0.02, "armor": 0.01},
 	"prince": {"hp": 5.0, "dmg": 0.03, "cool": 0.01},
+	"ddonggun": {"hp": 6.0, "dmg": 0.025, "area": 0.01},
 }
 const GROWTH_NAMES := {"hp": "체력", "dmg": "공격력", "xp": "경험치", "speed": "이동 속도", "area": "공격 범위", "crit": "크리티컬", "armor": "방어력", "cool": "공격 속도"}
 
@@ -2538,7 +2642,7 @@ func _rune(sid: String, k: String) -> float:
 ## 지금 스킬의 공격 범위 (거대 룬이면 커져요)
 func _ar() -> float:
 	var g := _rune(_src, "giant")
-	return bonus.area * (g if g > 0.0 else 1.0)
+	return bonus.area * (g if g > 0.0 else 1.0) * (1.0 + muscle)
 
 
 func _rune_ready(key: String, gap: float) -> bool:

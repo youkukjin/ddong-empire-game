@@ -12,7 +12,7 @@ const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 const Runes := preload("res://scenes/survivor/runes.gd")
 const RuneUI := preload("res://scenes/survivor/rune_ui.gd")
 ## 캐릭터 칸에 보이는 짧은 무기 이름
-const SHORT := {"sword": "검", "chain": "철퇴", "fist": "주먹", "bomb": "폭탄", "flies": "파리", "beam": "광선", "boomerang": "부메랑", "cloud": "방귀", "lightning": "번개", "thorns": "가시", "puddle": "웅덩이", "ice": "얼음"}
+const SHORT := {"sword": "검", "chain": "철퇴", "fist": "주먹", "bomb": "폭탄", "flies": "파리", "beam": "광선", "boomerang": "부메랑", "cloud": "방귀", "lightning": "번개", "thorns": "가시", "puddle": "웅덩이", "ice": "얼음", "headbutt": "박치기"}
 const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const WARDROBE_SCENE := "res://scenes/survivor/wardrobe.tscn"
