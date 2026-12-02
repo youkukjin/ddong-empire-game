@@ -109,5 +109,5 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 | 근육 게이지·처치 회복 | survivor_rules.gd `muscle`, `MUSCLE_MAX`, `_on_kill`, `damage_mult`, `_ar` |
 | 스킬 동작 | survivor_rules.gd tick 안 `# 똥건 [제안]` 블록, 똥파리는 flies 블록의 `orbit_flies` |
 | 3D 모습·각성 | hero_models.gd `_build_ddonggun`, `_build_god_form` ddonggun |
-| 스킬 그림 | icon3d.gd `_ICON_ALIAS`(기존 그림 빌림) |
+| 스킬 그림 | icon3d.gd build() 안 headbutt·tackle·pushup·dungfly·mob·musclearmor 전용 그림 |
 | 확인 | tests/survivor_rules_test.gd(똥건 5개), 캡처 도우미 tests/ddonggun_shots.gd·ddonggun_game_shots.gd |

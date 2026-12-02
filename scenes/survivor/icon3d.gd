@@ -152,12 +152,7 @@ static func _poop(p: Node3D, s: float, col: Color, pos := Vector3.ZERO) -> void:
 	Kit.spike(p, 0.1 * s, 0.25 * s, col, pos + Vector3(0, 0.9 * s, 0), Vector3(0.4, 1, 0))
 
 
-## 똥건 스킬은 닮은 기존 그림을 빌려 써요 [제안: 전용 그림은 나중에]
-const _ICON_ALIAS := {"headbutt": "fist", "tackle": "sword", "pushup": "stomp", "dungfly": "flies", "mob": "puddle", "musclearmor": "thorns"}
-
-
 static func build(p: Node3D, id: String) -> void:
-	id = String(_ICON_ALIAS.get(id, id))
 	match id:
 		"sword":
 			var n := Node3D.new()
@@ -182,6 +177,78 @@ static func build(p: Node3D, id: String) -> void:
 				Kit.sphere(p, 0.17, Color(0.9, 0.35, 0.28), Vector3(-0.36 + i * 0.24, 0.5, 0.3))
 			Kit.capsule(p, 0.14, 0.45, Color(0.9, 0.35, 0.28), Vector3(-0.55, 0.05, 0.3)).rotation.z = 0.5
 			Kit.cylinder(p, 0.38, 0.42, 0.35, Color(0.95, 0.92, 0.85), Vector3(0, -0.6, 0))
+		"headbutt":
+			# 6팩 박치기: 찡그린 똥 머리가 앞으로 쾅! 노란 충격 별과 움직임 줄
+			_poop(p, 0.85, Color(0.55, 0.36, 0.18), Vector3(0.1, -0.55, 0))
+			for sx in [-1.0, 1.0]:
+				Kit.eye(p, Vector3(sx * 0.2 + 0.1, -0.1, 0.5), 0.12)
+				Kit.brow(p, Vector3(sx * 0.2 + 0.1, 0.08, 0.52), 0.24, sx * 0.45)
+			_slab(p, _star(9, 0.42, 0.2), 0.05, Color(1, 0.85, 0.25), Vector3(-0.62, 0.5, 0.1), Vector3.ZERO, 1.4, false)
+			_slab(p, _star(7, 0.26, 0.12), 0.05, Color(1, 1, 0.7), Vector3(0.78, 0.62, 0.1), Vector3.ZERO, 1.4, false)
+			for k in 3:
+				Kit.box(p, Vector3(0.45 - k * 0.08, 0.06, 0.04), Color(1, 1, 1), Vector3(-0.9 + k * 0.05, -0.2 - k * 0.2, 0.15), 0.6, false)
+		"tackle":
+			# 돌진 어깨치기: 앞으로 쑥 내민 우람한 어깨(살색)와 뒤로 길게 남는 속도 줄
+			var skin := Color(0.98, 0.72, 0.52)
+			Kit.sphere(p, 0.55, skin, Vector3(0.2, 0.05, 0), Vector3(1.2, 1.0, 0.95))
+			Kit.sphere(p, 0.3, skin, Vector3(0.62, -0.18, 0.1))
+			Kit.sphere(p, 0.22, skin, Vector3(0.0, 0.5, 0.05))
+			for k in 4:
+				Kit.box(p, Vector3(0.7 - k * 0.1, 0.07, 0.05), Color(1, 1, 1), Vector3(-0.72 - k * 0.05, 0.4 - k * 0.27, 0.2), 0.6, false)
+			Kit.spike(p, 0.14, 0.45, Color(1, 0.85, 0.25), Vector3(0.95, 0.3, 0.15), Vector3(1, 0.2, 0))
+		"pushup":
+			# 팔굽혀 쿵: 땅에 짚은 살색 두 주먹, 갈라진 바닥과 먼지
+			var skin2 := Color(0.98, 0.72, 0.52)
+			var dirt := PackedVector2Array()
+			for k in 16:
+				var a := TAU * k / 16.0
+				dirt.append(Vector2(cos(a), sin(a)) * (0.86 + 0.05 * sin(k * 2.7)))
+			var g := Node3D.new()
+			g.rotation.x = -0.75
+			g.position = Vector3(0, -0.2, 0)
+			p.add_child(g)
+			_slab(g, dirt, 0.14, Color(0.62, 0.46, 0.3))
+			for sx in [-1.0, 1.0]:
+				Kit.sphere(g, 0.28, skin2, Vector3(sx * 0.35, 0.0, 0.25), Vector3(1.0, 1.0, 0.9))
+				Kit.capsule(g, 0.16, 0.5, skin2, Vector3(sx * 0.35, 0.0, 0.62)).rotation.x = 0.3
+			for k in 5:
+				var a2 := TAU * k / 5.0 + 0.4
+				var cr := Kit.box(g, Vector3(0.035, 0.24, 0.02), Color(0.3, 0.2, 0.12), Vector3(cos(a2), sin(a2), 0) * 0.55 + Vector3(0, 0, 0.075), 0.0, false)
+				cr.rotation.z = a2 - PI / 2.0
+			for k in 5:
+				var a3 := TAU * k / 5.0 + 0.2
+				Kit.sphere(g, 0.12, Color(0.88, 0.78, 0.6), Vector3(cos(a3) * 0.82, sin(a3) * 0.82, 0.12), Vector3.ONE, 0.0, false)
+		"dungfly":
+			# 똥파리: 반짝 눈 큰 까만 파리, 투명 날개, 둘레를 도는 작은 파리 둘
+			Kit.sphere(p, 0.4, Color(0.1, 0.1, 0.14), Vector3(0, -0.05, 0), Vector3(1.0, 0.9, 1.15))
+			Kit.sphere(p, 0.28, Color(0.14, 0.14, 0.2), Vector3(0, 0.3, 0.3))
+			for sx in [-1.0, 1.0]:
+				Kit.sphere(p, 0.16, Color(0.9, 0.15, 0.15), Vector3(sx * 0.2, 0.4, 0.5), Vector3.ONE, 0.5, false)
+				Kit.sphere(p, 0.07, Color(1, 1, 1), Vector3(sx * 0.2, 0.44, 0.62), Vector3.ONE, 0.6, false)
+				var w := Kit.sphere(p, 0.4, Color(0.85, 0.93, 1.0), Vector3(sx * 0.5, 0.35, -0.05), Vector3(0.45, 0.14, 1.1), 0.3, false)
+				w.rotation.z = sx * -0.5
+			var ring := Kit.torus(p, 0.72, 0.76, Color(0.55, 0.36, 0.18), Vector3(0, -0.05, 0), 0.0, false)
+			ring.rotation.x = PI / 2.0
+			for sx in [-1.0, 1.0]:
+				Kit.sphere(p, 0.1, Color(0.1, 0.1, 0.14), Vector3(sx * 0.74, -0.05, 0.0), Vector3(1, 0.8, 1.3))
+		"mob":
+			# 똥 무리 응원: 눈 달린 작은 똥 셋이 나란히, 가운데는 깃발 들고
+			for k in 3:
+				_poop(p, 0.45 + (0.1 if k == 1 else 0.0), Color(0.55, 0.36, 0.18).lightened(0.05 * k), Vector3(-0.62 + k * 0.62, -0.62 - (0.0 if k == 1 else 0.05), 0.1 * k))
+			for k in 3:
+				for sx in [-1.0, 1.0]:
+					Kit.eye(p, Vector3(-0.62 + k * 0.62 + sx * 0.1, -0.52 - (0.0 if k == 1 else 0.05), 0.4 + 0.1 * k), 0.06)
+			Kit.cylinder(p, 0.03, 0.03, 0.9, WOOD, Vector3(0.0, 0.1, 0.1))
+			_slab(p, PackedVector2Array([Vector2(0, 0), Vector2(0.5, 0.14), Vector2(0, 0.3)]), 0.04, Color(0.9, 0.25, 0.25), Vector3(0.03, 0.4, 0.1))
+		"musclearmor":
+			# 근육 갑옷: 살색 가슴 근육 위에 쇠 가슴받이와 나사 넷
+			var skin3 := Color(0.98, 0.72, 0.52)
+			for sx in [-1.0, 1.0]:
+				Kit.sphere(p, 0.42, skin3, Vector3(sx * 0.36, 0.1, 0), Vector3(1.1, 0.85, 0.8))
+				Kit.sphere(p, 0.28, STEEL, Vector3(sx * 0.36, 0.12, 0.28), Vector3(1.1, 0.8, 0.5))
+				Kit.sphere(p, 0.05, GOLD, Vector3(sx * 0.36, 0.12, 0.44), Vector3.ONE, 0.4, false)
+			for k in 3:
+				Kit.box(p, Vector3(0.5, 0.1, 0.12), STEEL, Vector3(0, -0.4 - k * 0.2, 0.2 - k * 0.02))
 		"bomb":
 			# 똥폭탄: 반질반질 까만 똥 폭탄, 쇠 뚜껑, 꼬불 심지 끝 반짝 불꽃, 동그란 눈
 			_poop(p, 0.8, Color(0.28, 0.2, 0.14), Vector3(0, -0.55, 0))
