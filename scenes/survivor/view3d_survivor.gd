@@ -4,6 +4,7 @@ extends "res://scripts/view3d/stage_view.gd"
 ## 적은 많아서 MultiMesh로 한꺼번에 그려요 (휴대폰에서도 가볍게).
 
 const Dragon3D := preload("res://scripts/view3d/dragon_3d.gd")
+const Mutant3D := preload("res://scripts/view3d/mutant_3d.gd")
 const Kit := preload("res://scripts/view3d/kit3d.gd")
 const Prince3D := preload("res://scripts/view3d/prince_3d.gd")
 const HeroModels := preload("res://scenes/survivor/hero_models.gd")
@@ -838,10 +839,7 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 		for w in n.get_meta("wings"):
 			(w as Node3D).rotation.z = (w as Node3D).get_meta("side") * (-0.3 + sin(_t * 14.0) * 0.5)
 	if n.has_meta("bubbles"):
-		for b in n.get_meta("bubbles"):
-			var mb: MeshInstance3D = b
-			var ba: float = mb.get_meta("a") + _t * 0.6
-			mb.position = Vector3(cos(ba) * 0.95, float(mb.get_meta("y")) + sin(_t * 2.0 + ba * 3.0) * 0.12, sin(ba) * 0.7)
+		Mutant3D.sway(n.get_meta("bubbles"), _t)
 	if _raid_mat != null:
 		_raid_mat.albedo_color.a = 0.22 + 0.2 * (0.5 + 0.5 * sin(_t * 12.0))
 	if n.has_meta("dragon"):
@@ -1049,30 +1047,10 @@ func _make_dragon_boss(final: bool, tint := Color(0, 0, 0, 0)) -> Node3D:
 func _make_mutant() -> Node3D:
 	var n := Node3D.new()
 	add_child(n)
-	var body := Node3D.new()
-	body.name = "Body"
-	n.add_child(body)
-	var d := Dragon3D.new()
-	d.tint = Color(0.42, 0.74, 0.28)
-	d.head_target = Vector3(1.4, 2.6, 0)
-	d.rotation.y = -PI / 2.0
-	d.scale = Vector3.ONE * 0.8
-	d.position = Vector3(0, 0, -0.4)
-	body.add_child(d)
-	# 몸에 붙은 보라색·연두색 거품들 (둥둥 떠올라요)
-	var bubbles: Array = []
-	for i in 9:
-		var a := TAU * i / 9.0
-		var big := i % 3 == 0
-		var col := Color(0.62, 0.32, 0.9) if i % 2 == 0 else Color(0.55, 0.95, 0.4)
-		var b := Kit.sphere(body, 0.2 if big else 0.13, col, Vector3(cos(a) * 0.95, 1.1 + (i % 4) * 0.28, sin(a) * 0.7), Vector3.ONE, 0.5)
-		b.material_override = Kit.mat(col, 0.7)
-		b.set_meta("a", a)
-		b.set_meta("y", 1.1 + (i % 4) * 0.28)
-		bubbles.append(b)
+	var info := Mutant3D.build(n)    # 레이드 창과 같은 모델 (scripts/view3d/mutant_3d.gd)
 	n.set_meta("parts", [])
-	n.set_meta("dragon", d)
-	n.set_meta("bubbles", bubbles)
+	n.set_meta("dragon", info.dragon)
+	n.set_meta("bubbles", info.bubbles)
 	return n
 
 

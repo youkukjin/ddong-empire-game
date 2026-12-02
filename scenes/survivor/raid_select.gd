@@ -11,6 +11,7 @@ const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const Ads := preload("res://scripts/ads.gd")
 const Runes := preload("res://scenes/survivor/runes.gd")
+const Mutant3D := preload("res://scripts/view3d/mutant_3d.gd")
 const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const HERO_SCENE := "res://scenes/survivor/hero_select.tscn"
@@ -219,46 +220,39 @@ func _go_fight() -> void:
 	get_tree().change_scene_to_file(SURVIVOR_SCENE)
 
 
-## 보스 그림 (귀엽고 기괴한 돌연변이: 초록 몸, 보라·연두 거품, 부글부글)
+## 보스 그림: 전투에 나오는 것과 같은 3D 모델 (scripts/view3d/mutant_3d.gd)
 class BossArt extends Control:
-	var _t := 0.0
-
-	func _process(delta: float) -> void:
-		_t += delta
-		queue_redraw()
-
-	func _draw() -> void:
-		var ink := Color(0.2, 0.11, 0.08)
-		var card := Cute.round_box(Color(0.93, 0.88, 1.0), 40, Color(0.7, 0.58, 0.95), 5)
-		draw_style_box(card, Rect2(Vector2.ZERO, size))
-		var c := Vector2(size.x / 2.0, 118.0 + sin(_t * 2.0) * 4.0)
-		var green := Color(0.42, 0.74, 0.28)
-		# 날개
-		for sx in [-1.0, 1.0]:
-			var w := PackedVector2Array([c + Vector2(sx * 90, -40), c + Vector2(sx * 230, -110 + sin(_t * 5.0) * 14.0), c + Vector2(sx * 210, 10), c + Vector2(sx * 120, 30)])
-			draw_colored_polygon(w, Color(0.55, 0.32, 0.8))
-			draw_polyline(w + PackedVector2Array([w[0]]), ink, 5.0)
-		# 몸통과 머리
-		draw_circle(c + Vector2(0, 50), 80, ink)
-		draw_circle(c + Vector2(0, 50), 75, green)
-		draw_circle(c + Vector2(0, 68), 46, Color(0.75, 0.9, 0.5))
-		draw_circle(c + Vector2(0, -30), 92, ink)
-		draw_circle(c + Vector2(0, -30), 86, green)
-		# 뿔 (둥글게)
-		for sx in [-1.0, 1.0]:
-			draw_circle(c + Vector2(sx * 56, -108), 22, ink)
-			draw_circle(c + Vector2(sx * 56, -108), 17, Color(0.62, 0.32, 0.9))
-		# 눈과 입
-		for sx in [-1.0, 1.0]:
-			Cute.eye(self, c + Vector2(sx * 34, -40), 21, Vector2(0, 0.2))
-			draw_line(c + Vector2(sx * 58, -76), c + Vector2(sx * 14, -62), ink, 7.0)    # 찡그린 눈썹
-		Cute.smile(self, c + Vector2(0, -2), 50, ink, true)
-		# 거품들
-		for i in 8:
-			var a := TAU * i / 8.0 + _t * 0.5
-			var p := c + Vector2(cos(a) * 190, sin(a) * 70 - 20 + sin(_t * 2.0 + i) * 10)
-			var r := 15.0 + (i % 3) * 6.0
-			var col := Color(0.62, 0.32, 0.9, 0.85) if i % 2 == 0 else Color(0.55, 0.95, 0.4, 0.85)
-			draw_circle(p, r + 3, ink)
-			draw_circle(p, r, col)
-			draw_circle(p + Vector2(-r * 0.3, -r * 0.3), r * 0.28, Color(1, 1, 1, 0.8))
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var back := Panel.new()
+		back.add_theme_stylebox_override("panel", Cute.round_box(Color(0.93, 0.88, 1.0), 40, Color(0.7, 0.58, 0.95), 5))
+		back.set_anchors_preset(Control.PRESET_FULL_RECT)
+		back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(back)
+		var box := SubViewportContainer.new()
+		box.stretch = true
+		box.set_anchors_preset(Control.PRESET_FULL_RECT)
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(box)
+		var vp := SubViewport.new()
+		vp.own_world_3d = true
+		vp.transparent_bg = true
+		vp.msaa_3d = Viewport.MSAA_4X
+		box.add_child(vp)
+		var env := WorldEnvironment.new()
+		env.environment = Environment.new()
+		env.environment.background_mode = Environment.BG_CLEAR_COLOR
+		env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.environment.ambient_light_color = Color(0.85, 0.8, 0.8)
+		env.environment.ambient_light_energy = 0.6
+		vp.add_child(env)
+		var sun := DirectionalLight3D.new()
+		sun.rotation_degrees = Vector3(-50, -30, 0)
+		vp.add_child(sun)
+		var cam := Camera3D.new()
+		cam.fov = 30.0
+		vp.add_child(cam)
+		cam.look_at_from_position(Vector3(0, 3.7, 5.3), Vector3(0, 1.15, 0), Vector3.UP)
+		var boss := Mutant3D.new()
+		boss.rotation.y = 0.5
+		vp.add_child(boss)
