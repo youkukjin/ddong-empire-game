@@ -30,3 +30,9 @@ static func manifest_meta() -> String:
 ## 그래들 빌드 폴더(android/build/res/values/)에 넣을 리소스 파일 내용
 static func res_values_xml(id: String = PROJECT_ID) -> String:
 	return "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n    <string name=\"%s\" translatable=\"false\">%s</string>\n</resources>\n" % [RES_NAME, id]
+
+
+## 세계 순위표 (구글 Play 게임즈 순위표, 서바이버 무대마다 하나, 무대 순서대로 10개).
+## Play Console > Play 게임즈 서비스 > 순위표에서 만든 뒤 각 순위표의 ID(CgkI... 로 시작)를 여기에 붙여 넣어요.
+## 비어 있는 칸의 무대는 세계 순위를 안 보여 주고 점수도 안 올려요. 만드는 법: docs/play-games-setup.md
+const BOARD_IDS := ["", "", "", "", "", "", "", "", "", ""]

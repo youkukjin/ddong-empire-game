@@ -48,6 +48,7 @@ Godot 4.7 / GDScript. 규칙 숫자는 `*_rules.gd`에 모여 있어요. 게임 
 |---|---|
 | `scripts/save_data.gd` (`Save`) | `get_value/set_value`(user://save.cfg, 섹션 progress·survivor·meta), `survivor_coins`, `skill_level`, `hero_level`, `forge_level`, `equipped`, `export_text/import_text`, `progress_score`(클라우드 비교), `grant_tester_gift`. 테스트는 `Save.path` 바꿔 씀 |
 | `scripts/cloud_save.gd` (오토로드 CloudSave) | 플레이 게임즈 업로드/내려받기·로그인 재시도. 플러그인 `DdongPgs`. 설정 `cloud_config.gd` |
+| `scripts/leaderboard.gd` | 세계 순위표(플레이 게임즈 순위표): 점수 올리기(submit, 판 끝에 survivor.gd가 부름)·불러오기·읽기. 플러그인 `submit_score`·`load_board`·신호 `board_loaded/failed`. ID는 `cloud_config.gd` BOARD_IDS. 화면 `scenes/title/ranking.gd`(내 기록/세계 순위 탭). 시험 leaderboard_test |
 | `scripts/remote_config.gd` (`Remote`) | `fetch/refetch`, `num(key)`, `on(switch)`, `boss_hp_mult`, `attend_rewards`, `notice`, `update_available`. 범위·키 목록 `NUMBERS/SWITCHES`. 파일 틀리면 전체 무시 |
 | `scripts/play_update.gd` (오토로드 PlayUpdate) | 인앱 즉시 업데이트, 플러그인 `DdongUpdate` |
 | `scripts/ads.gd` + `ad_config.gd` | 보상형 광고 `show_rewarded(parent, place, done)`, places: revive·double_coins·reroll. `USE_TEST_ADS=true`. 광고 호출은 ads.gd 한 곳 |
@@ -74,7 +75,7 @@ godot --headless --path . -s tests/<이름>_test.gd     # 끝에 "모든 확인 
 godot --headless --path . --import                    # 처음 한 번
 ```
 - 공통 `tests/test_base.gd`(TestBase: `_run()`을 채움, 실패 수 집계). SCRIPT ERROR가 떠도 "통과"가 찍힐 수 있으니 `| grep -i "error"`로 함께 확인.
-- 주요 테스트: survivor_test, survivor_rules_test, rune_test, story_test, story_touch_test, touch_scroll_test, remote_config_test, cloud_save_test, play_update_test, ads_test, attendance_test, tester_gift_test, stage1~8_test, battle_test, smoke_test, sound_test.
+- 주요 테스트: survivor_test, survivor_rules_test, rune_test, story_test, story_touch_test, touch_scroll_test, remote_config_test, cloud_save_test, leaderboard_test, play_update_test, ads_test, attendance_test, tester_gift_test, stage1~8_test, battle_test, smoke_test, sound_test.
 - 긴 실행(전체 테스트·빌드)은 클라우드에서 바로(주인님 결정).
 
 ## 6. 캡처 도우미 (창 모드, xvfb)

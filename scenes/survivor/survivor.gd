@@ -11,6 +11,7 @@ const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const View := preload("res://scenes/survivor/view3d_survivor.gd")
 const SkillCard := preload("res://scenes/survivor/skill_card.gd")
 const Ads := preload("res://scripts/ads.gd")
+const Leaderboard := preload("res://scripts/leaderboard.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const FlagIcon := preload("res://scripts/art/flag_icon.gd")
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
@@ -1017,6 +1018,7 @@ func _finish(win: bool) -> void:
 		"name": Save.nickname(), "country": Save.country(), "hero": rules.hero_id, "stage": rules.stage,
 		"date": Time.get_date_string_from_system()}
 	Save.add_survivor_rank(entry)
+	Leaderboard.submit(rules.stage, rules.time, rules.hero_id, Save.country())    # 세계 순위표 ([제안], 구글 연동 때만)
 	var place: int = Save.board_place(entry)
 	Sound.jingle(win or place == 1)
 	if view3d:
