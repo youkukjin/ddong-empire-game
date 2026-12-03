@@ -262,17 +262,17 @@ func _init(seed_value := -1) -> void:
 ## 캐릭터마다 체력, 이동 속도, 시작 무기, 특기가 달라요. cost 0이면 처음부터 열려 있어요.
 const HEROES := {
 	"kid": {"name": "쪼꼬미 (꼬마 똥)", "short": "왕똥", "hp": 70.0, "speed": 1.0, "weapon": "slingshot", "cost": 0,
-		"skill": "무럭무럭: 경험치 +15%", "desc": "작고 약하지만 쑥쑥 자라요"},
-	"runny": {"name": "쌩쌩이 (설사 똥)", "short": "폭주", "hp": 55.0, "speed": 1.3, "weapon": "spray", "cost": 0,
+		"skill": "무럭무럭: 경험치 +10%", "desc": "작고 약하지만 쑥쑥 자라요"},
+	"runny": {"name": "쌩쌩이 (설사 똥)", "short": "폭주", "hp": 85.0, "speed": 1.3, "weapon": "spray", "cost": 0,
 		"skill": "설사 묻히기: 때린 적이 4초 동안 계속 아파요", "desc": "빠르고, 스킬마다 설사가 따로 묻어 쌓여요"},
 	"gassy": {"name": "뿌웅이 (방귀 똥)", "short": "방귀", "hp": 80.0, "speed": 0.95, "weapon": "stink", "cost": 400,
-		"skill": "냄새 배기: 냄새 밴 적은 모든 공격에 더 아파요", "desc": "방귀로 적을 약하게 만들어요 (공격 범위 +20%)"},
+		"skill": "냄새 배기: 냄새 밴 적은 모든 공격에 더 아파요", "desc": "방귀로 적을 약하게 만들어요 (공격 범위 +10%)"},
 	"icy": {"name": "꽁꽁이 (얼음 똥)", "short": "얼음", "hp": 75.0, "speed": 1.0, "weapon": "snowball", "cost": 650,
-		"skill": "꽁꽁: 공격 속도 +10%", "desc": "얼음 조각으로 적을 얼려요"},
+		"skill": "꽁꽁: 공격 속도 +6%, 공격력 +12%", "desc": "얼음 조각으로 적을 얼려요"},
 	"rock": {"name": "우직돌 (돌 똥)", "short": "거인", "hp": 130.0, "speed": 0.85, "weapon": "boulder", "cost": 1000,
-		"skill": "단단: 방어력 +15%", "desc": "튼튼해요! 스토리를 끝까지 깨도 열려요"},
+		"skill": "단단: 방어력 +8%, 공격력 +8%", "desc": "튼튼해요! 스토리를 끝까지 깨도 열려요"},
 	"prince": {"name": "금똥왕 (똥 왕자)", "short": "신", "hp": 120.0, "speed": 1.1, "weapon": "sword", "cost": 2500,
-		"skill": "왕의 힘: 공격력+25%, 크리티컬+8%, 각성 빨리", "desc": "철퇴도 들고 시작! 똥 제국에서 가장 강해요"},
+		"skill": "왕의 힘: 공격력 +15%, 크리티컬 +4%, 각성 빨리", "desc": "철퇴도 들고 시작! 똥 제국에서 가장 강해요"},
 	# 똥건 [제안] 2026-12-02 아드님 그림. 근접 몸통 전용. 근육 게이지 + 30마리 처치마다 체력 3% 회복. docs/character-ddonggun.md
 	"ddonggun": {"name": "똥건 (근육 똥)", "short": "근육", "hp": 134.0, "speed": 0.9, "weapon": "headbutt", "cost": 3500,
 		"skill": "근육 게이지: 잡을수록 범위·공격력 UP (최대 +30%), 30마리마다 체력 3% 회복", "desc": "근육질 몸으로 부딪쳐요! 똥파리가 따라다녀요"},
@@ -392,6 +392,18 @@ var crit_bonus := 0.0
 var god_rate := 1.0
 
 
+## 캐릭터 고유 기본 능력 (시작할 때 한 번 더해요). 키: xp 경험치, dmg 공격력, area 범위, armor 방어력, cool 쿨타임 줄임, crit 크리티컬 (0.1 = 10%)
+const HERO_INNATE := {
+	"kid": {"xp": 0.10},
+	"runny": {"dmg": 0.12},
+	"gassy": {"area": 0.10},
+	"icy": {"cool": 0.06, "dmg": 0.12},
+	"rock": {"armor": 0.08, "dmg": 0.08},
+	"prince": {"dmg": 0.15, "crit": 0.04},
+	"ddonggun": {"area": 0.08},
+}
+
+
 func set_hero(id: String) -> void:
 	if not HEROES.has(id):
 		return
@@ -401,26 +413,17 @@ func set_hero(id: String) -> void:
 	hp = max_hp
 	bonus.speed = float(h.speed)
 	weapons = {String(h.weapon): 1}
-	match id:
-		"kid":
-			bonus.xp += 0.15
-		"runny":
-			bonus.dmg += 0.2    # 2026-11-29 사용자 "설사똥은 꼬마똥보다 데미지가 덜 들어가" → 시작 공격력 +20%
-		"gassy":
-			bonus.area += 0.2
-			bonus.dmg += 0.2    # 2026-11-29 사용자 "방구똥은 방구 데미지가 기본적으로 강했으면" → 시작 공격력 +20% (설사똥과 같게)
-		"icy":
-			bonus.cool -= 0.1
-		"rock":
-			bonus.armor += 0.15
-		"prince":
-			bonus.dmg += 0.25
-			crit_bonus = 0.08
-			god_rate = 1.5
-			weapons["chain"] = 1
-		"ddonggun":
-			bonus.dmg += 0.15
-			bonus.area += 0.15
+	# 통특성(캐릭터 고유 기본 능력): 한 곳에서 조절해요 (2026-12-03 주인님 "통특성 퍼센트가 너무 높아" → 전체 낮춤, docs/BALANCE.md)
+	var inn: Dictionary = HERO_INNATE.get(id, {})
+	bonus.xp += float(inn.get("xp", 0.0))
+	bonus.dmg += float(inn.get("dmg", 0.0))
+	bonus.area += float(inn.get("area", 0.0))
+	bonus.armor += float(inn.get("armor", 0.0))
+	bonus.cool -= float(inn.get("cool", 0.0))
+	crit_bonus += float(inn.get("crit", 0.0))
+	if id == "prince":
+		god_rate = 1.5
+		weapons["chain"] = 1
 
 
 ## 광고 보고 이어하기 (한 판에 한 번)
@@ -509,7 +512,12 @@ var muscle_max_add := 0.0    # 특성 '근육 똥'으로 늘어나요
 
 
 func damage_mult() -> float:
-	return bonus.dmg * (god_dmg() if god_left > 0.0 else 1.0) * (1.0 + muscle)
+	return bonus.dmg * float(HERO_POWER.get(hero_id, 1.0)) * (god_dmg() if god_left > 0.0 else 1.0) * (1.0 + muscle)
+
+
+## 캐릭터별 기본 피해 보정 (2026-12-03 균형 점검): 시작 스킬 모양 때문에 생기는 세기 차이를 맞춰요.
+## 화면에 보이는 특성 퍼센트(HERO_INNATE)와는 따로예요. 표: docs/BALANCE.md
+const HERO_POWER := {"kid": 1.0, "runny": 1.7, "gassy": 0.65, "icy": 1.7, "rock": 1.0, "prince": 1.15, "ddonggun": 0.4}
 
 
 ## 캐릭터마다 각성이 달라요 (2026-11-28 사용자: "각성효과도 다 다르게"). 모두 7초 동안 안 아파요.
@@ -912,31 +920,31 @@ func _raid_slam(ev: Array) -> void:
 ## 서바이버 무대 (2026-11-28 사용자: "서바이버 챕터도 늘려주고", "챕터마다 배경음악도 다르게").
 ## 앞 무대에서 대마왕을 물리치면 다음 무대가 열려요. mult: 적 체력·공격·똥전 배수.
 const STAGES := [
-	{"name": "성 안 마당", "mult": 1.0, "coin": 1.0, "tip": "처음 가는 기본 무대", "ground": Color(0.3, 0.26, 0.29), "wall": Color(0.4, 0.36, 0.4), "fog": Color(0.14, 0.07, 0.12),
+	{"name": "성 안 마당", "mult": 1.0, "coin": 0.86, "tip": "처음 가는 기본 무대", "ground": Color(0.3, 0.26, 0.29), "wall": Color(0.4, 0.36, 0.4), "fog": Color(0.14, 0.07, 0.12),
 		"tint": Color(1, 1, 1), "props": "yard", "bricks": 1.0, "music": "happy", "boss_line": "똥 대마왕: 내 황금 변기를 지켜라!"},
-	{"name": "방귀 숲", "mult": 1.35, "coin": 1.2, "tip": "적이 조금 세요", "ground": Color(0.27, 0.34, 0.17), "wall": Color(0.33, 0.22, 0.13), "fog": Color(0.07, 0.12, 0.05),
+	{"name": "방귀 숲", "mult": 1.35, "coin": 1.12, "tip": "적이 조금 세요", "ground": Color(0.27, 0.34, 0.17), "wall": Color(0.33, 0.22, 0.13), "fog": Color(0.07, 0.12, 0.05),
 		"tint": Color(0.75, 1.05, 0.7), "props": "forest", "bricks": 0.0, "music": "forest", "boss_line": "똥 대마왕: 숲속 화장실은 내 거다!"},
-	{"name": "꽁꽁 얼음 동굴", "mult": 1.7, "coin": 1.35, "tip": "적이 세고 똥전도 많아요", "ground": Color(0.45, 0.58, 0.7), "wall": Color(0.55, 0.68, 0.78), "fog": Color(0.1, 0.14, 0.22),
+	{"name": "꽁꽁 얼음 동굴", "mult": 1.7, "coin": 1.42, "tip": "적도 세고 똥전도 더 많아요", "ground": Color(0.45, 0.58, 0.7), "wall": Color(0.55, 0.68, 0.78), "fog": Color(0.1, 0.14, 0.22),
 		"tint": Color(0.8, 0.92, 1.2), "props": "ice", "bricks": 0.5, "music": "icecave", "boss_line": "똥 대마왕: 에취! 엉덩이가 꽁꽁 얼었다!"},
-	{"name": "부글부글 똥 화산", "mult": 2.1, "coin": 1.5, "tip": "가장 센 무대, 똥전도 가장 많아요", "ground": Color(0.22, 0.13, 0.11), "wall": Color(0.24, 0.14, 0.12), "fog": Color(0.22, 0.07, 0.03),
+	{"name": "부글부글 똥 화산", "mult": 2.1, "coin": 1.76, "tip": "더 세지고 똥전도 더 많아요", "ground": Color(0.22, 0.13, 0.11), "wall": Color(0.24, 0.14, 0.12), "fog": Color(0.22, 0.07, 0.03),
 		"tint": Color(1.2, 0.82, 0.7), "props": "lava", "bricks": 0.0, "music": "volcano", "boss_line": "똥 대마왕: 앗 뜨거! 내 엉덩이 불났다!"},
 	# 2026-11-29 사용자 "5장도 만들어두고"(서바이버 다섯 번째 무대, 제안): 원작의 드래곤 본거지. 화산보다 한 단계 세요.
-	{"name": "드래곤 본거지", "mult": 2.6, "coin": 1.7, "tip": "보라 드래곤의 보물 동굴, 제일 세요", "ground": Color(0.22, 0.15, 0.28), "wall": Color(0.28, 0.18, 0.36), "fog": Color(0.14, 0.05, 0.2),
+	{"name": "드래곤 본거지", "mult": 2.6, "coin": 2.15, "tip": "보라 드래곤의 보물 동굴, 제일 세요", "ground": Color(0.22, 0.15, 0.28), "wall": Color(0.28, 0.18, 0.36), "fog": Color(0.14, 0.05, 0.2),
 		"tint": Color(1.0, 0.85, 1.2), "props": "lair", "bricks": 0.0, "music": "lair", "boss_line": "똥 대마왕: 드래곤아! 내 황금 똥 보물을 지켜라!"},
 	# 2026-11-30 주인님 "7장까지 추가 작업 해둬"(비공개 테스트에서 해 보기). 무대 6·7은 원작 6장(재도전)·7장(각성과 결말).
 	# final: 5분 보스가 대마왕 대신 똥 드래곤이에요 (원작 6·7장 2차 보스). 둥지·제단 장식은 제안.
-	{"name": "드래곤 재도전 둥지", "mult": 3.1, "coin": 1.9, "tip": "일주일 뒤, 더 세진 똥 드래곤이 기다려요", "ground": Color(0.34, 0.25, 0.19), "wall": Color(0.36, 0.24, 0.16), "fog": Color(0.18, 0.08, 0.14),
+	{"name": "드래곤 재도전 둥지", "mult": 3.1, "coin": 2.58, "tip": "일주일 뒤, 더 세진 똥 드래곤이 기다려요", "ground": Color(0.34, 0.25, 0.19), "wall": Color(0.36, 0.24, 0.16), "fog": Color(0.18, 0.08, 0.14),
 		"tint": Color(1.1, 0.9, 1.05), "props": "nest", "bricks": 0.0, "music": "nest", "final": "dragon", "boss_line": "똥 드래곤: 일주일 기다렸다! 이번엔 안 진다!"},
-	{"name": "똥의 신 제단", "mult": 3.7, "coin": 2.2, "tip": "똥 드래곤을 물리치고 똥의 신으로 각성해요", "ground": Color(0.5, 0.42, 0.3), "wall": Color(0.62, 0.5, 0.28), "fog": Color(0.24, 0.17, 0.06),
+	{"name": "똥의 신 제단", "mult": 3.7, "coin": 3.07, "tip": "똥 드래곤을 물리치고 똥의 신으로 각성해요", "ground": Color(0.5, 0.42, 0.3), "wall": Color(0.62, 0.5, 0.28), "fog": Color(0.24, 0.17, 0.06),
 		"tint": Color(1.15, 1.05, 0.8), "props": "altar", "bricks": 0.6, "music": "altar", "final": "dragon_final", "god": 1.3,
 		"boss_line": "똥 드래곤: 마지막 싸움이다! 크아아앙!"},
 	# 2026-12-01 주인님 "10장까지 만들어줘"(이야기책에서 벗어나도 됨). 무대 8·9·10은 모두 제안.
 	# 7번보다 조금씩만 세져요 (x3.7 → 4.1 → 4.5 → 5.0). 10번 5분 보스는 그림자 똥 드래곤.
-	{"name": "뭉게뭉게 구름 왕국", "mult": 4.1, "coin": 2.4, "tip": "하늘 위 구름 나라, 천둥 방귀 대마왕", "ground": Color(0.42, 0.54, 0.76), "wall": Color(0.8, 0.84, 0.94), "fog": Color(0.16, 0.28, 0.5),
+	{"name": "뭉게뭉게 구름 왕국", "mult": 4.1, "coin": 3.65, "tip": "하늘 위 구름 나라, 천둥 방귀 대마왕", "ground": Color(0.42, 0.54, 0.76), "wall": Color(0.8, 0.84, 0.94), "fog": Color(0.16, 0.28, 0.5),
 		"tint": Color(0.95, 1.0, 1.08), "props": "cloud", "bricks": 0.0, "music": "cloud", "boss_line": "천둥 방귀 대마왕: 우르르 쾅! 구름 위 변기는 내 거다!"},
-	{"name": "반짝반짝 우주 똥별", "mult": 4.5, "coin": 2.6, "tip": "별이 반짝이는 우주, 외계 똥들이 와요", "ground": Color(0.3, 0.28, 0.38), "wall": Color(0.2, 0.2, 0.32), "fog": Color(0.04, 0.03, 0.12),
+	{"name": "반짝반짝 우주 똥별", "mult": 4.5, "coin": 4.3, "tip": "별이 반짝이는 우주, 외계 똥들이 와요", "ground": Color(0.3, 0.28, 0.38), "wall": Color(0.2, 0.2, 0.32), "fog": Color(0.04, 0.03, 0.12),
 		"tint": Color(0.9, 0.95, 1.2), "props": "space", "bricks": 0.0, "music": "space", "boss_line": "외계 똥 대마왕: 삐빅! 똥 제국 변기는 이제 우주 거다!"},
-	{"name": "거꾸로 그림자 제국", "mult": 5.0, "coin": 2.8, "tip": "가장 센 무대, 그림자 똥 드래곤", "ground": Color(0.22, 0.2, 0.26), "wall": Color(0.16, 0.13, 0.2), "fog": Color(0.1, 0.04, 0.14),
+	{"name": "거꾸로 그림자 제국", "mult": 5.0, "coin": 5.16, "tip": "가장 센 무대, 그림자 똥 드래곤", "ground": Color(0.22, 0.2, 0.26), "wall": Color(0.16, 0.13, 0.2), "fog": Color(0.1, 0.04, 0.14),
 		"tint": Color(0.95, 0.85, 1.15), "props": "shadow", "bricks": 1.0, "music": "shadow", "final": "dragon_shadow",
 		"boss_line": "그림자 똥 드래곤: 빛이 있으면 그림자도 있지! 크르르!"},
 ]
@@ -1246,7 +1254,7 @@ func fart_radius() -> float:
 func fart_blast() -> Array:
 	var ev: Array = []
 	var r := fart_radius()
-	var amount := (14.0 if hero_id == "gassy" else 8.0) * (1.0 + trait_lv("trait_gassy"))
+	var amount := (14.0 if hero_id == "gassy" else 8.0) * (1.0 + 0.5 * trait_lv("trait_gassy"))
 	_src = "fart"
 	for e in enemies:
 		if e.hp > 0.0 and e.pos.distance_to(hero) < r + float(e.radius):
@@ -1255,7 +1263,7 @@ func fart_blast() -> Array:
 
 
 func crit_chance() -> float:
-	return 0.08 + crit_bonus + (bonus.luck - 1.0) * 0.1 + (trait_lv("trait_atk") + trait_lv("trait_icy")) * 0.05
+	return 0.08 + crit_bonus + (bonus.luck - 1.0) * 0.1 + (trait_lv("trait_atk") + trait_lv("trait_icy")) * 0.03
 
 
 func _on_kill(e: Dictionary, ev: Array) -> void:
@@ -2111,15 +2119,15 @@ func _enemy_by_id(id: int) -> Dictionary:
 
 ## 똥 특성 (중간 보스를 물리치면 둘 중 하나): 체력형 "튼튼한 똥", 공격형 "매운 똥". 겹쳐서 쌓여요.
 const TRAITS := {
-	"trait_hp": {"name": "튼튼한 똥", "desc": "최대 체력 +40, 방어력 +6%, 체력 회복 UP"},
-	"trait_atk": {"name": "매운 똥", "desc": "공격력 +25%, 크리티컬 +5%, 공격 속도 +8%"},
-	"trait_kid": {"name": "쑥쑥 똥", "desc": "경험치 +20%, 구슬 줍는 거리 +30%, 체력 +20"},
-	"trait_runny": {"name": "주르륵 똥", "desc": "이동 속도 +12%, 지나간 자리에 설사 웅덩이"},
-	"trait_gassy": {"name": "독가스 똥", "desc": "뿡! 방귀가 2배 자주, 2배 세게"},
-	"trait_icy": {"name": "냉동 똥", "desc": "때린 적이 꽁꽁 느려져요, 크리티컬 +5%"},
-	"trait_rock": {"name": "바위 똥", "desc": "방어력 +10%, 부딪힌 적이 아파하고 튕겨 나가요"},
-	"trait_prince": {"name": "황금 똥", "desc": "공격력 +15%, 각성 게이지 1.5배 빨리"},
-	"trait_ddonggun": {"name": "근육 똥", "desc": "근육 게이지 최대치 +20%, 방어력 +5%"},
+	"trait_hp": {"name": "튼튼한 똥", "desc": "최대 체력 +30, 방어력 +4%, 체력 회복 UP"},
+	"trait_atk": {"name": "매운 똥", "desc": "공격력 +15%, 크리티컬 +3%, 공격 속도 +5%"},
+	"trait_kid": {"name": "쑥쑥 똥", "desc": "경험치 +12%, 구슬 줍는 거리 +20%, 체력 +15"},
+	"trait_runny": {"name": "주르륵 똥", "desc": "이동 속도 +8%, 지나간 자리에 설사 웅덩이"},
+	"trait_gassy": {"name": "독가스 똥", "desc": "뿡! 방귀가 더 자주, 1.5배 세게 (한 번 더 고를 때마다 한 칸씩 더)"},
+	"trait_icy": {"name": "냉동 똥", "desc": "때린 적이 꽁꽁 느려져요, 크리티컬 +3%"},
+	"trait_rock": {"name": "바위 똥", "desc": "방어력 +6%, 부딪힌 적이 아파하고 튕겨 나가요"},
+	"trait_prince": {"name": "황금 똥", "desc": "공격력 +10%, 각성 게이지 1.3배 빨리"},
+	"trait_ddonggun": {"name": "근육 똥", "desc": "근육 게이지 최대치 +12%, 방어력 +3%"},
 }
 var traits := {}
 var pending_traits := 0
@@ -2145,36 +2153,36 @@ func _apply_trait(id: String) -> void:
 	traits[id] = int(traits.get(id, 0)) + 1
 	match id:
 		"trait_kid":
-			bonus.xp += 0.2
-			bonus.magnet += 0.3
-			max_hp += 20.0
-			hp += 20.0
+			bonus.xp += 0.12
+			bonus.magnet += 0.2
+			max_hp += 15.0
+			hp += 15.0
 			return
 		"trait_runny":
-			bonus.speed += 0.12
+			bonus.speed += 0.08
 			return
 		"trait_gassy", "trait_icy":
 			return
 		"trait_rock":
-			bonus.armor += 0.1
+			bonus.armor += 0.06
 			return
 		"trait_prince":
-			bonus.dmg += 0.15
-			god_rate *= 1.5
+			bonus.dmg += 0.10
+			god_rate *= 1.3
 			return
 		"trait_ddonggun":
-			bonus.armor += 0.05
-			muscle_max_add += 0.2
+			bonus.armor += 0.03
+			muscle_max_add += 0.12
 			return
 	if id == "trait_hp":
-		max_hp += 40.0
-		hp += 40.0
-		bonus.armor += 0.06
-		bonus.regen += 0.3
+		max_hp += 30.0
+		hp += 30.0
+		bonus.armor += 0.04
+		bonus.regen += 0.2
 	else:
-		bonus.dmg += 0.25
-		bonus.cool = maxf(bonus.cool - 0.08, 0.45)
-		bonus.area += 0.08
+		bonus.dmg += 0.15
+		bonus.cool = maxf(bonus.cool - 0.05, 0.45)
+		bonus.area += 0.05
 
 
 ## 캐릭터 강화 (2026-11-29 사용자: "똥대장간은 빼고 각 캐릭 강하게, 각 캐릭마다 별도로 렙업").

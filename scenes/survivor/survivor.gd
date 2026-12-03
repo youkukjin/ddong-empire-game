@@ -379,7 +379,7 @@ func _play_process(delta: float) -> void:
 		if _fart_t <= 0.0:
 			_fart_t = randf_range(6.0, 12.0) * (0.5 if rules.hero_id == "gassy" else 1.0)
 			if rules.trait_lv("trait_gassy") > 0:
-				_fart_t *= 0.5
+				_fart_t *= 0.65
 			if rules.tummy > 0.0:
 				_fart_t = randf_range(0.8, 1.6)    # 썩은 빵 배탈: 방귀가 마구 나와요
 			Sound.play("fart", randf_range(0.85, 1.25), -5.0)
