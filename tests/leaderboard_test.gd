@@ -28,6 +28,9 @@ class FakePgs extends Object:
 
 func _run() -> void:
 	# 플러그인 없음: 아무 일도 안 해요
+	var t := Leaderboard.make_tag("dd|ong 한글gun", "K|R")
+	check(t == "ddonggun.KR", "이름표는 안전한 글자만: " + t)
+	check(Leaderboard.make_tag("a".repeat(80), "KR").length() == 64, "이름표는 64자까지")
 	check(not Leaderboard.available(0), "플러그인이 없으면 세계 순위 없음")
 	Leaderboard.submit(0, 100.0, "prince", "KR")
 
@@ -38,7 +41,7 @@ func _run() -> void:
 	Leaderboard.ids_override = ["B0", "B1", "B2", "", "", "", "", "", "", ""]
 	check(Leaderboard.available(1) and not Leaderboard.available(4), "ID 있는 무대만 켜짐")
 	Leaderboard.submit(1, 123.456, "prince", "JP")
-	check(fake.submits == [["B1", 123456, "prince|JP"]], "점수는 밀리초 + 영웅|나라 이름표로 올려요")
+	check(fake.submits == [["B1", 123456, "prince.JP"]], "점수는 밀리초 + 영웅|나라 이름표로 올려요")
 	Leaderboard.submit(4, 50.0, "prince", "KR")
 	Leaderboard.submit(0, 0.0, "prince", "KR")
 	check(fake.submits.size() == 1, "ID 없는 무대·0초는 안 올려요")
@@ -47,9 +50,9 @@ func _run() -> void:
 	Save.add_survivor_rank({"time": 120.5, "level": 5, "kills": 1, "cleared": false, "hero": "kid", "country": "JP", "stage": 0, "name": "a"})
 	fake.submits.clear()
 	check(Leaderboard.submit_local_bests(Save.survivor_board) == 1, "옛 기록은 무대마다 최고 하나만 올려요")
-	check(fake.submits == [["B0", 120500, "kid|JP"]], "가장 오래 버틴 기록이 올라가요")
+	check(fake.submits == [["B0", 120500, "kid.JP"]], "가장 오래 버틴 기록이 올라가요")
 	fake.submits.clear()
-	var parsed := Leaderboard.parse('{"top":[{"rank":1,"name":"가가","score":200500,"tag":"kid|US"},{"rank":2,"name":"나나","score":100000,"tag":""}],"me":{"rank":2,"name":"나나","score":100000,"tag":""}}')
+	var parsed := Leaderboard.parse('{"top":[{"rank":1,"name":"가가","score":200500,"tag":"kid.US"},{"rank":2,"name":"나나","score":100000,"tag":""}],"me":{"rank":2,"name":"나나","score":100000,"tag":""}}')
 	check(parsed.top.size() == 2 and is_equal_approx(parsed.top[0].time, 200.5), "순위표 글 읽기(시간)")
 	check(parsed.top[0].hero == "kid" and parsed.top[0].country == "US", "이름표에서 영웅·나라")
 	check(not parsed.top[0].mine and parsed.top[1].mine, "내 줄 표시")
@@ -60,7 +63,7 @@ func _run() -> void:
 	scene._set_world(true)
 	await frames(2)
 	check(fake.loads == [["B0", Leaderboard.TOP_COUNT]], "세계 순위 단추: 이 무대 순위표를 불러요")
-	fake.board_loaded.emit("B0", '{"top":[{"rank":1,"name":"가가","score":200500,"tag":"kid|US"}],"me":{"rank":57,"name":"나","score":9000,"tag":"prince|KR"}}')
+	fake.board_loaded.emit("B0", '{"top":[{"rank":1,"name":"가가","score":200500,"tag":"kid.US"}],"me":{"rank":57,"name":"나","score":9000,"tag":"prince.KR"}}')
 	await frames(2)
 	check(scene.list.get_child_count() == 2, "상위 1줄 + 밖이면 내 줄")
 	fake.board_loaded.emit("OTHER", '{"top":[],"me":null}')
