@@ -314,14 +314,14 @@ class HeroPoop extends Node3D:
 	func _build_ddongyeon(s: float, _top: float, face_y: float) -> void:
 		var cy := face_y - 0.05
 		# 가시: 그림처럼 몸과 같은 색의 짧고 통통한 가시가 둘레에 촘촘히 (얼굴 쪽만 비움)
-		for k in 46:
-			var y := 1.0 - 2.0 * (k + 0.5) / 46.0
+		for k in 24:
+			var y := 1.0 - 2.0 * (k + 0.5) / 24.0
 			var rr := sqrt(maxf(1.0 - y * y, 0.0))
 			var a := k * 2.399963
 			var d := Vector3(cos(a) * rr, y, sin(a) * rr)
 			if d.z > 0.55 and absf(d.y) < 0.6:
 				continue
-			_tiers.append(Kit.spike(_body, 0.17, 0.4, _col, Vector3(0, cy - 0.1, 0) + d * 0.6 * s, d))
+			_tiers.append(Kit.spike(_body, 0.19, 0.34, _col, Vector3(0, cy - 0.1, 0) + d * 0.6 * s, d))
 		# 얼굴: 큰 눈(위에서 만듦) + 활짝 벌린 반달 입(까만 입 속, 윗니, 분홍 혀)
 		# 그림처럼 얼굴 아래 반을 차지하는 커다란 D자 입
 		Kit.sphere(_body, 0.2 * s, Color(0.2, 0.04, 0.05), Vector3(0, face_y - 0.36, 0.55 * s), Vector3(2.0, 1.15, 0.5), 0.0, false)
@@ -357,9 +357,12 @@ class HeroPoop extends Node3D:
 		Kit.sphere(_vee, 0.06, lim, el)
 		Kit.stretch_between(Kit.cylinder(_vee, 0.06, 0.06, 1.0, lim), el, hd)
 		Kit.sphere(_vee, 0.11, lim, hd)
-		for fx in [-0.07, 0.09]:
-			var fg := Kit.capsule(_vee, 0.035, 0.3, lim, Vector3(0.5 + fx * 1.4, 0.95, 0))
-			fg.rotation.z = -fx * 1.8
+		# 브이: 손바닥에서 두 손가락이 V자로 벌어지고, 접은 손가락 마디 + 엄지
+		for sp in [-0.28, 0.28]:
+			var fg := Kit.capsule(_vee, 0.045, 0.32, lim, hd + Vector3(-sin(sp) * 0.14, cos(sp) * 0.14 + 0.02, 0))
+			fg.rotation.z = sp
+		Kit.sphere(_vee, 0.06, lim, hd + Vector3(0.02, 0.0, 0.08), Vector3(1.3, 0.8, 1))
+		Kit.sphere(_vee, 0.045, lim, hd + Vector3(-0.1, -0.02, 0.06))
 		# 광선검 쥔 팔 (그림에서 왼쪽): 아래로 내려 손에 칼자루, 분홍 칼날이 비스듬히 위로
 		# 그림처럼 굽은 팔: 옆으로 나가 팔꿈치를 꺾고 앞쪽 손으로
 		var sh := Vector3(-0.58 * s, cy - 0.1, 0.2)
