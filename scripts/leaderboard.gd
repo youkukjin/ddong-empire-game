@@ -29,12 +29,22 @@ static func available(stage: int) -> bool:
 	return plugin() != null and board_id(stage) != ""
 
 
+## 구글 점수 이름표는 "URI에 안전한 글자"(영문·숫자 - . _ ~)만 되고 64자까지예요 (2026-12-02 '|' 때문에 올리기가 거부됐어요).
+## 그래서 "영웅.나라" 로 쓰고, 영웅·나라 코드에서 안전하지 않은 글자는 지워요.
+static func _safe(s: String) -> String:
+	var out := ""
+	for ch in s:
+		if (ch >= "a" and ch <= "z") or (ch >= "A" and ch <= "Z") or (ch >= "0" and ch <= "9") or ch == "_" or ch == "-":
+			out += ch
+	return out
+
+
 static func make_tag(hero: String, country: String) -> String:
-	return ("%s|%s" % [hero, country]).left(64)
+	return ("%s.%s" % [_safe(hero), _safe(country)]).left(64)
 
 
 static func parse_tag(tag: String) -> Dictionary:
-	var parts := tag.split("|")
+	var parts := tag.split(".")
 	return {"hero": parts[0] if parts.size() > 0 else "", "country": parts[1] if parts.size() > 1 else ""}
 
 
