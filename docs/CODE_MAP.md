@@ -110,4 +110,5 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 | 스킬 동작 | survivor_rules.gd tick 안 `# 똥건 [제안]` 블록, 똥파리는 flies 블록의 `orbit_flies` |
 | 3D 모습·각성 | hero_models.gd `_build_ddonggun`, `_build_god_form` ddonggun |
 | 스킬 그림 | icon3d.gd build() 안 headbutt·tackle·pushup·dungfly·mob·musclearmor 전용 그림 |
-| 확인 | tests/survivor_rules_test.gd(똥건 5개), 캡처 도우미 tests/ddonggun_shots.gd·ddonggun_game_shots.gd |
+| 스킬 3D 연출(12-03) | survivor_rules.gd 이벤트 headbutt·shoulder·ring fx pushup → survivor.gd 이벤트 처리 → view3d_survivor.gd on_headbutt·on_shoulder·_pushup_fx(몸 움직임 _lunge) |
+| 확인 | tests/survivor_rules_test.gd(똥건 5개), 스킬 캡처 tests/ddonggun_skill_shots.gd, 캡처 도우미 tests/ddonggun_shots.gd·ddonggun_game_shots.gd |

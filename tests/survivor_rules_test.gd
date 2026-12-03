@@ -684,7 +684,7 @@ func _run() -> void:
 		while not rgun.choices.is_empty():
 			rgun.choose(0)
 		rgun.hp = maxf(rgun.hp, 20.0)
-	check(rgun.kills >= 20 and gk.has("slam") and rgun.muscle > 0.0, "똥건: 근접 스킬로 적을 쓸고 근육 게이지가 차요 (%d마리, 근육 %.2f)" % [rgun.kills, rgun.muscle])
+	check(rgun.kills >= 20 and gk.has("headbutt") and rgun.muscle > 0.0, "똥건: 근접 스킬로 적을 쓸고 근육 게이지가 차요 (%d마리, 근육 %.2f)" % [rgun.kills, rgun.muscle])
 	check(rgun.flies.size() == 2 + 5, "똥건: 똥파리 레벨5면 7마리")
 	var rgun2 = Rules.new(42)
 	rgun2.set_hero("ddonggun")
