@@ -925,6 +925,32 @@ class Gag extends Node3D:
 					_say("휴우~", Color(0.8, 0.95, 0.8), false)
 			"prince":
 				_prince_idle(k)
+			"ddonggun":
+				# 똥파리를 눈으로 쫓다 → 으랏차! 헛스윙 → 퍽! 제자리에서 핑그르르 → 어지럼
+				var fl: Node3D = host.get("_flies")
+				if fl:
+					fl.rotation.y += delta * (4.0 if k < 0.3 else 9.0)
+				if k < 0.3:
+					body.rotation.y = sin(_t * 5.0) * 0.3
+					body.rotation.z = sin(_t * 5.0) * 0.06
+				elif k < 0.5:
+					var p := (k - 0.3) / 0.2
+					body.rotation.x = -0.25 * sin(p * PI)
+					body.rotation.y = lerpf(0.3, -0.9, smoothstep(0.0, 1.0, p))
+				elif k < 0.85:
+					var q := (k - 0.5) / 0.35
+					body.rotation.y = -0.9 - smoothstep(0.0, 1.0, q) * (TAU - 0.9)
+					body.rotation.z = sin(q * PI) * 0.1
+				else:
+					body.rotation.y = 0.0
+					body.rotation.z = sin(_t * 14.0) * 0.07
+				if _at("go", k, 0.02):
+					_say("윙윙? 요 녀석!", Color(1, 0.85, 0.5), false)
+				if _at("swing", k, 0.38):
+					_say("으랏차!", Color(1, 0.6, 0.3), true)
+					_sfx("hit", 0.8, -8.0)
+				if _at("dizzy", k, 0.88):
+					_say("어질어질~", Color(1, 0.9, 0.6), false)
 
 	func _prince_idle(k: float) -> void:
 		var crown: Node3D = host.get("_crown")
