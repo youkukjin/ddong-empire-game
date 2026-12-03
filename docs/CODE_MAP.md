@@ -113,3 +113,15 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 | 스킬 그림 | icon3d.gd build() 안 headbutt·tackle·pushup·dungfly·mob·musclearmor 전용 그림 |
 | 스킬 3D 연출(12-03) | survivor_rules.gd 이벤트 headbutt·shoulder·ring fx pushup → survivor.gd 이벤트 처리 → view3d_survivor.gd on_headbutt·on_shoulder·_pushup_fx(몸 움직임 _lunge) |
 | 확인 | tests/survivor_rules_test.gd(똥건 5개), 스킬 캡처 tests/ddonggun_skill_shots.gd, 캡처 도우미 tests/ddonggun_shots.gd·ddonggun_game_shots.gd |
+
+## 똥연 (2026-12-03 [제안], 외계 똥)
+| 찾는 것 | 위치 |
+|---|---|
+| 능력치·키트·통특성·기본 피해 보정·각성·특성 카드·성장 | survivor_rules.gd HEROES["ddongyeon"], HERO_KITS, HERO_INNATE, HERO_POWER(1.9), GOD_INFO, `_god_special`("ddongyeon": UFO 광선 4개), TRAITS["trait_ddongyeon"], HERO_GROWTH |
+| 스킬 6개 정의·동작 | WEAPONS(saber·ufo·satellite·stardust·psychic·gravity), `_unique_weapons`의 `# 똥연` 블록, 별 위성은 flies 블록(`orbit_flies`, fkey "satellite"), 중력은 puddle `pull`(puddle 루프), DMG_LINE |
+| 룬 | runes.gd `# 똥연` 6줄 |
+| 3D 모습·각성·대기 모션 | hero_models.gd `_build_ddongyeon`(가시·왕관·브이 팔·광선검 `_saber`/`_vee`), `_build_god_form` ddongyeon, Gag `_idle` "ddongyeon"(광선검 돌리기→브이) |
+| 스킬 그림 | icon3d.gd build() saber·ufo·satellite·stardust·psychic·gravity, `_badge` ddongyeon(보라 배지) |
+| 날아가는 모양 | view3d_survivor.gd `_look_mesh` "saberwave"·"star"(테두리 선 없음), LOOK_SIZE |
+| 스킬 3D 연출 | on_saber(+fx "saber_swing"), on_drop "ufo"·`_pop_fx` "ufo"(fx "ufo_beam"), on_ring_fx "psychic", puddle style "gravity"(`_build_floor_skill`), 별 위성 모양(set_hero_fx) |
+| 확인 | tests/survivor_rules_test.gd(똥연 3개), 캡처 tests/ddongyeon_shots.gd(models·icons·skills·game·idle) |

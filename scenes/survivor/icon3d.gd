@@ -89,11 +89,19 @@ static func _badge(vp: Node, hid: String) -> void:
 		"ddonggun":
 			bg = Color(0.98, 0.72, 0.52)
 			rim = Color(0.55, 0.3, 0.15)
+		"ddongyeon":
+			bg = Color(0.32, 0.2, 0.62)
+			rim = Color(1.0, 0.45, 0.9)
 	var disc := Kit.cylinder(holder, 1.0, 1.0, 0.08, bg, Vector3.ZERO, 0.0, false)
 	disc.rotation.x = PI / 2.0
 	var ring := Kit.torus(holder, 0.92, 1.04, rim, Vector3(0, 0, 0.03), 0.3 if hid == "prince" else 0.0)
 	ring.rotation.x = PI / 2.0
 	match hid:
+		"ddongyeon":
+			# 별가루 반짝이 다섯 (왕관 금빛은 왕자 것이라 보라·분홍·하양 별만)
+			for k in 5:
+				var a5 := TAU * k / 5.0 + 0.5
+				_slab(holder, _star(5, 0.16, 0.07), 0.04, [Color(1, 0.6, 0.95), Color(1, 1, 1), Color(0.7, 0.6, 1.0)][k % 3], Vector3(cos(a5), sin(a5), 0.08) * 1.02, Vector3.ZERO, 1.6, false)
 		"kid":
 			# 새싹 한 쌍 + 장난감 구슬 셋
 			Kit.cylinder(holder, 0.03, 0.03, 0.22, Color(0.3, 0.6, 0.25), Vector3(0, 1.08, 0.08))
@@ -177,6 +185,71 @@ static func build(p: Node3D, id: String) -> void:
 				Kit.sphere(p, 0.17, Color(0.9, 0.35, 0.28), Vector3(-0.36 + i * 0.24, 0.5, 0.3))
 			Kit.capsule(p, 0.14, 0.45, Color(0.9, 0.35, 0.28), Vector3(-0.55, 0.05, 0.3)).rotation.z = 0.5
 			Kit.cylinder(p, 0.38, 0.42, 0.35, Color(0.95, 0.92, 0.85), Vector3(0, -0.6, 0))
+		"saber":
+			# 광선검 베기: 분홍 광선검과 날아가는 초승달 빛 칼날
+			var sn := Node3D.new()
+			sn.rotation.z = -0.8
+			sn.position = Vector3(-0.35, -0.05, 0)
+			p.add_child(sn)
+			Kit.cylinder(sn, 0.1, 0.1, 0.6, STEEL, Vector3(0, -0.65, 0))
+			Kit.torus(sn, 0.08, 0.17, Color(0.55, 0.57, 0.65), Vector3(0, -0.32, 0)).rotation.x = PI / 2
+			Kit.sphere(sn, 0.12, Color(1, 0.4, 0.85), Vector3(0, -0.98, 0), Vector3.ONE, 1.5, false)
+			var bl := Kit.cylinder(sn, 0.1, 0.1, 1.5, Color(1, 0.7, 0.98), Vector3(0, 0.55, 0), 2.5, false)
+			bl.material_override = Kit.mat(Color(1, 0.62, 0.95), 2.5, 0.3, true, false)
+			Kit.sphere(sn, 0.1, Color(1, 0.8, 1), Vector3(0, 1.3, 0), Vector3.ONE, 2.5, false)
+			var cres := PackedVector2Array()
+			for k in 9:
+				var ca := lerpf(-1.0, 1.0, k / 8.0)
+				cres.append(Vector2(0.25 + cos(ca) * 0.5, sin(ca) * 0.5))
+			for k in 9:
+				var ca2 := lerpf(1.0, -1.0, k / 8.0)
+				cres.append(Vector2(0.25 + cos(ca2) * 0.3 - 0.06 * (1.0 - absf(ca2)), sin(ca2) * 0.5 * (0.45 + absf(ca2) * 0.5)))
+			_slab(p, cres, 0.06, Color(1, 0.55, 0.95), Vector3(0.05, 0.1, 0.05), Vector3.ZERO, 2.0, false)
+			_slab(p, _star(5, 0.14, 0.06), 0.04, Color(1, 1, 1), Vector3(-0.8, 0.7, 0.1), Vector3.ZERO, 1.6, false)
+		"ufo":
+			# UFO 납치 광선: 은빛 접시 + 분홍 유리 지붕 + 아래로 빛 기둥에 끌려 올라가는 작은 똥
+			Kit.cylinder(p, 0.08, 0.95, 0.75, Color(1, 0.55, 0.95, 1), Vector3(0, -0.3, 0), 1.2, false).material_override = Kit.mat(Color(1, 0.65, 0.95, 0.55), 1.2, 0.5, true, false)
+			Kit.sphere(p, 0.62, Color(0.8, 0.82, 0.9), Vector3(0, 0.45, 0), Vector3(1.5, 0.38, 1.5))
+			Kit.sphere(p, 0.3, Color(0.7, 0.95, 1.0), Vector3(0, 0.66, 0), Vector3(1, 0.9, 1), 0.8)
+			for k in 5:
+				var la := TAU * k / 5.0
+				Kit.sphere(p, 0.07, Color(1, 0.9, 0.4), Vector3(cos(la) * 0.78, 0.44, sin(la) * 0.5), Vector3.ONE, 1.8, false)
+			_poop(p, 0.3, POOP, Vector3(0, -0.72, 0.05))
+		"satellite":
+			# 별 위성: 둥근 코어를 도는 궤도 고리와 반짝이는 별 셋
+			Kit.sphere(p, 0.3, Color(0.66, 0.3, 0.22), Vector3.ZERO)
+			var orb := Kit.torus(p, 0.74, 0.79, Color(0.8, 0.76, 0.96), Vector3.ZERO, 0.8, false)
+			orb.rotation.x = 1.15
+			for k in 3:
+				var sa := TAU * k / 3.0 + 0.4
+				var sp := Vector3(cos(sa) * 0.77, 0, sin(sa) * 0.77)
+				sp = Basis(Vector3.RIGHT, 1.15) * sp
+				_slab(p, _star(5, 0.3, 0.14), 0.1, Color(1, 0.88, 0.35) if k != 1 else Color(1, 0.6, 0.95), sp, Vector3.ZERO, 1.4, false)
+		"stardust":
+			# 별가루 총: 큰 별 하나와 부채꼴로 날아가는 작은 별들
+			_slab(p, _star(5, 0.5, 0.24), 0.14, Color(1, 0.88, 0.35), Vector3(-0.4, 0, 0), Vector3.ZERO, 1.4, false)
+			for k in 4:
+				var ya := -0.75 + k * 0.5
+				_slab(p, _star(5, 0.2, 0.09), 0.08, [Color(1, 0.6, 0.95), Color(1, 1, 1), Color(0.7, 0.6, 1.0), Color(1, 0.88, 0.35)][k], Vector3(0.5 + (0.12 if k % 2 else 0.0), ya, 0.05), Vector3.ZERO, 1.4, false)
+				Kit.box(p, Vector3(0.3, 0.04, 0.03), Color(1, 1, 1), Vector3(0.18, ya * 0.6, 0.05), 0.8, false)
+		"psychic":
+			# 염력 파동: 웃는 똥 얼굴에서 보라 고리가 겹겹이 퍼져요
+			Kit.sphere(p, 0.42, Color(0.66, 0.3, 0.22), Vector3(0, 0, 0.1), Vector3(1, 0.95, 0.9))
+			for sx in [-1.0, 1.0]:
+				Kit.eye(p, Vector3(sx * 0.15, 0.06, 0.45), 0.1)
+			Kit.sphere(p, 0.08, Color(0.55, 0.1, 0.12), Vector3(0, -0.14, 0.45), Vector3(1.9, 0.8, 0.4), 0.0, false)
+			for k in 3:
+				var rg := Kit.torus(p, 0.55 + k * 0.28, 0.6 + k * 0.28, Color(0.75, 0.55, 1.0), Vector3(0, 0, -0.1 - k * 0.05), 1.2 - k * 0.3, false)
+		"gravity":
+			# 중력 구슬: 보라 블랙홀에 작은 별과 똥이 빙글 빨려 들어가요
+			Kit.sphere(p, 0.42, Color(0.1, 0.05, 0.22), Vector3.ZERO)
+			for k in 3:
+				var gr := Kit.torus(p, 0.55 + k * 0.2, 0.6 + k * 0.2, Color(0.55, 0.35, 0.95), Vector3.ZERO, 1.4 - k * 0.3, false)
+				gr.rotation.x = 1.25
+				gr.rotation.z = k * 0.5
+			_slab(p, _star(5, 0.16, 0.07), 0.05, Color(1, 0.9, 0.5), Vector3(0.85, 0.35, 0.1), Vector3.ZERO, 1.6, false)
+			_slab(p, _star(5, 0.12, 0.05), 0.05, Color(1, 0.6, 0.95), Vector3(-0.75, -0.4, 0.1), Vector3.ZERO, 1.6, false)
+			_poop(p, 0.22, POOP, Vector3(-0.8, 0.45, 0.15))
 		"headbutt":
 			# 6팩 박치기: 찡그린 똥 머리가 앞으로 쾅! 노란 충격 별과 움직임 줄
 			_poop(p, 0.85, Color(0.55, 0.36, 0.18), Vector3(0.1, -0.55, 0))
@@ -871,7 +944,7 @@ static func build(p: Node3D, id: String) -> void:
 			_poop(p, 0.8, POOP, Vector3(0, -0.5, 0))
 			for sx in [-1.0, 1.0]:
 				Kit.sphere(p, 0.09, Color(1, 1, 1), Vector3(sx * 0.17, 0.0, 0.42))
-		"trait_kid", "trait_runny", "trait_gassy", "trait_icy", "trait_rock", "trait_prince", "trait_ddonggun":
+		"trait_kid", "trait_runny", "trait_gassy", "trait_icy", "trait_rock", "trait_prince", "trait_ddonggun", "trait_ddongyeon":
 			# 캐릭터 특성: 그 똥 캐릭터 모형 + 반짝이 별
 			var h := HeroModels.make(id.trim_prefix("trait_"))
 			h.position = Vector3(0, -0.9, 0)

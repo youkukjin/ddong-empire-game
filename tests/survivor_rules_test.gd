@@ -85,7 +85,7 @@ func _run() -> void:
 		r9.choices = []
 	check(seen.has("beam") and seen.has("bolt") and r9.shots.size() + r9.puddles.size() > 0 or seen.has("ice"), "광선, 번개, 얼음, 웅덩이가 나와요")
 	check(r9.cloud_radius() > 0.0, "방귀 구름이 둘레에 있어요")
-	check(Rules.WEAPONS.size() == 48 and Rules.BASE_WEAPONS.size() == 12 and Rules.PASSIVES.size() == 11, "무기 48개(왕자 기본 12 + 똥마다 자기만의 스킬 6개씩 36), 능력치 11개")
+	check(Rules.WEAPONS.size() == 54 and Rules.BASE_WEAPONS.size() == 12 and Rules.PASSIVES.size() == 11, "무기 54개(왕자 기본 12 + 똥마다 자기만의 스킬 6개씩 42), 능력치 11개")
 	var seen_w := {}
 	var dup := false
 	for hid in Rules.HERO_KITS:
@@ -685,7 +685,32 @@ func _run() -> void:
 			rgun.choose(0)
 		rgun.hp = maxf(rgun.hp, 20.0)
 	check(rgun.kills >= 20 and gk.has("headbutt") and rgun.muscle > 0.0, "똥건: 근접 스킬로 적을 쓸고 근육 게이지가 차요 (%d마리, 근육 %.2f)" % [rgun.kills, rgun.muscle])
-	check(rgun.flies.size() == 2 + 5, "똥건: 똥파리 레벨5면 7마리")
+	check(rgun.flies.size() == (8 if rgun.evolved.has("dungfly") else 2 + 5), "똥건: 똥파리 레벨5면 7마리 (진화하면 8마리)")
+	# 똥연 [제안]: 광선검·UFO·별 위성·별가루·염력·중력
+	var ryeon = Rules.new(43)
+	ryeon.set_hero("ddongyeon")
+	check(Rules.HEROES["ddongyeon"].cost == 4500 and ryeon.weapons.has("saber") and Rules.HERO_KITS["ddongyeon"].size() == 6, "똥연: 시작 스킬 광선검, 스킬 6개, 해금 4500")
+	ryeon.weapons = {"saber": 5, "ufo": 5, "satellite": 5, "stardust": 5, "psychic": 5, "gravity": 5}
+	for i in 40:
+		ryeon.spawn_enemy("warrior", Vector2(randf_range(-300, 300), randf_range(-300, 300)))
+	var yk := {}
+	var yshots := false
+	var ypull := false
+	ryeon.hp = 30.0
+	for i in 200:
+		for ev in ryeon.tick(0.05, Vector2(0.3, 0.1)):
+			yk[ev.type] = true
+			if ev.type == "ring" and String(ev.get("fx", "")) == "psychic":
+				yk["psychic"] = true
+			if ev.type == "drop" and String(ev.get("fx", "")) == "ufo":
+				yk["ufo"] = true
+		yshots = yshots or ryeon.shots.any(func(sh): return sh.get("look", "") == "saberwave" or sh.get("look", "") == "star")
+		ypull = ypull or ryeon.puddles.any(func(pd): return pd.has("pull"))
+		while not ryeon.choices.is_empty():
+			ryeon.choose(0)
+		ryeon.hp = maxf(ryeon.hp, 30.0)
+	check(yk.has("saber") and yk.has("ufo") and yk.has("psychic") and yshots and ypull and ryeon.kills >= 15, "똥연: 광선검·UFO·염력·별가루·중력 구슬이 나가고 적을 잡아요 (%d마리)" % ryeon.kills)
+	check(ryeon.flies.size() == (8 if ryeon.evolved.has("satellite") else 2 + 5), "똥연: 별 위성 레벨5면 7개 (진화하면 8개)")
 	var rgun2 = Rules.new(42)
 	rgun2.set_hero("ddonggun")
 	rgun2.hp = 10.0
