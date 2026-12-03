@@ -1,7 +1,7 @@
 {
   "format": 1,
   "note": "똥제국의 위기 원격 설정. 앱을 켤 때 받아요. 개인 정보나 광고 ID는 넣지 마세요. 설명은 config/README.md",
-  "enemy_hp_mult": 1.2,
+  "enemy_hp_mult": 1.0,
   "enemy_dmg_mult": 1.15,
   "coin_mult": 1.0,
   "xp_mult": 1.0,
