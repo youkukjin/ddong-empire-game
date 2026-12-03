@@ -459,6 +459,15 @@ func _on_event(ev: Dictionary) -> void:
 					view3d.comic(world_to_screen(ev.enemy.pos) + Vector2(0, -50), KILL_GAGS.pick_random(), Color(1, 0.9, 0.6), 0.55)
 			if ev.enemy.boss:
 				impact(world_to_screen(ev.enemy.pos), "콰앙!!", Color(1, 0.6, 0.2), 2.0)
+		"headbutt":
+			_sfx("clang", 0.55, -4.0, 0.3)
+			impact(CENTER, "쿵!", Color(1, 0.8, 0.3), 0.7)
+			if view3d:
+				view3d.on_headbutt(ev.radius, bool(ev.get("evolved", false)))
+		"shoulder":
+			_sfx("swing", 0.7, -4.0)
+			if view3d:
+				view3d.on_shoulder(ev.dirs, ev.reach, bool(ev.get("evolved", false)))
 		"swing":
 			if rules.hero_id == "prince" and rules.god_left > 0.0:
 				# 똥의 신인데 칼을 휘두르면 위엄 없는 뿌웅~ 나팔 소리 (반전 웃음)

@@ -171,9 +171,9 @@ const WEAPONS := {
 	"stomp": {"name": "쿵쾅 발구르기", "desc": "쿵쾅! 둘레 적을 멀리 밀어내요", "pair": "dumbbell", "evo": "거인 발구르기", "evo_desc": "더 넓게, 잠깐 기절"},
 	"spikes": {"name": "돌가시 길", "desc": "앞으로 돌가시가 뾰족뾰족 솟아요", "pair": "cape", "evo": "돌가시 산맥", "evo_desc": "세 줄로 솟아요"},
 	# 똥건 [제안] 2026-12-02 아드님 그림. 근접 몸통. docs/character-ddonggun.md
-	"headbutt": {"name": "6팩 박치기", "desc": "머리로 쾅! 가까운 적을 밀어내요", "pair": "heart", "evo": "돌머리 박치기", "evo_desc": "더 넓게, 더 세게 쾅!"},
-	"tackle": {"name": "돌진 어깨치기", "desc": "앞으로 어깨로 받아 길 위의 적을 쓸어요", "pair": "swift", "evo": "불도저 돌진", "evo_desc": "사방으로 길게 쓸어요"},
-	"pushup": {"name": "팔굽혀 쿵", "desc": "쿵! 땅을 울려 안쪽과 바깥쪽 적을 밀어내요", "pair": "dumbbell", "evo": "지진 쿵", "evo_desc": "충격파가 더 넓게, 적이 잠깐 멈춰요"},
+	"headbutt": {"name": "6팩 박치기", "desc": "머리로 쾅! 몸 바로 둘레의 적을 밀어내요", "pair": "heart", "evo": "돌머리 박치기", "evo_desc": "더 넓게, 더 세게 쾅!"},
+	"tackle": {"name": "돌진 어깨치기", "desc": "몸을 날려 어깨로 쿵! 앞 길의 적을 쓸어요", "pair": "swift", "evo": "불도저 돌진", "evo_desc": "사방으로 길게 쓸어요"},
+	"pushup": {"name": "팔굽혀 쿵", "desc": "팔굽혀 쿵! 땅이 울려 둘레 적을 밀어내요", "pair": "dumbbell", "evo": "지진 쿵", "evo_desc": "충격파가 더 넓게, 적이 잠깐 멈춰요"},
 	"dungfly": {"name": "똥파리", "desc": "몸 둘레를 도는 똥파리가 닿는 적을 물어요", "pair": "magnet", "evo": "똥파리 대군", "evo_desc": "8마리, 더 넓게, 물린 적이 멈칫해요"},
 	"mob": {"name": "똥 무리 응원", "desc": "졸개 똥 무리가 서 있는 자리가 적을 아프게 해요", "pair": "milk", "evo": "똥 군단", "evo_desc": "무리가 훨씬 넓게 따라와요"},
 	"musclearmor": {"name": "근육 갑옷", "desc": "방어력이 오르고 부딪힌 적을 튕겨 내요", "pair": "armor", "evo": "강철 근육", "evo_desc": "튕겨 내는 힘이 두 배"},
@@ -275,7 +275,7 @@ const HEROES := {
 		"skill": "왕의 힘: 공격력 +15%, 크리티컬 +4%, 각성 빨리", "desc": "철퇴도 들고 시작! 똥 제국에서 가장 강해요"},
 	# 똥건 [제안] 2026-12-02 아드님 그림. 근접 몸통 전용. 근육 게이지 + 30마리 처치마다 체력 3% 회복. docs/character-ddonggun.md
 	"ddonggun": {"name": "똥건 (근육 똥)", "short": "근육", "hp": 134.0, "speed": 0.9, "weapon": "headbutt", "cost": 3500,
-		"skill": "근육 게이지: 잡을수록 범위·공격력 UP (최대 +30%), 30마리마다 체력 3% 회복", "desc": "근육질 몸으로 부딪쳐요! 똥파리가 따라다녀요"},
+		"skill": "근육 게이지: 잡을수록 공격력 +30%·범위 +15%까지 UP, 30마리마다 체력 3% 회복", "desc": "근육질 몸으로 부딪쳐요! 똥파리가 따라다녀요"},
 }
 ## 캐릭터마다 레벨업 카드에 나오는 무기가 달라요 (2026-11-28 사용자: "케릭터마다 스킬이 달라야").
 ## 똥 왕자만 12개 전부 나와요.
@@ -601,11 +601,11 @@ func _god_special(delta: float, ev: Array) -> void:
 			muscle = MUSCLE_MAX
 			if _god_fx_t <= 0.0:
 				_god_fx_t = 0.8
-				var rr := 190.0 * _ar()
+				var rr := 130.0 * _ar()
 				for e in enemies:
 					if e.hp > 0.0 and e.pos.distance_to(hero) < rr + float(e.radius):
 						damage(e, 40.0, ev, 160.0)
-				ev.append({"type": "slam", "radius": rr, "evolved": true})
+				ev.append({"type": "headbutt", "radius": rr, "evolved": true})
 
 
 ## 똥의 신 각성 (10초): 공격 3배, 무기 2배 빨리, 이동 1.4배, 무적,
@@ -1868,16 +1868,16 @@ func _unique_weapons(delta: float, ev: Array, _area: float, amount: int) -> void
 	lv = lv_of("headbutt")
 	if lv > 0 and _ready_weapon("headbutt", (2.6 - lv * 0.2) * (0.8 if evolved.has("headbutt") else 1.0), delta):
 		var evo2 := evolved.has("headbutt")
-		var rr := (140.0 + 16.0 * lv) * _ar() * (1.4 if evo2 else 1.0)
+		var rr := (92.0 + 11.0 * lv) * _ar() * (1.35 if evo2 else 1.0)    # 12-03 범위 줄임 (몸 바로 앞~둘레)
 		for e in enemies:
 			if e.pos.distance_to(hero) < rr + e.radius:
 				damage(e, (18.0 + lv * 9.0) * (1.8 if evo2 else 1.0), ev, 0.0 if e.boss else 170.0)
-		ev.append({"type": "slam", "radius": rr, "evolved": evo2})
+		ev.append({"type": "headbutt", "radius": rr, "evolved": evo2})
 	lv = lv_of("tackle")
 	if lv > 0 and _ready_weapon("tackle", (2.8 - lv * 0.2) * (0.8 if evolved.has("tackle") else 1.0), delta):
 		var evo2 := evolved.has("tackle")
-		var reach := (210.0 + lv * 22.0) * _ar()
-		var half := (46.0 + lv * 4.0) * _ar()
+		var reach := (150.0 + lv * 16.0) * _ar()
+		var half := (38.0 + lv * 3.0) * _ar()
 		var dirs := [facing, -facing, facing.orthogonal(), -facing.orthogonal()] if evo2 else [facing]
 		for dir in dirs:
 			for e in enemies:
@@ -1885,18 +1885,18 @@ func _unique_weapons(delta: float, ev: Array, _area: float, amount: int) -> void
 				var along := to.dot(dir)
 				if along > -e.radius and along < reach and absf(to.dot(dir.orthogonal())) < half + e.radius:
 					damage(e, 14.0 + lv * 6.0, ev, 0.0 if e.boss else 130.0)
-		ev.append({"type": "swing", "dirs": dirs, "reach": reach, "evolved": evo2})
+		ev.append({"type": "shoulder", "dirs": dirs, "reach": reach, "evolved": evo2})
 	lv = lv_of("pushup")
 	if lv > 0 and _ready_weapon("pushup", 3.2 - lv * 0.2, delta):
 		var evo2 := evolved.has("pushup")
-		var rr := (130.0 + 14.0 * lv) * _ar() * (1.3 if evo2 else 1.0)
+		var rr := (84.0 + 9.0 * lv) * _ar() * (1.3 if evo2 else 1.0)
 		for e in enemies:
 			var d: float = e.pos.distance_to(hero)
-			if d < rr * 1.6 + e.radius:
+			if d < rr * 1.45 + e.radius:
 				damage(e, (16.0 + lv * 7.0) * (1.0 if d < rr + e.radius else 0.6), ev, 0.0 if e.boss else 180.0)
 				if evo2:
 					_slow(e, 0.0, 0.8)
-		ev.append({"type": "ring", "r": rr * 1.6, "color": Color(0.9, 0.65, 0.45), "word": "쿵!", "fx": "stomp"})
+		ev.append({"type": "ring", "r": rr * 1.45, "color": Color(0.9, 0.65, 0.45), "word": "쿵!", "fx": "pushup"})
 	lv = lv_of("mob")
 	if lv > 0 and _ready_weapon("mob", 3.4 - lv * 0.2, delta):
 		var evo2 := evolved.has("mob")
@@ -2650,7 +2650,7 @@ func _rune(sid: String, k: String) -> float:
 ## 지금 스킬의 공격 범위 (거대 룬이면 커져요)
 func _ar() -> float:
 	var g := _rune(_src, "giant")
-	return bonus.area * (g if g > 0.0 else 1.0) * (1.0 + muscle)
+	return bonus.area * (g if g > 0.0 else 1.0) * (1.0 + muscle * 0.5)    # 근육은 범위엔 절반만 (최대 +15%)
 
 
 func _rune_ready(key: String, gap: float) -> bool:

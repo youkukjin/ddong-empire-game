@@ -61,6 +61,13 @@ var _items: Array[Node3D] = []
 var _item_kinds: Array[String] = []
 var _fx: Array = []             # {"node", "life", "max", "kind"}
 var _swing_left := 0.0
+# 똥건: 스킬 쓸 때 몸이 실제로 움직여요 (박치기 숙이기·어깨치기 돌진·팔굽혀 납작) (2026-12-03 주인님: "설명에 맞게 케릭도 움직여")
+var _lunge_t := 0.0
+var _lunge_max := 0.3
+var _lunge_off := Vector3.ZERO
+var _lunge_pitch := 0.0
+var _lunge_squash := 0.0
+var _face3 := Vector3(0, 0, 1)
 var _ground: MeshInstance3D
 var _t := 0.0
 
@@ -1165,6 +1172,97 @@ func _crescent_mesh() -> ArrayMesh:
 	return _crescent
 
 
+## ---- 똥건 스킬 3D 연출 (2026-12-03) ----
+## 노란 별 (한눈에 "쾅!"으로 읽혀요)
+func _cute_star(col: Color, pos: Vector3) -> Node3D:
+	var n := Node3D.new()
+	n.position = pos
+	add_child(n)
+	var st := Icon3D._slab(n, Icon3D._star(5, 0.5, 0.25), 0.22, col, Vector3.ZERO, Vector3.ZERO, 1.1, true)
+	st.rotation.x = -1.0
+	return n
+
+
+func _dust_ring(r: float, n: int, col: Color, size := 0.3) -> void:
+	for k in n:
+		var d := Vector3(cos(k * TAU / n + 0.3), 0, sin(k * TAU / n + 0.3))
+		var puff := _cloud_node(col, hero3)
+		_fx.append({"node": puff, "life": 0.5, "max": 0.5, "kind": "puff_out", "dir": d, "r": r, "s": size})
+
+
+func _star_burst(r: float, n: int, base_dir: Vector3 = Vector3.ZERO, spread := TAU) -> void:
+	for k in n:
+		var a := (float(k) / n - 0.5) * spread if base_dir != Vector3.ZERO else k * TAU / n
+		var d := base_dir.rotated(Vector3.UP, a) if base_dir != Vector3.ZERO else Vector3(cos(a), 0, sin(a))
+		var col := Color(1, 0.85, 0.25) if k % 2 == 0 else Color(1, 1, 0.75)
+		var star := _cute_star(col, hero3)
+		_fx.append({"node": star, "life": 0.6, "max": 0.6, "kind": "star_fly", "from": hero3, "dir": d, "r": r, "s": 0.55})
+
+
+func _lunge(off: Vector3, pitch: float, squash: float, time: float) -> void:
+	_lunge_off = off
+	_lunge_pitch = pitch
+	_lunge_squash = squash
+	_lunge_max = time
+	_lunge_t = time
+
+
+## 6팩 박치기: 몸이 앞으로 푹 숙였다 쾅! 둘레로 노란 별이 튀어요. 범위는 몸 둘레 radius만큼만 (큰 주먹이 하늘에서 내려오지 않아요)
+func on_headbutt(radius: float, evo: bool) -> void:
+	_lunge(_face3 * 0.55, 0.55, 0.0, 0.3)
+	var r := radius * K
+	on_slam(radius, Color(1.0, 0.6, 0.2) if evo else Color(1.0, 0.85, 0.3))
+	_star_burst(r * 0.95, 10 if evo else 7)
+	_dust_ring(r * 0.8, 6, Color(0.82, 0.7, 0.55), 0.26)
+	burst(hero3 + Vector3(0, 0.8, 0), Color(1, 0.9, 0.4), 12, 1.0)
+	shake(0.14, 0.18)
+
+
+## 돌진 어깨치기: 정말로 어깨를 내밀고 앞으로 쑥 달려 나갔다 돌아와요. 지나간 길에 속도 줄과 먼지, 끝에 별
+func on_shoulder(dirs: Array, reach: float, evo: bool) -> void:
+	var main: Vector2 = dirs[0]
+	var d0 := Vector3(main.x, 0, main.y).normalized()
+	_lunge(d0 * reach * K * 0.85, 0.6, 0.0, 0.32)
+	for d in dirs:
+		var dir := Vector3((d as Vector2).x, 0, (d as Vector2).y).normalized()
+		var len := reach * K
+		# 지나간 길: 납작한 금빛 길
+		var lane := Kit.box(self, Vector3(len, 0.05, 0.9), Color(1, 0.8, 0.4), hero3 + dir * len * 0.5 + Vector3(0, 0.06, 0), 0.9, false)
+		lane.rotation.y = atan2(-dir.z, dir.x)
+		_fx.append({"node": lane, "life": 0.35, "max": 0.35, "kind": "plain"})
+		# 속도 줄 세 가닥
+		for sidx in [-1.0, 0.0, 1.0]:
+			var side: Vector3 = dir.cross(Vector3.UP) * (sidx * 0.5)
+			var line := Kit.box(self, Vector3(len * 0.7, 0.05, 0.07), Color(1, 1, 1), hero3 + dir * len * 0.4 + side + Vector3(0, 0.55 + sidx * 0.1, 0), 0.8, false)
+			line.rotation.y = atan2(-dir.z, dir.x)
+			_fx.append({"node": line, "life": 0.3, "max": 0.3, "kind": "plain"})
+		# 길 끝에서 별이 튀어요
+		for k in 3:
+			var star := _cute_star(Color(1, 0.85, 0.25), hero3 + dir * len)
+			_fx.append({"node": star, "life": 0.5, "max": 0.5, "kind": "star_fly", "from": hero3 + dir * len, "dir": dir.rotated(Vector3.UP, (k - 1) * 0.7), "r": 1.6, "s": 0.5})
+		# 출발 자리 먼지
+		for k in 3:
+			var puff := _cloud_node(Color(0.82, 0.7, 0.55), hero3)
+			_fx.append({"node": puff, "life": 0.5, "max": 0.5, "kind": "puff_at", "from": hero3, "dir": -dir.rotated(Vector3.UP, (k - 1) * 0.5), "r": 1.6, "s": 0.3})
+	shake(0.12, 0.16)
+
+
+## 팔굽혀 쿵: 몸이 납작 엎드렸다 일어나며 바닥이 갈라지고 둥근 먼지와 별이 퍼져요
+func _pushup_fx(radius: float) -> void:
+	_lunge(Vector3.ZERO, 0.0, 1.0, 0.34)
+	var r := radius * K
+	for k in 9:
+		var a := k * TAU / 9.0 + 0.2
+		var d := Vector3(cos(a), 0, sin(a))
+		var crack := Kit.box(self, Vector3(r * 0.75, 0.04, 0.09), Color(0.3, 0.2, 0.12), hero3 + d * r * 0.55 + Vector3(0, 0.05, 0), 0.0, false)
+		crack.rotation.y = atan2(-d.z, d.x)
+		_fx.append({"node": crack, "life": 0.7, "max": 0.7, "kind": "plain"})
+	_dust_ring(r * 0.9, 8, Color(0.85, 0.75, 0.58), 0.3)
+	_star_burst(r * 0.8, 6)
+	burst(hero3 + Vector3(0, 0.3, 0), Color(0.8, 0.65, 0.45), 14, 1.2)
+	shake(0.18, 0.22)
+
+
 func on_swing(dirs: Array, reach: float) -> void:
 	prince3d.pose = Prince3D.Pose.SWING
 	_swing_left = 0.25
@@ -1909,6 +2007,9 @@ func on_ring_fx(fx: String, radius: float, col: Color) -> void:
 				var d := Vector3(cos(k * TAU / 14.0), 0, sin(k * TAU / 14.0))
 				var sp := _spike_at(0.16, 0.85, Color(0.75, 0.95, 1.0), hero3 + d * r * 0.85, (Vector3.UP + d * 0.3).normalized(), 1.2)
 				_rise(sp, 0.75, 1.0)
+		"pushup":
+			_pushup_fx(radius)
+			on_slam(radius, Color(col.r, col.g, col.b, 0.8))
 		"stomp":
 			for k in 12:
 				var d := Vector3(cos(k * TAU / 12.0 + 0.2), 0, sin(k * TAU / 12.0 + 0.2))
@@ -2147,6 +2248,13 @@ func _step_fx(delta: float) -> void:
 				node.rotation.z = sin(k * TAU) * 0.15
 				node.scale = Vector3.ONE * minf(1.0, 0.4 + k * 3.0)
 				continue
+			"star_fly":    # 귀여운 별이 바닥 위로 포물선을 그리며 날아가요
+				var ks: float = 1.0 - (1.0 - k) * (1.0 - k)
+				node.position = (f.from as Vector3) + (f.dir as Vector3) * f.r * ks + Vector3(0, 0.5 + sin(ks * PI) * 0.9, 0)
+				node.rotation.y += delta * 9.0
+				node.scale = Vector3.ONE * float(f.s) * (0.5 + sin(minf(k * 2.0, 1.0) * PI * 0.5) * 0.7)
+				_fade(node, maxf(k - 0.55, 0.0) / 0.45)
+				continue
 			"ring":
 				var r: float = f.r * (0.2 + k * 0.9)
 				node.scale = Vector3(r, minf(r * 0.45, 1.3), r)    # 두툼한 입체 고리
@@ -2348,7 +2456,15 @@ func sync(rules, delta: float) -> void:
 		_gag.moving = _last_hero_w != Vector2.INF and rules.hero.distance_to(_last_hero_w) > 20.0 * delta
 	_last_hero_w = rules.hero
 	var f: Vector2 = rules.facing
+	if f.length() > 0.01:
+		_face3 = Vector3(f.x, 0, f.y).normalized()
 	prince3d.rotation.y = lerp_angle(prince3d.rotation.y, atan2(f.x, f.y), clampf(delta * 14.0, 0.0, 1.0))
+	var lunge_k := 0.0
+	if _lunge_t > 0.0:
+		_lunge_t -= delta
+		lunge_k = sin(clampf(1.0 - maxf(_lunge_t, 0.0) / _lunge_max, 0.0, 1.0) * PI)
+		prince3d.position += _lunge_off * lunge_k
+	prince3d.rotation.x = _lunge_pitch * lunge_k
 	if _swing_left > 0.0:
 		_swing_left -= delta
 		if _swing_left <= 0.0:
@@ -2361,7 +2477,7 @@ func sync(rules, delta: float) -> void:
 	if rules.god_left > 0.0:
 		god_big = 2.0 if rules.hero_id == "kid" else (1.35 if rules.hero_id == "rock" else 1.0)
 	var sc: float = lerpf(prince3d.scale.x, 0.62 * god_big, clampf(delta * 6.0, 0.0, 1.0))
-	prince3d.scale = Vector3(sc, sc, sc)
+	prince3d.scale = Vector3(sc * (1.0 + 0.18 * _lunge_squash * lunge_k), sc * (1.0 - 0.38 * _lunge_squash * lunge_k), sc * (1.0 + 0.18 * _lunge_squash * lunge_k))
 	if rules.hp <= 0.0:
 		prince3d.pose = Prince3D.Pose.HURT
 	_place_camera()
