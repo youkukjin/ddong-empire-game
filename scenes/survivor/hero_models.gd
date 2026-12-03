@@ -227,10 +227,16 @@ class HeroPoop extends Node3D:
 				# 똥건 [제안·시안] 귀여운 웃는 똥 머리 + 둥근 근육 몸통 + 알통 + 파리 3마리
 				_col = Color(0.55, 0.36, 0.18)
 				s = 1.0
+			"ddongyeon":
+				# 똥연 [제안] 외계 똥: 가시 돋친 붉은 갈색 공 몸 + 은빛 보라 왕관 + 분홍 광선검 (아드님 그림)
+				_col = Color(0.66, 0.3, 0.22)
+				s = 1.0
 		var stack := [[0.0, 0.85, 0.58], [0.56, 0.66, 0.62], [1.0, 0.45, 0.66]]
 		if id == "runny":
 			stack = [[0.0, 0.95, 0.4], [0.42, 0.7, 0.5], [0.78, 0.45, 0.6]]
-		var lift := 0.55 if id == "ddonggun" else 0.0
+		if id == "ddongyeon":
+			stack = [[0.0, 0.64, 1.0], [0.3, 0.62, 1.0], [0.55, 0.42, 0.9]]    # 세 겹이 겹쳐 하나의 둥근 공이 돼요
+		var lift := 0.55 if id == "ddonggun" else (0.5 if id == "ddongyeon" else 0.0)
 		for t in stack:
 			_tiers.append(Kit.sphere(_body, t[1] * s, _col, Vector3(0, (0.42 + t[0] + lift) * s, 0), Vector3(1, t[2], 0.92)))
 		var top: float = (0.42 + float(stack[2][0]) + lift) * s + 0.3 * s
@@ -282,6 +288,8 @@ class HeroPoop extends Node3D:
 				Kit.sphere(_body, 0.3, Color(0.35, 0.5, 0.22), Vector3(0.1, top, 0), Vector3(1.2, 0.35, 1.0))
 			"ddonggun":
 				_build_ddonggun(s, top, face_y)
+			"ddongyeon":
+				_build_ddongyeon(s, top, face_y)
 		_s = s
 		_top = top
 		_face_y = face_y
@@ -289,6 +297,68 @@ class HeroPoop extends Node3D:
 		_glow = Kit.sphere(self, 1.2, _god_col, Vector3(0, 0.8, 0), Vector3.ONE, 2.0, false)
 		_glow.material_override = Kit.mat(Color(_god_col.r, _god_col.g, _god_col.b, 0.1 if id == "kid" else 0.22), 2.0, 0.5, true, false)
 		_glow.visible = false
+
+	## 똥연 [제안]: 가시 공 몸, 큰 눈과 활짝 웃는 입, 한 손 브이, 다른 손에 분홍 광선검, 은빛 보라 왕관(금빛은 왕자 전용이라 안 써요)
+	var _saber: Node3D
+	var _vee: Node3D
+	const SABER_TILT := -1.35
+
+	func _build_ddongyeon(s: float, _top: float, face_y: float) -> void:
+		var cy := face_y - 0.05
+		var dark := _col.darkened(0.18)
+		# 가시: 앞(얼굴) 쪽만 비우고 둘레에 뾰족뾰족
+		for k in 18:
+			var y := 1.0 - 2.0 * (k + 0.5) / 18.0
+			var rr := sqrt(maxf(1.0 - y * y, 0.0))
+			var a := k * 2.399963
+			var d := Vector3(cos(a) * rr, y, sin(a) * rr)
+			if d.z > 0.45 and absf(d.y) < 0.8:
+				continue
+			_tiers.append(Kit.spike(_body, 0.13, 0.32, dark, Vector3(0, cy, 0) + d * 0.62 * s, d))
+		# 얼굴: 큰 눈(위에서 만듦) + 활짝 웃는 입, 이빨, 혀
+		Kit.sphere(_body, 0.14 * s, Color(0.55, 0.1, 0.12), Vector3(0, face_y - 0.24, 0.58 * s), Vector3(2.5, 1.1, 0.5), 0.0, false)
+		Kit.box(_body, Vector3(0.36, 0.05, 0.04), Color(1, 1, 1), Vector3(0, face_y - 0.17, 0.66 * s), 0.0, false)
+		Kit.sphere(_body, 0.08 * s, Color(1, 0.5, 0.55), Vector3(0, face_y - 0.31, 0.63 * s), Vector3(1.8, 0.6, 0.4), 0.0, false)
+		# 왕관: 은빛 보라 + 분홍 보석
+		var crown := Node3D.new()
+		crown.position = Vector3(0, cy + 0.6 * s, 0)
+		crown.rotation.z = -0.08
+		_body.add_child(crown)
+		var silver := Color(0.8, 0.76, 0.96)
+		Kit.cylinder(crown, 0.3, 0.34, 0.2, silver, Vector3(0, 0.1, 0), 0.3)
+		for k in 5:
+			var a2 := TAU * k / 5.0
+			Kit.spike(crown, 0.11, 0.4, silver, Vector3(cos(a2) * 0.22, 0.18, sin(a2) * 0.22), Vector3(0, 1, 0))
+			Kit.sphere(crown, 0.055, Color(1, 0.4, 0.85), Vector3(cos(a2) * 0.22, 0.62, sin(a2) * 0.22), Vector3.ONE, 1.2, false)
+		Kit.sphere(crown, 0.08, Color(1, 0.4, 0.85), Vector3(0, 0.1, 0.34), Vector3.ONE, 1.2, false)
+		# 가느다란 팔다리
+		var lim := _col.darkened(0.08)
+		for sx in [-1.0, 1.0]:
+			Kit.capsule(_body, 0.07, 0.5, lim, Vector3(sx * 0.2 * s, 0.25 * s, 0.05)).rotation.z = sx * 0.12
+			Kit.sphere(_body, 0.13 * s, lim, Vector3(sx * 0.24 * s, 0.03, 0.18), Vector3(1, 0.5, 1.5))
+		# 브이 하는 팔 (그림에서 오른쪽): 몸에서 위로, 손끝에 손가락 두 개
+		_vee = Node3D.new()
+		_vee.position = Vector3(0.6 * s, cy + 0.1, 0.05)
+		_body.add_child(_vee)
+		var va := Kit.capsule(_vee, 0.07, 0.7, lim, Vector3(0.25, 0.35, 0))
+		va.rotation.z = -0.55
+		Kit.sphere(_vee, 0.12, lim, Vector3(0.5, 0.72, 0))
+		for fx in [-0.07, 0.09]:
+			var fg := Kit.capsule(_vee, 0.035, 0.3, lim, Vector3(0.5 + fx * 1.4, 0.95, 0))
+			fg.rotation.z = -fx * 1.8
+		# 광선검 쥔 팔 (그림에서 왼쪽): 아래로 내려 손에 칼자루, 분홍 칼날이 비스듬히 위로
+		var arm := Kit.cylinder(_body, 0.07, 0.07, 1.0, lim)
+		Kit.stretch_between(arm, Vector3(-0.55 * s, cy - 0.05, 0.25), Vector3(-0.7 * s, cy - 0.7, 0.85))
+		_saber = Node3D.new()
+		_saber.position = Vector3(-0.7 * s, cy - 0.7, 0.85)
+		_saber.rotation.z = SABER_TILT
+		_body.add_child(_saber)
+		Kit.sphere(_saber, 0.12, lim, Vector3.ZERO)
+		Kit.cylinder(_saber, 0.07, 0.07, 0.4, Color(0.7, 0.72, 0.8), Vector3(0, 0.12, 0))
+		Kit.torus(_saber, 0.05, 0.11, Color(0.55, 0.57, 0.65), Vector3(0, 0.32, 0)).rotation.x = 0.0
+		var blade := Kit.cylinder(_saber, 0.06, 0.06, 1.5, Color(1, 0.7, 0.98), Vector3(0, 1.1, 0), 2.5, false)
+		blade.material_override = Kit.mat(Color(1, 0.62, 0.95), 2.5, 0.3, true, false)
+		Kit.sphere(_saber, 0.06, Color(1, 0.8, 1), Vector3(0, 1.85, 0), Vector3.ONE, 2.5, false)
 
 	## 똥건 시안: 근육 몸통(가슴·6팩·알통 팔), 찡그린 눈썹, 드러낸 이빨, 머리 위 파리 3마리(_flies 가 도는 건 _process 에서)
 	var _flies: Node3D
@@ -328,6 +398,7 @@ class HeroPoop extends Node3D:
 			for wx in [-1.0, 1.0]:
 				Kit.sphere(f, 0.09, Color(0.85, 0.92, 1.0), Vector3(wx * 0.09, 0.08, 0), Vector3(0.5, 0.2, 1.2), 0.2, false)
 
+	## (똥연 각성은 아래 _build_god_form 안에)
 	## 각성 모습: 꼬마 = 새싹이 활짝 핀 꽃 왕똥(초록 잎·알통, 왕관·망토는 왕자 것이라 안 씀), 설사 = 소용돌이 물보라와 불꽃 눈썹, 방귀 = 초록 핵 구름이 빙글빙글,
 	## 얼음 = 빛나는 얼음 결정 왕관과 눈꽃, 돌 = 용암이 갈라져 빛나는 거인 주먹
 	func _build_god_form(s: float, top: float, face_y: float) -> void:
@@ -419,6 +490,19 @@ class HeroPoop extends Node3D:
 					Kit.spike(fl, 0.06, 0.25, Color(1, 0.85, 0.2), Vector3(0, 0.1, -0.15), Vector3(0, 0.4, -1))
 				for sx in [-1.0, 1.0]:
 					Kit.sphere(_god_form, 0.2, Color(1, 0.45, 0.2), Vector3(sx * 1.0 * s, 1.2 * s, 0.2), Vector3.ONE, 1.5, false)
+			"ddongyeon":
+				# 외계 대폭발: 분홍빛으로 달아오르고, 작은 UFO 셋이 둘레를 빙글빙글, 빛나는 별
+				_god_col = Color(1, 0.4, 0.9)
+				for k in 3:
+					var a := TAU * k / 3.0
+					var ufo := Node3D.new()
+					ufo.position = Vector3(cos(a) * 1.15, top * 0.75, sin(a) * 1.15)
+					_orbit.add_child(ufo)
+					Kit.sphere(ufo, 0.24, Color(0.8, 0.82, 0.9), Vector3.ZERO, Vector3(1.4, 0.35, 1.4), 0.6, false)
+					Kit.sphere(ufo, 0.13, Color(1, 0.5, 0.95), Vector3(0, 0.08, 0), Vector3.ONE, 1.8, false)
+				for k in 5:
+					var a3 := TAU * k / 5.0 + 0.3
+					Kit.sphere(_god_form, 0.09, Color(1, 0.9, 0.5), Vector3(cos(a3) * 0.9, top * 0.55 + sin(a3 * 2.0) * 0.3, sin(a3) * 0.9), Vector3.ONE, 2.0, false)
 			"rock":
 				_god_col = Color(1, 0.45, 0.1)
 				for k in 8:
@@ -434,6 +518,8 @@ class HeroPoop extends Node3D:
 		if _flies:
 			_flies.rotation.y += delta * 3.0
 		_t += delta
+		if _vee:
+			_vee.rotation.z = sin(_t * 5.0) * 0.1    # 브이 손이 살랑살랑
 		var hop := absf(sin(_t * (12.0 if id == "runny" else 8.0))) * 0.08
 		_body.position.y = hop
 		_body.scale = Vector3(1.0 + hop * 0.5, 1.0 - hop * 0.6, 1.0 + hop * 0.5)
@@ -479,6 +565,10 @@ class HeroPoop extends Node3D:
 					px = sin(_t * 45.0) * 0.035 * cold
 					wz = sin(_t * 1.5) * 0.14 + sin(_t * 40.0) * 0.05 * cold
 					sq = 0.05 * cold
+				"ddongyeon":
+					# 똥연: 우주 사람답게 둥실둥실 떠서 흔들
+					py = 0.08 + sin(_t * 2.6) * 0.07
+					wz = sin(_t * 1.7) * 0.1
 				"rock":
 					# 우직돌: 쿵 쿵 무겁게 좌우로 몸을 실어요
 					var st := sin(_t * 1.8)
@@ -560,7 +650,7 @@ class Gag extends Node3D:
 	var _crown_y := 1.78
 	var _arm_y := 1.0
 
-	const IDLE_LEN := {"kid": 2.2, "runny": 1.8, "gassy": 2.4, "icy": 2.6, "rock": 2.6, "prince": 3.0, "ddonggun": 2.4}
+	const IDLE_LEN := {"kid": 2.2, "runny": 1.8, "gassy": 2.4, "icy": 2.6, "rock": 2.6, "prince": 3.0, "ddonggun": 2.4, "ddongyeon": 2.6}
 
 	func _ready() -> void:
 		_next = randf_range(1.2, 3.5)
@@ -613,6 +703,9 @@ class Gag extends Node3D:
 			"prince":
 				_say("아~~", Color(1, 0.9, 0.4), true)
 				_sfx("chorus", 1.0, -2.0)
+			"ddongyeon":
+				_say("외계 파워!", Color(1, 0.55, 0.95), true)
+				_sfx("laser", 0.9, -4.0)
 
 	# --------------------------------------------------------------- 매 프레임
 
@@ -695,6 +788,10 @@ class Gag extends Node3D:
 			b.visible = false
 		if _bowl:
 			_bowl.visible = false
+		if id == "ddongyeon" and host:
+			var sb: Node3D = host.get("_saber")
+			if sb:
+				sb.rotation = Vector3(0, 0, -1.35)
 		if id == "prince" and body:
 			var crown: Node3D = host.get("_crown")
 			if crown:
@@ -790,6 +887,22 @@ class Gag extends Node3D:
 					for i in 6:
 						_blob(Vector3(0, _face() - 0.1, 0.6), Color(0.95, 0.98, 1.0), Vector3(randf_range(-0.8, 0.8), randf_range(0, 1), randf_range(2, 3.5)), 0.09, 0.45)
 					_show_icicle()
+			"ddongyeon":
+				# 광선검을 빙글빙글 돌려 보다가 → 딱! 브이~ (검이 실제로 한 바퀴씩 돌아요)
+				var sb: Node3D = host.get("_saber")
+				if _at("go", k, 0.02):
+					_say("휘잉~ 휘잉~", Color(1, 0.55, 0.95), false)
+					_sfx("laser", 1.5, -12.0)
+				if sb:
+					if k < 0.6:
+						sb.rotation = Vector3(smoothstep(0.0, 0.6, k) * TAU * 3.0, 0, -1.35)
+					else:
+						sb.rotation = Vector3(0, 0, -1.35)
+				if _at("v", k, 0.62):
+					_say("브이!", Color(1, 0.9, 0.4), true)
+					_sfx("jump", 1.5, -12.0)
+				if k >= 0.62:
+					body.rotation.z = sin((k - 0.62) * 30.0) * 0.1
 			"rock":
 				# 온몸에 힘 꽉 끄응~ → 딱! 자갈 하나 → 휴~
 				if k < 0.55:

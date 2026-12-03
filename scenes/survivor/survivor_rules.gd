@@ -177,6 +177,13 @@ const WEAPONS := {
 	"dungfly": {"name": "똥파리", "desc": "몸 둘레를 도는 똥파리가 닿는 적을 물어요", "pair": "magnet", "evo": "똥파리 대군", "evo_desc": "8마리, 더 넓게, 물린 적이 멈칫해요"},
 	"mob": {"name": "똥 무리 응원", "desc": "졸개 똥 무리가 서 있는 자리가 적을 아프게 해요", "pair": "milk", "evo": "똥 군단", "evo_desc": "무리가 훨씬 넓게 따라와요"},
 	"musclearmor": {"name": "근육 갑옷", "desc": "방어력이 오르고 부딪힌 적을 튕겨 내요", "pair": "armor", "evo": "강철 근육", "evo_desc": "튕겨 내는 힘이 두 배"},
+	# 똥연 [제안] 2026-12-03 아드님 그림(외계 똥). 광선·UFO·별빛 스킬 여섯. docs/character-ddongyeon.md
+	"saber": {"name": "광선검 베기", "desc": "광선검을 휙! 분홍 빛 칼날이 날아가 줄줄이 꿰뚫어요", "pair": "power", "evo": "빛의 대검", "evo_desc": "세 갈래 큰 빛 칼날이 날아가요"},
+	"ufo": {"name": "UFO 납치 광선", "desc": "작은 UFO가 적 위에 나타나 광선을 쏴요", "pair": "book", "evo": "마더쉽", "evo_desc": "더 크고 많이, 맞은 적이 잠깐 멈춰요"},
+	"satellite": {"name": "별 위성", "desc": "몸 둘레를 도는 별 위성이 닿는 적을 쏘아요", "pair": "magnet", "evo": "별무리 위성", "evo_desc": "8개, 더 넓게, 맞은 적이 멈칫해요"},
+	"stardust": {"name": "별가루 총", "desc": "별 모양 가루를 앞쪽 부채꼴로 와르르 쏴요", "pair": "crown", "evo": "은하수 총", "evo_desc": "별이 두 배, 하나씩 두 마리를 꿰뚫어요"},
+	"psychic": {"name": "염력 파동", "desc": "몸 둘레로 보랏빛 파동이 퍼져 적이 잠깐 멈춰요", "pair": "cape", "evo": "대염력", "evo_desc": "더 넓게, 더 오래 멈춰요"},
+	"gravity": {"name": "중력 구슬", "desc": "작은 블랙홀을 놓아 둘레 적을 끌어당기고 계속 아프게 해요", "pair": "dumbbell", "evo": "큰 블랙홀", "evo_desc": "더 넓고 세게 끌어당겨요"},
 	"meteor": {"name": "운석 떨구기", "desc": "가끔 커다란 운석이 콰광!", "pair": "milk", "evo": "운석 비", "evo_desc": "운석이 세 개씩"},
 }
 const BASE_WEAPONS := ["sword", "chain", "fist", "bomb", "flies", "beam", "boomerang", "cloud", "lightning", "thorns", "puddle", "ice"]
@@ -276,6 +283,9 @@ const HEROES := {
 	# 똥건 [제안] 2026-12-02 아드님 그림. 근접 몸통 전용. 근육 게이지 + 30마리 처치마다 체력 3% 회복. docs/character-ddonggun.md
 	"ddonggun": {"name": "똥건 (근육 똥)", "short": "근육", "hp": 134.0, "speed": 0.9, "weapon": "headbutt", "cost": 3500,
 		"skill": "근육 게이지: 잡을수록 공격력 +30%·범위 +15%까지 UP, 30마리마다 체력 3% 회복", "desc": "근육질 몸으로 부딪쳐요! 똥파리가 따라다녀요"},
+	# 똥연 [제안] 2026-12-03 아드님 그림. 외계 똥, 분홍 광선검. docs/character-ddongyeon.md
+	"ddongyeon": {"name": "똥연 (외계 똥)", "short": "외계", "hp": 115.0, "speed": 1.05, "weapon": "saber", "cost": 4500,
+		"skill": "외계 두뇌: 크리티컬 +6%, 공격 속도 +5%", "desc": "광선검과 UFO로 싸우는 외계 똥! 별 위성이 따라다녀요"},
 }
 ## 캐릭터마다 레벨업 카드에 나오는 무기가 달라요 (2026-11-28 사용자: "케릭터마다 스킬이 달라야").
 ## 똥 왕자만 12개 전부 나와요.
@@ -287,6 +297,7 @@ const HERO_KITS := {
 	"rock": ["boulder", "quake", "gravel", "stomp", "spikes", "meteor"],
 	# 똥 왕자도 6개 (2026-11-29 사용자: 캐릭터마다 무기 수는 같고 스타일만 다르게). 기본 무기 중 왕자에게 맞는 6개
 	"prince": ["sword", "chain", "fist", "bomb", "beam", "lightning"],
+	"ddongyeon": ["saber", "ufo", "satellite", "stardust", "psychic", "gravity"],    # 광선검·UFO·위성·별가루·염력·중력
 	"ddonggun": ["headbutt", "tackle", "pushup", "dungfly", "mob", "musclearmor"],    # 박치기·어깨치기·팔굽혀 쿵·똥파리·똥 무리·근육 갑옷
 }
 ## 캐릭터마다 나오는 능력치 카드도 달라요 (8개씩, 똥 왕자만 11개 전부). 진화 짝은 꼭 들어 있어요.
@@ -297,6 +308,7 @@ const HERO_PASSIVES := {
 	"icy": ["armor", "book", "crown", "dumbbell", "luck", "power", "magnet", "swift"],
 	"rock": ["armor", "cape", "dumbbell", "heart", "power", "swift", "milk", "crown"],
 	"ddonggun": ["heart", "dumbbell", "magnet", "swift", "armor", "power", "crown", "milk"],
+	"ddongyeon": ["power", "book", "magnet", "crown", "cape", "dumbbell", "swift", "heart"],
 }
 ## 똥마다 자기만의 무기 이름과 맛 (2026-11-28 사용자: "스킬들이 중복이 많네"). 똥 왕자는 원래 이름 그대로.
 ## 맞은 적에게 붙는 효과도 똥마다 달라요: 설사=미끌미끌, 방귀=냄새로 비틀, 얼음=꽁꽁, 돌=쾅 밀쳐요.
@@ -379,7 +391,7 @@ func weapon_desc(id: String) -> String:
 
 
 ## 캐릭터 특기와 어울리는 능력치 카드가 더 자주 나와요
-const HERO_FAVORITE := {"ddonggun": "dumbbell", "kid": "book", "runny": "swift", "gassy": "cape", "icy": "dumbbell", "rock": "armor", "prince": "power"}
+const HERO_FAVORITE := {"ddonggun": "dumbbell", "kid": "book", "runny": "swift", "gassy": "cape", "icy": "dumbbell", "rock": "armor", "prince": "power", "ddongyeon": "crown"}
 var hero_id := "prince"
 
 
@@ -401,6 +413,7 @@ const HERO_INNATE := {
 	"rock": {"armor": 0.08, "dmg": 0.08},
 	"prince": {"dmg": 0.15, "crit": 0.04},
 	"ddonggun": {"area": 0.08},
+	"ddongyeon": {"crit": 0.06, "cool": 0.05},
 }
 
 
@@ -517,7 +530,7 @@ func damage_mult() -> float:
 
 ## 캐릭터별 기본 피해 보정 (2026-12-03 균형 점검): 시작 스킬 모양 때문에 생기는 세기 차이를 맞춰요.
 ## 화면에 보이는 특성 퍼센트(HERO_INNATE)와는 따로예요. 표: docs/BALANCE.md
-const HERO_POWER := {"kid": 1.0, "runny": 1.7, "gassy": 0.65, "icy": 1.7, "rock": 1.0, "prince": 1.15, "ddonggun": 0.4}
+const HERO_POWER := {"kid": 1.0, "runny": 1.7, "gassy": 0.65, "icy": 1.7, "rock": 1.0, "prince": 1.15, "ddonggun": 0.4, "ddongyeon": 1.9}
 
 
 ## 캐릭터마다 각성이 달라요 (2026-11-28 사용자: "각성효과도 다 다르게"). 모두 7초 동안 안 아파요.
@@ -528,6 +541,7 @@ const GOD_INFO := {
 	"icy": {"name": "꽁꽁 얼음 왕국!", "short": "얼음", "desc": "화면의 적이 전부 얼어서 못 움직여요"},
 	"rock": {"name": "돌 거인!", "short": "거인", "desc": "몸이 커지고, 부딪힌 적이 튕겨 나가요"},
 	"prince": {"name": "똥의 신!", "short": "신", "desc": "공격력 2배, 공격 속도 UP, 이동 속도 UP"},
+	"ddongyeon": {"name": "외계 대폭발!", "short": "외계", "desc": "몸이 분홍빛으로 빛나고, 1초마다 UFO 광선이 적들 위에 떨어져요"},
 	"ddonggun": {"name": "슈퍼 똥건!", "short": "근육", "desc": "근육이 터질 듯 부풀고, 0.8초마다 쾅! 박치기가 저절로 나가요"},
 }
 var _god_fx_t := 0.0
@@ -597,6 +611,13 @@ func _god_special(delta: float, ev: Array) -> void:
 			for e in enemies:
 				if e.hp > 0.0 and e.pos.distance_to(hero) < HERO_RADIUS + float(e.radius) + 30.0 and _hit_once(e, "rock_god", 0.3):
 					damage(e, 45.0, ev, 160.0)
+		"ddongyeon":
+			if _god_fx_t <= 0.0:
+				_god_fx_t = 1.0
+				for k in 4:
+					var t := _nearest(800.0, k * 2)
+					var at: Vector2 = hero + Vector2.from_angle(rng.randf() * TAU) * 220.0 if t.is_empty() else t.pos
+					_drop(at, 0.45 + k * 0.1, 90.0 * _ar(), 38.0, ev, Color(1.0, 0.45, 0.9), "슈우웅!", "ufo")
 		"ddonggun":
 			muscle = MUSCLE_MAX
 			if _god_fx_t <= 0.0:
@@ -1433,11 +1454,11 @@ func _weapons(delta: float, ev: Array) -> void:
 						_slow(e, 0.6, 1.0)
 			ev.append({"type": "boom", "pos": b.pos, "radius": br})
 	# 똥파리 떼: 레벨만큼 파리가 날아가 물어요. 진화: 말벌 16마리
-	var fkey := "dungfly" if hero_id == "ddonggun" else "flies"
+	var fkey := "dungfly" if hero_id == "ddonggun" else ("satellite" if hero_id == "ddongyeon" else "flies")
 	lv = lv_of(fkey)
 	if lv > 0:
 		_src = fkey    # 피해 기록·스킬 강화·룬·설사 묻히기가 파리 떼로 잡히게
-	var orbit_flies := hero_id == "ddonggun"    # 똥건의 똥파리는 쫓아가지 않고 몸 둘레를 돌아요
+	var orbit_flies := hero_id == "ddonggun" or hero_id == "ddongyeon"    # 똥건의 똥파리는 쫓아가지 않고 몸 둘레를 돌아요
 	var fly_count := 0 if lv == 0 else (16 if evolved.has(fkey) else lv * 2 + amount * 2)
 	if orbit_flies and lv > 0:
 		fly_count = 8 if evolved.has(fkey) else 2 + lv + amount
@@ -1584,6 +1605,11 @@ func _weapons(delta: float, ev: Array) -> void:
 					puddles.erase(pd)
 					break
 			continue
+		if pd.has("pull"):    # 중력 구슬: 둘레 적이 가운데로 끌려와요 (보스는 안 끌려요)
+			for e in enemies:
+				var dd: float = (e.pos - pd.pos).length()
+				if not e.boss and dd < pd.r * 1.7 and dd > 6.0:
+					e.pos += (pd.pos - e.pos).normalized() * minf(float(pd.pull) * delta, dd)
 		if pd.has("dot"):
 			for e in enemies:
 				if (e.pos - pd.pos).length() < pd.r + e.radius * 0.5:
@@ -1901,6 +1927,54 @@ func _unique_weapons(delta: float, ev: Array, _area: float, amount: int) -> void
 	if lv > 0 and _ready_weapon("mob", 3.4 - lv * 0.2, delta):
 		var evo2 := evolved.has("mob")
 		puddles.append({"pos": hero, "r": (80.0 + lv * 10.0) * _ar() * (1.6 if evo2 else 1.0), "life": 2.4 + lv * 0.3, "dmg": 5.0 + lv * 3.0, "follow": evo2, "color": Color(0.62, 0.4, 0.2, 0.5)})
+	# 똥연 [제안]: 광선검·UFO·별가루·염력·중력 (위성은 위 파리 블록에서 몸 둘레를 돌아요)
+	lv = lv_of("saber")
+	if lv > 0 and _ready_weapon("saber", (1.5 - lv * 0.08) * (0.8 if evolved.has("saber") else 1.0), delta):
+		var evo2 := evolved.has("saber")
+		var t := _nearest(600.0)
+		var dir0: Vector2 = facing if t.is_empty() else (t.pos - hero).normalized()
+		var angs: Array = [-0.35, 0.0, 0.35] if evo2 else [0.0]
+		for k in amount:
+			angs.append(0.18 + 0.2 * k)
+		for a in angs:
+			_shoot("pebble", hero + dir0 * 40.0, dir0.rotated(a), 560.0, 0.55, (24.0 if not evo2 else 36.0) * _ar(), (17.0 + lv * 8.0) * (1.3 if evo2 else 1.0), 5 if evo2 else 4, Color(1.0, 0.45, 0.95), {"knock": 25.0, "word": "챙!", "look": "saberwave", "src": "saber"})
+		ev.append({"type": "saber", "dir": dir0, "evolved": evo2})
+	lv = lv_of("ufo")
+	if lv > 0 and _ready_weapon("ufo", 2.2 - lv * 0.12, delta):
+		var evo2 := evolved.has("ufo")
+		for k in (1 + lv / 3 + amount + (2 if evo2 else 0)):
+			var t := _nearest(700.0, rng.randi() % 5)
+			var at: Vector2 = hero + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(100.0, 260.0) if t.is_empty() else t.pos
+			var rr := (70.0 + lv * 5.0) * _ar() * (1.4 if evo2 else 1.0)
+			var dmg := (19.0 + lv * 8.0) * (1.4 if evo2 else 1.0)
+			drops.append({"pos": at, "t": 0.55 + k * 0.12, "r": rr, "dmg": dmg, "color": Color(1.0, 0.45, 0.9), "word": "슈웅!", "fx": "ufo", "src": "ufo"})
+			if evo2:
+				drops[drops.size() - 1]["freeze"] = 0.8
+			ev.append({"type": "drop", "pos": at, "t": 0.55 + k * 0.12, "r": rr, "color": Color(1.0, 0.45, 0.9), "fx": "ufo"})
+	lv = lv_of("stardust")
+	if lv > 0 and _ready_weapon("stardust", 1.4 - lv * 0.08, delta):
+		var evo2 := evolved.has("stardust")
+		var n := (3 + lv / 3 + amount) * (2 if evo2 else 1)
+		var t := _nearest(600.0)
+		var dir0: Vector2 = facing if t.is_empty() else (t.pos - hero).normalized()
+		for k in n:
+			var a := (float(k) / maxf(n - 1, 1) - 0.5) * 1.0
+			_shoot("pebble", hero, dir0.rotated(a), 520.0, 0.85, 13.0 * _ar(), (10.0 + lv * 4.0), 2 if evo2 else 1, Color(1.0, 0.9, 0.4), {"knock": 12.0, "word": "반짝!", "look": "star", "src": "stardust"})
+	lv = lv_of("psychic")
+	if lv > 0 and _ready_weapon("psychic", 3.6 - lv * 0.2, delta):
+		var evo2 := evolved.has("psychic")
+		var rr := (120.0 + lv * 12.0) * _ar() * (1.3 if evo2 else 1.0)
+		for e in enemies:
+			if e.pos.distance_to(hero) < rr + e.radius:
+				damage(e, 10.0 + lv * 5.0, ev, 0.0)
+				_slow(e, 0.0, 1.6 if evo2 else 0.9)
+		ev.append({"type": "ring", "r": rr, "color": Color(0.75, 0.55, 1.0), "word": "찌릿!", "fx": "psychic"})
+	lv = lv_of("gravity")
+	if lv > 0 and _ready_weapon("gravity", 4.0 - lv * 0.22, delta):
+		var evo2 := evolved.has("gravity")
+		var t := _nearest(600.0, rng.randi() % 3)
+		var at: Vector2 = hero + facing * 200.0 if t.is_empty() else t.pos
+		puddles.append({"pos": at, "r": (70.0 + lv * 6.0) * _ar() * (1.5 if evo2 else 1.0), "life": 2.6 + lv * 0.2, "dmg": 5.0 + lv * 4.0, "follow": false, "color": Color(0.5, 0.3, 0.9, 0.9), "src": "gravity", "pull": 260.0 if evo2 else 170.0, "freeze": 0.7, "gravity": true})
 	lv = lv_of("spikes")
 	if lv > 0 and _ready_weapon("spikes", 2.0 - lv * 0.12, delta):
 		evo = evolved.has("spikes")
@@ -1937,6 +2011,8 @@ func _land_drops(delta: float, ev: Array) -> void:
 		d.t -= delta
 		if d.t <= 0.0:
 			drops.erase(d)
+			if d.has("src"):
+				_src = String(d.src)
 			if d.has("freeze"):
 				for e in enemies:
 					if (e.pos - d.pos).length() < d.r + e.radius:
@@ -2050,6 +2126,7 @@ const DMG_LINE := {
 	"blizzard": [5, 2], "iceway": [4, 2], "stomp": [14, 6], "meteor": [45, 18],
 	"gasball": [25, 9], "gravel": [12, 5], "spikes": [14, 6],
 	"headbutt": [18, 9], "tackle": [14, 6], "pushup": [16, 7], "dungfly": [4, 2], "mob": [5, 3], "musclearmor": [6, 3],
+	"saber": [17, 8], "ufo": [19, 8], "satellite": [4, 2], "stardust": [10, 4], "psychic": [10, 5], "gravity": [5, 4],
 }
 
 
@@ -2128,6 +2205,7 @@ const TRAITS := {
 	"trait_rock": {"name": "바위 똥", "desc": "방어력 +6%, 부딪힌 적이 아파하고 튕겨 나가요"},
 	"trait_prince": {"name": "황금 똥", "desc": "공격력 +10%, 각성 게이지 1.3배 빨리"},
 	"trait_ddonggun": {"name": "근육 똥", "desc": "근육 게이지 최대치 +12%, 방어력 +3%"},
+	"trait_ddongyeon": {"name": "외계 똥", "desc": "크리티컬 +4%, 이동 속도 +5%, 공격 속도 +4%"},
 }
 var traits := {}
 var pending_traits := 0
@@ -2174,6 +2252,11 @@ func _apply_trait(id: String) -> void:
 			bonus.armor += 0.03
 			muscle_max_add += 0.12
 			return
+		"trait_ddongyeon":
+			crit_bonus += 0.04
+			bonus.speed += 0.05
+			bonus.cool = maxf(bonus.cool - 0.04, 0.45)
+			return
 	if id == "trait_hp":
 		max_hp += 30.0
 		hp += 30.0
@@ -2196,6 +2279,7 @@ const HERO_GROWTH := {
 	"rock": {"hp": 7.0, "dmg": 0.02, "armor": 0.01},
 	"prince": {"hp": 5.0, "dmg": 0.03, "cool": 0.01},
 	"ddonggun": {"hp": 6.0, "dmg": 0.025, "area": 0.01},
+	"ddongyeon": {"hp": 5.0, "dmg": 0.03, "crit": 0.005},
 }
 const GROWTH_NAMES := {"hp": "체력", "dmg": "공격력", "xp": "경험치", "speed": "이동 속도", "area": "공격 범위", "crit": "크리티컬", "armor": "방어력", "cool": "공격 속도"}
 

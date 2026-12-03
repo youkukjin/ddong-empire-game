@@ -464,6 +464,10 @@ func _on_event(ev: Dictionary) -> void:
 			impact(CENTER, "쿵!", Color(1, 0.8, 0.3), 0.7)
 			if view3d:
 				view3d.on_headbutt(ev.radius, bool(ev.get("evolved", false)))
+		"saber":
+			_sfx("laser", randf_range(1.1, 1.3), -10.0, 0.2)
+			if view3d:
+				view3d.on_saber(ev.dir, bool(ev.get("evolved", false)))
 		"shoulder":
 			_sfx("swing", 0.7, -4.0)
 			if view3d:
