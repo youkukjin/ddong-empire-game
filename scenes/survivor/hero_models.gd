@@ -321,17 +321,22 @@ class HeroPoop extends Node3D:
 			var d := Vector3(cos(a) * rr, y, sin(a) * rr)
 			if d.z > 0.55 and absf(d.y) < 0.6:
 				continue
-			_tiers.append(Kit.spike(_body, 0.19, 0.34, _col, Vector3(0, cy - 0.1, 0) + d * 0.6 * s, d))
+			# 끝이 둥근 말랑한 가시(뾰족 원뿔 대신)로 3D 캐릭터처럼
+			var sp := Kit.cylinder(_body, 0.04, 0.2, 0.36, _col, Vector3.ZERO)
+			sp.basis = Kit.basis_along(d)
+			sp.position = Vector3(0, cy - 0.1, 0) + d * (0.6 * s + 0.12)
+			Kit.sphere(_body, 0.045, _col, Vector3(0, cy - 0.1, 0) + d * (0.6 * s + 0.3), Vector3.ONE, 0.0, false)
+			_tiers.append(sp)
 		# 얼굴: 큰 눈(위에서 만듦) + 활짝 벌린 반달 입(까만 입 속, 윗니, 분홍 혀)
 		# 그림처럼 얼굴 아래 반을 차지하는 커다란 D자 입
-		Kit.sphere(_body, 0.2 * s, Color(0.2, 0.04, 0.05), Vector3(0, face_y - 0.36, 0.55 * s), Vector3(2.0, 1.15, 0.5), 0.0, false)
-		Kit.box(_body, Vector3(0.5, 0.045, 0.05), Color(1, 1, 1), Vector3(0, face_y - 0.2, 0.63 * s), 0.0, false)
+		Kit.sphere(_body, 0.2 * s, Color(0.2, 0.04, 0.05), Vector3(0, face_y - 0.36, 0.55 * s), Vector3(2.5, 0.95, 0.5), 0.0, false)
+		Kit.sphere(_body, 0.2 * s, Color(1, 1, 1), Vector3(0, face_y - 0.26, 0.6 * s), Vector3(2.1, 0.22, 0.4), 0.0, false)    # 윗니(둥글게)
 		Kit.sphere(_body, 0.13 * s, Color(0.95, 0.42, 0.45), Vector3(0, face_y - 0.47, 0.62 * s), Vector3(1.9, 0.8, 0.45), 0.0, false)
 		pass
 		pass
 		# 왕관: 그림처럼 금빛 다섯 뿔 + 가운데 타원 보석 (2026-12-04 주인님 "이미지처럼, 색도 맞추고")
 		var crown := Node3D.new()
-		crown.position = Vector3(0, cy + 0.6 * s, 0.05)
+		crown.position = Vector3(0, cy + 0.5 * s, 0.05)
 		crown.scale = Vector3.ONE * 1.15
 		crown.rotation.z = -0.1
 		_body.add_child(crown)
@@ -353,7 +358,8 @@ class HeroPoop extends Node3D:
 		# 그림처럼 팔꿈치가 굽은 가느다란 팔: 옆으로 나갔다가 위로
 		var el := Vector3(0.42, 0.18, 0.05)
 		var hd := Vector3(0.5, 0.72, 0)
-		Kit.stretch_between(Kit.cylinder(_vee, 0.06, 0.06, 1.0, lim), Vector3.ZERO, el)
+		Kit.sphere(_vee, 0.08, lim, Vector3.ZERO)
+		Kit.stretch_between(Kit.cylinder(_vee, 0.06, 0.075, 1.0, lim), Vector3.ZERO, el)
 		Kit.sphere(_vee, 0.06, lim, el)
 		Kit.stretch_between(Kit.cylinder(_vee, 0.06, 0.06, 1.0, lim), el, hd)
 		Kit.sphere(_vee, 0.11, lim, hd)
@@ -368,7 +374,8 @@ class HeroPoop extends Node3D:
 		var sh := Vector3(-0.58 * s, cy - 0.1, 0.2)
 		var el2 := Vector3(-1.0 * s, cy - 0.45, 0.45)
 		var hd2 := Vector3(-0.7 * s, cy - 0.7, 0.85)
-		Kit.stretch_between(Kit.cylinder(_body, 0.06, 0.06, 1.0, lim), sh, el2)
+		Kit.sphere(_body, 0.08, lim, sh)
+		Kit.stretch_between(Kit.cylinder(_body, 0.06, 0.075, 1.0, lim), sh, el2)
 		Kit.sphere(_body, 0.06, lim, el2)
 		Kit.stretch_between(Kit.cylinder(_body, 0.06, 0.06, 1.0, lim), el2, hd2)
 		_saber = Node3D.new()
