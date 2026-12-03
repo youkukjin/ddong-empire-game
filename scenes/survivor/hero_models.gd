@@ -229,7 +229,7 @@ class HeroPoop extends Node3D:
 				s = 1.0
 			"ddongyeon":
 				# 똥연 [제안] 외계 똥: 가시 돋친 붉은 갈색 공 몸 + 은빛 보라 왕관 + 분홍 광선검 (아드님 그림)
-				_col = Color(0.66, 0.3, 0.22)
+				_col = Color(0.64, 0.27, 0.21)    # 그림의 붉은 갈색
 				s = 1.0
 		var stack := [[0.0, 0.85, 0.58], [0.56, 0.66, 0.62], [1.0, 0.45, 0.66]]
 		if id == "runny":
@@ -243,8 +243,14 @@ class HeroPoop extends Node3D:
 		_tiers.append(Kit.sphere(_body, 0.18 * s, _col, Vector3(0.05, top, 0), Vector3(1, 1.1, 1)))
 		var face_y: float = (0.42 + float(stack[1][0]) + lift) * s + 0.05
 		var er := 0.15 * s if id != "kid" else 0.19 * s
-		Kit.eye(_body, Vector3(-0.2 * s, face_y, 0.55 * s), er)
-		Kit.eye(_body, Vector3(0.2 * s, face_y, 0.55 * s), er)
+		var ex := 0.2
+		var ez := 0.55
+		if id == "ddongyeon":    # 그림처럼 크고 동그란 눈을 넓게
+			er = 0.2 * s
+			ex = 0.25
+			ez = 0.5
+		Kit.eye(_body, Vector3(-ex * s, face_y, ez * s), er)
+		Kit.eye(_body, Vector3(ex * s, face_y, ez * s), er)
 		match id:
 			"kid":
 				# 동그란 큰 눈, 머리에 새싹
@@ -305,34 +311,34 @@ class HeroPoop extends Node3D:
 
 	func _build_ddongyeon(s: float, _top: float, face_y: float) -> void:
 		var cy := face_y - 0.05
-		var dark := _col.darkened(0.18)
-		# 가시: 앞(얼굴) 쪽만 비우고 둘레에 뾰족뾰족
-		for k in 18:
-			var y := 1.0 - 2.0 * (k + 0.5) / 18.0
+		# 가시: 그림처럼 몸과 같은 색의 짧고 통통한 가시가 둘레에 촘촘히 (얼굴 쪽만 비움)
+		for k in 30:
+			var y := 1.0 - 2.0 * (k + 0.5) / 30.0
 			var rr := sqrt(maxf(1.0 - y * y, 0.0))
 			var a := k * 2.399963
 			var d := Vector3(cos(a) * rr, y, sin(a) * rr)
-			if d.z > 0.45 and absf(d.y) < 0.8:
+			if d.z > 0.35 and absf(d.y) < 0.75:
 				continue
-			_tiers.append(Kit.spike(_body, 0.13, 0.32, dark, Vector3(0, cy, 0) + d * 0.62 * s, d))
-		# 얼굴: 큰 눈(위에서 만듦) + 활짝 웃는 입, 이빨, 혀
-		Kit.sphere(_body, 0.14 * s, Color(0.55, 0.1, 0.12), Vector3(0, face_y - 0.24, 0.58 * s), Vector3(2.5, 1.1, 0.5), 0.0, false)
-		Kit.box(_body, Vector3(0.36, 0.05, 0.04), Color(1, 1, 1), Vector3(0, face_y - 0.17, 0.66 * s), 0.0, false)
-		Kit.sphere(_body, 0.08 * s, Color(1, 0.5, 0.55), Vector3(0, face_y - 0.31, 0.63 * s), Vector3(1.8, 0.6, 0.4), 0.0, false)
-		# 왕관: 은빛 보라 + 분홍 보석
+			_tiers.append(Kit.spike(_body, 0.15, 0.3, _col, Vector3(0, cy, 0) + d * 0.58 * s, d))
+		# 얼굴: 큰 눈(위에서 만듦) + 활짝 벌린 반달 입(까만 입 속, 윗니, 분홍 혀)
+		Kit.sphere(_body, 0.16 * s, Color(0.12, 0.03, 0.04), Vector3(0, face_y - 0.27, 0.56 * s), Vector3(2.0, 1.25, 0.5), 0.0, false)
+		Kit.box(_body, Vector3(0.44, 0.07, 0.05), Color(1, 1, 1), Vector3(0, face_y - 0.16, 0.63 * s), 0.0, false)
+		Kit.sphere(_body, 0.1 * s, Color(0.95, 0.45, 0.5), Vector3(0, face_y - 0.36, 0.61 * s), Vector3(1.9, 0.75, 0.45), 0.0, false)
+		Kit.blush(_body, Vector3(-0.42 * s, face_y - 0.16, 0.42 * s), 0.07)
+		Kit.blush(_body, Vector3(0.42 * s, face_y - 0.16, 0.42 * s), 0.07)
+		# 왕관: 그림처럼 금빛 다섯 뿔 + 가운데 타원 보석 (2026-12-04 주인님 "이미지처럼, 색도 맞추고")
 		var crown := Node3D.new()
-		crown.position = Vector3(0, cy + 0.6 * s, 0)
-		crown.rotation.z = -0.08
+		crown.position = Vector3(0, cy + 0.58 * s, -0.02)
+		crown.rotation.z = -0.1
 		_body.add_child(crown)
-		var silver := Color(0.8, 0.76, 0.96)
-		Kit.cylinder(crown, 0.3, 0.34, 0.2, silver, Vector3(0, 0.1, 0), 0.3)
+		var gold := Color(0.92, 0.7, 0.2)
+		Kit.cylinder(crown, 0.32, 0.3, 0.24, gold, Vector3(0, 0.12, 0), 0.25)
 		for k in 5:
-			var a2 := TAU * k / 5.0
-			Kit.spike(crown, 0.11, 0.4, silver, Vector3(cos(a2) * 0.22, 0.18, sin(a2) * 0.22), Vector3(0, 1, 0))
-			Kit.sphere(crown, 0.055, Color(1, 0.4, 0.85), Vector3(cos(a2) * 0.22, 0.62, sin(a2) * 0.22), Vector3.ONE, 1.2, false)
-		Kit.sphere(crown, 0.08, Color(1, 0.4, 0.85), Vector3(0, 0.1, 0.34), Vector3.ONE, 1.2, false)
+			var a2 := TAU * k / 5.0 + PI / 2.0
+			Kit.spike(crown, 0.12, 0.38, gold, Vector3(cos(a2) * 0.25, 0.22, sin(a2) * 0.25), Vector3(cos(a2) * 0.15, 1, sin(a2) * 0.15))
+		Kit.sphere(crown, 0.07, Color(1, 0.82, 0.3), Vector3(0, 0.13, 0.31), Vector3(0.75, 1.15, 0.5), 0.4)
 		# 가느다란 팔다리
-		var lim := _col.darkened(0.08)
+		var lim := _col
 		for sx in [-1.0, 1.0]:
 			Kit.capsule(_body, 0.07, 0.5, lim, Vector3(sx * 0.2 * s, 0.25 * s, 0.05)).rotation.z = sx * 0.12
 			Kit.sphere(_body, 0.13 * s, lim, Vector3(sx * 0.24 * s, 0.03, 0.18), Vector3(1, 0.5, 1.5))
@@ -356,8 +362,10 @@ class HeroPoop extends Node3D:
 		Kit.sphere(_saber, 0.12, lim, Vector3.ZERO)
 		Kit.cylinder(_saber, 0.07, 0.07, 0.4, Color(0.7, 0.72, 0.8), Vector3(0, 0.12, 0))
 		Kit.torus(_saber, 0.05, 0.11, Color(0.55, 0.57, 0.65), Vector3(0, 0.32, 0)).rotation.x = 0.0
-		var blade := Kit.cylinder(_saber, 0.06, 0.06, 1.5, Color(1, 0.7, 0.98), Vector3(0, 1.1, 0), 2.5, false)
-		blade.material_override = Kit.mat(Color(1, 0.62, 0.95), 2.5, 0.3, true, false)
+		var blade := Kit.cylinder(_saber, 0.05, 0.05, 1.5, Color(1, 0.88, 1), Vector3(0, 1.1, 0), 2.5, false)
+		blade.material_override = Kit.mat(Color(1, 0.88, 1), 2.5, 0.3, true, false)    # 하얀 심
+		var glow := Kit.cylinder(_saber, 0.1, 0.1, 1.58, Color(1, 0.2, 0.9), Vector3(0, 1.1, 0), 2.0, false)
+		glow.material_override = Kit.mat(Color(1, 0.2, 0.9, 0.55), 2.0, 0.3, true, false)    # 그림처럼 진분홍 빛
 		Kit.sphere(_saber, 0.06, Color(1, 0.8, 1), Vector3(0, 1.85, 0), Vector3.ONE, 2.5, false)
 
 	## 똥건 시안: 근육 몸통(가슴·6팩·알통 팔), 찡그린 눈썹, 드러낸 이빨, 머리 위 파리 3마리(_flies 가 도는 건 _process 에서)
