@@ -75,7 +75,7 @@ static func apply_gear(hero: Node3D, gear: Dictionary) -> void:
 			Kit.cylinder(g, 0.0, 0.07, 0.22, gold, Vector3(cos(a) * 0.2, h * 1.02 + 0.16, sin(a) * 0.2), 0.2)
 	elif crown > 0:
 		Kit.sphere(g, 0.1, Color(0.2, 0.5, 0.95), Vector3(0, 1.82, 0.33), Vector3.ONE, 1.0, false)
-	_equip_models(g, gear.get("equip", []), h, w, is_prince, String(hero.get("id")) if hero.get("id") != null else "")
+	_equip_models(g, gear.get("equip", []), h, w, is_prince, String(hero.get("id")) if hero.get("id") != null else "", float(hero.get("_top")) if hero.get("_top") != null else 0.0)
 	var thorns := int(gear.get("thorns", 0))
 	if thorns > 0:
 		for i in 10:
@@ -85,12 +85,27 @@ static func apply_gear(hero: Node3D, gear: Dictionary) -> void:
 
 
 ## 똥 옷장 장비 모양 (모자는 머리 위, 신발은 바닥 양쪽, 장신구는 목이나 옆)
-static func _equip_models(g: Node3D, ids: Array, h: float, w: float, is_prince: bool, hid := "") -> void:
-	var top := h * (1.12 if is_prince else 1.0)
+static func _equip_models(root_g: Node3D, ids: Array, h: float, w: float, is_prince: bool, hid := "", head_top := 0.0) -> void:
+	var base_top := h * (1.12 if is_prince else 1.0)
+	var hat_k := 1.0
 	if hid == "ddonggun" or hid == "ddongyeon":    # 키가 커서 머리 꼭대기·발 앞이 달라요
-		top = 2.15
+		base_top = 2.15
 		w = 1.2
+	elif head_top > 0.0 and not is_prince:    # 2026-12-04: 똥마다 키가 달라 모자가 뜨거나 파묻히던 것을 머리 꼭대기에 맞춰요
+		base_top = head_top - 0.06
+		hat_k = 1.3    # 작은 똥도 모자가 한눈에 보이게 키워요
+	var g := root_g
+	var top := base_top
 	for id in ids:
+		g = root_g
+		top = base_top
+		if String(id).begins_with("hat_") and String(id) != "hat_gasmask" and hat_k != 1.0:
+			var hn := Node3D.new()
+			hn.position = Vector3(0, base_top, 0)
+			hn.scale = Vector3.ONE * hat_k
+			root_g.add_child(hn)
+			g = hn
+			top = 0.0
 		match String(id):
 			"hat_straw":
 				Kit.cylinder(g, 0.55, 0.6, 0.05, Color(0.95, 0.82, 0.45), Vector3(0, top, 0))
@@ -206,6 +221,133 @@ static func _equip_models(g: Node3D, ids: Array, h: float, w: float, is_prince: 
 			"acc_plunger":
 				Kit.cylinder(g, 0.04, 0.04, 0.8, Color(0.6, 0.4, 0.2), Vector3(-w * 0.95, h * 0.45, 0))
 				Kit.sphere(g, 0.2, Color(0.95, 0.72, 0.2), Vector3(-w * 0.95, h * 0.85, 0), Vector3(1, 0.7, 1), 0.6)
+			"hat_flower":
+				Kit.torus(g, 0.3, 0.37, Color(0.35, 0.7, 0.3), Vector3(0, top - 0.04, 0))
+				for k in 5:
+					var a := TAU * k / 5.0
+					var fp := Vector3(cos(a) * 0.34, top, sin(a) * 0.34)
+					for pk in 4:
+						var b := TAU * pk / 4.0
+						Kit.sphere(g, 0.07, Color(1, 0.55, 0.7), fp + Vector3(cos(b), 0, sin(b)) * 0.07, Vector3(1, 0.6, 1))
+					Kit.sphere(g, 0.05, Color(1, 0.9, 0.25), fp + Vector3(0, 0.03, 0))
+			"hat_goggles":
+				Kit.torus(g, 0.35, 0.4, Color(0.2, 0.3, 0.55), Vector3(0, top - 0.14, 0))
+				for sx in [-1.0, 1.0]:
+					Kit.torus(g, 0.1, 0.16, Color(1, 0.55, 0.2), Vector3(sx * 0.17, top - 0.1, 0.33)).rotation.x = PI / 2 - 0.3
+					Kit.sphere(g, 0.12, Color(0.5, 0.9, 1.0), Vector3(sx * 0.17, top - 0.1, 0.34), Vector3(1, 1, 0.4), 0.4)
+			"hat_cloud":
+				var cc := Color(0.78, 0.88, 0.55)
+				Kit.sphere(g, 0.26, cc, Vector3(0, top + 0.12, 0))
+				Kit.sphere(g, 0.2, cc, Vector3(0.24, top + 0.06, 0.05))
+				Kit.sphere(g, 0.2, cc, Vector3(-0.24, top + 0.06, -0.03))
+				Kit.sphere(g, 0.16, cc.lightened(0.2), Vector3(0.05, top + 0.3, 0.05))
+			"hat_snowman":
+				Kit.cylinder(g, 0.26, 0.28, 0.5, Color(0.12, 0.12, 0.18), Vector3(0, top + 0.28, 0))
+				Kit.torus(g, 0.22, 0.46, Color(0.12, 0.12, 0.18), Vector3(0, top + 0.03, 0))
+				Kit.cylinder(g, 0.285, 0.285, 0.1, Color(0.85, 0.2, 0.25), Vector3(0, top + 0.12, 0))
+			"hat_horn":
+				Kit.sphere(g, 0.4, Color(0.5, 0.5, 0.55), Vector3(0, top, 0), Vector3(1, 0.65, 1))
+				Kit.sphere(g, 0.12, Color(0.4, 0.62, 0.32), Vector3(-0.1, top + 0.15, 0.1), Vector3(1.4, 0.5, 1))
+				for sx in [-1.0, 1.0]:
+					Kit.spike(g, 0.1, 0.5, Color(0.95, 0.93, 0.85), Vector3(sx * 0.36, top + 0.08, 0), Vector3(sx * 0.7, 1, 0))
+			"hat_laurel":
+				Kit.torus(g, 0.3, 0.34, Color(0.95, 0.75, 0.2), Vector3(0, top - 0.02, 0))
+				for k in 9:
+					var a := TAU * k / 9.0 + 0.2
+					var lf := Kit.sphere(g, 0.08, Color(0.95, 0.8, 0.25), Vector3(cos(a) * 0.34, top + 0.02, sin(a) * 0.34), Vector3(1.8, 0.4, 0.8))
+					lf.rotation.y = -a
+				Kit.sphere(g, 0.07, Color(0.9, 0.15, 0.25), Vector3(0, top + 0.02, 0.38), Vector3.ONE, 0.6)
+			"hat_barbell":
+				var bar := Kit.cylinder(g, 0.04, 0.04, 1.3, Color(0.75, 0.78, 0.84), Vector3(0, top + 0.18, 0))
+				bar.rotation.z = PI / 2
+				for sx in [-1.0, 1.0]:
+					for k in 2:
+						var dsc := Kit.cylinder(g, 0.25 - k * 0.05, 0.25 - k * 0.05, 0.1, Color(0.18, 0.18, 0.22), Vector3(sx * (0.5 + k * 0.1), top + 0.18, 0))
+						dsc.rotation.z = PI / 2
+			"hat_saturn":
+				Kit.sphere(g, 0.18, Color(1, 0.7, 0.3), Vector3(0, top + 0.38, 0), Vector3.ONE, 0.4)
+				var rg := Kit.torus(g, 0.28, 0.4, Color(1, 0.9, 0.55), Vector3(0, top + 0.38, 0))
+				rg.rotation.x = 0.35
+				rg.rotation.z = 0.25
+			"shoe_frog":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.18, Color(0.45, 0.8, 0.3), Vector3(sx * w * 0.5, 0.08, w * 0.45), Vector3(1.1, 0.55, 1.5))
+					for ex in [-1.0, 1.0]:
+						Kit.sphere(g, 0.06, Color(1, 1, 1), Vector3(sx * w * 0.5 + ex * 0.07, 0.2, w * 0.45 + 0.1))
+			"shoe_jet":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.17, Color(0.9, 0.9, 0.95), Vector3(sx * w * 0.5, 0.1, w * 0.45), Vector3(1, 0.6, 1.5))
+					Kit.box(g, Vector3(0.2, 0.06, 0.14), Color(0.9, 0.2, 0.2), Vector3(sx * w * 0.5, 0.1, w * 0.1))
+					Kit.spike(g, 0.07, 0.3, Color(1, 0.6, 0.15), Vector3(sx * w * 0.5, 0.1, -0.12), Vector3(0, 0, -1)).material_override = Kit.mat(Color(1, 0.6, 0.15), 0.9)
+			"shoe_smoke":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.17, Color(0.5, 0.65, 0.3), Vector3(sx * w * 0.5, 0.08, w * 0.45), Vector3(1, 0.55, 1.5))
+					Kit.sphere(g, 0.1, Color(0.82, 0.9, 0.7), Vector3(sx * w * 0.5, 0.12, w * 0.1))
+					Kit.sphere(g, 0.07, Color(0.82, 0.9, 0.7), Vector3(sx * w * 0.5 + 0.06, 0.22, w * 0.02))
+			"shoe_snowshoe":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.3, Color(0.75, 0.9, 1.0), Vector3(sx * w * 0.5, 0.04, w * 0.5), Vector3(0.8, 0.12, 1.5))
+					Kit.torus(g, 0.22, 0.3, Color(0.5, 0.35, 0.2), Vector3(sx * w * 0.5, 0.06, w * 0.5))
+					Kit.sphere(g, 0.12, Color(0.95, 0.97, 1.0), Vector3(sx * w * 0.5, 0.14, w * 0.4), Vector3(1, 0.6, 1.2))
+			"shoe_rubble":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.22, Color(0.5, 0.5, 0.54), Vector3(sx * w * 0.5, 0.12, w * 0.4), Vector3(1.1, 0.7, 1.3))
+					Kit.sphere(g, 0.1, Color(0.62, 0.62, 0.66), Vector3(sx * w * 0.5 + 0.1, 0.24, w * 0.3))
+					Kit.sphere(g, 0.07, Color(0.4, 0.62, 0.32), Vector3(sx * w * 0.5 - 0.08, 0.26, w * 0.45), Vector3(1.4, 0.5, 1))
+			"shoe_velvet":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.17, Color(0.6, 0.12, 0.35), Vector3(sx * w * 0.5, 0.08, w * 0.45), Vector3(1, 0.55, 1.5))
+					Kit.sphere(g, 0.07, Color(0.95, 0.75, 0.2), Vector3(sx * w * 0.5, 0.2, w * 0.68))
+					Kit.torus(g, 0.14, 0.19, Color(0.95, 0.75, 0.2), Vector3(sx * w * 0.5, 0.15, w * 0.3))
+			"shoe_weight":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.2, Color(0.2, 0.2, 0.25), Vector3(sx * w * 0.5, 0.1, w * 0.45), Vector3(1, 0.6, 1.5))
+					Kit.cylinder(g, 0.17, 0.17, 0.2, Color(0.5, 0.52, 0.58), Vector3(sx * w * 0.5, 0.3, w * 0.3)).material_override = Kit.metal(Color(0.5, 0.52, 0.58))
+					Kit.box(g, Vector3(0.14, 0.08, 0.03), Color(1, 0.85, 0.2), Vector3(sx * w * 0.5, 0.3, w * 0.3 + 0.17))
+			"shoe_jetboot":
+				for sx in [-1.0, 1.0]:
+					Kit.cylinder(g, 0.15, 0.17, 0.3, Color(0.78, 0.82, 0.92), Vector3(sx * w * 0.5, 0.2, w * 0.4)).material_override = Kit.metal(Color(0.78, 0.82, 0.92))
+					Kit.sphere(g, 0.17, Color(0.78, 0.82, 0.92), Vector3(sx * w * 0.5, 0.07, w * 0.5), Vector3(1, 0.55, 1.4))
+					Kit.torus(g, 0.12, 0.22, Color(0.4, 0.95, 1.0), Vector3(sx * w * 0.5, 0.01, w * 0.42), 0.8)
+			"acc_sling":
+				var sx0 := -w * 0.95
+				Kit.cylinder(g, 0.035, 0.035, 0.4, Color(0.6, 0.4, 0.2), Vector3(sx0, h * 0.35, 0.05))
+				for fk in [-1.0, 1.0]:
+					Kit.cylinder(g, 0.03, 0.03, 0.26, Color(0.6, 0.4, 0.2), Vector3(sx0 + fk * 0.08, h * 0.65, 0.05)).rotation.z = -fk * 0.4
+				Kit.box(g, Vector3(0.26, 0.02, 0.02), Color(0.9, 0.2, 0.2), Vector3(sx0, h * 0.74, 0.05))
+			"acc_tube":
+				Kit.torus(g, w * 0.78, w * 1.02, Color(1, 0.5, 0.2), Vector3(0, h * 0.2, 0))
+				for k in 4:
+					var a := TAU * k / 4.0 + 0.4
+					Kit.sphere(g, 0.11, Color(1, 1, 1), Vector3(cos(a) * w * 0.9, h * 0.22, sin(a) * w * 0.9), Vector3(1.2, 0.7, 1.2))
+			"acc_beans":
+				Kit.sphere(g, 0.24, Color(0.85, 0.72, 0.45), Vector3(w * 0.95, h * 0.28, 0.1), Vector3(1, 1.2, 0.9))
+				Kit.cylinder(g, 0.1, 0.07, 0.1, Color(0.85, 0.72, 0.45), Vector3(w * 0.95, h * 0.28 + 0.3, 0.1))
+				Kit.box(g, Vector3(0.18, 0.04, 0.04), Color(0.85, 0.2, 0.2), Vector3(w * 0.95, h * 0.28 + 0.22, 0.34))
+				for bk in 2:
+					Kit.sphere(g, 0.07, Color(0.55, 0.8, 0.3), Vector3(w * 0.95 + 0.2 + bk * 0.12, 0.07, 0.3), Vector3(1.4, 0.8, 1))
+			"acc_frost":
+				Kit.torus(g, w * 0.5, w * 0.7, Color(0.65, 0.85, 1.0), Vector3(0, h * 0.66, 0))
+				for k in 3:
+					var fl := Kit.box(g, Vector3(0.04, 0.3, 0.03), Color(0.85, 0.97, 1.0), Vector3(0, h * 0.52, w * 0.72), 0.7)
+					fl.rotation.z = k * PI / 3
+			"acc_shield":
+				Kit.cylinder(g, 0.32, 0.32, 0.1, Color(0.55, 0.55, 0.6), Vector3(-w * 0.85, h * 0.4, 0.3)).rotation.x = PI / 2
+				Kit.sphere(g, 0.1, Color(0.7, 0.7, 0.75), Vector3(-w * 0.85, h * 0.4, 0.38), Vector3(1, 1, 0.6))
+				Kit.sphere(g, 0.12, Color(0.4, 0.62, 0.32), Vector3(-w * 0.85 + 0.15, h * 0.4 + 0.2, 0.36), Vector3(1.3, 0.7, 0.6))
+			"acc_scepter":
+				Kit.cylinder(g, 0.035, 0.035, 0.9, Color(0.95, 0.75, 0.2), Vector3(w * 0.95, h * 0.45, 0.1))
+				Kit.sphere(g, 0.14, Color(0.9, 0.15, 0.3), Vector3(w * 0.95, h * 0.95, 0.1), Vector3.ONE, 0.7)
+				Kit.torus(g, 0.12, 0.17, Color(0.95, 0.75, 0.2), Vector3(w * 0.95, h * 0.88, 0.1))
+			"acc_dumbbell":
+				var db := Kit.cylinder(g, 0.04, 0.04, 0.5, Color(0.7, 0.72, 0.78), Vector3(w * 0.95, h * 0.3, 0.2))
+				db.rotation.x = PI / 2
+				for dz in [-1.0, 1.0]:
+					Kit.sphere(g, 0.17, Color(0.2, 0.2, 0.25), Vector3(w * 0.95, h * 0.3, 0.2 + dz * 0.3))
+			"acc_raygun":
+				Kit.box(g, Vector3(0.16, 0.2, 0.34), Color(0.95, 0.95, 1.0), Vector3(w * 0.95, h * 0.3, 0.2))
+				Kit.cylinder(g, 0.05, 0.05, 0.3, Color(1, 0.45, 0.75), Vector3(w * 0.95, h * 0.33, 0.45)).rotation.x = PI / 2
+				Kit.sphere(g, 0.07, Color(0.4, 1.0, 0.9), Vector3(w * 0.95, h * 0.33, 0.62), Vector3.ONE, 0.9)
 
 
 ## 약한 똥 캐릭터 (몸통 세 겹 + 얼굴 + 캐릭터마다 다른 소품)
