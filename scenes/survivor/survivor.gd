@@ -41,6 +41,7 @@ var joy: Control
 var hp_bar: ProgressBar
 var xp_bar: ProgressBar
 var time_label: Label
+var storm_label: Label
 var best_label: Label
 var _best_time := 0.0
 var _record_shown := true
@@ -137,6 +138,13 @@ func _build_hud() -> void:
 	# 최고 기록 (2026-11-28 사용자: "점점 강해져서 시간을 늘리는 게 목표")
 	best_label = hud_label(Vector2(380, 102), 22, Color(1, 0.85, 0.4))
 	best_label.size = Vector2(220, 28)
+	# 똥 폭풍 단계 표시 (2026-12-04): 시간 카드 바로 아래. 최고 기록 글자와 안 겹치게 그 아래 칸
+	storm_label = hud_label(Vector2(380, 100), 26, Color(1, 0.62, 0.28))
+	storm_label.size = Vector2(220, 32)
+	storm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	storm_label.add_theme_constant_override("outline_size", 7)
+	storm_label.add_theme_color_override("font_outline_color", Color(0.35, 0.12, 0.05))
+	storm_label.visible = false
 	best_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_best_time = Save.survivor_best()
 	_record_shown = _best_time <= 0.0
@@ -257,9 +265,14 @@ func _refresh_hud() -> void:
 		time_label.text = "∞ " + time_text(rules.time)
 	else:
 		time_label.text = time_text(left) if not rules.boss_spawned else "보스!"
+	var sg: int = rules.storm_stage
+	storm_label.visible = sg > 0
+	best_label.visible = sg == 0    # 같은 자리를 폭풍 단계가 써요
+	if sg > 0:
+		storm_label.text = "똥폭풍 %d단계" % sg
 	if rules.raid:
 		_record_shown = true
-	elif _best_time > 0.0:
+	elif _best_time > 0.0 and sg == 0:
 		best_label.text = ("최고 %s" % time_text(_best_time)) if rules.time < _best_time else "신기록 도전 중!"
 	if not _record_shown and rules.time > _best_time:
 		_record_shown = true
@@ -606,11 +619,11 @@ func _on_event(ev: Dictionary) -> void:
 				view3d.comic(CENTER + Vector2(0, -100), "적이 점점 세져요! " + Rules.storm_label() + "부터 똥 폭풍!", Color(1, 0.85, 0.4), 0.7)
 		"storm":
 			_sfx("roar", 0.7, -12.0)
-			impact(CENTER + Vector2(0, -240), "똥 폭풍!", Color(0.75, 0.5, 0.25), 1.6)
+			impact(CENTER + Vector2(0, -240), "똥 폭풍 %d단계!" % int(ev.get("stage", 1)), Color(0.75, 0.5, 0.25), 1.6)
 			_show_storm_tint()
 			Sound.storm_music(true)
 			if view3d:
-				view3d.comic(CENTER + Vector2(0, -100), "이제 가만히 있어도 체력이 줄어요!", Color(1, 0.85, 0.4), 0.7)
+				view3d.comic(CENTER + Vector2(0, -100), "가만히 있으면 체력이 줄어요!" if int(ev.get("stage", 1)) == 1 else "폭풍이 더 세져요!", Color(1, 0.85, 0.4), 0.7)
 		"surround":
 			# 포위되면 소리 없이 글자만 (2026-11-29 사용자 두 번째: "포위될 때 사운드가 너무 커")
 			if view3d:

@@ -23,6 +23,26 @@ static func storm_time() -> float:
 	return Remote.num("storm_start_min") * 60.0
 
 
+## 지금 폭풍 단계 (0 = 아직, 1~3). 6분 1단계, 7분 2단계, 8분 3단계 (2026-12-04 사용자)
+static func storm_stage_at(t: float) -> int:
+	var d := t - storm_time()
+	if d < 0.0:
+		return 0
+	return mini(3, 1 + int(d / (Remote.num("storm_step_min") * 60.0)))
+
+
+## 폭풍 피해 (1초에 최대 체력 비율). 3단계부터는 단계 간격마다 25%씩 더 세져요
+static func storm_rate_at(t: float) -> float:
+	var s := storm_stage_at(t)
+	if s == 0:
+		return 0.0
+	var r: float = Remote.num("storm_dmg%d" % s) / 100.0
+	if s == 3:
+		var step := Remote.num("storm_step_min") * 60.0
+		r *= 1.0 + 0.25 * maxf(t - storm_time() - 2.0 * step, 0.0) / step
+	return r
+
+
 ## 화면에 보여 줄 폭풍 시작 시각 (예: "7분", "7분 30초")
 static func storm_label() -> String:
 	var t := int(round(storm_time()))
@@ -495,6 +515,7 @@ func power_mult() -> float:
 
 ## 5분이 지나고 몇 분 더 버텼는지
 var _storm_said := false
+var storm_stage := 0
 
 
 func overtime() -> float:
@@ -697,13 +718,13 @@ func tick(delta: float, move: Vector2) -> Array:
 	var ot := overtime()
 	hp = minf(max_hp, hp + (REGEN + bonus.regen) / (1.0 + ot * 0.8) * delta)
 	# 무한 모드의 똥 폭풍: 가만히 있어도 체력이 점점 더 빨리 줄어요 (갑옷도 소용없어요)
-	var st := maxf(time - storm_time(), 0.0) / 60.0
-	if st > 0.0 and not _storm_said:
-		_storm_said = true
-		ev.append({"type": "storm"})
+	var ns := storm_stage_at(time)
+	if ns > storm_stage:
+		storm_stage = ns
+		ev.append({"type": "storm", "stage": ns})
 	revive_calm = maxf(revive_calm - delta, 0.0)
-	if st > 0.0 and god_left <= 0.0 and revive_calm <= 0.0:
-		hp -= max_hp * 0.0035 * pow(st, 1.7) * delta
+	if ns > 0 and god_left <= 0.0 and revive_calm <= 0.0:
+		hp -= max_hp * storm_rate_at(time) * delta
 	god_left = maxf(god_left - delta, 0.0)
 	# 왕자 움직이기
 	if move.length() > 0.05:
