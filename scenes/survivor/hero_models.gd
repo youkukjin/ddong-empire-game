@@ -393,6 +393,8 @@ class HeroPoop extends Node3D:
 
 	## 똥건 시안: 근육 몸통(가슴·6팩·알통 팔), 찡그린 눈썹, 드러낸 이빨, 머리 위 파리 3마리(_flies 가 도는 건 _process 에서)
 	var _flies: Node3D
+	var _arm_l: Node3D
+	var _arm_r: Node3D
 
 	func _build_ddonggun(s: float, top: float, face_y: float) -> void:
 		# 주인님 참고 그림(2026-12-02 "이런 느낌"): 귀여운 웃는 똥 머리 + 둥글둥글 근육 몸통 + 알통 든 팔 + 파리 3마리
@@ -406,11 +408,19 @@ class HeroPoop extends Node3D:
 				Kit.sphere(_body, 0.16 * s, skin, Vector3(sx * 0.2 * s, (0.5 - k * 0.2) * s, 0.55 * s), Vector3(1.0, 0.8, 0.5))
 		Kit.box(_body, Vector3(0.03, 0.6, 0.03), dark, Vector3(0, 0.3 * s, 0.7 * s), 0.0, false)
 		# 알통 팔: 왼쪽은 굽혀 내린 팔, 오른쪽은 번쩍 든 알통과 주먹
-		Kit.sphere(_body, 0.34 * s, skin, Vector3(-1.0 * s, 0.7 * s, 0.1), Vector3(0.95, 1.0, 0.95))
-		Kit.sphere(_body, 0.2 * s, skin, Vector3(-0.98 * s, 0.35 * s, 0.2))
-		Kit.sphere(_body, 0.34 * s, skin, Vector3(0.95 * s, 0.95 * s, 0.1), Vector3(0.95, 1.0, 0.95))
-		Kit.sphere(_body, 0.3 * s, skin, Vector3(1.02 * s, 1.35 * s, 0.1))
-		Kit.sphere(_body, 0.22 * s, skin, Vector3(0.88 * s, 1.72 * s, 0.1), Vector3(1.0, 0.95, 1.0))
+		# 어깨 축(_arm_l·_arm_r)에 매달아 팔이 움직여요(2026-12-04 주인님 "팔 올리고만 있네, 팔 아프겠다")
+		var sh_y := 0.85 * s
+		_arm_l = Node3D.new()
+		_arm_l.position = Vector3(-0.75 * s, sh_y, 0.1)
+		_body.add_child(_arm_l)
+		Kit.sphere(_arm_l, 0.34 * s, skin, Vector3(-0.25 * s, -0.15 * s, 0), Vector3(0.95, 1.0, 0.95))
+		Kit.sphere(_arm_l, 0.2 * s, skin, Vector3(-0.23 * s, -0.5 * s, 0.1))
+		_arm_r = Node3D.new()
+		_arm_r.position = Vector3(0.75 * s, sh_y, 0.1)
+		_body.add_child(_arm_r)
+		Kit.sphere(_arm_r, 0.34 * s, skin, Vector3(0.2 * s, 0.1 * s, 0), Vector3(0.95, 1.0, 0.95))
+		Kit.sphere(_arm_r, 0.3 * s, skin, Vector3(0.27 * s, 0.5 * s, 0))
+		Kit.sphere(_arm_r, 0.22 * s, skin, Vector3(0.13 * s, 0.87 * s, 0), Vector3(1.0, 0.95, 1.0))
 		# 얼굴: 큰 눈 + 볼터치 + 활짝 웃는 입
 		Kit.blush(_body, Vector3(-0.42 * s, face_y - 0.12, 0.5 * s), 0.1)
 		Kit.blush(_body, Vector3(0.42 * s, face_y - 0.12, 0.5 * s), 0.1)
@@ -549,6 +559,12 @@ class HeroPoop extends Node3D:
 		if _flies:
 			_flies.rotation.y += delta * 3.0
 		_t += delta
+		if _arm_r:
+			# 오른팔은 알통을 올렸다 내렸다, 왼팔은 걸음에 맞춰 앞뒤로 살랑
+			_arm_r.rotation.z = -0.55 + 0.55 * sin(_t * 2.4)
+			_arm_r.rotation.x = sin(_t * 8.0) * 0.25
+			_arm_l.rotation.z = 0.1 + sin(_t * 2.4 + 1.5) * 0.12
+			_arm_l.rotation.x = -sin(_t * 8.0) * 0.25
 		if _vee:
 			_vee.rotation.z = sin(_t * 5.0) * 0.1    # 브이 손이 살랑살랑
 		var hop := absf(sin(_t * (12.0 if id == "runny" else 8.0))) * 0.08
