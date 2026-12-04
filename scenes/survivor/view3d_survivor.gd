@@ -2590,7 +2590,8 @@ func sync(rules, delta: float) -> void:
 	if rules.god_left > 0.0:
 		god_big = 2.0 if rules.hero_id == "kid" else (1.35 if rules.hero_id == "rock" else 1.0)
 	var sc: float = lerpf(prince3d.scale.x, 0.62 * god_big, clampf(delta * 6.0, 0.0, 1.0))
-	prince3d.scale = Vector3(sc * (1.0 + 0.18 * _lunge_squash * lunge_k), sc * (1.0 - 0.38 * _lunge_squash * lunge_k), sc * (1.0 + 0.18 * _lunge_squash * lunge_k))
+	# 팔굽혀 쿵 때 몸이 옆으로 커지지 않게 가로·앞뒤 크기는 그대로, 납작하게만 눌려요 (2026-12-04 주인님)
+	prince3d.scale = Vector3(sc, sc * (1.0 - 0.38 * _lunge_squash * lunge_k), sc)
 	if rules.hp <= 0.0:
 		prince3d.pose = Prince3D.Pose.HURT
 	_place_camera()
