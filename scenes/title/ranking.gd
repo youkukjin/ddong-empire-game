@@ -99,11 +99,11 @@ func _ready() -> void:
 	add_child(back)
 	debug_line = Label.new()
 	debug_line.name = "DebugLine"
-	debug_line.position = Vector2(20, 1110)
-	debug_line.size = Vector2(680, 30)
+	debug_line.position = Vector2(10, 1244)    # '처음으로' 버튼(1140~1236) 아래
+	debug_line.size = Vector2(700, 28)
 	debug_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	debug_line.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-	Cute.style_label(debug_line, 16, Color(0.5, 0.4, 0.35))
+	Cute.style_label(debug_line, 15, Color(0.5, 0.4, 0.35))
 	add_child(debug_line)
 	_plugin = Leaderboard.plugin()
 	Leaderboard.submit_local_bests(Save.survivor_board)    # 옛 기록도 세계 순위표에 올려요
@@ -137,8 +137,8 @@ func _refresh_debug() -> void:
 	var signed := "?"
 	if get_tree().root.has_node("CloudSave"):
 		signed = "로그인됨" if get_node("/root/CloudSave").signed_in else "로그인 안 됨"
-	var avail := "켜짐" if Leaderboard.available(stage) else "꺼짐(플러그인·ID 없음)"
-	debug_line.text = "순위표 %s · 구글 %s · %s · %s" % [avail, signed, Leaderboard.last_submit if Leaderboard.last_submit != "" else "올린 적 없음", _loaded_note]
+	var avail := "" if Leaderboard.available(stage) else "순위표 꺼짐(플러그인·ID 없음) · "
+	debug_line.text = "%s구글 %s · %s · %s" % [avail, signed, Leaderboard.last_submit if Leaderboard.last_submit != "" else "올린 적 없음", _loaded_note]
 
 
 func _set_world(on: bool) -> void:
@@ -201,7 +201,7 @@ func _on_board_loaded(id: String, json: String) -> void:
 	var parsed := Leaderboard.parse(json)
 	_loaded_note = "불러옴 %d명%s" % [parsed.top.size(), (", 내 순위 %d" % int(parsed.me.rank)) if not parsed.me.is_empty() else ", 내 기록 없음"]
 	_refresh_debug()
-	if parsed.top.is_empty() and not _retried.has(stage) and not Save.survivor_board(stage).is_empty():
+	if parsed.top.is_empty() and parsed.me.is_empty() and not _retried.has(stage) and not Save.survivor_board(stage).is_empty():
 		_retried[stage] = true
 		_message("불러오는 중...")
 		var st := stage
@@ -224,6 +224,13 @@ func show_world(parsed: Dictionary) -> void:
 	for c in list.get_children():
 		c.queue_free()
 	var top: Array = parsed.top
+	if top.is_empty() and not parsed.me.is_empty():
+		# 위쪽 목록은 비었는데 내 점수는 있어요 (구글이 아직 순위를 못 매긴 때): 내 기록 한 줄이라도 보여 줘요
+		var only: Dictionary = parsed.me.duplicate()
+		only["mine"] = true
+		list.add_child(_row(int(only.rank), only))
+		Cute.touch_scroll(list)
+		return
 	if top.is_empty():
 		_message("아직 아무도 기록이 없어요.\n첫 번째가 되어 봐요!")
 		return
@@ -241,6 +248,8 @@ func _row(place: int, r: Dictionary) -> Control:
 	var p := PanelContainer.new()
 	p.custom_minimum_size = Vector2(640, 120)
 	var sb := StyleBoxFlat.new()
+	if place < 1:
+		place = 99    # 순위를 아직 모를 때(-1): 메달 없이 "-" 로 보여요
 	sb.bg_color = Color.WHITE if place > 3 else MEDALS[place - 1].lightened(0.7)
 	sb.set_corner_radius_all(20)
 	sb.border_color = Color(0.75, 0.6, 0.45) if place > 3 else MEDALS[place - 1].darkened(0.1)
@@ -256,7 +265,7 @@ func _row(place: int, r: Dictionary) -> Control:
 	row.add_theme_constant_override("separation", 14)
 	p.add_child(row)
 	var num := Label.new()
-	num.text = "%d" % place
+	num.text = "%d" % place if place < 99 else "-"
 	num.custom_minimum_size = Vector2(56, 0)
 	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
