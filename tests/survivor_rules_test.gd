@@ -636,6 +636,24 @@ func _run() -> void:
 	check(not rz.reroll_enabled() and not rz.reroll(false) and not rz.reroll(true), "설정이 0이면 다시 뽑기가 없어요")
 	Remote.reset()
 
+	# 똥 폭풍 3단계 (2026-12-04 주인님: 6분 1단계, 7분 2단계, 8분 3단계, 폭풍 피해 살살 올리기)
+	Remote.reset()
+	check(Rules.storm_stage_at(359.0) == 0 and Rules.storm_stage_at(360.0) == 1 and Rules.storm_stage_at(419.0) == 1, "6분에 1단계")
+	check(Rules.storm_stage_at(420.0) == 2 and Rules.storm_stage_at(480.0) == 3 and Rules.storm_stage_at(900.0) == 3, "7분 2단계, 8분 3단계 (그 뒤도 3단계)")
+	check(Rules.storm_rate_at(350.0) == 0.0 and Rules.storm_rate_at(370.0) < Rules.storm_rate_at(430.0) and Rules.storm_rate_at(430.0) < Rules.storm_rate_at(490.0) and Rules.storm_rate_at(490.0) < Rules.storm_rate_at(600.0), "단계마다 폭풍 피해가 올라가요")
+	check(Rules.storm_rate_at(419.0) < 0.004 and Rules.storm_rate_at(479.0) < 0.006, "단계 사이 올라가는 폭이 작아요(살살)")
+	var sw = Rules.new(41)
+	sw.endless = true
+	sw.boss_spawned = true
+	sw._mid_index = sw.MID_BOSSES.size()
+	sw.time = 359.9
+	var storm_ev := []
+	for i in 30:
+		for ev3 in sw.tick(0.1, Vector2.ZERO):
+			if ev3.type == "storm":
+				storm_ev.append(ev3.stage)
+	check(storm_ev == [1], "6분을 넘으면 '똥 폭풍 1단계' 알림이 딱 한 번")
+
 	# 광고 보고 이어하기 (2026-11-30 주인님 "광고보고 부활 해도 금방 죽네 애들이 쎈 상태니까")
 	var rv = Rules.new(31)
 	rv.time = 7.5 * 60.0    # 무한 모드 한가운데 + 똥 폭풍 중
