@@ -1233,6 +1233,8 @@ func _lunge(off: Vector3, pitch: float, squash: float, time: float) -> void:
 func on_saber(dir: Vector2, evo: bool) -> void:
 	var d3 := Vector3(dir.x, 0, dir.y).normalized()
 	_lunge(d3 * 0.35, 0.2, 0.0, 0.2)
+	if prince3d and prince3d.has_method("swing_saber"):
+		prince3d.swing_saber()
 	var col := Color(1.0, 0.45, 0.95)
 	var n := Node3D.new()
 	n.position = hero3 + Vector3(0, 0.9, 0)

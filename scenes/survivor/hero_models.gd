@@ -309,7 +309,19 @@ class HeroPoop extends Node3D:
 	## 똥연 [제안]: 가시 공 몸, 큰 눈과 활짝 웃는 입, 한 손 브이, 다른 손에 분홍 광선검, 은빛 보라 왕관(금빛은 왕자 전용이라 안 써요)
 	var _saber: Node3D
 	var _vee: Node3D
+	var _vee_fg: Node3D            # 브이 손가락 (팔을 들 때만 보여요)
+	var _legs: Array[Node3D] = []
+	var _sarm: Node3D              # 광선검 쥔 팔의 어깨 축
+	var saber_spin := 0.0          # 대기 연출이 칼을 빙글 돌릴 때 (Gag 가 채워요)
+	var vee_up := 0.0              # 브이 팔을 드는 정도 0~1 (Gag 가 채워요)
+	var walk := 0.0                # 걷는 중이면 1 (Gag 가 채워요)
+	var swing_t := -1.0            # 광선검 휘두르는 중이면 0 이상 (swing_saber 가 시작)
+	const SWING_LEN := 0.5
 	const SABER_TILT := -1.35
+
+	## 광선검 휘두르기 시작: 어깨에서 위로 들어(준비) → 쓱 내려 베고(휘두름) → 천천히 돌아와요(마무리)
+	func swing_saber() -> void:
+		swing_t = 0.0
 
 	func _build_ddongyeon(s: float, _top: float, face_y: float) -> void:
 		var cy := face_y - 0.05
@@ -348,13 +360,21 @@ class HeroPoop extends Node3D:
 		Kit.sphere(crown, 0.07, Color(1, 0.82, 0.3), Vector3(0, 0.13, 0.31), Vector3(0.75, 1.15, 0.5), 0.4)
 		# 가느다란 팔다리
 		var lim := _col
+		# 다리는 엉덩이 축에 매달아 걸을 때 번갈아 앞뒤로 움직여요
 		for sx in [-1.0, 1.0]:
-			Kit.capsule(_body, 0.06, 0.62, lim, Vector3(sx * 0.24 * s, 0.3 * s, 0.05)).rotation.z = sx * 0.22
-			Kit.sphere(_body, 0.11 * s, lim, Vector3(sx * 0.32 * s, 0.03, 0.14), Vector3(1, 0.55, 1.6))
+			var hip := Node3D.new()
+			hip.position = Vector3(sx * 0.2 * s, 0.6 * s, 0.05)
+			_body.add_child(hip)
+			Kit.capsule(hip, 0.06, 0.62, lim, Vector3(sx * 0.04 * s, -0.3 * s, 0)).rotation.z = sx * 0.22
+			Kit.sphere(hip, 0.11 * s, lim, Vector3(sx * 0.12 * s, -0.57 * s, 0.09), Vector3(1, 0.55, 1.6))
+			hip.set_meta("y0", hip.position.y)
+			_legs.append(hip)
 		# 브이 하는 팔 (그림에서 오른쪽): 몸에서 위로, 손끝에 손가락 두 개
 		_vee = Node3D.new()
 		_vee.position = Vector3(0.6 * s, cy + 0.1, 0.05)
 		_body.add_child(_vee)
+		_vee_fg = Node3D.new()
+		_vee.add_child(_vee_fg)
 		# 그림처럼 팔꿈치가 굽은 가느다란 팔: 옆으로 나갔다가 위로
 		var el := Vector3(0.42, 0.18, 0.05)
 		var hd := Vector3(0.5, 0.72, 0)
@@ -365,23 +385,29 @@ class HeroPoop extends Node3D:
 		Kit.sphere(_vee, 0.11, lim, hd)
 		# 브이: 손바닥에서 두 손가락이 V자로 벌어지고, 접은 손가락 마디 + 엄지
 		for sp in [-0.28, 0.28]:
-			var fg := Kit.capsule(_vee, 0.045, 0.32, lim, hd + Vector3(-sin(sp) * 0.14, cos(sp) * 0.14 + 0.02, 0))
+			var fg := Kit.capsule(_vee_fg, 0.045, 0.32, lim, hd + Vector3(-sin(sp) * 0.14, cos(sp) * 0.14 + 0.02, 0))
 			fg.rotation.z = sp
-		Kit.sphere(_vee, 0.06, lim, hd + Vector3(0.02, 0.0, 0.08), Vector3(1.3, 0.8, 1))
-		Kit.sphere(_vee, 0.045, lim, hd + Vector3(-0.1, -0.02, 0.06))
+		Kit.sphere(_vee_fg, 0.06, lim, hd + Vector3(0.02, 0.0, 0.08), Vector3(1.3, 0.8, 1))
+		Kit.sphere(_vee_fg, 0.045, lim, hd + Vector3(-0.1, -0.02, 0.06))
 		# 광선검 쥔 팔 (그림에서 왼쪽): 아래로 내려 손에 칼자루, 분홍 칼날이 비스듬히 위로
 		# 그림처럼 굽은 팔: 옆으로 나가 팔꿈치를 꺾고 앞쪽 손으로
 		var sh := Vector3(-0.58 * s, cy - 0.1, 0.2)
 		var el2 := Vector3(-1.0 * s, cy - 0.45, 0.45)
 		var hd2 := Vector3(-0.7 * s, cy - 0.7, 0.85)
-		Kit.sphere(_body, 0.08, lim, sh)
-		Kit.stretch_between(Kit.cylinder(_body, 0.06, 0.075, 1.0, lim), sh, el2)
-		Kit.sphere(_body, 0.06, lim, el2)
-		Kit.stretch_between(Kit.cylinder(_body, 0.06, 0.06, 1.0, lim), el2, hd2)
+		# 어깨 축(_sarm)에 매달아 어깨에서부터 휘둘러요
+		_sarm = Node3D.new()
+		_sarm.position = sh
+		_body.add_child(_sarm)
+		el2 -= sh
+		hd2 -= sh
+		Kit.sphere(_sarm, 0.08, lim, Vector3.ZERO)
+		Kit.stretch_between(Kit.cylinder(_sarm, 0.06, 0.075, 1.0, lim), Vector3.ZERO, el2)
+		Kit.sphere(_sarm, 0.06, lim, el2)
+		Kit.stretch_between(Kit.cylinder(_sarm, 0.06, 0.06, 1.0, lim), el2, hd2)
 		_saber = Node3D.new()
-		_saber.position = Vector3(-0.7 * s, cy - 0.7, 0.85)
+		_saber.position = hd2
 		_saber.rotation.z = SABER_TILT
-		_body.add_child(_saber)
+		_sarm.add_child(_saber)
 		Kit.sphere(_saber, 0.12, lim, Vector3.ZERO)
 		Kit.cylinder(_saber, 0.07, 0.07, 0.4, Color(0.7, 0.72, 0.8), Vector3(0, 0.12, 0))
 		Kit.torus(_saber, 0.05, 0.11, Color(0.55, 0.57, 0.65), Vector3(0, 0.32, 0)).rotation.x = 0.0
@@ -566,7 +592,59 @@ class HeroPoop extends Node3D:
 			_arm_l.rotation.z = 0.1 + sin(_t * 2.4 + 1.5) * 0.12
 			_arm_l.rotation.x = -sin(_t * 8.0) * 0.25
 		if _vee:
-			_vee.rotation.z = sin(_t * 5.0) * 0.1    # 브이 손이 살랑살랑
+			# 브이 팔은 평소엔 내려 두고, 걸을 땐 앞뒤로 흔들고, 대기 연출 때만 번쩍 들어요
+			var up := clampf(vee_up, 0.0, 1.0)
+			var gait := sin(_t * 9.0) * 0.55 * walk
+			_vee.rotation.z = lerpf(-2.09 + sin(_t * 2.0) * 0.04, sin(_t * 5.0) * 0.1, up)
+			_vee.rotation.x = lerpf(gait, 0.0, up)
+			_vee_fg.visible = up > 0.5
+		for li in _legs.size():
+			var ph := sin(_t * 9.0 + li * PI)
+			_legs[li].rotation.x = ph * 0.7 * walk
+			_legs[li].position.y = float(_legs[li].get_meta("y0")) + maxf(ph, 0.0) * 0.05 * walk
+		if _sarm:
+			var gait2 := -sin(_t * 9.0) * 0.55 * walk
+			var rx := gait2
+			var ry := 0.0
+			var rz := 0.0
+			var sa := Vector3(0.0, 0.0, SABER_TILT)
+			if swing_t >= 0.0:
+				swing_t += delta
+				var u := swing_t / SWING_LEN
+				if u >= 1.0:
+					swing_t = -1.0
+				else:
+					# 준비(0~0.3): 팔을 머리 위로 / 휘두름(0.3~0.5): 어깨에서 대각선으로 크게 쓱 / 마무리(0.5~1): 천천히 원래대로
+					var ax := 0.0
+					var ay := 0.0
+					var az := 0.0
+					var bl := 0.0
+					if u < 0.3:
+						var q := smoothstep(0.0, 0.3, u)
+						ax = lerpf(0.0, -2.6, q)
+						ay = lerpf(0.0, 0.6, q)
+						az = lerpf(0.0, -0.5, q)
+						bl = q
+					elif u < 0.5:
+						var q2 := smoothstep(0.3, 0.5, u)
+						q2 = q2 * q2
+						ax = lerpf(-2.6, -0.2, q2)
+						ay = lerpf(0.6, -0.9, q2)
+						az = lerpf(-0.5, 0.6, q2)
+						bl = 1.0
+					else:
+						var q3 := smoothstep(0.5, 1.0, u)
+						ax = lerpf(-0.2, 0.0, q3)
+						ay = lerpf(-0.9, 0.0, q3)
+						az = lerpf(0.6, 0.0, q3)
+						bl = 1.0 - q3
+					rx = ax
+					ry = ay
+					rz = az
+					# 칼날은 팔 방향으로 곧게 뻗어 베요
+					sa = Vector3(lerpf(0.0, -1.0, bl), 0.0, lerpf(SABER_TILT, -0.25, bl))
+			_sarm.rotation = Vector3(rx, ry, rz)
+			_saber.rotation = sa + Vector3(saber_spin, 0, 0)
 		var hop := absf(sin(_t * (12.0 if id == "runny" else 8.0))) * 0.08
 		_body.position.y = hop
 		_body.scale = Vector3(1.0 + hop * 0.5, 1.0 - hop * 0.6, 1.0 + hop * 0.5)
@@ -836,9 +914,9 @@ class Gag extends Node3D:
 		if _bowl:
 			_bowl.visible = false
 		if id == "ddongyeon" and host:
-			var sb: Node3D = host.get("_saber")
-			if sb:
-				sb.rotation = Vector3(0, 0, -1.35)
+			host.set("saber_spin", 0.0)
+			host.set("vee_up", 0.0)
+			host.set("walk", 1.0 if moving else 0.0)
 		if id == "prince" and body:
 			var crown: Node3D = host.get("_crown")
 			if crown:
@@ -936,15 +1014,12 @@ class Gag extends Node3D:
 					_show_icicle()
 			"ddongyeon":
 				# 광선검을 빙글빙글 돌려 보다가 → 딱! 브이~ (검이 실제로 한 바퀴씩 돌아요)
-				var sb: Node3D = host.get("_saber")
 				if _at("go", k, 0.02):
 					_say("휘잉~ 휘잉~", Color(1, 0.55, 0.95), false)
 					_sfx("laser", 1.5, -12.0)
-				if sb:
-					if k < 0.6:
-						sb.rotation = Vector3(smoothstep(0.0, 0.6, k) * TAU * 3.0, 0, -1.35)
-					else:
-						sb.rotation = Vector3(0, 0, -1.35)
+				if k < 0.6:
+					host.set("saber_spin", smoothstep(0.0, 0.6, k) * TAU * 3.0)
+				host.set("vee_up", smoothstep(0.6, 0.72, k) * (1.0 - smoothstep(0.92, 1.0, k)))
 				if _at("v", k, 0.62):
 					_say("브이!", Color(1, 0.9, 0.4), true)
 					_sfx("jump", 1.5, -12.0)
