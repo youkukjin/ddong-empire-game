@@ -75,7 +75,7 @@ static func apply_gear(hero: Node3D, gear: Dictionary) -> void:
 			Kit.cylinder(g, 0.0, 0.07, 0.22, gold, Vector3(cos(a) * 0.2, h * 1.02 + 0.16, sin(a) * 0.2), 0.2)
 	elif crown > 0:
 		Kit.sphere(g, 0.1, Color(0.2, 0.5, 0.95), Vector3(0, 1.82, 0.33), Vector3.ONE, 1.0, false)
-	_equip_models(g, gear.get("equip", []), h, w, is_prince)
+	_equip_models(g, gear.get("equip", []), h, w, is_prince, String(hero.get("id")) if hero.get("id") != null else "")
 	var thorns := int(gear.get("thorns", 0))
 	if thorns > 0:
 		for i in 10:
@@ -85,8 +85,11 @@ static func apply_gear(hero: Node3D, gear: Dictionary) -> void:
 
 
 ## 똥 옷장 장비 모양 (모자는 머리 위, 신발은 바닥 양쪽, 장신구는 목이나 옆)
-static func _equip_models(g: Node3D, ids: Array, h: float, w: float, is_prince: bool) -> void:
+static func _equip_models(g: Node3D, ids: Array, h: float, w: float, is_prince: bool, hid := "") -> void:
 	var top := h * (1.12 if is_prince else 1.0)
+	if hid == "ddonggun" or hid == "ddongyeon":    # 키가 커서 머리 꼭대기·발 앞이 달라요
+		top = 2.15
+		w = 1.2
 	for id in ids:
 		match String(id):
 			"hat_straw":
@@ -170,6 +173,28 @@ static func _equip_models(g: Node3D, ids: Array, h: float, w: float, is_prince: 
 						Kit.box(g, Vector3(0.28, 0.04, 0.05), Color(1, 1, 1), Vector3(sx * w * 0.5, 0.1, w * 0.6), 0.6, false)
 					if id == "shoe_spring":
 						Kit.torus(g, 0.06, 0.1, Color(0.8, 0.8, 0.85), Vector3(sx * w * 0.5, 0.0, w * 0.45))
+			"hat_headband":
+				Kit.torus(g, 0.38, 0.46, Color(0.9, 0.15, 0.2), Vector3(0, top - 0.12, 0))
+				Kit.box(g, Vector3(0.1, 0.1, 0.04), Color(1, 1, 1), Vector3(0, top - 0.12, 0.45), 0.0, false)
+				Kit.box(g, Vector3(0.07, 0.3, 0.03), Color(0.9, 0.15, 0.2), Vector3(0.45, top - 0.3, -0.1), 0.0, false)
+			"hat_antenna":
+				for sx in [-1.0, 1.0]:
+					Kit.cylinder(g, 0.025, 0.025, 0.42, Color(0.85, 0.88, 0.95), Vector3(sx * 0.22, top + 0.1, -0.15)).rotation.z = -sx * 0.35
+					Kit.sphere(g, 0.1, Color(0.4, 1.0, 0.7), Vector3(sx * 0.34, top + 0.34, -0.15), Vector3.ONE, 0.6)
+			"shoe_gym":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.2, Color(0.2, 0.2, 0.25), Vector3(sx * w * 0.5, 0.1, w * 0.45), Vector3(1, 0.6, 1.5))
+					Kit.cylinder(g, 0.1, 0.1, 0.26, Color(0.75, 0.78, 0.84), Vector3(sx * w * 0.5, 0.24, w * 0.4), 0.8).rotation.z = PI / 2
+			"shoe_ufo":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.22, Color(0.7, 0.75, 0.9), Vector3(sx * w * 0.5, 0.1, w * 0.4), Vector3(1, 0.3, 1), 0.7)
+					Kit.sphere(g, 0.11, Color(0.5, 0.95, 1.0), Vector3(sx * w * 0.5, 0.17, w * 0.4), Vector3(1, 0.8, 1), 0.7)
+			"acc_shaker":
+				Kit.cylinder(g, 0.14, 0.12, 0.4, Color(0.3, 0.75, 0.4), Vector3(w * 0.95, h * 0.3, 0.1))
+				Kit.cylinder(g, 0.15, 0.15, 0.08, Color(1, 1, 1), Vector3(w * 0.95, h * 0.52, 0.1))
+			"acc_orb":
+				Kit.sphere(g, 0.2, Color(0.75, 0.55, 1.0), Vector3(w * 0.95, h * 0.45, 0.1), Vector3.ONE, 0.8)
+				Kit.torus(g, 0.24, 0.3, Color(1, 0.85, 0.3), Vector3(w * 0.95, h * 0.45, 0.1)).rotation.x = 0.5
 			"acc_duck":
 				var d := Vector3(w * 0.95, h * 0.25, 0.1)
 				Kit.sphere(g, 0.2, Color(1, 0.85, 0.15), d, Vector3(1.2, 0.9, 1))

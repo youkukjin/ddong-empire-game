@@ -24,10 +24,14 @@ func _main() -> void:
 	for h in Rules.HEROES:
 		Save.set_value("hero_" + String(h), true, "survivor")
 	# 몇 개는 산 것·끼운 것으로
-	for id in ["hat_straw", "shoe_sneaker", "acc_duck", "hat_tiara"]:
-		Save.set_value("eq_" + id, true, "survivor")
+	for id in ["hat_cap", "shoe_rain", "acc_lollipop", "hat_tiara", "hat_headband", "shoe_gym", "acc_shaker", "hat_antenna", "shoe_ufo", "acc_orb"]:
+		Save.set_value("eq_own_" + id, true, "survivor")
 	# 따로 여는 옷장 화면 (메뉴의 똥 옷장)
-	for h in ["kid", "prince"]:
+	for h in Rules.HEROES:
+		for sl in Rules.EQUIP_SLOTS:
+			for eid in Rules.EQUIP:
+				if Rules.EQUIP[eid].slot == sl and Rules.EQUIP[eid].hero == String(h):
+					Save.set_equipped(sl, String(eid), String(h))
 		Save.set_survivor_hero(h)
 		change_scene_to_file("res://scenes/survivor/wardrobe.tscn")
 		await _frames(30)

@@ -524,8 +524,9 @@ func _run() -> void:
 	var req = Rules.new(43)
 	var sp0: float = req.bonus.speed
 	var hp0e: float = req.max_hp
-	req.apply_equip(["hat_straw", "shoe_sneaker", "acc_plunger"])
-	check(req.max_hp == hp0e + 8.0 and req.bonus.speed > sp0 and req.bonus.dmg > 1.0, "옷장 장비를 끼우면 판 시작부터 조금 힘이 돼요")
+	req.set_hero("prince")
+	req.apply_equip(["hat_tiara", "shoe_royal", "acc_medal"])
+	check(req.bonus.speed > sp0 and req.bonus.dmg > 1.0, "옷장 장비를 끼우면 판 시작부터 조금 힘이 돼요")
 	var rq2 = Rules.new(44)
 	rq2.set_hero("kid")
 	var hpk: float = rq2.max_hp
@@ -534,16 +535,23 @@ func _run() -> void:
 	var heroes_items := {}
 	for eid in Rules.EQUIP:
 		heroes_items[Rules.EQUIP[eid].hero] = int(heroes_items.get(Rules.EQUIP[eid].hero, 0)) + 1
-	check(heroes_items.size() == 7 and heroes_items["rock"] == 3, "똥마다 모자·신발·장신구가 하나씩 따로 있어요")
+	check(heroes_items.size() == 9 and heroes_items["rock"] == 3 and heroes_items["ddonggun"] == 3 and heroes_items["ddongyeon"] == 3, "똥마다 모자·신발·장신구가 하나씩 따로 있어요")
+	# 옛 공용 장비는 산 값 그대로 똥전으로 돌려주고 벗겨요 (한 번만)
+	Save.set_value("eq_own_hat_straw", true, "survivor")
+	Save.set_value("eq_hat", "hat_straw", "survivor")
+	Save.set_value("coins", 10, "survivor")
+	check(Save.migrate_equip_split(Rules.retired_equip()) == 120 and Save.survivor_coins() == 130 and not Save.equip_owned("hat_straw") and Save.equipped("hat") == "", "옛 공용 장비는 똥전으로 돌려줘요")
+	check(Save.migrate_equip_split(Rules.retired_equip()) == 0, "돌려주기는 한 번만")
+	Save.set_value("eq_split_v1", null, "survivor")
 	Save.set_value("coins", 500, "survivor")
 	check(Save.buy_equip("hat_pirate", 300) and Save.survivor_coins() == 200 and Save.equip_owned("hat_pirate"), "똥전으로 해적 모자를 사요")
-	check(not Save.buy_equip("hat_toilet", 700), "똥전이 모자라면 못 사요")
+	check(not Save.buy_equip("hat_tiara", 700), "똥전이 모자라면 못 사요")
 	Save.set_equipped("hat", "hat_pirate")
 	check(Save.equipped("hat") == "hat_pirate", "산 모자를 끼워요")
-	Save.set_equipped("hat", "hat_straw", "kid")
-	check(Save.equipped("hat", "kid") == "hat_straw" and Save.equipped("hat", "icy") == "hat_pirate", "옷장은 캐릭터마다 따로 (따로 안 끼운 캐릭터는 예전 것)")
+	Save.set_equipped("hat", "hat_cap", "kid")
+	check(Save.equipped("hat", "kid") == "hat_cap" and Save.equipped("hat", "icy") == "hat_pirate", "옷장은 캐릭터마다 따로 (따로 안 끼운 캐릭터는 예전 것)")
 	Save.set_equipped("hat", "", "icy")
-	check(Save.equipped("hat", "icy") == "" and Save.equipped("hat", "kid") == "hat_straw", "한 캐릭터를 벗겨도 다른 캐릭터는 그대로")
+	check(Save.equipped("hat", "icy") == "" and Save.equipped("hat", "kid") == "hat_cap", "한 캐릭터를 벗겨도 다른 캐릭터는 그대로")
 	Save.set_value("eq_kid_hat", null, "survivor")
 	Save.set_value("eq_icy_hat", null, "survivor")
 	Save.set_value("coins", 0, "survivor")
