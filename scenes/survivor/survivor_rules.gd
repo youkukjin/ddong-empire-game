@@ -2388,34 +2388,40 @@ const EQUIP_SLOTS := {"hat": "모자", "shoe": "신발", "acc": "장신구"}
 ## 장비 (2026-11-28 사용자: "똥전 아이템 능력치 낮추고 아이템 더 늘려줘", "장비들도 각 캐릭터에 맞춰서 다 다르게").
 ## hero가 ""이면 모두 낄 수 있고, 이름이 있으면 그 똥만 끼워요. fx: 더해 주는 능력치 (조금씩만).
 const EQUIP := {
-	"hat_straw": {"slot": "hat", "hero": "", "name": "밀짚모자", "desc": "최대 체력 +8", "cost": 120, "fx": {"hp": 8.0}},
-	"hat_pirate": {"slot": "hat", "hero": "", "name": "해적 모자", "desc": "크리티컬 +3%", "cost": 300, "fx": {"crit": 0.03}},
-	"hat_propeller": {"slot": "hat", "hero": "", "name": "프로펠러 모자", "desc": "이동 속도 +5%", "cost": 450, "fx": {"speed": 0.05}},
-	"hat_toilet": {"slot": "hat", "hero": "", "name": "변기 뚜껑 투구", "desc": "방어력 +5%", "cost": 700, "fx": {"armor": 0.05}},
+	"hat_straw": {"slot": "hat", "hero": "", "retired": true, "name": "밀짚모자", "desc": "최대 체력 +8", "cost": 120, "fx": {"hp": 8.0}},
+	"hat_pirate": {"slot": "hat", "hero": "", "retired": true, "name": "해적 모자", "desc": "크리티컬 +3%", "cost": 300, "fx": {"crit": 0.03}},
+	"hat_propeller": {"slot": "hat", "hero": "", "retired": true, "name": "프로펠러 모자", "desc": "이동 속도 +5%", "cost": 450, "fx": {"speed": 0.05}},
+	"hat_toilet": {"slot": "hat", "hero": "", "retired": true, "name": "변기 뚜껑 투구", "desc": "방어력 +5%", "cost": 700, "fx": {"armor": 0.05}},
 	"hat_cap": {"slot": "hat", "hero": "kid", "name": "꼬마 야구 모자", "desc": "경험치 +6%", "cost": 250, "fx": {"xp": 0.06}},
 	"hat_bucket": {"slot": "hat", "hero": "runny", "name": "졸졸 양동이", "desc": "공격 범위 +5%", "cost": 300, "fx": {"area": 0.05}},
 	"hat_gasmask": {"slot": "hat", "hero": "gassy", "name": "뿡뿡 방독면", "desc": "방어력 +4%, 체력 +5", "cost": 350, "fx": {"armor": 0.04, "hp": 5.0}},
 	"hat_beanie": {"slot": "hat", "hero": "icy", "name": "꽁꽁 털방울", "desc": "크리티컬 +4%", "cost": 350, "fx": {"crit": 0.04}},
 	"hat_miner": {"slot": "hat", "hero": "rock", "name": "돌 광부 헬멧", "desc": "방어력 +6%", "cost": 450, "fx": {"armor": 0.06}},
 	"hat_tiara": {"slot": "hat", "hero": "prince", "name": "왕관 깃털", "desc": "공격력 +5%", "cost": 600, "fx": {"dmg": 0.05}},
-	"shoe_slipper": {"slot": "shoe", "hero": "", "name": "삼선 슬리퍼", "desc": "이동 속도 +3%", "cost": 100, "fx": {"speed": 0.03}},
-	"shoe_sneaker": {"slot": "shoe", "hero": "", "name": "번쩍 운동화", "desc": "이동 +4%, 줍는 거리 +8%", "cost": 300, "fx": {"speed": 0.04, "magnet": 0.08}},
-	"shoe_spring": {"slot": "shoe", "hero": "", "name": "스프링 신발", "desc": "이동 +3%, 공격 속도 +3%", "cost": 600, "fx": {"speed": 0.03, "cool": 0.03}},
+	"shoe_slipper": {"slot": "shoe", "hero": "", "retired": true, "name": "삼선 슬리퍼", "desc": "이동 속도 +3%", "cost": 100, "fx": {"speed": 0.03}},
+	"shoe_sneaker": {"slot": "shoe", "hero": "", "retired": true, "name": "번쩍 운동화", "desc": "이동 +4%, 줍는 거리 +8%", "cost": 300, "fx": {"speed": 0.04, "magnet": 0.08}},
+	"shoe_spring": {"slot": "shoe", "hero": "", "retired": true, "name": "스프링 신발", "desc": "이동 +3%, 공격 속도 +3%", "cost": 600, "fx": {"speed": 0.03, "cool": 0.03}},
 	"shoe_rain": {"slot": "shoe", "hero": "kid", "name": "풍덩 장화", "desc": "이동 +4%, 체력 +5", "cost": 250, "fx": {"speed": 0.04, "hp": 5.0}},
 	"shoe_flipper": {"slot": "shoe", "hero": "runny", "name": "첨벙 오리발", "desc": "이동 속도 +6%", "cost": 300, "fx": {"speed": 0.06}},
 	"shoe_cork": {"slot": "shoe", "hero": "gassy", "name": "뿡뿡 고무신", "desc": "공격 속도 +4%", "cost": 350, "fx": {"cool": 0.04}},
 	"shoe_skate": {"slot": "shoe", "hero": "icy", "name": "쌩쌩 스케이트", "desc": "이동 속도 +7%", "cost": 400, "fx": {"speed": 0.07}},
 	"shoe_boot": {"slot": "shoe", "hero": "rock", "name": "쿵쿵 쇠 장화", "desc": "체력 +12", "cost": 400, "fx": {"hp": 12.0}},
 	"shoe_royal": {"slot": "shoe", "hero": "prince", "name": "반짝 금장화", "desc": "이동 +4%, 공격 속도 +3%", "cost": 600, "fx": {"speed": 0.04, "cool": 0.03}},
-	"acc_duck": {"slot": "acc", "hero": "", "name": "고무 오리", "desc": "행운 +10%", "cost": 150, "fx": {"luck": 0.1}},
-	"acc_scarf": {"slot": "acc", "hero": "", "name": "휴지 목도리", "desc": "체력 회복 +0.2/초", "cost": 350, "fx": {"regen": 0.2}},
-	"acc_plunger": {"slot": "acc", "hero": "", "name": "황금 뚫어뻥", "desc": "공격력 +6%", "cost": 900, "fx": {"dmg": 0.06}},
+	"acc_duck": {"slot": "acc", "hero": "", "retired": true, "name": "고무 오리", "desc": "행운 +10%", "cost": 150, "fx": {"luck": 0.1}},
+	"acc_scarf": {"slot": "acc", "hero": "", "retired": true, "name": "휴지 목도리", "desc": "체력 회복 +0.2/초", "cost": 350, "fx": {"regen": 0.2}},
+	"acc_plunger": {"slot": "acc", "hero": "", "retired": true, "name": "황금 뚫어뻥", "desc": "공격력 +6%", "cost": 900, "fx": {"dmg": 0.06}},
 	"acc_lollipop": {"slot": "acc", "hero": "kid", "name": "무지개 사탕", "desc": "체력 회복 +0.25/초", "cost": 250, "fx": {"regen": 0.25}},
 	"acc_tissue": {"slot": "acc", "hero": "runny", "name": "줄줄 휴지", "desc": "행운 +12%", "cost": 300, "fx": {"luck": 0.12}},
 	"acc_balloon": {"slot": "acc", "hero": "gassy", "name": "빵빵 풍선", "desc": "공격 범위 +6%", "cost": 350, "fx": {"area": 0.06}},
 	"acc_icicle": {"slot": "acc", "hero": "icy", "name": "반짝 고드름", "desc": "공격력 +5%", "cost": 450, "fx": {"dmg": 0.05}},
 	"acc_pickaxe": {"slot": "acc", "hero": "rock", "name": "쩍쩍 곡괭이", "desc": "공격력 +6%", "cost": 450, "fx": {"dmg": 0.06}},
 	"acc_medal": {"slot": "acc", "hero": "prince", "name": "황금 훈장", "desc": "크리티컬 +4%", "cost": 700, "fx": {"crit": 0.04}},
+	"hat_headband": {"slot": "hat", "hero": "ddonggun", "name": "땀 머리띠", "desc": "공격력 +5%", "cost": 450, "fx": {"dmg": 0.05}},
+	"shoe_gym": {"slot": "shoe", "hero": "ddonggun", "name": "쿵쿵 헬스화", "desc": "체력 +12", "cost": 400, "fx": {"hp": 12.0}},
+	"acc_shaker": {"slot": "acc", "hero": "ddonggun", "name": "단백질 쉐이커", "desc": "체력 회복 +0.25/초", "cost": 450, "fx": {"regen": 0.25}},
+	"hat_antenna": {"slot": "hat", "hero": "ddongyeon", "name": "반짝 안테나", "desc": "행운 +12%", "cost": 450, "fx": {"luck": 0.12}},
+	"shoe_ufo": {"slot": "shoe", "hero": "ddongyeon", "name": "둥실 UFO 신발", "desc": "이동 속도 +6%", "cost": 400, "fx": {"speed": 0.06}},
+	"acc_orb": {"slot": "acc", "hero": "ddongyeon", "name": "별빛 구슬", "desc": "공격 범위 +6%", "cost": 450, "fx": {"area": 0.06}},
 }
 var equip_ids: Array = []
 
@@ -2424,8 +2430,19 @@ var equip_ids: Array = []
 static func equip_fits(id: String, hid: String) -> bool:
 	if not EQUIP.has(id):
 		return false
+	if bool(EQUIP[id].get("retired", false)):    # 2026-12-04 옷장 영웅별로: 공용 장비는 없어졌어요
+		return false
 	var h := String(EQUIP[id].get("hero", ""))
 	return h == "" or h == hid
+
+
+## 없어진 공용 장비 [{id, cost}] (산 사람에게는 똥전으로 돌려줘요)
+static func retired_equip() -> Array:
+	var out: Array = []
+	for id in EQUIP:
+		if bool(EQUIP[id].get("retired", false)):
+			out.append({"id": String(id), "cost": int(EQUIP[id].cost)})
+	return out
 
 
 func apply_equip(ids: Array) -> void:

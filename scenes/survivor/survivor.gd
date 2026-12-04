@@ -78,6 +78,7 @@ func _setup() -> void:
 	for sid in Rules.kit_of(hid):
 		sk[sid] = Save.skill_level(hid, sid)
 	rules.apply_skill_levels(sk)    # 스킬별 강화
+	Save.migrate_equip_split(Rules.retired_equip())
 	var eq: Array = []
 	for slot in Rules.EQUIP_SLOTS:
 		var eid := Save.equipped(slot, hid)

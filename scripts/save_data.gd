@@ -391,6 +391,31 @@ static func buy_equip(id: String, cost: int) -> bool:
 	return true
 
 
+## 2026-12-04 "각 캐릭마다 옷장 다르게": 없어진 공용 장비는 산 값 그대로 똥전으로 돌려주고 벗겨요. 한 번만.
+## retired: [{id, cost}] 목록. 돌려준 똥전 수를 돌려줘요.
+static func migrate_equip_split(retired: Array) -> int:
+	if bool(get_value("eq_split_v1", false, "survivor")):
+		return 0
+	var refund := 0
+	for r in retired:
+		var id := String(r.id)
+		if equip_owned(id):
+			refund += int(r.cost)
+			set_value("eq_own_" + id, false, "survivor")
+	var cfg := _load()
+	if cfg.has_section("survivor"):
+		for k in cfg.get_section_keys("survivor"):
+			if String(k).begins_with("eq_") and not String(k).begins_with("eq_own_") and String(k) != "eq_split_v1":
+				var v = cfg.get_value("survivor", k)
+				for r in retired:
+					if v is String and String(v) == String(r.id):
+						set_value(k, "", "survivor")
+	if refund > 0:
+		set_value("coins", survivor_coins() + refund, "survivor")
+	set_value("eq_split_v1", true, "survivor")
+	return refund
+
+
 ## 캐릭터마다 따로 끼워요 (2026-11-29 사용자: "똥옷장도 캐릭마다 따로"). hid가 없으면 예전처럼 하나.
 ## 따로 끼운 적이 없으면 예전에 끼우던 것을 그대로 보여 줘요.
 static func equipped(slot: String, hid := "") -> String:

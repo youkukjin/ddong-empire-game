@@ -33,6 +33,7 @@ func _ready() -> void:
 		ScreenMode.portrait(get_tree())
 		ScreenMode.fit(self)    # 긴 폰·태블릿: 가운데 맞춤
 	Sound.ensure()
+	Save.migrate_equip_split(Rules.retired_equip())    # 공용 장비는 똥전으로 돌려줘요 (한 번)
 	var bg := ColorRect.new()
 	bg.color = BG
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
