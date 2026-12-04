@@ -246,7 +246,7 @@ public class DdongPgs extends GodotPlugin {
         activity.runOnUiThread(() -> {
             final LeaderboardsClient lb = PlayGames.getLeaderboardsClient(activity);
             lb.loadTopScores(boardId, LeaderboardVariant.TIME_SPAN_ALL_TIME,
-                    LeaderboardVariant.COLLECTION_PUBLIC, count).addOnCompleteListener(t -> {
+                    LeaderboardVariant.COLLECTION_PUBLIC, count, true).addOnCompleteListener(t -> {
                 if (!t.isSuccessful() || t.getResult() == null || t.getResult().get() == null) {
                     emitSignal("board_failed", boardId, msg(t));
                     return;

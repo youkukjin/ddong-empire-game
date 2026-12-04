@@ -79,6 +79,12 @@ func _run() -> void:
 	check(Leaderboard.last_submit.contains("실패") and scene.debug_line.text.contains("17 NETWORK_ERROR"), "점수 올리기 실패 이유가 진단 줄에 보여요")
 	fake.score_submitted.emit("B0", true, "new best")
 	check(scene.debug_line.text.contains("올리기 성공"), "성공도 진단 줄에 보여요")
+	# 위쪽은 비고 내 점수만 있으면(순위 -1) 내 줄 하나라도 보여요
+	scene._set_world(true)
+	await frames(2)
+	fake.board_loaded.emit("B0", '{"top":[],"me":{"rank":-1,"name":"나","score":9000,"tag":"prince.KR"}}')
+	await frames(2)
+	check(scene.list.get_child_count() == 1 and scene.list.get_child(0) is PanelContainer, "내 점수만 있으면 내 줄을 보여요")
 	# 비어 있으면(올린 직후) 한 번 다시 불러요
 	scene._set_world(true)
 	await frames(2)
