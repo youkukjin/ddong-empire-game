@@ -20,7 +20,7 @@ func _main() -> void:
 	Titles.record_run({"farts": 5200, "kills": 5500, "bosses": 8, "cleared": true, "taken": 3000.0, "time": 400.0})
 	Titles.set_equipped("fart2")
 	const Daily := preload("res://scripts/daily_missions.gd")
-	Daily.record({"farts": 60, "kills": 100, "bosses": 1, "runs": 1, "minutes": 3})
+	Daily.record({"farts": 60, "kills": 800, "bosses": 3, "runs": 1, "minutes": 3})
 	for sc in ["chapter_select", "titles_ui", "daily_ui"]:
 		change_scene_to_file("res://scenes/title/%s.tscn" % sc)
 		for i in 30:

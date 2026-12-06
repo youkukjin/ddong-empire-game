@@ -11,14 +11,14 @@ const COUNT := 3
 
 ## 미션 풀: key(Titles.record_run 의 이름과 같음), need, coins, text
 const POOL := [
-	{"id": "d_farts", "key": "farts", "need": 50, "coins": 100, "text": "방귀 50번 뀌기"},
-	{"id": "d_farts2", "key": "farts", "need": 150, "coins": 150, "text": "방귀 150번 뀌기"},
-	{"id": "d_kills", "key": "kills", "need": 200, "coins": 100, "text": "적 200마리 물리치기"},
-	{"id": "d_kills2", "key": "kills", "need": 600, "coins": 150, "text": "적 600마리 물리치기"},
-	{"id": "d_boss", "key": "bosses", "need": 1, "coins": 120, "text": "보스 1마리 쓰러뜨리기"},
-	{"id": "d_runs", "key": "runs", "need": 2, "coins": 100, "text": "서바이버 2판 하기"},
-	{"id": "d_runs2", "key": "runs", "need": 4, "coins": 150, "text": "서바이버 4판 하기"},
-	{"id": "d_time", "key": "minutes", "need": 6, "coins": 120, "text": "합쳐서 6분 버티기"},
+	{"id": "d_farts", "key": "farts", "need": 200, "coins": 100, "text": "방귀 200번 뀌기"},
+	{"id": "d_farts2", "key": "farts", "need": 500, "coins": 150, "text": "방귀 500번 뀌기"},
+	{"id": "d_kills", "key": "kills", "need": 800, "coins": 100, "text": "적 800마리 물리치기"},
+	{"id": "d_kills2", "key": "kills", "need": 2000, "coins": 150, "text": "적 2,000마리 물리치기"},
+	{"id": "d_boss", "key": "bosses", "need": 3, "coins": 120, "text": "보스 3마리 쓰러뜨리기"},
+	{"id": "d_runs", "key": "runs", "need": 3, "coins": 100, "text": "서바이버 3판 하기"},
+	{"id": "d_runs2", "key": "runs", "need": 6, "coins": 150, "text": "서바이버 6판 하기"},
+	{"id": "d_time", "key": "minutes", "need": 15, "coins": 120, "text": "합쳐서 15분 버티기"},
 ]
 
 ## 확인용: 비워 두면 기기의 오늘 날짜
