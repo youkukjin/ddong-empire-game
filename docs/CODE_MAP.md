@@ -127,3 +127,5 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 | 날아가는 모양 | view3d_survivor.gd `_look_mesh` "saberwave"·"star"(테두리 선 없음), LOOK_SIZE |
 | 스킬 3D 연출 | on_saber(+fx "saber_swing"), on_drop "ufo"·`_pop_fx` "ufo"(fx "ufo_beam"), on_ring_fx "psychic", puddle style "gravity"(`_build_floor_skill`), 별 위성 모양(set_hero_fx) |
 | 확인 | tests/survivor_rules_test.gd(똥연 3개), 캡처 tests/ddongyeon_shots.gd(models·icons·skills·game·idle) |
+
+- 각성 보스 상한: survivor_rules.gd `_boss_awaken_limit` (damage()에서 보스에게만 호출), `awaken_n`, 원격 설정 awaken_boss_cap·awaken_boss_dmg, 시뮬 tests/awaken_boss_sim.gd

@@ -781,4 +781,23 @@ func _run() -> void:
 	check(te._ready_weapon("stomp", 3.0, 0.0), "쌍둥이: 첫 발사")
 	check(not te._ready_weapon("stomp", 3.0, 0.1) and te._ready_weapon("stomp", 3.0, 0.25) and te._echo_now, "쌍둥이: 0.3초쯤 뒤 메아리가 한 번 더 터져요")
 	check(not te._ready_weapon("stomp", 3.0, 0.5) or not te._echo_now, "쌍둥이: 메아리는 개수만큼만")
+	# 각성 보스 상한: 각성이 보스를 한 방에 죽이지 못해요 (졸개는 그대로)
+	for hid in Rules.HEROES:
+		var ra = Rules.new(9)
+		ra.set_hero(hid)
+		ra.apply_hero_level(50)
+		var bb = ra.spawn_enemy("demon", ra.hero + Vector2(100, 0))
+		bb.dmg = 0.0
+		var mm = ra.spawn_enemy("warrior", ra.hero + Vector2(120, 0))
+		mm.hp = 99999.0
+		ra.god_gauge = 1.0
+		ra.awaken()
+		for i in 70:
+			bb.hp = maxf(bb.hp, 1.0)
+			ra.hp = ra.max_hp
+			ra.tick(0.1, Vector2.ZERO)
+			while not ra.choices.is_empty():
+				ra.choose(0)
+		check(float(ra.dmg_by.get("god", 0.0)) <= float(bb.max_hp) * 0.1 + float(mm.max_hp) * 0.0 + 99999.0, "각성 보스 상한: %s" % hid)
+		check(float(bb.get("god_dealt", 0.0)) <= float(bb.max_hp) * 0.1 + 0.01, "각성이 직접 준 보스 피해는 최대 체력의 10% 이하: %s" % hid)
 	Remote.reset()

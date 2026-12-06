@@ -642,6 +642,7 @@ func _god_special(delta: float, ev: Array) -> void:
 					var t := _nearest(800.0, k * 2)
 					var at: Vector2 = hero + Vector2.from_angle(rng.randf() * TAU) * 220.0 if t.is_empty() else t.pos
 					_drop(at, 0.45 + k * 0.1, 90.0 * _ar(), 38.0, ev, Color(1.0, 0.45, 0.9), "슈우웅!", "ufo")
+				drops.back()["src"] = "god"
 		"ddonggun":
 			muscle = MUSCLE_MAX
 			if _god_fx_t <= 0.0:
@@ -660,6 +661,7 @@ const GOD_COOL := 0.7
 const GOD_SPEED := 1.4
 const GOD_WAVE_R := 460.0
 var _god_wave := false
+var awaken_n := 0    # 몇 번째 각성인지 (보스가 이번 각성에서 받은 피해를 따로 세요)
 ## 방귀 똥 각성: 참았던 방귀가 펑 터지면 적들이 코를 쥐고 잠깐 도망가요 (2026-11-29 사용자 아이디어)
 const FLEE_WAIT := 0.8
 const FLEE_TIME := 2.2
@@ -672,6 +674,7 @@ func awaken() -> bool:
 		return false
 	god_gauge = 0.0
 	god_left = GOD_TIME
+	awaken_n += 1
 	vacuum = 2.5
 	_god_wave = true
 	if hero_id == "gassy":
@@ -681,6 +684,7 @@ func awaken() -> bool:
 
 func _god_burst(ev: Array) -> void:
 	_god_wave = false
+	_src = "god"
 	for e in enemies:
 		var d: float = e.pos.distance_to(hero)
 		if d < GOD_WAVE_R:
@@ -1303,6 +1307,8 @@ func damage(e: Dictionary, amount: float, ev: Array, knock := 0.0) -> void:
 	var key := _src if _src != "" else "etc"
 	dmg *= 1.0 + SKILL_DMG_PER * int(skill_up.get(key, 0))    # 스킬 강화
 	dmg *= 1.0 + _rune(key, "dmg")    # 전설 룬 피해
+	if e.boss:
+		dmg = _boss_awaken_limit(e, dmg, key)
 	dmg_by[key] = float(dmg_by.get(key, 0.0)) + minf(dmg, float(e.hp))
 	e.hp -= dmg
 	e.flash = 0.12
@@ -1327,6 +1333,23 @@ func damage(e: Dictionary, amount: float, ev: Array, knock := 0.0) -> void:
 
 
 const CRIT_MULT := 2.5
+
+
+## 각성이 보스를 한 방에 죽이지 못하게 (2026-12-06 주인님 "각성 누르자마자 죽어"). 졸개는 그대로 강해요.
+## ① 각성 중 보스에겐 각성 공격력 배수(1.5·2배)를 빼고 awaken_boss_dmg 배만 곱해요.
+## ② 각성이 직접 만든 피해(시작 충격파·각성 특별 공격, 출처 "god")는 한 번의 각성에 보스 최대 체력의 awaken_boss_cap 만큼까지만 들어가요.
+func _boss_awaken_limit(e: Dictionary, dmg: float, key: String) -> float:
+	if key != "god":
+		if god_left > 0.0:
+			dmg *= Remote.num("awaken_boss_dmg") / god_dmg()
+		return dmg
+	if int(e.get("god_n", 0)) != awaken_n:
+		e.god_n = awaken_n
+		e.god_dealt = 0.0
+	var room := maxf(float(e.max_hp) * Remote.num("awaken_boss_cap") - float(e.god_dealt), 0.0)
+	dmg = minf(dmg, room)
+	e.god_dealt = float(e.god_dealt) + dmg
+	return dmg
 
 
 ## 가끔 나오는 장난 방귀 "뿡!": 가까운 적을 살짝 아프게 하고 밀어내요 (방귀 똥은 더 세고 넓게)

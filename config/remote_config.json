@@ -36,6 +36,8 @@
   "raid2_attack_interval": 20,
   "raid2_reward_grade": 2,
   "raid_names": {"mutant": "돌연변이 똥드래곤", "octo": "먹물 똥문어"},
+  "awaken_boss_cap": 0.10,
+  "awaken_boss_dmg": 1.0,
   "raid_free": 1,
   "raid_reward_grade": 1,
   "raid_time": 300,
