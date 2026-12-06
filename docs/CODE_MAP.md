@@ -137,3 +137,11 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 
 | 개그 연출 7가지 | scripts/gags.gd(대사·칭호·`on()`), hero_models.gd Gag `lose`·`cheer`·`surprise`·`_lose_anim`·`_alt`(대기 둘째 판), survivor_rules.gd `fart_blast`(spin_t·hat_off)·`SPIN_TIME`·`outfit_drop_fx`, view3d_survivor.gd `_sync_enemies`(뱅글)·`_hat_fly`·`on_outfit_drop`·`gag_lose/cheer/surprise`, survivor.gd `_boss_quip`·`_add_hero_bubble`·`_finish`(쓰러짐 1.5초)·`_fart_n`·`_taken`(칭호), 원격 설정 switches.gags; 확인 tests/gags_test.gd, 캡처 tests/gags_shots.gd |
 - scripts/art/menu_backdrop.gd: 메뉴 공통 움직이는 배경 (add_child(MenuBackdrop.new())). Cute.glass(): 유리 카드 스타일, Cute._press_anim(): 단추 눌림 애니메이션(style_button이 자동으로 달아요). 처음 화면 꾸밈은 title_screen.gd _soften_title().
+
+## 어려움 난이도 (2026-12-06)
+- 저장: `Save.survivor_hard_open()`(10번 무대 클리어, `clear_survivor_stage`가 마지막 무대도 저장), `survivor_hard()`/`set_survivor_hard()`, 순위 `survivor_board(stage, hard)`(기록 칸 `hard: true`)
+- 규칙: `SurvivorRules.hard`/`set_hard()`/`hard_mult(key)` → 체력·공격력·스폰·똥전·경험치·옷 드랍에 곱함. 룬 드랍은 `Runes.plan_run(..., drop_mult)`
+- 화면: `scenes/title/chapter_select.gd` 난이도 단추, `ranking.gd` 난이도 전환, 결과 창 `survivor.gd`
+- 순위표: `Leaderboard.board_id/available/submit/load_board(stage, hard)`, ID는 `CloudConfig.BOARD_IDS_HARD`(비면 구글 건너뜀)
+- 원격: 숫자 `hard_hp_mult hard_dmg_mult hard_spawn_mult hard_coin_mult hard_xp_mult hard_drop_mult`, 스위치 `hard_mode`
+- 테스트: `tests/hard_mode_test.gd`, 시뮬 `tests/balance_sim.gd -- hard=1`

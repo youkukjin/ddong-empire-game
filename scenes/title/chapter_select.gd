@@ -3,6 +3,7 @@ extends Control
 
 const Sound := preload("res://scripts/audio/sound.gd")
 const Save := preload("res://scripts/save_data.gd")
+const Remote := preload("res://scripts/remote_config.gd")
 const Session := preload("res://scripts/game_session.gd")
 const Chapters := preload("res://scripts/chapters.gd")
 const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
@@ -55,21 +56,47 @@ func _ready() -> void:
 	var best := Save.survivor_best()
 	var stage := mini(Save.survivor_stage(), Save.survivor_stages_open() - 1)
 	var st: Dictionary = SurvivorRules.STAGES[stage]
-	var label := "똥제국 서바이버!\n무대 %d: %s\n%s\n똥전 ×%.1f · 적 세기 ×%.2f" % [stage + 1, st.name, st.get("tip", ""), float(st.get("coin", 1.0)), float(st.mult)]
+	var hard := Save.survivor_hard()
+	var label := ("[어려움] " if hard else "") + "똥제국 서바이버!\n무대 %d: %s\n%s\n똥전 ×%.1f · 적 세기 ×%.2f" % [stage + 1, st.name, st.get("tip", ""), float(st.get("coin", 1.0)), float(st.mult)]
 	if coins > 0 or best > 0.0:
 		label += "\n(최고 %d:%02d, 똥전 %d)" % [int(best) / 60, int(best) % 60, coins]
-	var surv := Cute.button(label, Vector2(500, 230), 30, Color(1, 0.72, 0.25))
+	if hard:
+		label += "\n적 체력 ×%.1f · 똥전 ×%.1f · 룬·옷 더 잘 나와요" % [Remote.num("hard_hp_mult"), Remote.num("hard_coin_mult")]
+	var surv := Cute.button(label, Vector2(500, 230), 30, Color(0.86, 0.22, 0.2) if hard else Color(1, 0.72, 0.25))
 	surv.name = "Btn_서바이버"
 	surv.position = Vector2(110, 480)
 	surv.pressed.connect(func() -> void: get_tree().change_scene_to_file(SURVIVOR_SCENE))
 	add_child(surv)
+	# 난이도 고르기: 일반 / 어려움 (일반 전 무대를 클리어하면 어려움이 열려요, 2026-12-06 주인님)
+	if Remote.on("hard_mode"):
+		var unlocked := Save.survivor_hard_open()
+		var toast := Label.new()
+		toast.name = "HardNote"
+		toast.position = Vector2(30, 438)
+		toast.size = Vector2(660, 40)
+		toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		Cute.style_label(toast, 25, Color(0.8, 0.2, 0.18), Color.WHITE, 6)
+		add_child(toast)
+		for is_hard in [false, true]:
+			var d := Cute.button("어려움" if is_hard else "일반", Vector2(240, 46), 26, (Color(0.86, 0.22, 0.2) if is_hard else Cute.MINT) if (unlocked or not is_hard) else Color(0.6, 0.55, 0.55))
+			d.name = "Btn_어려움" if is_hard else "Btn_일반"
+			d.position = Vector2(360 if is_hard else 120, 716)
+			if is_hard and not unlocked:
+				d.text = "어려움 (잠김)"
+				d.pressed.connect(func() -> void: toast.text = "일반 난이도 전 무대를 클리어하면 열려요")
+			else:
+				d.disabled = (hard == is_hard)
+				d.pressed.connect(func() -> void:
+					Save.set_survivor_hard(is_hard)
+					get_tree().reload_current_scene())
+			add_child(d)
 	# 무대 바꾸기 (열린 무대만)
 	for side in [-1, 1]:
 		var arrow := Cute.button("◀" if side < 0 else "▶", Vector2(70, 230), 40, Color(0.98, 0.7, 0.35))
 		arrow.name = "Btn_무대" + ("앞" if side < 0 else "뒤")
 		arrow.position = Vector2(30 if side < 0 else 620, 480)
 		var target: int = stage + int(side)
-		arrow.disabled = target < 0 or target >= Save.survivor_stages_open()
+		arrow.disabled = target < 0 or target >= (SurvivorRules.STAGES.size() if hard else Save.survivor_stages_open())
 		arrow.pressed.connect(func() -> void:
 			Save.set_survivor_stage(target)
 			get_tree().reload_current_scene())

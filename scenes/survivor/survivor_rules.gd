@@ -864,8 +864,8 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 				e.radius = 72.0
 				e.dash = 4.0
 	var pm := power_mult() * stage_mult()
-	e.hp *= pm * Remote.num("enemy_hp_mult") * (Remote.boss_hp_mult(kind) if e.boss else 1.0)
-	e.dmg *= sqrt(stage_mult()) * power_mult() * Remote.num("enemy_dmg_mult")
+	e.hp *= pm * Remote.num("enemy_hp_mult") * (Remote.boss_hp_mult(kind) if e.boss else 1.0) * hard_mult("hard_hp_mult")
+	e.dmg *= sqrt(stage_mult()) * power_mult() * Remote.num("enemy_dmg_mult") * hard_mult("hard_dmg_mult")
 	if e.boss and not raid:
 		e.hp *= STAGE_BOSS_HP[stage] * Remote.num("boss_stage_mult")
 		e.dmg *= STAGE_BOSS_DMG[stage] * Remote.num("boss_dmg_mult")
@@ -916,6 +916,7 @@ func _spawn(delta: float, ev: Array) -> void:
 	if boss_spawned and not endless:
 		rate *= 0.6    # 대마왕과 싸우는 동안은 조금 덜
 	rate *= 1.0 + overtime() * 0.35    # 5분 뒤엔 훨씬 많이
+	rate *= hard_mult("hard_spawn_mult")
 	if revive_calm > 0.0:
 		rate *= 0.3    # 부활 뒤 잠깐은 적이 조금만 와요
 	_spawn_acc += rate * delta
@@ -1190,6 +1191,18 @@ const STAGES := [
 ]
 static var current_stage := 0
 var stage := 0
+
+
+## 어려움 난이도 (2026-12-06): 일반 위에 적이 더 세고 똥전·드랍이 더 좋아요. 수치는 원격 설정 hard_*
+var hard := false
+
+
+func set_hard(on: bool) -> void:
+	hard = on and not raid
+
+
+func hard_mult(key: String) -> float:
+	return Remote.num(key) if hard else 1.0
 
 
 func set_stage(i: int) -> void:
@@ -2949,7 +2962,7 @@ func _collect(delta: float, ev: Array) -> void:
 			g.pos += to.normalized() * minf(d, 520.0 * delta)
 		if d < HERO_RADIUS + 10.0:
 			gems.erase(g)
-			xp_frac += float(g.value) * bonus.xp * Remote.num("xp_mult") * ((0.8 if hero_id == "kid" else 0.5) if god_left > 0.0 else 1.0)    # 각성 중엔 경험치가 덜 들어와요
+			xp_frac += float(g.value) * bonus.xp * Remote.num("xp_mult") * hard_mult("hard_xp_mult") * ((0.8 if hero_id == "kid" else 0.5) if god_left > 0.0 else 1.0)    # 각성 중엔 경험치가 덜 들어와요
 			xp += int(xp_frac)
 			xp_frac -= int(xp_frac)
 			ev.append({"type": "gem"})
@@ -3097,7 +3110,7 @@ func earned_coins() -> int:
 		base = coins_before_endless + (base - coins_before_endless) * Remote.num("coin_endless_frac")
 	# 2026-12-06 주인님 "똥전수급이 높네": 센 무대일수록 보상이 너무 가파르게 올라 → 무대 배수에 지수(기본 0.7)
 	var cm := pow(float(STAGES[stage].get("coin", 1.0)), Remote.num("coin_stage_pow"))
-	return int(base * cm * Remote.num("coin_mult"))
+	return int(base * cm * Remote.num("coin_mult") * hard_mult("hard_coin_mult"))
 
 
 ## 무대·원격 배율을 곱하기 전 똥전 (주운 똥전 + 처치 + 버틴 분)
@@ -3374,7 +3387,7 @@ func _outfit_drop(e: Dictionary) -> void:
 	for id in outfit_pool:
 		if want.has(outfit_source(String(id))):
 			cand.append(id)
-	if cand.is_empty() or rng.randf() >= p:
+	if cand.is_empty() or rng.randf() >= minf(p * hard_mult("hard_drop_mult"), 1.0):
 		return
 	var pick: String = String(cand[rng.randi() % cand.size()])
 	outfit_pool.erase(pick)

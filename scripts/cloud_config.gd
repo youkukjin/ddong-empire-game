@@ -35,4 +35,7 @@ static func res_values_xml(id: String = PROJECT_ID) -> String:
 ## 세계 순위표 (구글 Play 게임즈 순위표, 서바이버 무대마다 하나, 무대 순서대로 10개).
 ## Play Console > Play 게임즈 서비스 > 순위표에서 만든 뒤 각 순위표의 ID(CgkI... 로 시작)를 여기에 붙여 넣어요.
 ## 비어 있는 칸의 무대는 세계 순위를 안 보여 주고 점수도 안 올려요. 만드는 법: docs/play-games-setup.md
+## 어려움 난이도 순위표 ID 10개 (무대 순서). 아직 안 만들었으면 비워 둬요 → 어려움 기록은 이 기기에만 남고 구글엔 안 올라가요.
+## 만드는 법: docs/hard-leaderboard-setup.md
+const BOARD_IDS_HARD := ["", "", "", "", "", "", "", "", "", ""]
 const BOARD_IDS := ["CgkIv97L-aUREAIQAw", "CgkIv97L-aUREAIQBA", "CgkIv97L-aUREAIQBQ", "CgkIv97L-aUREAIQBg", "CgkIv97L-aUREAIQBw", "CgkIv97L-aUREAIQCA", "CgkIv97L-aUREAIQCQ", "CgkIv97L-aUREAIQCg", "CgkIv97L-aUREAIQCw", "CgkIv97L-aUREAIQAg"]
