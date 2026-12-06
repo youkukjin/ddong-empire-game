@@ -35,7 +35,7 @@ Godot 4.7 / GDScript. 규칙 숫자는 `*_rules.gd`에 모여 있어요. 게임 
 | 보스 | `boss()`, `BOSS_CATCHUP_DIST`(먼 보스 따라오기) |
 | 각성 | `awaken()`, `god_need()`(각성 횟수별 필요 처치 수), `_god_burst()`, `GOD_*` |
 | 부활 | `can_revive()`, `revive()` (원격 설정 revive_*) |
-| 성장 | `HERO_LV_MAX=50`, `HERO_GROWTH`, `SKILL_LV_MAX=20`, `SKILL_DMG_PER=0.05`, `skill_lv_cost()`, `apply_skill_levels()`, `apply_hero_level()` |
+| 성장 | `HERO_LV_MAX=50`, `HERO_GROWTH`, `SKILL_LV_MAX=30`, `SKILL_DMG_PER=0.05`, `skill_lv_cost()`, `apply_skill_levels()`, `apply_hero_level()` |
 | 대장간·옷장 | `FORGE`, `forge_cost()`, `EQUIP`(영웅당 6벌, retired=옛 공용, 모양은 hero_models `_equip_models`, 모자는 영웅 `_top`에 맞춰 1.3배), `EQUIP_SLOTS`, `retired_equip()`, 환불 `Save.migrate_equip_split` |
 | 설사·냄새 상태 | `_soak()`, `_stink()`, `DOT_*`, `SOAK_*` |
 | 균형 | survivor_rules.gd `HERO_INNATE`(통특성)·`HERO_POWER`(영웅별 기본 피해 보정)·`STAGES[].coin`(무대 똥전 배수), 점검 tests/balance_sim.gd(봇 시뮬)·tests/balance_test.gd(표 확인), 표·규칙 docs/BALANCE.md |

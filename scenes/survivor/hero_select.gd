@@ -336,12 +336,12 @@ func _open_skills(id: String) -> void:
 		nm.add_theme_constant_override("line_spacing", -2)
 		Cute.style_label(nm, 18 if rh > 120 else 14, CREAM, Color(1, 1, 1), 5)
 		box.add_child(nm)
-		# 룬 칸 (2026-11-30): 칸 1개, 강화 Lv10이면 하나 더
-		var sh := (rh - 16.0) / 2.0
-		for k in 2:
+		# 룬 칸 (2026-12-06): 강화 Lv10·20·30에 하나씩, 총 3칸
+		var sh := (rh - 20.0) / 3.0
+		for k in Runes.SLOT_COUNT:
 			var rb := Cute.button("", Vector2(126, sh), 15, Color(0.75, 0.75, 0.8))
 			rb.name = "Rune_%s_%d" % [sid, k]
-			rb.position = Vector2(402, y + 2 + k * (sh + 4.0))
+			rb.position = Vector2(402, y + 2 + k * (sh + 3.0))
 			rb.size = Vector2(126, sh)
 			rb.clip_text = true
 			rb.pressed.connect(_open_rune_slot.bind(sid, k))
@@ -397,11 +397,11 @@ func _refresh_skills() -> void:
 		var best_t := "한 방 피해 %d (+%d%%)" % [Rules.skill_hit(String(sid), lv), roundi(lv * Rules.SKILL_DMG_PER * 100.0)]
 		if rp > 0:
 			best_t += "\n룬 전투력 +%d%%" % rp
-		for k in 2:
+		for k in Runes.SLOT_COUNT:
 			var rb: Button = box.get_node("Rune_%s_%d" % [String(sid), k])
 			var rid := Runes.equipped(_panel_hero, String(sid), k)
-			if k >= Runes.slots(_panel_hero, String(sid)):
-				rb.text = "Lv%d 열림" % Runes.SLOT2_LV
+			if not Runes.is_open(_panel_hero, String(sid), k):
+				rb.text = "Lv%d 열림" % int(Runes.SLOT_LVS[k])
 				Cute.style_button(rb, Cute.LOCKED, 17)
 			elif rid == "":
 				rb.text = "룬 +"
@@ -423,9 +423,9 @@ func _refresh_skills() -> void:
 
 ## 룬 칸을 누르면: 끼울 룬 고르기 (잠긴 칸이면 알려 줘요)
 func _open_rune_slot(sid: String, k: int) -> void:
-	if k >= Runes.slots(_panel_hero, sid):
+	if not Runes.is_open(_panel_hero, sid, k):
 		Sound.play("hurt", 1.3, -6.0)
-		_note.text = "두 번째 룬 칸은 그 스킬 강화 Lv%d에 열려요" % Runes.SLOT2_LV
+		_note.text = "%d번째 룬 칸은 그 스킬 강화 Lv%d에 열려요" % [k + 1, int(Runes.SLOT_LVS[k])]
 		return
 	Sound.play("click", 1.1, -6.0)
 	RuneUI.open(self, "pick", _panel_hero, sid, k).closed.connect(_refresh_skills)
