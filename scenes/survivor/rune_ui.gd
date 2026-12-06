@@ -126,7 +126,7 @@ func _fill_bag() -> void:
 	if _note.text == "":
 		_note.text = "같은 룬 3개를 눌러 한 등급 위로 합쳐요 (영웅까지)\n룬은 스킬 강화 창의 룬 칸에서 끼워요"
 	for kind in Runes.KIND_ORDER:
-		var row := _card(Vector2(624, 170))
+		var row := _card(Vector2(624, 262))
 		var chip := RuneChip.new()
 		chip.rid = "%s:3" % kind
 		chip.position = Vector2(8, 10)
@@ -145,25 +145,32 @@ func _fill_bag() -> void:
 			b.position = Vector2(8 + g * 152, 84)
 			b.pressed.connect(_on_merge.bind(rid))
 			row.add_child(b)
-	var lrow := _card(Vector2(624, 80))
-	_label(lrow, Vector2(16, 6), Vector2(600, 68), "전설 룬 (스킬 하나 전용, 합쳐서는 못 만들어요)", 22, Color(0.85, 0.55, 0.05))
+			var eff := _label(row, Vector2(8 + g * 152, 164), Vector2(146, 94), "전투력 +%d%%\n%s" % [int(Runes.POWER_PCT[g]), Runes.value_text(kind, g)], 17, col.darkened(0.35))
+			eff.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var lrow := _card(Vector2(624, 110))
+	_label(lrow, Vector2(16, 6), Vector2(600, 68), "전설 룬 (스킬 하나 전용, 합쳐서는 못 만들어요)\n끼우면 그 스킬 전투력 +%d%%, 피해도 +30%%" % int(Runes.POWER_PCT[4]), 22, Color(0.85, 0.55, 0.05))
 	var any := false
 	for o in Runes.owned():
 		var rid := String(o[0])
 		if not rid.begins_with("L:"):
 			continue
 		any = true
-		var row := _card(Vector2(624, 120))
+		var row := _card(Vector2(624, 140))
 		var chip := RuneChip.new()
 		chip.rid = rid
 		chip.position = Vector2(8, 28)
 		chip.size = Vector2(60, 60)
 		row.add_child(chip)
 		_label(row, Vector2(78, 4), Vector2(540, 40), "%s  %d개" % [Runes.name_of(rid), int(o[1])], 24, Color(0.8, 0.5, 0.05))
-		_label(row, Vector2(78, 44), Vector2(540, 70), "%s: %s" % [_skill_name(Runes.legend_skill(rid)), Runes.desc_of(rid)], 17, COCOA)
+		_label(row, Vector2(78, 44), Vector2(540, 70), "%s: %s\n%s" % [_skill_name(Runes.legend_skill(rid)), Runes.desc_of(rid), _power(rid)], 17, COCOA)
 	if not any:
 		var row := _card(Vector2(624, 84))
 		_label(row, Vector2(16, 6), Vector2(600, 72), "아직 없어요. 똥 대마왕이 아주 가끔 떨어뜨려요!", 20, COCOA.lightened(0.2))
+
+
+## 2026-12-06 주인님 "어느 정도 강해지는지 표현이 안 됨": 등급마다 전투력 몇 % 오르는지 숫자로 (표시만, 계산은 Runes.POWER_PCT)
+func _power(rid: String) -> String:
+	return "스킬 전투력 +%d%%" % int(Runes.POWER_PCT[Runes.grade_of(rid)])
 
 
 func _skill_name(s: String) -> String:
@@ -206,7 +213,7 @@ func _fill_odds() -> void:
 			pct = "%s~%s" % [Runes.pct_text(Runes.legend_odds(0)).trim_suffix("%"), Runes.pct_text(Runes.legend_odds(top))]
 		var pl := _label(row, Vector2(200, 4), Vector2(150, 70), pct, 38 if g < Runes.LEGEND else 30, COCOA)
 		pl.name = "Pct"
-		_label(row, Vector2(350, 2), Vector2(266, 74), "한 판에\n" + String(Runes.GRADES[g].from), 19, COCOA.lightened(0.2))
+		_label(row, Vector2(350, 2), Vector2(266, 74), "얻는 곳: %s\n끼우면 전투력 +%d%%" % [String(Runes.GRADES[g].from), int(Runes.POWER_PCT[g])], 19, COCOA.lightened(0.2))
 	# 무대마다 전설 확률: 5칸씩 두 줄 (무대 10곳, 창 높이는 그대로라 스크롤 없이 한 화면)
 	var lrow := _card(Vector2(624, 176))
 	lrow.name = "LegendByStage"
@@ -240,7 +247,7 @@ func _fill_pick() -> void:
 		chip.size = Vector2(66, 66)
 		row.add_child(chip)
 		_label(row, Vector2(82, 4), Vector2(380, 40), "지금: %s %s" % [Runes.grade_name(cur), Runes.name_of(cur)], 22, (Runes.color_of(cur)).darkened(0.35))
-		_label(row, Vector2(82, 44), Vector2(380, 76), Runes.desc_of(cur), 17, COCOA)
+		_label(row, Vector2(82, 44), Vector2(380, 76), Runes.desc_of(cur) + "\n" + _power(cur), 17, COCOA)
 		var off := Cute.button("빼기", Vector2(140, 70), 24, Color(0.95, 0.55, 0.55))
 		off.name = "Btn_빼기"
 		off.position = Vector2(470, 26)
@@ -267,7 +274,7 @@ func _fill_pick() -> void:
 		chip.size = Vector2(66, 66)
 		row.add_child(chip)
 		_label(row, Vector2(82, 4), Vector2(380, 40), "%s %s  %d개" % [Runes.grade_name(rid), Runes.name_of(rid), int(o[1])], 22, Runes.color_of(rid).darkened(0.35))
-		_label(row, Vector2(82, 44), Vector2(380, 76), Runes.desc_of(rid) if why == "" else why, 17, COCOA if why == "" else Color(0.8, 0.3, 0.3))
+		_label(row, Vector2(82, 44), Vector2(380, 76), (Runes.desc_of(rid) + "\n" + _power(rid)) if why == "" else why, 17, COCOA if why == "" else Color(0.8, 0.3, 0.3))
 		var b := Cute.button("끼우기", Vector2(140, 70), 24, Color(0.45, 0.75, 0.45))
 		b.name = "Equip_" + rid.replace(":", "_")
 		b.position = Vector2(470, 26)
