@@ -10,6 +10,7 @@ extends "res://scripts/stage_base.gd"
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const View := preload("res://scenes/survivor/view3d_survivor.gd")
 const SkillCard := preload("res://scenes/survivor/skill_card.gd")
+const DeathPortrait := preload("res://scenes/survivor/death_portrait.gd")
 const Ads := preload("res://scripts/ads.gd")
 const Leaderboard := preload("res://scripts/leaderboard.gd")
 const Remote := preload("res://scripts/remote_config.gd")
@@ -1089,7 +1090,7 @@ func _offer_revive() -> void:
 	show_panel("쓰러졌어요!", "광고를 보면 이 자리에서 한 번 더 일어날 수 있어요.\n(체력 가득, 잠깐 무적, 주변 적을 날려 버리고 더 세져요!)", [
 		["광고 보고 이어하기", _watch_revive_ad],
 		["그만하기", func() -> void: _finish(rules.boss_defeated)],
-	])
+	], _death_portrait())
 
 
 func _watch_revive_ad() -> void:
@@ -1147,7 +1148,7 @@ func _finish_raid(win: bool) -> void:
 		["레이드 창으로", func() -> void: change_scene(RAID_SCENE)],
 		["캐릭터 강하게", func() -> void: get_tree().change_scene_to_file(HERO_SCENE)],
 		["처음으로", go_title],
-	], _me_badge())
+	], _death_portrait(_me_badge()) if not win else _me_badge())
 
 
 func _raid_give_up() -> void:
@@ -1274,7 +1275,21 @@ func _show_result() -> void:
 		["캐릭터 강하게", func() -> void: get_tree().change_scene_to_file(HERO_SCENE)],
 		["장 고르기", go_select],
 		["처음으로", go_title],
-	], _me_badge())
+	], _death_portrait(_me_badge()))
+
+
+## 쓰러진 영웅 그림 (지친 사망 모션, 위쪽에 국기·이름을 같이 얹어요)
+func _death_portrait(badge: Control = null) -> Control:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	if badge:
+		badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		col.add_child(badge)
+	var v := DeathPortrait.make(rules.hero_id, Vector2(480, 340))
+	v.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(v)
+	return col
 
 
 ## 내 국기와 이름 (결과 창 위쪽)

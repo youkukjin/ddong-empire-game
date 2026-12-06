@@ -248,6 +248,7 @@ static func stretch_between(mi: Node3D, a: Vector3, b: Vector3) -> void:
 static func eye(parent: Node3D, pos: Vector3, r: float) -> Node3D:
 	var e := Node3D.new()
 	e.position = pos
+	e.set_meta("eye_r", r)    # 사망 그림(death_portrait.gd)이 눈을 X자로 바꿀 때 찾아요
 	parent.add_child(e)
 	sphere(e, r, Color.WHITE, Vector3.ZERO, Vector3(1, 1, 0.6))
 	sphere(e, r * 0.62, Color(0.1, 0.05, 0.04), Vector3(0, -r * 0.05, r * 0.32), Vector3(1, 1, 0.6), 0.0, false)
