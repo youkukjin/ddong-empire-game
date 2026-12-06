@@ -213,12 +213,17 @@ static func survivor_coins() -> int:
 
 
 # ------------------------------------------------------------------ 혼자 하는 레이드 (제안)
-## 하루 도전 횟수는 기기의 오늘 날짜로 세요 (날짜가 바뀌면 0). 하루 첫 도전(raid_free)은 무료, 나머지는 광고를 보고 시작해요.
+## 하루 도전 횟수는 보스마다 기기의 오늘 날짜로 세요 (날짜가 바뀌면 0). 보스마다 하루 첫 도전(raid_free)은 무료, 나머지는 광고를 보고 시작해요.
 
-static func raid_tries_today() -> int:
-	if String(get_value("date", "", "raid")) != Time.get_date_string_from_system():
+## 횟수는 보스마다 따로 세요 (2026-12-06 주인님 "보스마다로"). 돌연변이는 옛 저장 키(date·tries)를 그대로 써서 옛 기록이 안 깨져요.
+static func _raid_key(kind: String, base: String) -> String:
+	return base if kind == "mutant" else base + "_" + kind
+
+
+static func raid_tries_today(kind := "mutant") -> int:
+	if String(get_value(_raid_key(kind, "date"), "", "raid")) != Time.get_date_string_from_system():
 		return 0
-	return int(get_value("tries", 0, "raid"))
+	return int(get_value(_raid_key(kind, "tries"), 0, "raid"))
 
 
 static func raid_clears() -> int:
@@ -231,11 +236,11 @@ static func raid_best(kind := "mutant") -> float:
 
 
 ## 도전 시작: 오늘 횟수를 하나 올려요.
-static func raid_begin() -> void:
-	var n := raid_tries_today() + 1
+static func raid_begin(kind := "mutant") -> void:
+	var n := raid_tries_today(kind) + 1
 	var cfg := _load()
-	cfg.set_value("raid", "date", Time.get_date_string_from_system())
-	cfg.set_value("raid", "tries", n)
+	cfg.set_value("raid", _raid_key(kind, "date"), Time.get_date_string_from_system())
+	cfg.set_value("raid", _raid_key(kind, "tries"), n)
 	_store(cfg)
 
 
