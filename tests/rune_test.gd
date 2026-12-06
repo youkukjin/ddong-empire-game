@@ -26,9 +26,9 @@ func _run() -> void:
 	check(cap_ok, "전설 확률은 어느 무대에서도 영웅 확률 이하")
 	check(is_equal_approx(float(Runes.odds(6)[4]), 0.04) and is_equal_approx(float(Runes.odds(6)[0]), 0.30), "odds(무대)는 전설만 무대에 맞춰요")
 	check(Runes.pct_text(0.02) == "2%" and Runes.pct_text(0.125) == "12.5%", "확률 글자")
-	var cfg := '{"format":1,"rune_p_legend":0.05,"rune_p_legend_step":0.01,"switches":{"runes":true}}'
-	check(Remote.apply_text(cfg) and is_equal_approx(Runes.odds()[4], 0.05) and is_equal_approx(Runes.legend_odds(3), 0.04), "원격 설정으로 전설 시작 확률과 무대마다 오르는 양을 바꿔요")
-	check(is_equal_approx(Runes.legend_odds(9), 0.04), "원격 값을 올려도 전설은 영웅 확률(4%)까지만")
+	var cfg := '{"format":1,"rune_p_epic":0.10,"rune_p_legend":0.05,"rune_p_legend_step":0.01,"switches":{"runes":true}}'
+	check(Remote.apply_text(cfg) and is_equal_approx(Runes.odds()[4], 0.05) and is_equal_approx(Runes.legend_odds(3), 0.08), "원격 설정으로 전설 시작 확률과 무대마다 오르는 양을 바꿔요")
+	check(is_equal_approx(Runes.legend_odds(9), 0.10), "원격 값을 올려도 전설은 영웅 확률(10%)까지만")
 	Remote.reset()
 
 	# ---- 1,000판 흉내: 보장 없이 확률대로만
