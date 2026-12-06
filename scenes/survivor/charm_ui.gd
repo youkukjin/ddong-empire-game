@@ -169,7 +169,7 @@ func _refresh() -> void:
 			Cute.style_button(b, Color(0.9, 0.5, 0.5) if cur == id else Color(0.55, 0.8, 0.45), 25)
 			b.disabled = false
 		else:
-			ms.text = "미션: %s (%s/%s)" % [Charms.mission_text(id), Charms._comma(Charms.progress(id)), Charms._comma(int(Charms.DATA[id].need))]
+			ms.text = "미션: %s (%s/%s)" % [Charms.mission_text(id), Charms._comma(Charms.progress(id)), Charms._comma(Charms.need(id))]
 			ms.add_theme_color_override("font_color", Color(0.85, 0.45, 0.1))
 			b.text = "잠김"
 			Cute.style_button(b, Color(0.7, 0.7, 0.72), 25)
