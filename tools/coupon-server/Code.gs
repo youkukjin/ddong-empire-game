@@ -3,7 +3,7 @@
 var PASSWORD = "__PASSWORD__";
 
 var ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var MAX_COINS = 20000, MAX_RUNES = 3, MAX_RUNE_GRADE = 2, MAX_PEOPLE = 500;
+var MAX_COINS = 100000, MAX_RUNES = 3, MAX_RUNE_GRADE = 2, MAX_PEOPLE = 500;
 var PRESETS = {
   coins1000: { coins: 1000, rn: 0, rg: 0, name: "똥전 1,000" },
   coins5000: { coins: 5000, rn: 0, rg: 0, name: "똥전 5,000" },
@@ -87,7 +87,7 @@ function admin(pw, op, arg) {
     var c = { coins: Math.min(pr.coins, MAX_COINS), rn: Math.min(pr.rn, MAX_RUNES), rg: Math.min(pr.rg, MAX_RUNE_GRADE),
               max: people, exp: "", off: false, name: pr.name, t: new Date().getTime() };
     props.setProperty("k:" + code, JSON.stringify(c));
-    return { ok: true, code: code, list: list_(props) };
+    return { ok: true, code: code, name: c.name, list: list_(props) };
   }
   if (op === "toggle") {
     var key = "k:" + normalize_(arg.code), r = props.getProperty(key);
@@ -138,7 +138,7 @@ button.small{width:auto;padding:6px 12px;font-size:14px;background:#f1e4cf;color
 <button class="opt" data-p="coins5000">똥전 5,000</button>
 <button class="opt" data-p="rune">룬 하나</button>
 <button class="opt" data-p="custom">똥전 직접 정하기</button>
-<input id="coins" type="number" min="1" max="20000" value="2000" placeholder="똥전 개수 (최대 20,000)" class="hidden">
+<input id="coins" type="number" min="1" max="100000" value="2000" placeholder="똥전 개수 (최대 100,000)" class="hidden">
 <h2>2. 몇 명까지 받을 수 있나요?</h2>
 <input id="people" type="number" min="0" max="500" value="100" placeholder="명 수 (비우면 제한 없음)">
 <div class="hint">비우거나 0이면 제한 없음 (최대 500명)</div>
@@ -176,7 +176,7 @@ $("make").onclick=function(){
     $("make").disabled=false;
     if(!r.ok){$("mmsg").textContent=r.msg;return}
     var text="똥제국의 위기 쿠폰 코드예요! 게임 첫 화면 '쿠폰'에서 넣어 주세요 → "+pretty(r.code);
-    $("newbox").innerHTML='<div class="new">'+(preset==="custom"?"똥전 "+Number($("coins").value).toLocaleString():PN[preset])+'<b>'+pretty(r.code)+'</b><button id="cp">복사하기</button></div>';
+    $("newbox").innerHTML='<div class="new">'+r.name+'<b>'+pretty(r.code)+'</b><button id="cp">복사하기</button></div>';
     $("cp").onclick=function(){
       var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();
       try{document.execCommand("copy");$("cp").textContent="복사했어요! 카톡에 붙여 넣으세요"}catch(e){$("cp").textContent="길게 눌러 직접 복사해 주세요"}

@@ -11,7 +11,7 @@ const Runes := preload("res://scenes/survivor/runes.gd")
 
 const ALPHABET := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"    # 서버(Code.gs)와 같아야 해요
 const CODE_LEN := 12
-const MAX_COINS := 20000      # 쿠폰 하나가 주는 똥전 상한
+const MAX_COINS := 100000     # 쿠폰 하나가 주는 똥전 상한 (2026-12-06 주인님 결정: 10만)
 const MAX_RUNE_GRADE := 2     # 룬 등급 상한 (0 일반, 1 고급, 2 희귀)
 const MAX_RUNES := 3
 const TIMEOUT := 15.0
