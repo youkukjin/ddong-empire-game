@@ -11,6 +11,7 @@ const Prince3D := preload("res://scripts/view3d/prince_3d.gd")
 const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 const Icon3D := preload("res://scenes/survivor/icon3d.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
+const Gags := preload("res://scripts/gags.gd")
 const Sound := preload("res://scripts/audio/sound.gd")
 
 const K := 0.01
@@ -781,6 +782,14 @@ func _sync_enemies(rules) -> void:
 			if tilt_axis.length_squared() > 0.001:
 				rot = Basis(tilt_axis.normalized(), sin(kb * PI) * 1.1) * rot
 			hop = sin(kb * PI) * 0.7
+		if float(e.get("spin_t", 0.0)) > 0.0:    # 방귀 개그: 뱅글뱅글 돌거나 뒤로 미끄덩 (그림만)
+			var ks := 1.0 - float(e.spin_t) / Rules.SPIN_TIME
+			if int(e.id) % 2 == 0:
+				rot = Basis(Vector3.UP, ks * TAU * 2.0) * rot
+				hop = sin(ks * PI) * 0.25
+			else:
+				rot = rot * Basis(Vector3.RIGHT, -sin(ks * PI) * 0.7)
+				hop = sin(ks * PI) * 0.1
 		var look: Dictionary = ENEMY_LOOKS.get(String(ST.props), ENEMY_LOOKS.yard)
 		var ki := 1 if e.kind == "runner" else (2 if e.kind == "brute" else 0)
 		var col: Color = look.body[ki]
@@ -793,6 +802,10 @@ func _sync_enemies(rules) -> void:
 			col = Color(1, 1, 1)
 			hcol = Color(1, 1, 1)
 		var base := p + Vector3(0, bob + hop, 0) * s
+		var bald: bool = e.has("hat_off")
+		if e.has("hat_pop"):    # 모자가 휙 날아가요 (한 번만)
+			e.erase("hat_pop")
+			_hat_fly(base + Vector3(0, 1.3 * s, 0), hcol, s)
 		for ti in 3:
 			var t: Array = TIERS[ti]
 			_put(body, n * 3 + ti, rot * Basis.from_scale(Vector3(t[0], t[0] * t[2], t[0] * 0.9) * s), base + Vector3(0, t[1], 0) * s, col)
@@ -814,6 +827,10 @@ func _sync_enemies(rules) -> void:
 				_put(helmet, n, rot * Basis.from_scale(Vector3(0.36, 0.2, 0.36) * s), base + Vector3(0, 1.32, 0) * s, hcol)
 				_put(plume, n * 2, rot * Basis.from_scale(Vector3(0.1, 0.2, 0.1) * s), base + Vector3(0, 1.6, 0) * s, tcol)
 				_put(plume, n * 2 + 1, Basis.from_scale(Vector3.ZERO), base, tcol)
+		if bald:    # 모자를 잃은 졸개: 맨머리로 (모자·깃털 숨김)
+			_put(helmet, n, Basis.from_scale(Vector3.ZERO), base, hcol)
+			_put(plume, n * 2, Basis.from_scale(Vector3.ZERO), base, tcol)
+			_put(plume, n * 2 + 1, Basis.from_scale(Vector3.ZERO), base, tcol)
 		for k2 in 2:
 			var sx := -0.17 if k2 == 0 else 0.17
 			_put(eye, n * 2 + k2, Basis.from_scale(Vector3.ONE * 0.13 * s), base + rot * (Vector3(sx, 1.0, 0.38) * s), Color(1, 0.95, 0.8))
@@ -831,6 +848,21 @@ func _sync_enemies(rules) -> void:
 			burst(node.position + Vector3(0, 1, 0), Color(0.55, 0.3, 0.12), 26, 2.0)
 			node.queue_free()
 			_bosses.erase(id)
+
+
+## 방귀 맞은 졸개의 모자가 빙글 날아가요 (한꺼번에 몇 개 안 만들고, 파편처럼 곧 사라져요)
+var _hat_say_ms := 0
+
+
+func _hat_fly(at: Vector3, col: Color, s: float) -> void:
+	if _debris.size() > 40:
+		return
+	var d := Kit.sphere(self, 0.2 * maxf(s * 2.0, 0.6), col, at, Vector3(1.5, 0.45, 1.5), 0.0)
+	_debris.append({"node": d, "v": Vector3(randf_range(-2.0, 2.0), randf_range(5.0, 7.0), randf_range(-1.0, 1.0)), "life": 0.9})
+	var now := Time.get_ticks_msec()
+	if now - _hat_say_ms > 900:    # 말풍선은 가끔만 (적이 많아도 글자로 뒤덮이지 않게)
+		_hat_say_ms = now
+		comic(screen_of(Vector2(at.x, at.z) / K) + Vector2(0, -60), Gags.pick(Gags.HAT_LINES), Color(1, 0.9, 0.6), 0.4)
 
 
 # ------------------------------------------------------------------ 보스
@@ -2658,6 +2690,36 @@ func _on_gag_sfx(n: String, pitch: float, db: float) -> void:
 func gag_hurt() -> void:
 	if _gag:
 		_gag.hurt()
+
+
+func gag_lose() -> void:
+	if _gag:
+		_gag.lose()
+
+
+func gag_cheer() -> void:
+	if _gag:
+		_gag.cheer()
+
+
+func gag_surprise() -> void:
+	if _gag:
+		_gag.surprise()
+
+
+## 옷 상자가 떨어졌어요: 높은 등급일수록 요란하게 터지고 영웅이 깜짝 놀라요 (연출만, 얻는 것은 그대로)
+func on_outfit_drop(pos: Vector2, grade: int) -> void:
+	var cols := [Color(0.8, 0.8, 0.85), Color(0.45, 0.9, 0.5), Color(0.4, 0.65, 1.0), Color(0.78, 0.5, 1.0), Color(1.0, 0.8, 0.2)]
+	var col: Color = cols[clampi(grade, 0, 4)]
+	burst(to3(pos, 0.8), col, 8 + grade * 5, 1.0 + grade * 0.35)
+	if grade >= 3:
+		comic(screen_of(pos) + Vector2(0, -40), "펑! 상자가 터졌다!" if grade == 4 else "뿅! 상자가 열려요", col.lightened(0.2), 0.8 if grade == 4 else 0.6)
+		shake(0.02 + 0.01 * (grade - 3), 0.15)
+		flash(col, 0.18 if grade == 4 else 0.1)
+		gag_surprise()
+	if grade == 4:
+		for i in 3:    # 황금 반짝이가 세 번에 나눠 터져요
+			get_tree().create_timer(0.15 * (i + 1)).timeout.connect(func() -> void: burst(to3(pos, 1.2 + i * 0.4), Color(1.0, 0.9, 0.4), 10, 1.4))
 
 
 func gag_awaken() -> void:

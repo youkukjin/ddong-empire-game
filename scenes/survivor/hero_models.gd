@@ -4,6 +4,7 @@ extends RefCounted
 ## 모두 pose, blink, god, turn_deg 를 가져서 서바이버 화면이 똑같이 다룰 수 있어요.
 
 const Kit := preload("res://scripts/view3d/kit3d.gd")
+const Gags := preload("res://scripts/gags.gd")
 const Prince3D := preload("res://scripts/view3d/prince_3d.gd")
 
 
@@ -1083,6 +1084,7 @@ class Gag extends Node3D:
 	var _bowl: Node3D
 	var _cape: Node3D
 	var _halo: MeshInstance3D
+	var _alt := false            # 대기 몸짓 둘째 판 (방귀 똥·얼음 똥)
 	var _crown_y := 1.78
 	var _arm_y := 1.0
 
@@ -1103,7 +1105,7 @@ class Gag extends Node3D:
 	# --------------------------------------------------------------- 밖에서 부르는 곳
 
 	func hurt() -> void:
-		if _hurt_cd > 0.0 or body == null:
+		if _hurt_cd > 0.0 or body == null or _act == "lose":
 			return
 		_hurt_cd = 1.2
 		_start("hurt", 0.6)
@@ -1123,8 +1125,40 @@ class Gag extends Node3D:
 			"prince":
 				pass
 
+	## 쓰러질 때 (영웅마다 우스운 쓰러짐 + 한마디). 결과 창이 뜨기 전 잠깐 보여요
+	func lose() -> void:
+		if body == null or not Gags.on():
+			return
+		_start("lose", 99.0)
+		_say(Gags.death_line(id), Color(1, 0.85, 0.6), true)
+		_sfx("hurt", 0.8, -6.0)
+		if id == "gassy":
+			_sfx("fart", 0.8, -6.0)
+		if id == "icy":
+			_show_bowl(true)
+			for i in 10:
+				_blob(Vector3(0, 0.6, 0), Color(0.92, 0.98, 1.0), Vector3(randf_range(-2.5, 2.5), randf_range(1.5, 3.5), randf_range(-2.5, 2.5)), 0.08, 0.6)
+		if id == "ddongyeon":
+			_sfx("laser", 0.7, -8.0)
+
+	## 레벨업 카드 고를 때 한마디 (작게 폴짝)
+	func cheer() -> void:
+		if body == null or not Gags.on() or _act == "lose":
+			return
+		_say(Gags.level_line(id), Color(1, 0.95, 0.55), false)
+		_sfx("power", 1.5, -14.0)
+		_start("hop", 0.5)
+
+	## 전설 옷 상자가 터져서 깜짝!
+	func surprise() -> void:
+		if body == null or not Gags.on() or _act == "lose":
+			return
+		_say(Gags.pick(Gags.SURPRISE_LINES), Color(1, 0.9, 0.4), true)
+		_sfx("jump", 1.7, -10.0)
+		_start("hop", 0.6)
+
 	func awaken() -> void:
-		if body == null:
+		if body == null or _act == "lose":
 			return
 		_start("awaken", 1.2)
 		match id:
@@ -1169,10 +1203,11 @@ class Gag extends Node3D:
 				_start("roll", 0.6)
 				_say("데굴!", Color(0.85, 0.8, 0.75), false)
 			_move_t = 0.0
-			if _act == "" and not _is_god():
+			if _act == "" and not _is_god() and Gags.on():
 				_next -= delta
 				if _next <= 0.0:
 					_next = randf_range(3.5, 6.0)
+					_alt = (id == "gassy" or id == "icy") and randf() < 0.5    # 방귀 똥은 방귀로 붕, 얼음 똥은 미끄덩 (다른 대기 몸짓)
 					_start("idle", IDLE_LEN.get(id, 2.0))
 		if _act != "":
 			_act_t += delta
@@ -1185,6 +1220,11 @@ class Gag extends Node3D:
 						_idle(k, delta)
 					"hurt":
 						_hurt_anim(k)
+					"lose":
+						_lose_anim(_act_t)
+					"hop":
+						body.position.y = sin(k * PI) * 0.45
+						body.scale = Vector3(1.0 - sin(k * PI) * 0.08, 1.0 + sin(k * PI) * 0.12, 1.0 - sin(k * PI) * 0.08)
 					"awaken":
 						_awaken_anim(k)
 					"roll":
@@ -1247,6 +1287,38 @@ class Gag extends Node3D:
 	# --------------------------------------------------------------- 가만히 있을 때 몸짓
 
 	func _idle(k: float, delta: float) -> void:
+		if _alt and id == "gassy":
+			# 엉덩이에서 뿌웅~ 로켓처럼 붕 떠올랐다가 → 살랑살랑 내려와 → 사뿐
+			var up := sin(clampf(k / 0.8, 0.0, 1.0) * PI)
+			body.position.y = up * 0.85
+			body.rotation.z = sin(_t * 9.0) * 0.12 * up
+			body.scale = Vector3(1.0, 1.0 + 0.08 * up, 1.0)
+			if _at("go", k, 0.02):
+				_say("뿌우웅~ 붕!", Color(0.7, 1.0, 0.4), true)
+				_sfx("fart", 0.9, -6.0)
+			if k < 0.5:
+				_trail_t -= delta
+				if _trail_t <= 0.0:
+					_trail_t = 0.1
+					_puff(Vector3(0, 0.2, -0.55), 1)
+			if _at("fall", k, 0.82):
+				_say("어? 내려간다~", Color(0.85, 1.0, 0.7), false)
+			return
+		if _alt and id == "icy":
+			# 얼음 바닥을 만난 듯 쭈욱 미끄러졌다가 → 벌러덩 → 벌떡
+			var sl := sin(clampf(k / 0.7, 0.0, 1.0) * PI)
+			body.position.x = (smoothstep(0.0, 0.6, k) - smoothstep(0.7, 1.0, k)) * 0.9
+			body.rotation.z = -sl * 0.45
+			body.rotation.x = -sl * 0.25
+			if _at("go", k, 0.02):
+				_say("어어어? 미끄덩~", Color(0.75, 0.95, 1.0), false)
+				_sfx("jump", 1.6, -12.0)
+			if _at("flop", k, 0.62):
+				_say("쿠당!", Color(0.85, 0.97, 1.0), true)
+				_sfx("hit", 0.9, -8.0)
+				for i in 5:
+					_blob(Vector3(0, 0.2, 0), Color(0.92, 0.98, 1.0), Vector3(randf_range(-1.5, 1.5), randf_range(1, 2), randf_range(-1, 1)), 0.07, 0.4)
+			return
 		match id:
 			"kid":
 				# 새싹이 프로펠러처럼 빙글빙글 → 붕 떴다가 → 쿵 엉덩방아
@@ -1474,6 +1546,44 @@ class Gag extends Node3D:
 					crown.rotation.z = sin(k * PI * 2.0) * 0.4
 			_:
 				body.scale = Vector3(1.0 + sin(k * PI) * 0.15, 1.0 - sin(k * PI) * 0.15, 1.0 + sin(k * PI) * 0.15)
+
+	## 쓰러지는 몸짓: 영웅마다 달라요. 끝 모습 그대로 누워 있어요
+	func _lose_anim(t: float) -> void:
+		var p := clampf(t / 0.9, 0.0, 1.0)
+		var e := p * p * (3.0 - 2.0 * p)
+		match id:
+			"kid":
+				body.rotation.x = e * 1.45    # 앞으로 엎어져 엉엉
+				body.position.y = -e * 0.1
+				body.position.x = sin(_t * 40.0) * 0.03 * p
+			"runny":
+				body.rotation.y = e * TAU * 3.0    # 핑그르르 돌며 미끄러져요
+				body.rotation.x = -e * 1.2
+				body.position.z = -e * 1.1
+			"gassy":
+				body.position.y = sin(p * PI) * 1.3    # 방귀 힘으로 붕 떴다가 풀썩
+				body.rotation.x = e * TAU
+				body.rotation.z = e * 1.4
+			"icy":
+				body.scale = Vector3(1.0 + 0.5 * e, 1.0 - 0.7 * e, 1.0 + 0.5 * e)    # 팥빙수처럼 납작
+				body.position.y = e * 0.2
+			"rock":
+				var f := p * p * p    # 뻣뻣하게 쿠웅
+				body.rotation.x = -f * 1.5
+				body.position.y = f * 0.2
+			"prince":
+				body.rotation.x = -e * 1.5    # 벌러덩, 왕관은 데구르르
+				var crown: Node3D = host.get("_crown")
+				if crown:
+					crown.position = Vector3(e * 1.1, lerpf(_crown_y, 0.15, e), e * 0.4)
+					crown.rotation.z = e * 5.0
+			"ddonggun":
+				body.rotation.x = e * 1.5 + sin(_t * 30.0) * 0.05 * (1.0 - p)    # 팔굽혀펴기 실패
+				body.position.y = -e * 0.15
+			"ddongyeon":
+				body.position.y = e * 3.0    # UFO가 데려가요
+				body.rotation.y = e * TAU * 4.0
+				body.scale = Vector3.ONE * (1.0 - 0.6 * e)
 
 	func _awaken_anim(k: float) -> void:
 		match id:

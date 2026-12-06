@@ -5,6 +5,7 @@ extends RefCounted
 ## 좌표: 넓은 마당 위 픽셀 단위 (왕자가 화면 가운데). 화면 그림과 3D는 이 숫자를 따라 그려요.
 ## 숫자는 처음 정한 값이라 해보고 고쳐요.
 
+const Gags := preload("res://scripts/gags.gd")
 const Remote := preload("res://scripts/remote_config.gd")    # 원격 설정 (자잘한 숫자 조정)
 
 const ARENA := 4000.0                 # 마당 한 변 (가운데가 0,0). 둘레는 성벽이에요
@@ -140,6 +141,7 @@ func boss_color(kind: String) -> Color:
 
 
 const ENDLESS_EVERY := 45.0           # 무한 모드에서 중간 보스가 다시 오는 간격
+const SPIN_TIME := 0.8                # 방귀 맞은 졸개가 뱅글 도는 시간 (그림만)
 const GOD_TIME := 7.0                # 각성은 짧게 (2026-11-29 사용자: "각성하니까 너무 세지고 렙업도 많이 해")
 const GOD_KILLS := 400                # 각성 게이지가 차는 처치 수
 const MAX_WEAPONS := 6
@@ -1295,6 +1297,8 @@ func _move_enemies(delta: float, ev: Array) -> void:
 		e.flash = maxf(float(e.flash) - delta, 0.0)
 		e.trip_t = maxf(float(e.get("trip_t", 0.0)) - delta, 0.0)
 		e.bump_t = maxf(float(e.get("bump_t", 0.0)) - delta, 0.0)
+		if e.has("spin_t"):
+			e.spin_t = maxf(float(e.spin_t) - delta, 0.0)
 		var kv: Vector2 = e.get("kv", Vector2.ZERO)
 		if kv.length_squared() > 100.0:
 			e.pos += kv * delta
@@ -1519,6 +1523,12 @@ func fart_blast() -> Array:
 	for e in enemies:
 		if e.hp > 0.0 and e.pos.distance_to(hero) < r + float(e.radius):
 			damage(e, amount, ev, 130.0)
+			if e.hp > 0.0 and not e.boss and Gags.on():
+				# 졸개 개그: 방귀에 맞으면 뱅글(짝수 번호)이나 미끄덩(홀수 번호), 가끔 모자가 휙 (그림만, 계산엔 영향 없음)
+				e.spin_t = SPIN_TIME
+				if not e.has("hat_off") and randf() < 0.18:
+					e.hat_off = true
+					e.hat_pop = true
 	return ev
 
 
@@ -3102,6 +3112,7 @@ var rune_plan: Array = []
 ## 살 수 없고, 아직 못 가진 이 영웅의 옷만 나와요 (그래서 같은 옷이 또 나오지 않아요).
 ## 옷값(cost)으로 나오는 곳이 나뉘어요: 450 이하 = 중간 보스, 451~600 = 대마왕·드래곤, 601 이상 = 무대 6번부터 마지막 보스.
 var outfit_pool: Array = []      # 이 영웅이 아직 못 가진 옷 id (survivor.gd가 판 시작 때 채워요)
+var outfit_drop_fx: Array = []   # 옷 상자가 막 떨어진 곳 {pos, grade} (survivor.gd가 가져가 연출해요)
 var outfit_new: Array = []       # 이번에 떨어진 옷 (survivor.gd가 가져가 저장하고 알려요)
 var outfits_got: Array = []      # 이번 판에 얻은 옷 (결과 창에 보여 줘요)
 const OUTFIT_FIRST_HIGH_STAGE := 5    # 무대 6번(index 5)부터 비싼 옷도 나와요
@@ -3320,6 +3331,7 @@ func _outfit_drop(e: Dictionary) -> void:
 		return
 	var pick: String = String(cand[rng.randi() % cand.size()])
 	outfit_pool.erase(pick)
+	outfit_drop_fx.append({"pos": e.pos + Vector2(0, 24), "grade": outfit_grade(pick)})
 	items.append({"kind": "outfit", "oid": pick, "pos": e.pos + Vector2(0, 24), "age": 0.0})    # 땅에 떨어져요. 주워야 옷장에 들어가요
 
 
