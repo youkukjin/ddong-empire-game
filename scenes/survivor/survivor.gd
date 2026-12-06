@@ -705,6 +705,15 @@ func _on_event(ev: Dictionary) -> void:
 				if not ev.get("add", false):
 					view3d.raid_clear()
 				view3d.on_boom(ev.pos, ev.radius, Color(0.65, 0.35, 0.9, 0.8), "쾅!")
+		"bskill_warn":    # 보스 고유 스킬 예고 (큰 소리 없이 바닥 표시와 이름만)
+			if view3d:
+				view3d.bskill_warn(int(ev.id), ev.zones)
+				view3d.comic(CENTER + Vector2(0, -200), "%s! 빨간 곳을 피해요" % ev.name, Color(1, 0.5, 0.4), 0.6)
+		"bskill_fire":
+			_sfx("boom", 0.7, -12.0, 0.2)
+			shake(4.0)
+			if view3d:
+				view3d.bskill_fire(int(ev.id), ev.zone)
 		"boss":
 			# 보스 등장은 작은 으르렁 한 번만, 쾅 소리 없이 글자만 (2026-11-29 사용자: "적들이 몰려올때 등장 소리가 너무 크다니깐")
 			_sfx("roar", 1.0, -14.0, 1.0)
