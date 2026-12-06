@@ -75,3 +75,48 @@ func _run() -> void:
 	check(r4.hp >= h - 5.0, "피하면 안 맞아요")
 	var rn := Rules.new(9)
 	check(not rn.raid and hp0 > 0.0, "평소 판은 레이드 아님")
+	# 두 번째 보스: 먹물 똥문어 (먹물 동그라미 5개 동시, 간격 20초)
+	check(Remote.num("raid2_boss_hp") == 34000.0 and Remote.num("raid2_reward_grade") == 2.0, "문어 기본 숫자 (체력 34000, 희귀 룬)")
+	Remote.apply_text(FileAccess.get_file_as_string("res://config/remote_config.json"))
+	check(Remote.raid_name("octo", "x") == "먹물 똥문어" and Remote.raid_name("none", "기본") == "기본", "보스 이름은 원격 설정")
+	Remote.reset()
+	var o := Rules.new(10)
+	o.set_stage(Rules.RAID_STAGE)
+	o.start_raid("octo")
+	var rings := 0
+	var slams := 0
+	var t2 := 0.0
+	while t2 < 24.0:
+		for ev in o.tick(0.05, Vector2.ZERO):
+			if ev.type == "raid_warn":
+				rings += 1
+			if ev.type == "raid_slam":
+				slams += 1
+		o.hp = maxf(o.hp, 1.0)
+		while not o.choices.is_empty():
+			o.choose(0)
+		t2 += 0.05
+	var ob := o.raid_boss()
+	check(not ob.is_empty() and ob.kind == "octo" and ob.max_hp == 34000.0, "문어 보스 체력 34000")
+	check(rings == 5 and slams == 5 and o.raid_slams == 1, "20초에 먹물 동그라미 5개가 한꺼번에 예고·쾅")
+	ob.hp = 0.0
+	o.tick(0.05, Vector2.ZERO)
+	check(o.outcome() == Rules.Outcome.WIN, "문어를 잡으면 클리어")
+	var o2 := Rules.new(11)
+	o2.set_stage(Rules.RAID_STAGE)
+	o2.start_raid("octo")
+	o2.tick(0.05, Vector2.ZERO)
+	o2.raid_rings = [o2.hero + Vector2(900, 0), o2.hero + Vector2(0, 900)]
+	o2.raid_warn_left = 0.01
+	o2.invuln = 0.0
+	var h2 := o2.hp
+	o2.tick(0.05, Vector2.ZERO)
+	check(o2.hp >= h2 - 5.0, "문어: 동그라미 밖이면 안 맞아요")
+	o2.raid_rings = [o2.hero + Vector2(60, 0)]
+	o2.raid_warn_left = 0.01
+	o2.invuln = 0.0
+	h2 = o2.hp
+	o2.tick(0.05, Vector2.ZERO)
+	check(o2.hp < h2 - 20.0, "문어: 동그라미 안이면 아파요")
+	Save.raid_end(false, 0.3, "octo")
+	check(is_equal_approx(Save.raid_best("octo"), 0.3) and is_equal_approx(Save.raid_best(), 1.0), "보스별 최고 기록 따로")

@@ -9,6 +9,7 @@ const STAGE_SCENE := "res://scenes/chapter1/stage1.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const SHOP_SCENE := "res://scenes/title/shop.tscn"
 const RANK_SCENE := "res://scenes/title/ranking.tscn"
+const RAID_SCENE := "res://scenes/survivor/raid_select.tscn"
 const SURVIVOR_LOBBY := "res://scenes/title/chapter_select.tscn"
 const SurvivorRules := preload("res://scenes/survivor/survivor_rules.gd")
 const Session := preload("res://scripts/game_session.gd")
@@ -307,6 +308,9 @@ var survivor_button: Button = null
 
 ## 처음 화면에서 바로 고르는 두 모드 (2026-11-28 사용자: "여기서 바로 스토리 모드와 서바이버 모드").
 ## 스토리 모드는 이어할 장부터, 서바이버 모드는 무대·캐릭터를 고르는 곳으로 가요.
+var raid_button: Button = null
+
+
 func _add_mode_buttons() -> void:
 	var parent := start_button.get_parent()
 	var n := Save.continue_chapter(Chapters.COUNT) if Save.has_progress() else 1
@@ -325,6 +329,17 @@ func _add_mode_buttons() -> void:
 	survivor_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(SURVIVOR_LOBBY))
 	# 자리 바꿈 (2026-11-29 사용자: "서바이버 모드와 스토리모드 자리 바꿔줘"): 서바이버가 위, 스토리가 아래
 	parent.move_child(survivor_button, story_button.get_index())
+	# 혼자 하는 레이드 (2026-12-06 주인님 "첫화면에 레이드"): 서바이버 아래, 스토리 위. 오늘 남은 횟수를 보여 줘요.
+	var left := maxi(int(Remote.num("raid_daily_limit")) - Save.raid_tries_today(), 0)
+	var free := Save.raid_tries_today() < int(Remote.num("raid_free")) and left > 0
+	var sub_r := "무료 도전 1번 남음!" if free else ("오늘 남은 도전 %d번" % left if left > 0 else "오늘 도전 끝, 내일 또!")
+	raid_button = Cute.button("혼자 하는 레이드\n" + sub_r, Vector2(460, 112), 32, Color(0.62, 0.4, 0.9))
+	raid_button.name = "RaidButton"
+	raid_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	raid_button.disabled = not Remote.on("raid")
+	parent.add_child(raid_button)
+	parent.move_child(raid_button, story_button.get_index())
+	raid_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(RAID_SCENE))
 
 
 func _on_story_pressed(n: int) -> void:

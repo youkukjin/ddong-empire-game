@@ -113,11 +113,13 @@ const STAGE_BOSSES := [
 		"captain": ["그림자 무사 대장", "그림자 무사 대장: 거꾸로 제국에 온 걸 환영한다!", Color(0.2, 0.16, 0.26)],
 		"demon": ["그림자 똥 드래곤", "", Color(0.24, 0.18, 0.32)]},
 ]
-const BOSS_NAMES := {"bat": "똥 박쥐 왕", "captain": "똥 무사 대장", "golem": "바위 똥 골렘", "wyrm": "꼬마 보라 드래곤", "demon": "똥 대마왕", "mutant": "돌연변이 똥드래곤"}
+const BOSS_NAMES := {"bat": "똥 박쥐 왕", "captain": "똥 무사 대장", "golem": "바위 똥 골렘", "wyrm": "꼬마 보라 드래곤", "demon": "똥 대마왕", "mutant": "돌연변이 똥드래곤", "octo": "먹물 똥문어"}
 
 
 ## 이 무대의 보스 이름
 func boss_name(kind: String) -> String:
+	if RAID_BOSSES.has(kind) and raid:
+		return Remote.raid_name(kind, String(BOSS_NAMES[kind]))
 	var sb: Dictionary = STAGE_BOSSES[stage]
 	if sb.has(kind):
 		return String(sb[kind][0])
@@ -818,6 +820,16 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 			e.max_hp = e.hp
 			enemies.append(e)
 			return e
+		"octo":
+			# 두 번째 레이드 보스: 체력은 원격 설정 raid2_boss_hp, 몸으로 부딪쳐도 안 아파요
+			e.hp = Remote.num("raid2_boss_hp")
+			e.speed = 40.0
+			e.dmg = 0.0
+			e.radius = 76.0
+			e.boss = true
+			e.max_hp = e.hp
+			enemies.append(e)
+			return e
 		"demon":
 			e.hp = 5500.0
 			e.speed = 75.0
@@ -900,6 +912,14 @@ const RAID_STAGE := 5              # 드래곤 둥지 무대를 빌려 써요
 const RAID_MINION_MULT := 1.5      # 곁에 나오는 졸개 세기 (일반 무대 배수 대신)
 const RAID_WARN := 2.2             # 예고 동그라미가 떠 있는 시간 (초)
 const RAID_SLAM_R := 300.0         # 내려찍기 범위
+## 레이드 보스 표: kind -> 원격 설정 칸 이름. 새 보스는 여기와 BOSS_NAMES, 3D 모델만 더하면 돼요.
+const RAID_BOSSES := {
+	"mutant": {"hp": "raid_boss_hp", "dmg": "raid_boss_dmg", "interval": "raid_attack_interval", "grade": "raid_reward_grade", "rings": 1, "ring_r": 300.0},
+	"octo": {"hp": "raid2_boss_hp", "dmg": "raid2_boss_dmg", "interval": "raid2_attack_interval", "grade": "raid2_reward_grade", "rings": 5, "ring_r": 150.0},
+}
+static var raid_pick := "mutant"    # 레이드 창에서 고른 보스 (한 판 시작할 때 읽어요)
+var raid_kind := "mutant"
+var raid_rings: Array = []         # 지금 예고 중인 동그라미 자리들
 static var raid_mode := false      # 레이드 창이 켜 두면 서바이버 화면이 레이드로 시작해요 (한 번 쓰고 꺼요)
 var raid := false
 var raid_won := false
@@ -915,17 +935,18 @@ func raid_time() -> float:
 
 
 ## 레이드로 시작: 중간 보스·대마왕·룬 없이 돌연변이 똥드래곤만
-func start_raid() -> void:
+func start_raid(kind := "mutant") -> void:
 	raid = true
+	raid_kind = kind if RAID_BOSSES.has(kind) else "mutant"
 	boss_spawned = true
 	_mid_index = MID_BOSSES.size()
 	rune_plan = []
-	_raid_next = Remote.num("raid_attack_interval")
+	_raid_next = Remote.num(RAID_BOSSES[raid_kind].interval)
 
 
 func raid_boss() -> Dictionary:
 	for e in enemies:
-		if e.kind == "mutant":
+		if e.kind == raid_kind:
 			return e
 	return {}
 
@@ -933,8 +954,8 @@ func raid_boss() -> Dictionary:
 func _raid_tick(delta: float, ev: Array) -> void:
 	if not _raid_started:
 		_raid_started = true
-		var m := spawn_enemy("mutant", hero + Vector2(0, -420))
-		ev.append({"type": "boss", "enemy": m, "text": "돌연변이 똥드래곤: 부글부글! 내 거품을 건드리지 마!"})
+		var m := spawn_enemy(raid_kind, hero + Vector2(0, -420))
+		ev.append({"type": "boss", "enemy": m, "text": "돌연변이 똥드래곤: 부글부글! 내 거품을 건드리지 마!" if raid_kind == "mutant" else "먹물 똥문어: 먹물 비 나가신다! 빨간 동그라미를 피해라!"})
 	if raid_boss().is_empty():
 		return
 	if raid_warn_left > 0.0:
@@ -944,18 +965,35 @@ func _raid_tick(delta: float, ev: Array) -> void:
 		return
 	_raid_next -= delta
 	if _raid_next <= 0.0:
-		_raid_next = Remote.num("raid_attack_interval")
+		var spec: Dictionary = RAID_BOSSES[raid_kind]
+		_raid_next = Remote.num(spec.interval)
 		raid_warn_left = RAID_WARN
 		raid_warn_pos = hero    # 지금 서 있는 곳! 움직이면 피해요
-		ev.append({"type": "raid_warn", "pos": raid_warn_pos, "radius": RAID_SLAM_R})
+		raid_rings = [raid_warn_pos]
+		# 먹물 똥문어: 서 있는 곳 하나 + 둘레에 먹물 방울 몇 개 더 (빈 틈으로 피해요)
+		for i in int(spec.rings) - 1:
+			var a := TAU * (float(i) + rng.randf()) / float(int(spec.rings) - 1)
+			raid_rings.append(hero + Vector2(cos(a), sin(a)) * rng.randf_range(260.0, 520.0))
+		for i in raid_rings.size():
+			ev.append({"type": "raid_warn", "pos": raid_rings[i], "radius": float(spec.ring_r), "add": i > 0})
 
 
 func _raid_slam(ev: Array) -> void:
 	raid_slams += 1
-	ev.append({"type": "raid_slam", "pos": raid_warn_pos, "radius": RAID_SLAM_R})
-	if hero.distance_to(raid_warn_pos) < RAID_SLAM_R + HERO_RADIUS and invuln <= 0.0 and god_left <= 0.0:
+	var spec: Dictionary = RAID_BOSSES[raid_kind]
+	var rr: float = spec.ring_r
+	var inside := false
+	if raid_rings.is_empty():
+		raid_rings = [raid_warn_pos]
+	for i in raid_rings.size():
+		var p: Vector2 = raid_rings[i]
+		ev.append({"type": "raid_slam", "pos": p, "radius": rr, "add": i > 0})
+		if hero.distance_to(p) < rr + HERO_RADIUS:
+			inside = true
+	raid_rings = []
+	if inside and invuln <= 0.0 and god_left <= 0.0:
 		var guard: float = bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")
-		var taken: float = Remote.num("raid_boss_dmg") * maxf(0.4, 1.0 - guard)
+		var taken: float = Remote.num(spec.dmg) * maxf(0.4, 1.0 - guard)
 		hp -= taken
 		invuln = HURT_INVULN
 		ev.append({"type": "hurt", "dmg": taken, "pos": hero})
@@ -1327,7 +1365,7 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 			value = 5
 		"captain", "bat", "golem", "wyrm":
 			value = 40
-		"demon", "mutant":
+		"demon", "mutant", "octo":
 			value = 0
 	if value > 0:
 		gems.append({"pos": e.pos, "value": value})
@@ -1349,9 +1387,9 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 	_rune_drop(e)
 	if e.boss:
 		coins += 150 if e.kind == "demon" else 30
-		if e.kind != "demon" and e.kind != "mutant":
+		if e.kind != "demon" and e.kind != "mutant" and e.kind != "octo":
 			pending_traits += 1
-	if e.kind == "mutant":
+	if e.kind == "mutant" or e.kind == "octo":
 		raid_won = true
 	if e.kind == "demon" and not boss_defeated:
 		boss_defeated = true

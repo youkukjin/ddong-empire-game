@@ -65,6 +65,7 @@ func _init() -> void:
 func _setup() -> void:
 	rules = Rules.new()
 	var raid_run: bool = Rules.raid_mode    # 레이드 창에서 왔으면 한 번만 레이드로 (다시 불러오면 평소 판)
+	var raid_kind: String = Rules.raid_pick
 	Rules.raid_mode = false
 	rules.set_stage(Rules.RAID_STAGE if raid_run else mini(Save.survivor_stage(), Save.survivor_stages_open() - 1))
 	Sound.survivor_music = "raid" if raid_run else String(Rules.STAGES[rules.stage].music)
@@ -88,7 +89,7 @@ func _setup() -> void:
 	rules.apply_runes(Runes.fx_for_hero(hid))    # 끼운 룬
 	rules.rune_plan = Runes.plan_run(rules.rng, Rules.kit_of(hid), rules.stage)    # 이번 판에 나올 룬
 	if raid_run:
-		rules.start_raid()
+		rules.start_raid(raid_kind)
 	add_view3d(View)
 	_build_hud()
 	# 긴 폰·태블릿 (2026-12-01 주인님 "화면에 꽉 안 차네"): 위 표시는 위 끝, 아래 버튼은 아래 끝,
@@ -105,8 +106,9 @@ func _pin_hud() -> void:
 
 func _intro_pages() -> Array:
 	if rules.raid:
-		return ["혼자 하는 레이드\n\n%s이 나타났어요!\n%d분 안에 체력을 다 깎아요." % [rules.boss_name("mutant"), int(rules.raid_time() / 60.0)],
-			"어떻게 할까요?\n\n• 손가락으로 끌어서 걸어요, 공격은 알아서!\n• %d초마다 빨간 동그라미가 떠요\n  2초 뒤 쾅! 동그라미 밖으로 피해요\n• 졸개를 잡아 레벨 업, 카드로 더 강해져요\n• 쓰러지거나 시간이 끝나면 실패예요" % int(Remote.num("raid_attack_interval"))]
+		var circles := "빨간 동그라미가 떠요" if rules.raid_kind == "mutant" else "빨간 먹물 동그라미가 여러 개 떠요"
+		return ["혼자 하는 레이드\n\n%s이 나타났어요!\n%d분 안에 체력을 다 깎아요." % [rules.boss_name(rules.raid_kind), int(rules.raid_time() / 60.0)],
+			"어떻게 할까요?\n\n• 손가락으로 끌어서 걸어요, 공격은 알아서!\n• %d초마다 %s\n  2초 뒤 쾅! 동그라미 밖으로 피해요\n• 졸개를 잡아 레벨 업, 카드로 더 강해져요\n• 쓰러지거나 시간이 끝나면 실패예요" % [int(Remote.num(Rules.RAID_BOSSES[rules.raid_kind].interval)), circles]]
 	return [
 		"똥제국 서바이버\n\n%s에 똥 무사들이 끝없이 몰려와요!\n1분 40초마다 중간 보스, 5분을 버티면 %s이 나타나요." % [String(Rules.STAGES[rules.stage].name), rules.boss_name("demon")],
 		"어떻게 할까요?\n\n• 손가락으로 화면을 끌면 그쪽으로 걸어요\n• 공격은 내 똥이 알아서 해요\n• 적이 떨어뜨린 똥 구슬을 모으면 레벨 업!\n  카드 3장 중 하나를 골라 강해져요\n• 빨간 생명력 똥은 체력, 파란 자석 똥은 구슬을 몽땅 끌어와요\n• 게이지가 차면 '각성!' 버튼: 7초 동안 각성\n  공격력과 공격 속도 UP, 이동 속도 UP, 안 아파요!",
@@ -320,7 +322,7 @@ func _refresh_hud() -> void:
 		if on:
 			var b: Dictionary = bosses[i]
 			boss_labels[i].text = rules.boss_name(String(b.kind))
-			if rules.raid and String(b.kind) == "mutant":
+			if rules.raid and String(b.kind) == rules.raid_kind:
 				boss_labels[i].text += "  %d%%" % int(ceil(100.0 * maxf(b.hp, 0.0) / maxf(b.max_hp, 1.0)))
 			boss_bars[i].max_value = b.max_hp
 			boss_bars[i].value = maxf(b.hp, 0.0)
@@ -331,7 +333,7 @@ func _refresh_hud() -> void:
 func _update_theme(bosses: Array) -> void:
 	var kind := String(Rules.STAGES[rules.stage].music)
 	if not bosses.is_empty():
-		if String(bosses[0].kind) == "mutant":
+		if String(bosses[0].kind) == "mutant" or String(bosses[0].kind) == "octo":
 			kind = "raid"
 		elif String(bosses[0].kind) == "demon":
 			kind = "dragon" if rules.is_dragon_stage() else "demon"
@@ -664,15 +666,19 @@ func _on_event(ev: Dictionary) -> void:
 			if randf() < 0.5:
 				_sfx("fart", 1.3, -6.0)
 		"raid_warn":
-			_sfx("roar", 0.6, -10.0, 0.5)
+			if not ev.get("add", false):
+				_sfx("roar", 0.6, -10.0, 0.5)
 			if view3d:
-				view3d.raid_warn(ev.pos, ev.radius)
-				view3d.comic(CENTER + Vector2(0, -200), "빨간 동그라미 밖으로 피해요!", Color(1, 0.45, 0.4), 0.8)
+				view3d.raid_warn(ev.pos, ev.radius, bool(ev.get("add", false)))
+				if not ev.get("add", false):
+					view3d.comic(CENTER + Vector2(0, -200), "빨간 동그라미 밖으로 피해요!", Color(1, 0.45, 0.4), 0.8)
 		"raid_slam":
-			_sfx("boom", 0.55, -2.0, 0.3)
-			shake(7.0)
+			if not ev.get("add", false):
+				_sfx("boom", 0.55, -2.0, 0.3)
+				shake(7.0)
 			if view3d:
-				view3d.raid_clear()
+				if not ev.get("add", false):
+					view3d.raid_clear()
 				view3d.on_boom(ev.pos, ev.radius, Color(0.65, 0.35, 0.9, 0.8), "쾅!")
 		"boss":
 			# 보스 등장은 작은 으르렁 한 번만, 쾅 소리 없이 글자만 (2026-11-29 사용자: "적들이 몰려올때 등장 소리가 너무 크다니깐")
@@ -952,10 +958,10 @@ func _finish_raid(win: bool) -> void:
 	god_button.visible = false
 	var boss: Dictionary = rules.raid_boss()
 	var left := 0.0 if win or boss.is_empty() else maxf(float(boss.hp), 0.0) / maxf(float(boss.max_hp), 1.0)
-	Save.raid_end(win, 1.0 - left)
+	Save.raid_end(win, 1.0 - left, rules.raid_kind)
 	var rune_text := ""
 	if win:    # 클리어 보상: 랜덤 룬 한 개 (등급은 원격 설정, 기본 고급)
-		var rid := "%s:%d" % [Runes.KIND_ORDER[rules.rng.randi() % Runes.KIND_ORDER.size()], int(Remote.num("raid_reward_grade"))]
+		var rid := "%s:%d" % [Runes.KIND_ORDER[rules.rng.randi() % Runes.KIND_ORDER.size()], int(Remote.num(Rules.RAID_BOSSES[rules.raid_kind].grade))]
 		Runes.add(rid, 1)
 		rune_text = "%s(%s)" % [Runes.name_of(rid), Runes.grade_name(rid)]
 	Sound.jingle(win)
@@ -964,7 +970,7 @@ func _finish_raid(win: bool) -> void:
 		view3d.sync(rules, 0.0)
 	var lines := ""
 	if win:
-		lines = "%s을 물리쳤어요!\n남은 시간 %s\n보상 룬: %s" % [rules.boss_name("mutant"), time_text(rules.raid_time() - rules.time), rune_text]
+		lines = "%s을 물리쳤어요!\n남은 시간 %s\n보상 룬: %s" % [rules.boss_name(rules.raid_kind), time_text(rules.raid_time() - rules.time), rune_text]
 	else:
 		var why := "쓰러졌어요..." if rules.hp <= 0.0 else "시간이 끝났어요..."
 		lines = "%s\n보스 체력이 %d%% 남았어요\n(그 도전 기회는 돌아오지 않아요)" % [why, int(ceil(left * 100.0))]

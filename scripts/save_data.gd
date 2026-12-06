@@ -224,8 +224,8 @@ static func raid_clears() -> int:
 
 
 ## 보스 체력을 가장 많이 깎은 비율 (0~1)
-static func raid_best() -> float:
-	return float(get_value("best", 0.0, "raid"))
+static func raid_best(kind := "mutant") -> float:
+	return float(get_value("best" if kind == "mutant" else "best_" + kind, 0.0, "raid"))
 
 
 ## 도전 시작: 오늘 횟수를 하나 올려요.
@@ -238,11 +238,11 @@ static func raid_begin() -> void:
 
 
 ## 도전이 끝났어요: 이긴 횟수와 깎은 비율 기록을 남겨요 (보상 룬은 화면이 줘요).
-static func raid_end(win: bool, dealt: float) -> void:
+static func raid_end(win: bool, dealt: float, kind := "mutant") -> void:
 	if win:
 		set_value("clears", raid_clears() + 1, "raid")
-	if dealt > raid_best():
-		set_value("best", dealt, "raid")
+	if dealt > raid_best(kind):
+		set_value("best" if kind == "mutant" else "best_" + kind, dealt, "raid")
 
 
 static func survivor_best() -> float:
