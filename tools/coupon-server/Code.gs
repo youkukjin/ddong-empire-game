@@ -128,7 +128,7 @@ button.small{width:auto;padding:6px 12px;font-size:14px;background:#f1e4cf;color
 .new b{display:block;font-size:30px;letter-spacing:2px;margin:6px 0 12px}
 .card{background:#fff;border-radius:14px;padding:14px;margin:12px 0;border:1px solid #ead9c0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #ead9c0;padding:8px 0;font-size:16px}
-.hidden{display:none}h2{font-size:20px;margin:18px 0 6px}
+.hint{color:#8a6a50;font-size:14px;margin:4px 0}.hidden{display:none}h2{font-size:20px;margin:18px 0 6px}
 </style></head><body><main>
 <h1>🪙 똥제국 쿠폰</h1>
 <div id="login"><input id="pw" type="password" placeholder="비밀번호"><div class="msg" id="lmsg"></div><button id="go">들어가기</button></div>
@@ -140,7 +140,8 @@ button.small{width:auto;padding:6px 12px;font-size:14px;background:#f1e4cf;color
 <button class="opt" data-p="custom">똥전 직접 정하기</button>
 <input id="coins" type="number" min="1" max="20000" value="2000" placeholder="똥전 개수 (최대 20,000)" class="hidden">
 <h2>2. 몇 명까지 받을 수 있나요?</h2>
-<select id="people"><option value="1">1명</option><option value="10">10명</option><option value="100" selected>100명</option><option value="0">제한 없음</option></select>
+<input id="people" type="number" min="0" max="500" value="100" placeholder="명 수 (비우면 제한 없음)">
+<div class="hint">비우거나 0이면 제한 없음 (최대 500명)</div>
 <button class="big" id="make">쿠폰 만들기</button>
 <div class="msg" id="mmsg"></div>
 <div id="newbox"></div>
