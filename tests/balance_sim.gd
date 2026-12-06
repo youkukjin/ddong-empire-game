@@ -43,6 +43,7 @@ func _pick(r) -> int:
 func _run(hid: String, st: int, hlv: int, slv: int, sd: int, limit: float) -> Dictionary:
 	var r := Rules.new(1000 + sd)
 	r.set_stage(st)
+	r.set_hard(_arg("hard", "0") == "1")    # hard=1 이면 어려움 난이도
 	r.set_hero(hid)
 	r.apply_hero_level(hlv)
 	var sk := {}

@@ -19,14 +19,22 @@ static func plugin() -> Object:
 	return CloudSaveScript._find_plugin()
 
 
-static func board_id(stage: int) -> String:
-	var ids: Array = ids_override if not ids_override.is_empty() else CloudConfig.BOARD_IDS
+## 어려움 시험용 가짜 ID
+static var ids_override_hard: Array = []
+
+
+static func board_id(stage: int, hard := false) -> String:
+	var ids: Array
+	if hard:
+		ids = ids_override_hard if not ids_override_hard.is_empty() else CloudConfig.BOARD_IDS_HARD
+	else:
+		ids = ids_override if not ids_override.is_empty() else CloudConfig.BOARD_IDS
 	return String(ids[stage]) if stage >= 0 and stage < ids.size() else ""
 
 
 ## 이 무대의 세계 순위표를 쓸 수 있는지 (플러그인 있음 + 순위표 ID 있음)
-static func available(stage: int) -> bool:
-	return plugin() != null and board_id(stage) != ""
+static func available(stage: int, hard := false) -> bool:
+	return plugin() != null and board_id(stage, hard) != ""
 
 
 ## 구글 점수 이름표는 "URI에 안전한 글자"(영문·숫자 - . _ ~)만 되고 64자까지예요 (2026-12-02 '|' 때문에 올리기가 거부됐어요).
@@ -49,30 +57,31 @@ static func parse_tag(tag: String) -> Dictionary:
 
 
 ## 한 판이 끝나면 불러요. 더 좋은 점수일 때만 구글에 남아요 (순위표가 알아서 가장 좋은 점수를 지켜요).
-static func submit(stage: int, time_sec: float, hero: String, country: String) -> void:
-	if not available(stage) or time_sec <= 0.0:
-		return
+static func submit(stage: int, time_sec: float, hero: String, country: String, hard := false) -> void:
+	if not available(stage, hard) or time_sec <= 0.0:
+		return    # 어려움 순위표 ID가 없으면 이 기기 기록만 남아요
 	last_submit = "올리는 중"
-	plugin().submit_score(board_id(stage), int(time_sec * 1000.0), make_tag(hero, country))
+	plugin().submit_score(board_id(stage, hard), int(time_sec * 1000.0), make_tag(hero, country))
 
 
 ## 이 기기에 있는 무대별 최고 기록을 순위표에 한 번 더 올려요 (순위표가 생기기 전에 한 판들은 안 올라갔어요).
 ## 순위표는 가장 좋은 점수만 남기니까 여러 번 불러도 괜찮아요. 순위표 화면을 열 때마다 불러요.
 static func submit_local_bests(board_of: Callable) -> int:
 	var n := 0
-	for stage in CloudConfig.BOARD_IDS.size():
-		var rows: Array = board_of.call(stage)
-		if rows.is_empty() or not available(stage):
-			continue
-		var best: Dictionary = rows[0]    # 오래 버틴 순으로 정렬되어 있어요
-		submit(stage, float(best.time), String(best.get("hero", "")), String(best.get("country", "KR")))
-		n += 1
+	for hard in [false, true]:
+		for stage in CloudConfig.BOARD_IDS.size():
+			var rows: Array = board_of.call(stage, hard)
+			if rows.is_empty() or not available(stage, hard):
+				continue
+			var best: Dictionary = rows[0]    # 오래 버틴 순으로 정렬되어 있어요
+			submit(stage, float(best.time), String(best.get("hero", "")), String(best.get("country", "KR")), hard)
+			n += 1
 	return n
 
 
-static func load_board(stage: int) -> void:
-	if available(stage):
-		plugin().load_board(board_id(stage), TOP_COUNT)
+static func load_board(stage: int, hard := false) -> void:
+	if available(stage, hard):
+		plugin().load_board(board_id(stage, hard), TOP_COUNT)
 
 
 ## 플러그인이 준 글(json)을 화면에서 쓰기 좋게 바꿔요.

@@ -311,13 +311,13 @@ static func pct_text(p: float) -> String:
 ## 판을 시작할 때 이번 판 룬을 미리 정해요.
 ## 등급마다 따로 확률을 굴리고, 높은 등급부터 많아야 rune_max 개(전설은 1개)만 남겨요.
 ## carrier: 누가 들고 있나 — "enemy"(보통 적, at_kills 번째 처치), "mid"(중간 보스), "demon"(똥 대마왕)
-static func plan_run(rng: RandomNumberGenerator, kit: Array, stage := 0) -> Array:
+static func plan_run(rng: RandomNumberGenerator, kit: Array, stage := 0, drop_mult := 1.0) -> Array:
 	if not enabled():
 		return []
 	var p := odds(stage)
 	var grades: Array = []
 	for g in range(LEGEND, -1, -1):
-		if rng.randf() < float(p[g]):
+		if rng.randf() < minf(float(p[g]) * drop_mult, 1.0):
 			grades.append(g)
 	grades = grades.slice(0, max_per_run())
 	var out: Array = []
