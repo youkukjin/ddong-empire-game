@@ -513,7 +513,12 @@ class HeroRow extends Control:
 		var wl := "무기: %s · 각성: %s" % [wname, Rules.GOD_INFO[id].name]
 		draw_string(FONT, Vector2(x, 108), wl, HORIZONTAL_ALIGNMENT_LEFT, -1, Cute.fit_size(FONT, wl, 25, tw, 21), Color(0.85, 0.45, 0.1))
 		var lines := Cute.wrap_lines(FONT, String(h.skill), 24, tw)
-		for li in mini(lines.size(), 2):
-			draw_string(FONT, Vector2(x, 140 + li * 30), lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(0.2, 0.55, 0.5))
+		if lines.size() > 2:    # 특성이 길면(똥건 근육 게이지) 조금 작게 세 줄로
+			lines = Cute.wrap_lines(FONT, String(h.skill), 21, tw)
+			for li in mini(lines.size(), 3):
+				draw_string(FONT, Vector2(x, 134 + li * 25), lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color(0.2, 0.55, 0.5))
+		else:
+			for li in mini(lines.size(), 2):
+				draw_string(FONT, Vector2(x, 140 + li * 30), lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(0.2, 0.55, 0.5))
 		if locked:
 			draw_string(FONT, Vector2(516, 56), "잠겨 있어요", HORIZONTAL_ALIGNMENT_CENTER, 166, 27, Color(0.88, 0.32, 0.32))
