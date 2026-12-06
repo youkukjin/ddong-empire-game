@@ -18,7 +18,7 @@ const GRADES := [
 	{"name": "고급", "color": Color(0.35, 0.78, 0.38), "from": "보통 적"},
 	{"name": "희귀", "color": Color(0.32, 0.58, 1.0), "from": "중간 보스"},
 	{"name": "영웅", "color": Color(0.7, 0.4, 0.95), "from": "중간 보스"},
-	{"name": "전설", "color": Color(1.0, 0.74, 0.15), "from": "똥 대마왕"},
+	{"name": "전설", "color": Color(1.0, 0.74, 0.15), "from": "마지막 보스"},
 ]
 ## 원격 설정 칸 이름 (등급 순서)
 const ODDS_KEYS := ["rune_p_common", "rune_p_uncommon", "rune_p_rare", "rune_p_epic", "rune_p_legend"]
