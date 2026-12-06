@@ -125,4 +125,4 @@ func _run() -> void:
 	check(s.phase == s.Phase.RESULT and s.find_overlay_button("장 고르기") != null, "쓰러지면 결과 창과 장 고르기 버튼")
 	sel = await open_scene("res://scenes/title/chapter_select.tscn")
 	btn = sel.find_child("Btn_서바이버", true, false)
-	check(btn.text.contains("똥전"), "장 고르기에 똥전과 최고 기록이 보여요")
+	check(sel.find_child("StageInfo", true, false).text.contains("똥전"), "장 고르기에 똥전과 최고 기록이 보여요")

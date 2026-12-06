@@ -25,6 +25,7 @@ const CouponUI := preload("res://scenes/title/coupon_ui.gd")
 const PowerSaver := preload("res://scripts/power_saver.gd")
 const AppVersion := preload("res://scripts/app_version.gd")
 const Attendance := preload("res://scripts/attendance.gd")
+const MissionTabs := preload("res://scenes/title/mission_tabs.gd")
 const AttendanceUI := preload("res://scenes/title/attendance_ui.gd")
 
 @onready var start_button: Button = %StartButton
@@ -95,6 +96,7 @@ func _ready() -> void:
 	_soften_title()
 	_add_attendance_button()
 	_add_coupon_button()
+	_add_mission_button()
 	if tester_gift > 0:
 		_show_tester_gift(tester_gift)
 
@@ -123,6 +125,28 @@ func _add_coupon_button() -> void:
 	b.position = Vector2(40, 268)
 	add_child(b)
 	coupon_button = b
+
+
+## 미션 단추 (2026-12-06 주인님 "미션은 따로 빼줘"): 매일 미션·칭호 미션이 탭으로 들어 있어요. 받을 보상이 있으면 빨간 점.
+var mission_button: Button = null
+
+
+func _add_mission_button() -> void:
+	if not (Remote.on("daily") or Remote.on("titles")) or (mission_button and is_instance_valid(mission_button)):
+		return
+	var b := Cute.button("미션", Vector2(130, 72), 28, Color(1, 0.6, 0.3))
+	b.name = "Btn_미션"
+	b.position = Vector2(40, 352)
+	b.pressed.connect(func() -> void:
+		get_tree().change_scene_to_file("res://scenes/title/daily_ui.tscn" if Remote.on("daily") else "res://scenes/title/titles_ui.tscn"))
+	add_child(b)
+	if MissionTabs.has_news():
+		var dot := AttendanceUI.Badge.new()
+		dot.name = "Badge"
+		dot.position = Vector2(100, -18)
+		dot.size = Vector2(46, 46)
+		b.add_child(dot)
+	mission_button = b
 
 
 func open_attendance() -> Control:
