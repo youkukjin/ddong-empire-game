@@ -827,6 +827,7 @@ func _sync_enemies(rules) -> void:
 	for id in _bosses.keys():
 		if not seen.has(id):
 			var node: Node3D = _bosses[id]
+			bskill_clear(int(id))
 			burst(node.position + Vector3(0, 1, 0), Color(0.55, 0.3, 0.12), 26, 2.0)
 			node.queue_free()
 			_bosses.erase(id)
@@ -862,6 +863,8 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 	var s: float = e.radius * 3.0 * K / 2.0
 	var squash := 1.0 + sin(_t * 6.0) * 0.04
 	n.scale = Vector3(s, s * squash, s)
+	if e.has("skill_zones"):    # 스킬 준비 중: 부들부들 커졌다 작아졌다 (곧 터진다는 신호)
+		n.scale *= 1.0 + 0.1 * sin(_t * 22.0)
 	var body: Node3D = n.get_node("Body")
 	var white: bool = e.flash > 0.0
 	for part in n.get_meta("parts"):
@@ -1141,6 +1144,112 @@ func raid_clear() -> void:
 		_raid_ring.queue_free()
 	_raid_ring = null
 	_raid_mat = null
+
+
+## 보스 고유 스킬 예고: 보스 id -> 구역 하나하나의 그림 (빨간 바닥, 터질 때 번쩍하고 사라져요)
+var _bskill := {}
+
+
+func bskill_warn(id: int, zones: Array) -> void:
+	bskill_clear(id)
+	var root := Node3D.new()
+	add_child(root)
+	_bskill[id] = {"root": root, "nodes": []}
+	for z in zones:
+		var g := Node3D.new()
+		root.add_child(g)
+		var red := Kit.mat(Color(1, 0.3, 0.25), 2.0, 0.5, true, false)
+		var fill := StandardMaterial3D.new()
+		fill.albedo_color = Color(1, 0.15, 0.15, 0.3)
+		fill.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		fill.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		match String(z.shape):
+			"circle":
+				g.position = to3(z.pos, 0.05)
+				_flat_disc(g, float(z.r) * K, fill)
+				_flat_ring(g, float(z.r) * K, red)
+			"donut":
+				g.position = to3(z.pos, 0.05)
+				_flat_disc(g, float(z.r) * K, fill)
+				var safe := StandardMaterial3D.new()    # 가운데 안전한 곳은 초록
+				safe.albedo_color = Color(0.3, 1, 0.45, 0.28)
+				safe.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				safe.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				var inner := _flat_disc(g, float(z.rin) * K, safe)
+				inner.position.y = 0.01
+				_flat_ring(g, float(z.r) * K, red)
+				_flat_ring(g, float(z.rin) * K, Kit.mat(Color(0.4, 1, 0.5), 2.0, 0.5, true, false))
+			_:
+				var dir := Vector2.from_angle(float(z.ang))
+				var len := float(z.len) * K
+				var hw := float(z.r) * K
+				g.position = to3(Vector2(z.pos) + dir * float(z.len) * 0.5, 0.05)
+				g.rotation.y = -float(z.ang)
+				var box := MeshInstance3D.new()
+				var bm := BoxMesh.new()
+				bm.size = Vector3(len, 0.02, hw * 2.0)
+				box.mesh = bm
+				box.material_override = fill
+				g.add_child(box)
+				for sz in [-1.0, 1.0]:    # 양쪽 가장자리 빨간 줄
+					var edge := MeshInstance3D.new()
+					var em := BoxMesh.new()
+					em.size = Vector3(len, 0.04, 0.08)
+					edge.mesh = em
+					edge.material_override = red
+					edge.position = Vector3(0, 0.01, sz * hw)
+					g.add_child(edge)
+		_bskill[id].nodes.append({"g": g, "fill": fill, "at": float(z.at)})
+	get_tree().create_timer(3.5).timeout.connect(bskill_clear.bind(id, root))
+
+
+func _flat_disc(parent: Node3D, r: float, mat: Material) -> MeshInstance3D:
+	var disc := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = r
+	cyl.bottom_radius = r
+	cyl.height = 0.02
+	cyl.radial_segments = 48
+	disc.mesh = cyl
+	disc.material_override = mat
+	parent.add_child(disc)
+	return disc
+
+
+func _flat_ring(parent: Node3D, r: float, mat: Material) -> void:
+	var tm := TorusMesh.new()
+	tm.inner_radius = r - 0.07
+	tm.outer_radius = r + 0.07
+	var ring := MeshInstance3D.new()
+	ring.mesh = tm
+	ring.scale = Vector3(1, 0.4, 1)
+	ring.material_override = mat
+	parent.add_child(ring)
+
+
+## 구역 하나가 터져요: 하얗게 번쩍하고 사라져요
+func bskill_fire(id: int, zone: Dictionary) -> void:
+	if not _bskill.has(id):
+		return
+	var n: Dictionary = _bskill[id].nodes[int(zone.i)]
+	var g: Node3D = n.g
+	if not is_instance_valid(g):
+		return
+	(n.fill as StandardMaterial3D).albedo_color = Color(1, 0.9, 0.8, 0.85)
+	var tw := create_tween()
+	tw.tween_property(n.fill, "albedo_color:a", 0.0, 0.3)
+	tw.tween_callback(g.queue_free)
+	burst(g.position + Vector3(0, 0.4, 0), Color(1, 0.5, 0.2), 6, 1.0)
+
+
+func bskill_clear(id: int, only: Node3D = null) -> void:
+	if not _bskill.has(id):
+		return
+	if only != null and _bskill[id].root != only:
+		return
+	if is_instance_valid(_bskill[id].root):
+		_bskill[id].root.queue_free()
+	_bskill.erase(id)
 
 
 func _make_demon() -> Node3D:

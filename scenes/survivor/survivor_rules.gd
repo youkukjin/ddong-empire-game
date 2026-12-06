@@ -876,6 +876,8 @@ func boss() -> Dictionary:
 func _spawn(delta: float, ev: Array) -> void:
 	if raid:
 		_raid_tick(delta, ev)
+	else:
+		_boss_skill_tick(delta, ev)
 	while _mid_index < MID_BOSSES.size() and time >= MID_BOSSES[_mid_index][0]:
 		var mb: Array = MID_BOSSES[_mid_index]
 		_mid_index += 1
@@ -1014,6 +1016,120 @@ func _raid_slam(ev: Array) -> void:
 		hp -= taken
 		invuln = HURT_INVULN
 		ev.append({"type": "hurt", "dmg": taken, "pos": hero})
+
+
+# ------------------------------------------------------------------ 보스 고유 스킬 (2026-12-06 주인님 "보스들 스킬 하나씩", 모두 [제안])
+## 보스마다 자기만의 공격 하나. 바닥에 빨간 예고가 뜨고 warn 초 뒤에 터져요. 예고 밖으로 비키면 안 아파요.
+## 피해 = 보스 몸통 피해(dmg) x 스킬별 dmg 배수 x 원격 설정 boss_skill_dmg, 쿨타임 x 원격 설정 boss_skill_cd,
+## 끄기: 원격 설정 switches.boss_skill. 모양: circle(원) / donut(가운데가 안전한 띠) / lane(긴 줄).
+## 표(이름·예고·피해·쿨타임)는 docs/boss-skills.md
+const BOSS_SKILL_FIRST := 4.0        # 보스가 나오고 첫 스킬까지 (초)
+const BOSS_SKILLS := {
+	"bat": {"name": "초음파 링", "warn": 1.4, "cd": 11.0, "dmg": 1.0},
+	"golem": {"name": "바위 쿵", "warn": 1.6, "cd": 13.0, "dmg": 1.4},
+	"wyrm": {"name": "세 갈래 숨결", "warn": 1.4, "cd": 12.0, "dmg": 1.1},
+	"captain": {"name": "돌격 베기", "warn": 1.3, "cd": 10.0, "dmg": 1.2},
+	"demon": {"name": "어둠 십자 폭발", "warn": 1.5, "cd": 10.0, "dmg": 1.5},
+	"dragon": {"name": "불꽃 별", "warn": 1.7, "cd": 11.0, "dmg": 1.6},    # 6·7·10번 무대 마지막 똥 드래곤
+}
+
+
+## 이 보스의 스킬 표 키 (마지막 보스가 똥 드래곤인 무대는 dragon)
+func boss_skill_key(kind: String) -> String:
+	if kind == "demon" and is_dragon_stage():
+		return "dragon"
+	return kind
+
+
+## 예고 모양들. pos 기준: circle/donut = 가운데, lane = 시작점. at = 예고가 뜨고 터지기까지 (초)
+func boss_skill_zones(key: String, e: Dictionary) -> Array:
+	var w: float = BOSS_SKILLS[key].warn
+	var to: Vector2 = hero - e.pos
+	var a := to.angle() if to.length() > 1.0 else 0.0
+	var z: Array = []
+	match key:
+		"bat":    # 영웅 둘레 띠: 가운데(150)는 안전, 그 밖 340까지가 위험
+			z.append({"shape": "donut", "pos": hero, "rin": 150.0, "r": 340.0, "at": w})
+		"golem":
+			z.append({"shape": "circle", "pos": hero, "r": 190.0, "at": w})
+		"wyrm":    # 보스에서 영웅 쪽으로 세 갈래
+			for k in [-0.5, 0.0, 0.5]:
+				z.append({"shape": "lane", "pos": e.pos, "ang": a + k, "len": 950.0, "r": 55.0, "at": w})
+		"captain":
+			z.append({"shape": "lane", "pos": e.pos, "ang": a, "len": 1100.0, "r": 90.0, "at": w})
+		"demon":    # 영웅 자리 십자, 뒤이어 비스듬한 십자 (더 화려하게)
+			for k in 2:
+				z.append({"shape": "lane", "pos": hero - Vector2.from_angle(k * PI / 2.0) * 700.0, "ang": k * PI / 2.0, "len": 1400.0, "r": 70.0, "at": w})
+			for k in 2:
+				var ang := PI / 4.0 + k * PI / 2.0
+				z.append({"shape": "lane", "pos": hero - Vector2.from_angle(ang) * 700.0, "ang": ang, "len": 1400.0, "r": 70.0, "at": w + 0.8})
+		"dragon":    # 보스에서 여섯 방향 불줄기, 뒤이어 영웅 둘레 띠
+			for k in 6:
+				z.append({"shape": "lane", "pos": e.pos, "ang": a + k * PI / 3.0, "len": 1000.0, "r": 42.0, "at": w})
+			z.append({"shape": "donut", "pos": hero, "rin": 170.0, "r": 380.0, "at": w + 0.9})
+	for i in z.size():
+		z[i]["i"] = i
+	return z
+
+
+func _zone_hits_hero(z: Dictionary) -> bool:
+	var p: Vector2 = z.pos
+	match String(z.shape):
+		"circle":
+			return hero.distance_to(p) < float(z.r) + HERO_RADIUS
+		"donut":
+			var d := hero.distance_to(p)
+			return d + HERO_RADIUS > float(z.rin) and d - HERO_RADIUS < float(z.r)
+		_:
+			var dir := Vector2.from_angle(float(z.ang))
+			var t := clampf((hero - p).dot(dir), 0.0, float(z.len))
+			return hero.distance_to(p + dir * t) < float(z.r) + HERO_RADIUS
+	return false
+
+
+func _boss_skill_tick(delta: float, ev: Array) -> void:
+	if not Remote.on("boss_skill"):
+		return
+	for e in enemies:
+		if not e.boss or not e.has("hp"):
+			continue
+		var key := boss_skill_key(String(e.kind))
+		if not BOSS_SKILLS.has(key):
+			continue
+		var spec: Dictionary = BOSS_SKILLS[key]
+		if not e.has("skill_cd"):
+			e.skill_cd = BOSS_SKILL_FIRST
+		if e.has("skill_zones"):
+			e.skill_t += delta
+			var left := 0
+			for z in e.skill_zones:
+				if z.get("done", false):
+					continue
+				if e.skill_t < float(z.at):
+					left += 1
+					continue
+				z.done = true
+				ev.append({"type": "bskill_fire", "id": e.id, "zone": z})
+				if _zone_hits_hero(z) and invuln <= 0.0 and god_left <= 0.0:
+					var guard: float = bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")
+					var taken: float = maxf(float(e.dmg), 1.0) * float(spec.dmg) * Remote.num("boss_skill_dmg") * maxf(0.4, 1.0 - guard)
+					hp -= taken
+					invuln = HURT_INVULN
+					ev.append({"type": "hurt", "dmg": taken, "pos": hero})
+			if left == 0:
+				e.erase("skill_zones")
+				e.skill_t = -1.0
+		else:
+			if revive_calm > 0.0 or god_left > 0.0:
+				continue
+			e.skill_cd -= delta
+			if e.skill_cd <= 0.0:
+				var phase := 0.75 if float(e.hp) < float(e.max_hp) * 0.5 else 1.0    # 체력 반 아래면 더 자주
+				e.skill_cd = float(spec.cd) * phase * Remote.num("boss_skill_cd")
+				e.skill_zones = boss_skill_zones(key, e)
+				e.skill_t = 0.0
+				ev.append({"type": "bskill_warn", "id": e.id, "name": String(spec.name), "zones": e.skill_zones, "key": key})
+
 
 
 ## 서바이버 무대 (2026-11-28 사용자: "서바이버 챕터도 늘려주고", "챕터마다 배경음악도 다르게").
