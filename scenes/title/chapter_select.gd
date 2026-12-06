@@ -26,11 +26,11 @@ func _ready() -> void:
 	Sound.ensure()
 	add_child(MenuBackdrop.new())
 	var title := Label.new()
-	title.text = "무엇을 할까요?"
+	title.text = "[어려움 모드]" if Save.survivor_hard() else "무엇을 할까요?"
 	title.position = Vector2(0, 30)
 	title.size = Vector2(720, 70)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Cute.style_label(title, 58, Cute.PINK.darkened(0.15), Color.WHITE, 12)
+	Cute.style_label(title, 58, Color(0.85, 0.15, 0.12) if Save.survivor_hard() else Cute.PINK.darkened(0.15), Color.WHITE, 12)
 	add_child(title)
 	# 서바이버 화면 맨 위 칸: 이야기(스토리 모드는 따로 있어요) 대신 고른 똥을 지금 무대 색 배경 위에 크게
 	# (2026-11-29 사용자: "이야기는 빼고 여기에 내가 고른 캐릭터", "배경은 무대와 컨셉 맞추고")
@@ -40,6 +40,18 @@ func _ready() -> void:
 	story.pressed.connect(func() -> void: get_tree().change_scene_to_file(HERO_SCENE))
 	add_child(story)
 	story.add_child(_story_hero_view(clampi(Save.survivor_stage(), 0, SurvivorRules.STAGES.size() - 1)))
+	if Save.survivor_hard():    # 어려움이면 그림 틀이 붉어요 (한눈에 구분)
+		var frame := Panel.new()
+		frame.name = "HardFrame"
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.size = story.size
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.9, 0.1, 0.1, 0.12)
+		sb.set_border_width_all(10)
+		sb.border_color = Color(0.86, 0.15, 0.12)
+		sb.set_corner_radius_all(40)
+		frame.add_theme_stylebox_override("panel", sb)
+		story.add_child(frame)
 	# 혼자 하는 레이드 (2026-12-01 아드님 제안): 돌연변이 똥드래곤
 	var raid := Cute.button("혼자 하는 레이드", Vector2(420, 80), 29, Color(0.62, 0.4, 0.9))
 	raid.name = "Btn_레이드"
@@ -70,10 +82,10 @@ func _ready() -> void:
 	if coins > 0 or best > 0.0:
 		label += "\n(최고 %d:%02d, 똥전 %d)" % [int(best) / 60, int(best) % 60, coins]
 	if hard:
-		label += "\n적 체력 ×%.1f · 똥전 ×%.1f · 룬·옷 더 잘 나와요" % [Remote.num("hard_hp_mult"), Remote.num("hard_coin_mult")]
+		label += "\n체력 ×%.1f · 똥전 ×%.1f · 드랍 UP" % [Remote.num("hard_hp_mult"), Remote.num("hard_coin_mult")]
 	if locked:
 		label = "[어려움] 무대 %d: %s\n[잠김]\n앞 무대를 클리어하세요" % [stage + 1, st.name]
-	var surv := Cute.button(label, Vector2(500, 230), 30, Color(0.86, 0.22, 0.2) if hard else Color(1, 0.72, 0.25))
+	var surv := Cute.button(label, Vector2(500, 230), 28 if hard else 30, Color(0.86, 0.22, 0.2) if hard else Color(1, 0.72, 0.25))
 	surv.name = "Btn_서바이버"
 	surv.position = Vector2(110, 480)
 	surv.disabled = locked
@@ -92,15 +104,22 @@ func _ready() -> void:
 		for is_hard in [false, true]:
 			var d := Cute.button("어려움" if is_hard else "일반", Vector2(240, 46), 26, (Color(0.86, 0.22, 0.2) if is_hard else Cute.MINT) if (unlocked or not is_hard) else Color(0.6, 0.55, 0.55))
 			d.name = "Btn_어려움" if is_hard else "Btn_일반"
-			d.position = Vector2(360 if is_hard else 120, 716)
+			d.position = Vector2(370 if is_hard else 70, 714)
+			d.custom_minimum_size = Vector2(280, 46)
+			d.size = Vector2(280, 46)
+			if hard == is_hard and (unlocked or not is_hard):
+				d.text = ("어려움" if is_hard else "일반") + " · 지금"
+				d.modulate = Color(1, 1, 1)
+			elif unlocked or not is_hard:
+				d.modulate = Color(1, 1, 1, 0.6)
 			if is_hard and not unlocked:
 				d.text = "어려움 (잠김)"
 				d.pressed.connect(func() -> void: toast.text = "일반 난이도 전 무대를 클리어하면 열려요")
 			else:
-				d.disabled = (hard == is_hard)
-				d.pressed.connect(func() -> void:
-					Save.set_survivor_hard(is_hard)
-					get_tree().reload_current_scene())
+				d.pressed.connect(func() -> void:    # 지금 고른 쪽도 흐리게 안 하고 선명하게 둬요
+					if hard != is_hard:
+						Save.set_survivor_hard(is_hard)
+						get_tree().reload_current_scene())
 			add_child(d)
 	# 무대 바꾸기 (열린 무대만)
 	for side in [-1, 1]:
