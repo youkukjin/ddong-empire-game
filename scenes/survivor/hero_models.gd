@@ -61,6 +61,10 @@ static func apply_gear(hero: Node3D, gear: Dictionary) -> void:
 	var old := holder.get_node_or_null("Gear")
 	if old:
 		old.free()
+	for gn in hero.get_meta("glove_nodes", []):    # 팔에 매단 장갑도 함께 치워요
+		if is_instance_valid(gn):
+			gn.free()
+	hero.set_meta("glove_nodes", [])
 	var g := Node3D.new()
 	g.name = "Gear"
 	holder.add_child(g)
@@ -95,7 +99,7 @@ static func apply_gear(hero: Node3D, gear: Dictionary) -> void:
 			Kit.cylinder(g, 0.0, 0.07, 0.22, gold, Vector3(cos(a) * 0.2, h * 1.02 + 0.16, sin(a) * 0.2), 0.2)
 	elif crown > 0:
 		Kit.sphere(g, 0.1, Color(0.2, 0.5, 0.95), Vector3(0, 1.82, 0.33), Vector3.ONE, 1.0, false)
-	_equip_models(g, gear.get("equip", []), h, w, is_prince, String(hero.get("id")) if hero.get("id") != null else "", float(hero.get("_top")) if hero.get("_top") != null else 0.0)
+	_equip_models(g, gear.get("equip", []), h, w, is_prince, String(hero.get("id")) if hero.get("id") != null else "", float(hero.get("_top")) if hero.get("_top") != null else 0.0, hero)
 	var thorns := int(gear.get("thorns", 0))
 	if thorns > 0:
 		for i in 10:
@@ -105,7 +109,7 @@ static func apply_gear(hero: Node3D, gear: Dictionary) -> void:
 
 
 ## 똥 옷장 장비 모양 (모자는 머리 위, 신발은 바닥 양쪽, 장신구는 목이나 옆)
-static func _equip_models(root_g: Node3D, ids: Array, h: float, w: float, is_prince: bool, hid := "", head_top := 0.0) -> void:
+static func _equip_models(root_g: Node3D, ids: Array, h: float, w: float, is_prince: bool, hid := "", head_top := 0.0, hero: Node3D = null) -> void:
 	var base_top := h * (1.12 if is_prince else 1.0)
 	var hat_k := 1.0
 	var feet_x := -1.0    # 0 이상이면 신발을 이 위치(발)로 옮겨요
@@ -487,8 +491,10 @@ static func _equip_models(root_g: Node3D, ids: Array, h: float, w: float, is_pri
 				Kit.cylinder(g, 0.0, 0.1, 0.25, Color(1, 1, 0.6), Vector3(w * 0.95, h * 0.72, 0.1), 0.5, false)
 		if String(id).contains("_h_") and (String(id).begins_with("hat_") or String(id).begins_with("shoe_") or String(id).begins_with("acc_")):
 			_hard_gear(g, String(id), top, h, w)    # 어려움 전용 모자·신발·목걸이
-		if String(id).begins_with("glove_") or String(id).begins_with("armor_"):
-			_generic_gear(g, String(id), h, w)
+		if String(id).begins_with("glove_"):
+			_glove_on_hands(hero, String(id))    # 2026-12-06: 영웅마다 실제 손 위치에 (팔을 따라 움직여요)
+		elif String(id).begins_with("armor_"):
+			_generic_gear(g, String(id), h, w, _armor_spot(hero))
 		if feet_x >= 0.0 and String(id).begins_with("shoe_"):    # 신발을 실제 발 위치로 (좌우 ±feet_x, 앞 feet_z)
 			for ci in range(n0, g.get_child_count()):
 				var m := g.get_child(ci) as Node3D
@@ -518,23 +524,99 @@ static func _hard_gear(g: Node3D, id: String, top: float, h: float, w: float) ->
 		Kit.sphere(g, 0.07, flame, Vector3(0, h * 0.5, w * 0.68), Vector3.ONE, 1.0)
 
 
-## 장갑·갑옷 공통 모양: 옷마다 정한 색(col)으로 양손 장갑 / 몸 앞 흉갑 (b 옷은 더 크고 금테·반짝)
-static func _generic_gear(g: Node3D, id: String, h: float, w: float) -> void:
+## 장갑: 영웅마다 실제 손(팔 축)에 매달아요. 손이 없는 똥은 몸 옆에 짧은 팔과 손을 만들어요.
+## 손 자리는 hero_models 의 _hand_spots 한 곳에서만 정해요 (어려움 전용 장갑도 같은 값).
+static func _hand_spots(hero: Node3D) -> Array:
+	var out: Array = []    # {"parent": Node3D, "pos": Vector3, "stub": Vector3 또는 null(짧은 팔 시작점), "scale": 손 크기 배율}
+	if hero == null:
+		return out
+	if hero is Prince3D:
+		var sa: Node3D = hero.get("_sword_arm")
+		var ca: Node3D = hero.get("_chain_arm")
+		if sa:
+			out.append({"parent": sa, "pos": Vector3(0.38, -0.1, 0.05), "k": 1.25})
+		if ca:
+			out.append({"parent": ca, "pos": Vector3(-0.34, -0.2, 0.05), "k": 1.25})
+		return out
+	var hid := String(hero.get("id"))
+	var body: Node3D = hero.get("_body")
+	var s := float(hero.get("_s")) if hero.get("_s") != null else 0.8
+	if hid == "ddonggun":
+		out.append({"parent": hero.get("_arm_l"), "pos": Vector3(-0.23 * s, -0.5 * s, 0.1), "k": 1.3})
+		out.append({"parent": hero.get("_arm_r"), "pos": Vector3(0.13 * s, 0.87 * s, 0.0), "k": 1.3})
+	elif hid == "ddongyeon":
+		out.append({"parent": hero.get("_saber"), "pos": Vector3.ZERO, "k": 0.95})
+		out.append({"parent": hero.get("_vee"), "pos": Vector3(0.5, 0.72, 0.0), "k": 0.85})
+	elif body:
+		# 손이 없는 똥: 가운데 층 옆면에서 짧은 팔이 나와 앞쪽 아래에 손이 있어요
+		var y := 0.92 * s
+		var r := 0.66 * s * 0.92
+		for sx in [-1.0, 1.0]:
+			out.append({"parent": body, "pos": Vector3(sx * (r + 0.2 * s), y - 0.18 * s, 0.14 * s), "stub": Vector3(sx * (r - 0.06 * s), y + 0.04 * s, 0.1 * s), "k": 1.0})
+	return out
+
+
+static func _glove_on_hands(hero: Node3D, id: String) -> void:
 	var Rules2 := preload("res://scenes/survivor/survivor_rules.gd")
 	var col: Color = Rules2.EQUIP[id].get("col", Color(0.8, 0.8, 0.8))
 	var big := id.ends_with("_b") or bool(Rules2.EQUIP[id].get("hard", false))
-	if id.begins_with("glove_"):
-		var r := 0.2 if big else 0.16
-		for sx in [-1.0, 1.0]:
-			Kit.sphere(g, r, col, Vector3(sx * w * 0.98, h * 0.36, 0.08), Vector3.ONE, 0.5)
-			Kit.torus(g, r * 0.8, r * 1.05, Color(1, 0.9, 0.4) if big else col.lightened(0.3), Vector3(sx * w * 0.98, h * 0.36 + r * 0.7, 0.08)).rotation.z = PI / 2
-		return
-	Kit.sphere(g, w * 0.62, col, Vector3(0, h * 0.4, w * 0.3), Vector3(1.0, 0.8, 0.45), 0.5)
-	Kit.torus(g, w * 0.5, w * 0.62, Color(1, 0.88, 0.35) if big else col.lightened(0.35), Vector3(0, h * 0.62, w * 0.1))
+	var skin := Color(0.6, 0.4, 0.2)
+	if hero and hero.get("_col") != null:
+		skin = hero.get("_col")
+	var made: Array = hero.get_meta("glove_nodes", []) if hero else []
+	for sp in _hand_spots(hero):
+		var par: Node3D = sp.parent
+		if par == null:
+			continue
+		var n := Node3D.new()
+		n.name = "Glove"
+		n.position = sp.pos
+		par.add_child(n)
+		made.append(n)
+		var r := (0.2 if big else 0.16) * float(sp.k)
+		if sp.has("stub"):
+			var st := Kit.cylinder(par, 0.07, 0.09, 1.0, skin, Vector3.ZERO)
+			Kit.stretch_between(st, sp.stub, sp.pos)
+			made.append(st)
+		Kit.sphere(n, r, col, Vector3.ZERO, Vector3.ONE, 0.5)
+		# 손목 단(커프): 팔이 오는 쪽(몸 안쪽·아래)으로 붙여요
+		var cuff := Kit.torus(n, r * 0.8, r * 1.05, Color(1, 0.9, 0.4) if big else col.lightened(0.3), Vector3(0, r * 0.7, 0))
+		if sp.has("stub"):    # 손목 단이 팔 쪽을 향하게
+			var back: Vector3 = (sp.stub - sp.pos).normalized()
+			cuff.basis = Kit.basis_along(back)
+			cuff.position = back * r * 0.75
+	hero.set_meta("glove_nodes", made)
+
+
+## 장갑·갑옷 공통 모양: 옷마다 정한 색(col)으로 양손 장갑 / 몸 앞 흉갑 (b 옷은 더 크고 금테·반짝)
+## 갑옷 자리 (영웅마다 몸 모양이 달라서): x=흉갑 반지름, y=가운데 높이, z=앞으로 나온 정도. 얼굴 아래 몸에 붙어요.
+static func _armor_spot(hero: Node3D) -> Vector3:
+	if hero == null:
+		return Vector3(0.45, 0.5, 0.25)
+	if hero is Prince3D:
+		return Vector3(0.5, 0.5, 0.45)
+	var hid := String(hero.get("id"))
+	var s := float(hero.get("_s")) if hero.get("_s") != null else 0.8
+	if hid == "ddonggun":
+		return Vector3(0.6, 0.7, 0.7)
+	if hid == "ddongyeon":
+		return Vector3(0.5, 0.85, 0.55)
+	return Vector3(0.55 * s, 0.3 * s, 0.6 * s)
+
+
+static func _generic_gear(g: Node3D, id: String, _h: float, _w: float, spot := Vector3(0.45, 0.5, 0.25)) -> void:
+	var Rules2 := preload("res://scenes/survivor/survivor_rules.gd")
+	var col: Color = Rules2.EQUIP[id].get("col", Color(0.8, 0.8, 0.8))
+	var big := id.ends_with("_b") or bool(Rules2.EQUIP[id].get("hard", false))
+	var r := spot.x
+	var y := spot.y
+	var z := spot.z
+	Kit.sphere(g, r, col, Vector3(0, y, z), Vector3(1.1, 0.8, 0.45), 0.5)
+	Kit.torus(g, r * 0.85, r * 1.05, Color(1, 0.88, 0.35) if big else col.lightened(0.35), Vector3(0, y + r * 0.45, z * 0.75))
 	if big:
-		Kit.sphere(g, 0.1, Color(1, 1, 1), Vector3(0, h * 0.45, w * 0.7), Vector3.ONE, 0.9)
+		Kit.sphere(g, r * 0.16, Color(1, 1, 1), Vector3(0, y, z + r * 0.22), Vector3.ONE, 0.9)
 		for sx in [-1.0, 1.0]:
-			Kit.sphere(g, w * 0.25, col.lightened(0.15), Vector3(sx * w * 0.7, h * 0.66, 0.0), Vector3(1.0, 0.7, 1.0), 0.5)
+			Kit.sphere(g, r * 0.35, col.lightened(0.15), Vector3(sx * r * 1.05, y + r * 0.5, z * 0.5), Vector3(1.0, 0.7, 1.0), 0.5)
 
 
 ## 약한 똥 캐릭터 (몸통 세 겹 + 얼굴 + 캐릭터마다 다른 소품)
