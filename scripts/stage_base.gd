@@ -467,7 +467,7 @@ func next_page() -> void:
 		_show_page()
 
 
-func show_panel(title: String, body: String, buttons: Array, extra: Control = null) -> void:
+func show_panel(title: String, body: String, buttons: Array, extra: Control = null, items: Control = null) -> void:
 	clear_overlay()
 	var dim := ColorRect.new()
 	dim.color = Cute.DIM
@@ -498,6 +498,9 @@ func show_panel(title: String, body: String, buttons: Array, extra: Control = nu
 	if extra:
 		extra.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		box.add_child(extra)
+	if items:    # 주운 아이템 칸 (그림 바로 아래, 글·단추 위)
+		items.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		box.add_child(items)
 	if body != "":
 		var b := Label.new()
 		b.text = body

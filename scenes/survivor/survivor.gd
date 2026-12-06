@@ -19,6 +19,7 @@ const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const HERO_SCENE := "res://scenes/survivor/hero_select.tscn"
 const RAID_SCENE := "res://scenes/survivor/raid_select.tscn"
 const ItemNav := preload("res://scenes/survivor/item_nav.gd")
+const ResultItems := preload("res://scenes/survivor/result_items.gd")
 const Titles := preload("res://scripts/titles.gd")
 const Charms := preload("res://scenes/survivor/charms.gd")
 const Gags := preload("res://scripts/gags.gd")
@@ -1150,9 +1151,13 @@ func _finish_raid(win: bool) -> void:
 	var left := 0.0 if win or boss.is_empty() else maxf(float(boss.hp), 0.0) / maxf(float(boss.max_hp), 1.0)
 	Save.raid_end(win, 1.0 - left, rules.raid_kind)
 	var rune_text := ""
+	var raid_rune: Array = []
 	if win:    # 클리어 보상: 랜덤 룬 한 개 (등급은 원격 설정, 기본 고급)
 		var rid := "%s:%d" % [Runes.KIND_ORDER[rules.rng.randi() % Runes.KIND_ORDER.size()], int(Remote.num(Rules.RAID_BOSSES[rules.raid_kind].grade))]
+		if Runes.count(rid) == 0:
+			_new_runes[rid] = true
 		Runes.add(rid, 1)
+		raid_rune.append(rid)
 		rune_text = "%s(%s)" % [Runes.name_of(rid), Runes.grade_name(rid)]
 	Sound.jingle(win)
 	if view3d:
@@ -1164,17 +1169,13 @@ func _finish_raid(win: bool) -> void:
 	else:
 		var why := "쓰러졌어요..." if rules.hp <= 0.0 else "시간이 끝났어요..."
 		lines = "%s\n보스 체력이 %d%% 남았어요\n(그 도전 기회는 돌아오지 않아요)" % [why, int(ceil(left * 100.0))]
-	if not rules.outfits_got.is_empty():
-		var on: Array = []
-		for oid in rules.outfits_got:
-			on.append(String(Rules.EQUIP[oid].name))
-		lines += "\n새 옷: " + ", ".join(on) + " (옷장에서 입어요)"
 	lines += "\n\n" + damage_text(rules.damage_report())
+	var raid_items := _items_box(raid_rune)
 	show_panel("레이드 성공!" if win else "레이드 실패", LOSE_GAGS.pick_random() + "\n" + lines if not win else lines, [
 		["레이드 창으로", func() -> void: change_scene(RAID_SCENE)],
 		["캐릭터 강하게", func() -> void: get_tree().change_scene_to_file(HERO_SCENE)],
 		["처음으로", go_title],
-	], _death_portrait(_me_badge()) if not win else _me_badge())
+	], _death_portrait(_me_badge(), raid_items != null) if not win else _me_badge(), raid_items)
 
 
 func _raid_give_up() -> void:
@@ -1229,6 +1230,8 @@ var _ad_mult := 2.0
 var _result := {}
 var _new_titles: Array = []    # 이번 판에 새로 얻은 칭호
 var _doubled := false
+var _new_runes := {}      # 이번 판에 처음 얻은 룬 (결과 창 NEW 표시)
+var _new_outfits := {}    # 이번 판에 처음 얻은 옷
 
 
 ## 지금 난이도에서 열린 무대 수 (어려움은 어려움 기준)
@@ -1283,15 +1286,11 @@ func _show_result() -> void:
 	var lines := "버틴 시간 %s   레벨 %d   물리친 적 %d\n똥전 +%d%s (모은 똥전 %d)" % [time_text(rules.time), rules.level, rules.kills, got, (" (광고 %s!)" % _ad_mult_text(_ad_mult)) if _doubled else "", Save.survivor_coins()]
 	if place > 0:
 		lines += "\n순위 %d위!%s" % [place, " 새 기록!" if best else ""]
-	if not rules.runes_got.is_empty():
-		var rn: Array = []
-		for rid in rules.runes_got:
-			rn.append("%s(%s)" % [Runes.name_of(String(rid)), Runes.grade_name(String(rid))])
-		lines += "\n주운 룬: " + ", ".join(rn)
 	lines += "\n\n" + damage_text(rules.damage_report())
 	lines += "\n\n" + rank_text(place, rules.stage, 3, rules.hard)
 	if rules.hard:
 		lines = "[어려움 난이도]\n" + lines
+	var items_box := _items_box()
 	var title := "무한 모드에서 쓰러졌어요!" if win else "쓰러졌어요!"
 	lines = LOSE_GAGS.pick_random() + "\n" + lines
 	if Gags.on():
@@ -1302,6 +1301,8 @@ func _show_result() -> void:
 		lines = "새 칭호·부적 얻음! " + " / ".join(_new_titles) + "\n" + lines
 	if not win:
 		lines += "\n팁: 멈추지 말고 빙글빙글 돌면서 구슬을 모아요"
+	if items_box != null:    # 아이템 칸이 들어가니 빈 줄을 줄여 단추가 화면 안에 들어오게 해요
+		lines = lines.replace("\n\n", "\n")
 	var buttons: Array = []
 	if earned > 0 and not _doubled and Ads.available():
 		buttons.append(["광고 보고 똥전 %s 받기" % _ad_mult_text(Remote.num("ad_coin_mult")), _watch_double_ad.bind(earned)])
@@ -1310,18 +1311,24 @@ func _show_result() -> void:
 		["캐릭터 강하게", func() -> void: get_tree().change_scene_to_file(HERO_SCENE)],
 		["장 고르기", go_select],
 		["처음으로", go_title],
-	], _death_portrait(_me_badge()))
+	], _death_portrait(_me_badge(), items_box != null), items_box)
+
+
+## 이번 판에 주운 아이템 칸 (아이콘·개수·NEW, 없으면 null)
+func _items_box(extra_runes: Array = []) -> Control:
+	var list := ResultItems.entries(rules.runes_got + extra_runes, rules.outfits_got, rules.eaten, _new_runes, _new_outfits)
+	return ResultItems.make(list, 250.0, minf(700.0, screen_size().x - 60.0))
 
 
 ## 쓰러진 영웅 그림 (지친 사망 모션, 위쪽에 국기·이름을 같이 얹어요)
-func _death_portrait(badge: Control = null) -> Control:
+func _death_portrait(badge: Control = null, small := false) -> Control:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	if badge:
 		badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		col.add_child(badge)
-	var v := DeathPortrait.make(rules.hero_id, Vector2(480, 340))
+	var v := DeathPortrait.make(rules.hero_id, Vector2(300, 210) if small else Vector2(480, 340))
 	v.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(v)
 	return col
@@ -1451,6 +1458,7 @@ class Joystick extends Control:
 func _on_outfit(id: String) -> void:
 	if not Save.grant_equip(id):
 		return
+	_new_outfits[id] = true
 	var text := "새 옷 획득! %s" % String(Rules.EQUIP[id].name)
 	Sound.play("win", 1.0, -2.0)
 	impact(CENTER + Vector2(0, -200), text, Color(1.0, 0.8, 0.3), 1.6)
@@ -1458,6 +1466,8 @@ func _on_outfit(id: String) -> void:
 
 ## 룬을 주웠어요: 주머니에 바로 넣고, 등급이 높을수록 크게 (전설은 황금빛 기둥 + 큰 소리)
 func _on_rune(rid: String, pos: Vector2) -> void:
+	if Runes.count(rid) == 0:
+		_new_runes[rid] = true
 	Runes.pick_up(rid)
 	var g := Runes.grade_of(rid)
 	var col := Runes.color_of(rid)

@@ -3072,6 +3072,8 @@ func _collect(delta: float, ev: Array) -> void:
 			it.pos += (hero - it.pos).normalized() * minf(hero.distance_to(it.pos), 600.0 * delta)
 		if hero.distance_to(it.pos) < HERO_RADIUS + 26.0:
 			items.erase(it)
+			if ITEM_KINDS_EATEN.has(it.kind):
+				eaten[it.kind] = int(eaten.get(it.kind, 0)) + 1
 			if it.kind == "heal":
 				var heal_amt: float = max_hp * Remote.num("item_heal_frac")
 				var amount := minf(heal_amt, max_hp - hp)
@@ -3378,6 +3380,8 @@ var rune_plan: Array = []
 var outfit_pool: Array = []      # 이 영웅이 아직 못 가진 옷 id (survivor.gd가 판 시작 때 채워요)
 var outfit_drop_fx: Array = []   # 옷 상자가 막 떨어진 곳 {pos, grade} (survivor.gd가 가져가 연출해요)
 var outfit_new: Array = []       # 이번에 떨어진 옷 (survivor.gd가 가져가 저장하고 알려요)
+const ITEM_KINDS_EATEN := ["heal", "magnet", "bread", "rocket", "bean"]
+var eaten := {}                  # 이번 판에 먹은 일반 아이템 {종류: 개수} (결과 창 아이템 칸)
 var outfits_got: Array = []      # 이번 판에 얻은 옷 (결과 창에 보여 줘요)
 const OUTFIT_FIRST_HIGH_STAGE := 5    # 무대 6번(index 5)부터 비싼 옷도 나와요
 var runes_got: Array = []        # 이번 판에 주운 룬 (판이 끝나면 주머니에 넣어요. 진 판도 가져가요)
