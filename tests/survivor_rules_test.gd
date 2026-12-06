@@ -799,5 +799,23 @@ func _run() -> void:
 			while not ra.choices.is_empty():
 				ra.choose(0)
 		check(float(ra.dmg_by.get("god", 0.0)) <= float(bb.max_hp) * 0.1 + float(mm.max_hp) * 0.0 + 99999.0, "각성 보스 상한: %s" % hid)
-		check(float(bb.get("god_dealt", 0.0)) <= float(bb.max_hp) * 0.1 + 0.01, "각성이 직접 준 보스 피해는 최대 체력의 10% 이하: %s" % hid)
+		check(float(bb.get("god_dealt", 0.0)) <= float(bb.max_hp) * 0.1 + 0.01, "각성이 직접 준 보스 피해는 최대 체력의 10%% 이하: %s" % hid)
+
+	# 방귀 넉백 강화 (2026-12-06): 방귀 폭발은 크게 밀되 상한 안, 보스는 안 밀려요
+	var tk = Rules.new(5)
+	tk.set_hero("gassy")
+	tk.weapons.clear()
+	tk.weapons["stink"] = 1
+	tk.spawn_enemy("warrior", Vector2(100, 0))
+	tk.spawn_enemy("warrior", Vector2(0, 100))
+	tk.enemies[1].boss = true
+	tk.enemies[0].hp = 99999.0
+	tk.enemies[1].hp = 99999.0
+	var p1: Vector2 = tk.enemies[0].pos
+	var p2: Vector2 = tk.enemies[1].pos
+	tk.knock_instant = true
+	tk.tick(0.1, Vector2.ZERO)
+	var moved: float = tk.enemies[0].pos.distance_to(p1)
+	check(moved >= 150.0 and moved <= Rules.KNOCK_MAX + 1.0, "방귀 폭발: 크게 밀리되 상한 안 (%.0f)" % moved)
+	check(tk.enemies[1].pos.distance_to(p2) < 30.0, "방귀 폭발: 보스는 안 밀려요")
 	Remote.reset()
