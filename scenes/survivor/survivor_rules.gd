@@ -195,6 +195,7 @@ const WEAPONS := {
 	"tackle": {"name": "돌진 어깨치기", "desc": "몸을 날려 어깨로 쿵! 앞 길의 적을 쓸어요", "pair": "swift", "evo": "불도저 돌진", "evo_desc": "사방으로 길게 쓸어요"},
 	"pushup": {"name": "팔굽혀 쿵", "desc": "팔굽혀 쿵! 땅이 울려 둘레 적을 밀어내요", "pair": "dumbbell", "evo": "지진 쿵", "evo_desc": "충격파가 더 넓게, 적이 잠깐 멈춰요"},
 	"dungfly": {"name": "똥파리", "desc": "몸 둘레를 도는 똥파리가 닿는 적을 물어요", "pair": "magnet", "evo": "똥파리 대군", "evo_desc": "8마리, 더 넓게, 물린 적이 멈칫해요"},
+	"barbell": {"name": "아령 던지기", "desc": "가까운 적에게 묵직한 아령을 휙! 맞은 적은 쾅 밀려나요", "pair": "power", "evo": "쇠 아령 폭풍", "evo_desc": "아령이 세 개 더, 맞은 자리가 펑 터져요"},
 	"mob": {"name": "똥 무리 응원", "desc": "졸개 똥 무리가 서 있는 자리가 적을 아프게 해요", "pair": "milk", "evo": "똥 군단", "evo_desc": "무리가 훨씬 넓게 따라와요"},
 	"musclearmor": {"name": "근육 갑옷", "desc": "방어력이 오르고 부딪힌 적을 튕겨 내요", "pair": "armor", "evo": "강철 근육", "evo_desc": "튕겨 내는 힘이 두 배"},
 	# 똥연 [제안] 2026-12-03 아드님 그림(외계 똥). 광선·UFO·별빛 스킬 여섯. docs/character-ddongyeon.md
@@ -301,7 +302,7 @@ const HEROES := {
 	"prince": {"name": "금똥왕 (똥 왕자)", "short": "신", "hp": 120.0, "speed": 1.1, "weapon": "beam", "cost": 2500,
 		"skill": "왕의 힘: 공격력 +15%, 크리티컬 +4%, 각성 빨리", "desc": "철퇴도 들고 시작! 똥 제국에서 가장 강해요"},
 	# 똥건 [제안] 2026-12-02 아드님 그림. 근접 몸통 전용. 근육 게이지 + 30마리 처치마다 체력 3% 회복. docs/character-ddonggun.md
-	"ddonggun": {"name": "똥건 (근육 똥)", "short": "근육", "hp": 134.0, "speed": 0.9, "weapon": "headbutt", "cost": 3500,
+	"ddonggun": {"name": "똥건 (근육 똥)", "short": "근육", "hp": 134.0, "speed": 0.9, "weapon": "barbell", "cost": 3500,
 		"skill": "근육 게이지: 잡을수록 공격력 +30%·범위 +15%까지 UP, 30마리마다 체력 3% 회복", "desc": "근육질 몸으로 부딪쳐요! 똥파리가 따라다녀요"},
 	# 똥연 [제안] 2026-12-03 아드님 그림. 외계 똥, 분홍 광선검. docs/character-ddongyeon.md
 	"ddongyeon": {"name": "똥연 (외계 똥)", "short": "외계", "hp": 115.0, "speed": 1.05, "weapon": "saber", "cost": 4500,
@@ -318,7 +319,7 @@ const HERO_KITS := {
 	# 똥 왕자도 6개 (2026-11-29 사용자: 캐릭터마다 무기 수는 같고 스타일만 다르게). 기본 무기 중 왕자에게 맞는 6개
 	"prince": ["sword", "chain", "fist", "bomb", "beam", "lightning"],
 	"ddongyeon": ["saber", "ufo", "satellite", "stardust", "psychic", "gravity"],    # 광선검·UFO·위성·별가루·염력·중력
-	"ddonggun": ["headbutt", "tackle", "pushup", "dungfly", "mob", "musclearmor"],    # 박치기·어깨치기·팔굽혀 쿵·똥파리·똥 무리·근육 갑옷
+	"ddonggun": ["barbell", "tackle", "pushup", "dungfly", "headbutt", "musclearmor"],    # 아령 던지기(원거리 시작, 2026-12-06 주인님 "똥건이 원거리 하나만")·어깨치기·팔굽혀 쿵·똥파리·박치기·근육 갑옷
 }
 ## 캐릭터마다 나오는 능력치 카드도 달라요 (8개씩, 똥 왕자만 11개 전부). 진화 짝은 꼭 들어 있어요.
 const HERO_PASSIVES := {
@@ -1911,7 +1912,15 @@ func _unique_weapons(delta: float, ev: Array, _area: float, amount: int) -> void
 				if evo:
 					_slow(e, 0.0, 0.8)
 		ev.append({"type": "ring", "r": rr, "color": Color(0.6, 0.5, 0.4), "word": "쿵쾅!", "fx": "stomp"})
-	# 똥건 [제안]: 몸으로 부딪치는 근접 스킬 여섯
+	# 똥건 [제안]: 아령 던지기(원거리, 시작 무기) + 몸으로 부딪치는 근접 스킬
+	lv = lv_of("barbell")
+	if lv > 0 and _ready_weapon("barbell", 1.3 - lv * 0.06, delta):
+		evo = evolved.has("barbell")
+		for k in (1 + amount + (3 if evo else 0)):
+			var t := _nearest(620.0, k)
+			if t.is_empty():
+				break
+			_shoot("barbell", hero, (t.pos - hero).normalized(), 520.0, 1.2, 16.0 * _ar(), 24.0 + lv * 10.0, 2, Color(0.55, 0.58, 0.68), {"knock": 70.0, "pop": evo, "word": "쾅!", "look": "barbell"})
 	lv = lv_of("headbutt")
 	if lv > 0 and _ready_weapon("headbutt", (2.6 - lv * 0.2) * (0.8 if evolved.has("headbutt") else 1.0), delta):
 		var evo2 := evolved.has("headbutt")
@@ -2146,7 +2155,7 @@ const DMG_LINE := {
 	"twister": [12, 5], "bombard": [15, 6], "beans": [7, 2], "icicle": [14, 6], "shard": [13, 6],
 	"blizzard": [5, 2], "iceway": [4, 2], "stomp": [14, 6], "meteor": [45, 18],
 	"gasball": [25, 9], "gravel": [12, 5], "spikes": [14, 6],
-	"headbutt": [18, 9], "tackle": [14, 6], "pushup": [16, 7], "dungfly": [4, 2], "mob": [5, 3], "musclearmor": [6, 3],
+	"barbell": [24, 10], "headbutt": [18, 9], "tackle": [14, 6], "pushup": [16, 7], "dungfly": [4, 2], "mob": [5, 3], "musclearmor": [6, 3],
 	"saber": [17, 8], "ufo": [19, 8], "satellite": [4, 2], "stardust": [10, 4], "psychic": [10, 5], "gravity": [5, 4],
 }
 

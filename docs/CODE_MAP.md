@@ -42,7 +42,7 @@ Godot 4.7 / GDScript. 규칙 숫자는 `*_rules.gd`에 모여 있어요. 게임 
 | 똥 폭풍 3단계 | survivor_rules.gd `storm_time()`(1단계 시작)·`storm_stage_at(t)`·`storm_rate_at(t)`(단계별 피해, 3단계는 분마다 +25%), `storm_stage` 변수, tick의 "storm" 이벤트(stage). 화면 survivor.gd `storm_label`(시간 카드 아래, 최고 기록 글자 자리 대신 "똥폭풍 N단계"). 원격 설정 storm_start_min·storm_step_min·storm_dmg1~3. 시험 survivor_rules_test, 캡처 tests/storm_shots.gd |
 | 레이드 | survivor_rules.gd `raid_mode`(창이 켜는 한 번짜리 깃발)·`start_raid()`·`_raid_tick`·`_raid_slam`·"mutant" 적(체력은 Remote raid_boss_hp, 배수 안 곱함)·`outcome()` WIN/LOSE. 화면 survivor.gd `_finish_raid`·`toggle_pause`(포기하기)·`raid_warn` 이벤트, 보스 모델 `scripts/view3d/mutant_3d.gd`(전투 view3d `_make_mutant`와 레이드 창 그림이 같은 모델을 씀)·예고 동그라미 view3d `raid_warn`. 창 `scenes/survivor/raid_select.gd`, 저장 Save `raid_begin/raid_end/raid_tries_today`(무료 1번 뒤엔 Ads place "raid" 광고, 클리어하면 Runes.add 고급 룬), 곡 raid(compose.py t_raid), 체력 계산 tests/raid_sim.gd |
 | 룬 | `scenes/survivor/runes.gd`: `GRADES`, `KINDS`, `LEGENDS`, `odds(stage)`, `plan_run()`, `pick_up()`, `merge()`, `fx_of()` / UI는 `rune_ui.gd` |
-- 새 스킬 추가 순서: WEAPONS(또는 _unique_weapons 분기) → HERO_KITS → weapon_desc/DMG_LINE → view3d_survivor(모양, LOOK_SIZE) → icon3d(아이콘) → docs/skill-attack-types.md.
+- 새 스킬 추가 순서: WEAPONS(barbell 아령 던지기=원거리 시작 무기, 또는 _unique_weapons 분기) → HERO_KITS → weapon_desc/DMG_LINE → view3d_survivor(모양, LOOK_SIZE) → icon3d(아이콘) → docs/skill-attack-types.md.
 - 새 무대 추가: STAGES에 항목 + view3d_survivor props 장식 + sound.gd 곡 + (final이면 보스 분기).
 
 ## 3. 저장·원격·플러그인
