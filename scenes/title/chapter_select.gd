@@ -6,6 +6,7 @@ const Save := preload("res://scripts/save_data.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const Session := preload("res://scripts/game_session.gd")
 const Chapters := preload("res://scripts/chapters.gd")
+const MISSION_SCENE := "res://scenes/title/daily_ui.tscn"
 const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
 const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
 const RAID_SCENE := "res://scenes/survivor/raid_select.tscn"
@@ -26,17 +27,18 @@ func _ready() -> void:
 	Sound.ensure()
 	add_child(MenuBackdrop.new())
 	var title := Label.new()
-	title.text = "[어려움 모드]" if Save.survivor_hard() else "무엇을 할까요?"
-	title.position = Vector2(0, 30)
-	title.size = Vector2(720, 70)
+	title.text = "[어려움 모드]" if Save.survivor_hard() else "무대 고르기"
+	title.position = Vector2(0, 78)
+	title.size = Vector2(720, 64)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(title, 58, Color(0.85, 0.15, 0.12) if Save.survivor_hard() else Cute.PINK.darkened(0.15), Color.WHITE, 12)
+	title.add_theme_font_size_override("font_size", 52)
 	add_child(title)
 	# 서바이버 화면 맨 위 칸: 이야기(스토리 모드는 따로 있어요) 대신 고른 똥을 지금 무대 색 배경 위에 크게
 	# (2026-11-29 사용자: "이야기는 빼고 여기에 내가 고른 캐릭터", "배경은 무대와 컨셉 맞추고")
-	var story := Cute.button("", Vector2(660, 300), 34, Cute.PEACH)
+	var story := Cute.button("", Vector2(660, 280), 34, Cute.PEACH)
 	story.name = "Btn_캐릭터"
-	story.position = Vector2(30, 140)
+	story.position = Vector2(30, 150)
 	story.pressed.connect(func() -> void: get_tree().change_scene_to_file(HERO_SCENE))
 	add_child(story)
 	story.add_child(_story_hero_view(clampi(Save.survivor_stage(), 0, SurvivorRules.STAGES.size() - 1)))
@@ -52,23 +54,6 @@ func _ready() -> void:
 		sb.set_corner_radius_all(40)
 		frame.add_theme_stylebox_override("panel", sb)
 		story.add_child(frame)
-	# 혼자 하는 레이드 (2026-12-01 아드님 제안): 돌연변이 똥드래곤
-	var raid := Cute.button("혼자 하는 레이드", Vector2(420, 80), 29, Color(0.62, 0.4, 0.9))
-	raid.name = "Btn_레이드"
-	raid.position = Vector2(30, 1074)
-	raid.pressed.connect(func() -> void: get_tree().change_scene_to_file(RAID_SCENE))
-	add_child(raid)
-	if Remote.on("daily"):    # 매일 미션 (칭호 미션과 따로)
-		var dm := Cute.button("매일 미션", Vector2(230, 80), 29, Color(0.98, 0.6, 0.2))
-		dm.name = "Btn_매일미션"
-		dm.position = Vector2(460, 1074)
-		dm.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/title/daily_ui.tscn"))
-		add_child(dm)
-	var back := Cute.button("← 처음으로", Vector2(260, 76), 30, Cute.CARAMEL)
-	back.name = "Btn_처음으로"
-	back.position = Vector2(230, 1170)
-	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(TITLE_SCENE))
-	add_child(back)
 	# 서바이버 모드: 처음부터 열려 있어요
 	var coins := Save.survivor_coins()
 	var best := Save.survivor_best()
@@ -82,19 +67,32 @@ func _ready() -> void:
 	var best_line := "(최고 %d:%02d, 똥전 %d)" % [int(best) / 60, int(best) % 60, coins] if (coins > 0 or best > 0.0) else ""
 	var label: String
 	if hard:
-		label = "[어려움] 무대 %d: %s\n%s\n체력 ×%s · 공격 ×%s · 똥전 ×%s" % [stage + 1, st.name, st.get("tip", ""), _num(Remote.num("hard_hp_mult")), _num(Remote.num("hard_dmg_mult")), _num(Remote.num("hard_coin_mult"))]
+		label = "[어려움] 무대 %d: %s\n체력 ×%s · 공격 ×%s · 똥전 ×%s" % [stage + 1, st.name, _num(Remote.num("hard_hp_mult")), _num(Remote.num("hard_dmg_mult")), _num(Remote.num("hard_coin_mult"))]
 	else:
-		label = "똥제국 서바이버!\n무대 %d: %s\n%s\n똥전 ×%.1f · 적 세기 ×%.2f" % [stage + 1, st.name, st.get("tip", ""), float(st.get("coin", 1.0)), float(st.mult)]
+		label = "무대 %d: %s\n똥전 ×%.1f · 적 세기 ×%.2f" % [stage + 1, st.name, float(st.get("coin", 1.0)), float(st.mult)]
 	if best_line != "":
 		label += "\n" + best_line
 	if locked:
 		label = "[어려움] 무대 %d: %s\n[잠김]\n앞 무대를 클리어하세요" % [stage + 1, st.name]
-	var surv := Cute.button(label, Vector2(500, 192), 27 if hard else (28 if best_line == "" else 25), Color(0.86, 0.22, 0.2) if hard else Color(1, 0.72, 0.25))
+	# 안내 상자(짧게 2~3줄)는 ◀ ▶ 사이에, 시작은 아래 큰 노란 단추 (2026-12-06 주인님 시안)
+	var info := Label.new()
+	info.name = "StageInfo"
+	info.text = label
+	info.position = Vector2(110, 505)
+	info.size = Vector2(500, 150)
+	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	info.clip_text = true
+	Cute.style_label(info, 30, Color.WHITE, Color(0, 0, 0, 0.35), 4)
+	info.add_theme_stylebox_override("normal", Cute.round_box(Color(0.82, 0.18, 0.16) if hard else Color(0.95, 0.55, 0.18), 30, Cute.COCOA, 5))
+	add_child(info)
+	var surv := Cute.button("전투 시작!", Vector2(500, 130), 60, Color(1, 0.82, 0.15))
 	surv.name = "Btn_서바이버"
-	surv.position = Vector2(110, 478)
-	surv.size = Vector2(500, 192)
-	surv.clip_text = true
+	surv.position = Vector2(110, 690)
+	surv.size = Vector2(500, 130)
 	surv.disabled = locked
+	surv.add_theme_color_override("font_color", Cute.COCOA)
+	surv.add_theme_font_size_override("font_size", 60)
 	surv.pressed.connect(func() -> void: get_tree().change_scene_to_file(SURVIVOR_SCENE))
 	add_child(surv)
 	# 난이도 고르기: 일반 / 어려움 (일반 전 무대를 클리어하면 어려움이 열려요, 2026-12-06 주인님)
@@ -102,17 +100,17 @@ func _ready() -> void:
 		var unlocked := Save.survivor_hard_open()
 		var toast := Label.new()
 		toast.name = "HardNote"
-		toast.position = Vector2(30, 438)
+		toast.position = Vector2(30, 826)
 		toast.size = Vector2(660, 40)
 		toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		Cute.style_label(toast, 25, Color(0.8, 0.2, 0.18), Color.WHITE, 6)
 		add_child(toast)
 		for is_hard in [false, true]:
-			var d := Cute.button("어려움" if is_hard else "일반", Vector2(280, 74), 34, (Color(0.86, 0.22, 0.2) if is_hard else Cute.MINT) if (unlocked or not is_hard) else Color(0.6, 0.55, 0.55))
+			var d := Cute.button("어려움" if is_hard else "일반", Vector2(250, 62), 34, (Color(0.86, 0.22, 0.2) if is_hard else Cute.MINT) if (unlocked or not is_hard) else Color(0.6, 0.55, 0.55))
 			d.name = "Btn_어려움" if is_hard else "Btn_일반"
-			d.position = Vector2(370 if is_hard else 70, 680)
-			d.custom_minimum_size = Vector2(280, 74)
-			d.size = Vector2(280, 74)
+			d.position = Vector2(360 if is_hard else 110, 438)
+			d.custom_minimum_size = Vector2(250, 62)
+			d.size = Vector2(250, 62)
 			if hard == is_hard and (unlocked or not is_hard):
 				d.text = ("어려움" if is_hard else "일반") + " · 지금"
 				d.modulate = Color(1, 1, 1)
@@ -129,44 +127,51 @@ func _ready() -> void:
 			add_child(d)
 	# 무대 바꾸기 (열린 무대만)
 	for side in [-1, 1]:
-		var arrow := Cute.button("◀" if side < 0 else "▶", Vector2(70, 192), 40, Color(0.98, 0.7, 0.35))
+		var arrow := Cute.button("◀" if side < 0 else "▶", Vector2(70, 150), 40, Color(0.98, 0.7, 0.35))
 		arrow.name = "Btn_무대" + ("앞" if side < 0 else "뒤")
-		arrow.position = Vector2(30 if side < 0 else 620, 478)
+		arrow.position = Vector2(30 if side < 0 else 620, 505)
 		var target: int = stage + int(side)
 		arrow.disabled = target < 0 or target >= (SurvivorRules.STAGES.size() if hard else open_n)
 		arrow.pressed.connect(func() -> void:
 			Save.set_survivor_stage(target)
 			get_tree().reload_current_scene())
 		add_child(arrow)
-	# 똥 대장간은 빼고 캐릭터마다 따로 강해져요 (2026-11-29 사용자: "똥대장간은 빼고 각 캐릭 강하게 하기, 캐릭마다 별도로 렙업")
-	var heroes := Cute.button("캐릭터 고르기 · 강하게", Vector2(660, 150), 36, Cute.MINT)
-	heroes.name = "Btn_캐릭터"
-	heroes.position = Vector2(30, 760)
-	heroes.pressed.connect(func() -> void: get_tree().change_scene_to_file(HERO_SCENE))
-	add_child(heroes)
-	var wardrobe := Cute.button("똥 옷장", Vector2(230, 130), 32, Color(0.75, 0.55, 0.85))
-	wardrobe.name = "Btn_옷장"
-	wardrobe.position = Vector2(30, 940)
-	wardrobe.pressed.connect(func() -> void: get_tree().change_scene_to_file(WARDROBE_SCENE))
-	add_child(wardrobe)
-	# 칭호 미션 (2026-12-06 주인님 "개그 요소로 칭호 효과 미션")
-	if Remote.on("titles"):
-		var tl := Cute.button("칭호\n미션", Vector2(210, 130), 32, Color(1, 0.62, 0.55))
-		tl.name = "Btn_칭호"
-		tl.position = Vector2(270, 940)
-		tl.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/title/titles_ui.tscn"))
-		add_child(tl)
-	# 내 이름과 국기 (순위표에 보여요)
-	var me := Cute.button("\n" + Save.nickname(), Vector2(200, 130), 24, Cute.SKY)
+	# 아랫줄 (2026-12-06 주인님 시안): 캐릭터·옷장 / 레이드·미션 (미션은 매일·칭호가 탭으로 한 곳에), 맨 아래 작은 뒤로
+	var rows := [
+		[["Btn_캐릭터2", "캐릭터 고르기 · 강하게", Cute.MINT, HERO_SCENE, 430], ["Btn_옷장", "똥 옷장", Color(0.75, 0.55, 0.85), WARDROBE_SCENE, 210]],
+		[["Btn_레이드", "혼자 하는 레이드", Color(0.62, 0.4, 0.9), RAID_SCENE, 320], ["Btn_미션", "미션", Color(1, 0.6, 0.3), MISSION_SCENE, 320]],
+	]
+	var ry := 860.0
+	for r in rows:
+		var rx := 30.0
+		for it in r:
+			if it[0] == "Btn_미션" and not (Remote.on("daily") or Remote.on("titles")):
+				continue
+			var rb := Cute.button(String(it[1]), Vector2(float(it[4]), 100), 30, it[2])
+			rb.name = it[0]
+			rb.position = Vector2(rx, ry)
+			rb.size = Vector2(float(it[4]), 100)
+			var scene_path: String = it[3]
+			rb.pressed.connect(func() -> void: get_tree().change_scene_to_file(scene_path))
+			add_child(rb)
+			rx += float(it[4]) + 20.0
+		ry += 120.0
+	var back := Cute.button("뒤로가기", Vector2(240, 76), 30, Cute.CARAMEL)
+	back.name = "Btn_처음으로"
+	back.position = Vector2(240, 1112)
+	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(TITLE_SCENE))
+	add_child(back)
+	# 내 이름과 국기 (순위표에 보여요): 왼쪽 위 알약
+	var me := Cute.button("      " + Save.nickname(), Vector2(260, 60), 26, Color(0.3, 0.45, 0.6))
 	me.name = "Btn_내이름"
-	me.position = Vector2(490, 940)
+	me.position = Vector2(30, 14)
+	me.size = Vector2(260, 60)
 	me.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/title/profile.tscn"))
 	add_child(me)
 	var flag := FlagIcon.new(Save.country())
-	flag.position = Vector2(65, 12)
-	flag.size = Vector2(70, 42)
+	flag.position = Vector2(14, 9)
+	flag.size = Vector2(60, 42)
 	me.add_child(flag)
-
 
 func _num(v: float) -> String:
 	return str(snappedf(v, 0.1))

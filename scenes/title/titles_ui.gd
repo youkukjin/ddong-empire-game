@@ -9,7 +9,8 @@ const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Titles := preload("res://scripts/titles.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
-const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
+const SELECT_SCENE := "res://scenes/title/title_screen.tscn"
+const MissionTabs := preload("res://scenes/title/mission_tabs.gd")
 
 var _now: Label
 var _rows: Control
@@ -21,13 +22,7 @@ func _ready() -> void:
 	ScreenMode.fit(self)
 	Sound.ensure()
 	Cute.paper(self)
-	var title := Label.new()
-	title.text = "칭호 미션"
-	title.position = Vector2(0, 24)
-	title.size = Vector2(720, 70)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Cute.style_label(title, 56, Color(0.93, 0.42, 0.55), Color.WHITE, 12)
-	add_child(title)
+	MissionTabs.add(self, "titles")
 	_now = Label.new()
 	_now.name = "Now"
 	_now.position = Vector2(20, 100)
