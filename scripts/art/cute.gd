@@ -35,6 +35,31 @@ const CHAPTER_COLORS := [PEACH, PINK, CARAMEL, SKY, LILAC, MINT, LEMON, PINK]
 ## 통통한 젤리 버튼이에요. 아래쪽 두꺼운 테두리가 그림자처럼 보이고, 누르면 쏙 들어가요.
 ## 폰에서 손가락으로 끌어 목록을 밀 수 있게: 목록 안 칸·단추가 터치를 붙잡지 않고 ScrollContainer까지 넘겨요.
 ## (Panel·Control·Button 기본값 STOP 이면 그 위에서 끌어도 안 움직여요) 2026-12-01 주인님 "팝업이 아래로 스크롤이 안되는것같아"
+## 창이 막 떴을 때 잠깐(원격 설정 ui_input_lock, 기본 0.5초) 투명 방패로 터치를 막아요.
+## 방패 위에서 시작한 누름은 방패가 사라진 뒤 손가락을 떼도 단추를 안 눌러요(단추는 '그 위에서 눌렀다 뗄 때'만 눌림).
+## 2026-12-06 주인님 "레벨업 할때 바로 엉뚱한게 눌려". 방패는 창(dim) 맨 위 자식이에요.
+static func input_shield(window: Control, secs := -1.0) -> void:
+	if secs < 0.0:
+		secs = preload("res://scripts/remote_config.gd").num("ui_input_lock")
+	if secs <= 0.0 or not is_instance_valid(window):
+		return
+	var sh := ColorRect.new()
+	sh.name = "InputShield"
+	sh.color = Color(0, 0, 0, 0)
+	sh.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sh.mouse_filter = Control.MOUSE_FILTER_STOP
+	window.add_child(sh)
+	window.set_meta("lock_until", Time.get_ticks_msec() + int(secs * 1000.0))
+	var tw := sh.create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_interval(secs)
+	tw.tween_callback(sh.queue_free)
+
+
+static func input_locked(window: Node) -> bool:
+	return is_instance_valid(window) and window.has_meta("lock_until") and Time.get_ticks_msec() < int(window.get_meta("lock_until"))
+
+
 static func touch_scroll(root: Node) -> void:
 	for c in root.get_children():
 		if c is Control and (c as Control).mouse_filter == Control.MOUSE_FILTER_STOP:

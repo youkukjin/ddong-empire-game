@@ -474,6 +474,7 @@ func show_panel(title: String, body: String, buttons: Array, extra: Control = nu
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	overlay_root.add_child(dim)
+	Cute.input_shield.call_deferred(dim)
 
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", Cute.panel_style())

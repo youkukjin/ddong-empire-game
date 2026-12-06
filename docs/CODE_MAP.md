@@ -80,7 +80,8 @@ godot --headless --path . -s tests/<이름>_test.gd     # 끝에 "모든 확인 
 godot --headless --path . --import                    # 처음 한 번
 ```
 - 공통 `tests/test_base.gd`(TestBase: `_run()`을 채움, 실패 수 집계). SCRIPT ERROR가 떠도 "통과"가 찍힐 수 있으니 `| grep -i "error"`로 함께 확인.
-- 주요 테스트: survivor_test, survivor_rules_test, rune_test, story_test, story_touch_test, touch_scroll_test, remote_config_test, cloud_save_test, leaderboard_test, play_update_test, ads_test, attendance_test, tester_gift_test, stage1~8_test, battle_test, smoke_test, sound_test.
+- 창 오터치 방지: `Cute.input_shield(창)`(투명 방패, 원격 설정 ui_input_lock)·`Cute.input_locked`. show_panel·레벨업 카드·룬·레이드 창에 적용, 카드 뒤 손가락 이어짐은 survivor.gd `_held_idx`
+- 주요 테스트: input_lock_test, survivor_test, survivor_rules_test, rune_test, story_test, story_touch_test, touch_scroll_test, remote_config_test, cloud_save_test, leaderboard_test, play_update_test, ads_test, attendance_test, tester_gift_test, stage1~8_test, battle_test, smoke_test, sound_test.
 - 긴 실행(전체 테스트·빌드)은 클라우드에서 바로(주인님 결정).
 
 ## 6. 캡처 도우미 (창 모드, xvfb)
