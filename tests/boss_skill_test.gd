@@ -6,7 +6,7 @@ const Remote := preload("res://scripts/remote_config.gd")
 
 func _run() -> void:
 	Remote.reset()
-	check(Remote.num("boss_skill_dmg") == 1.0 and Remote.num("boss_skill_cd") == 1.0 and Remote.on("boss_skill"), "보스 스킬 기본값")
+	check(Remote.num("boss_skill_dmg") == 1.0 and is_equal_approx(Remote.num("boss_skill_cd"), 0.75) and Remote.on("boss_skill"), "보스 스킬 기본값")
 	for kind in ["bat", "golem", "wyrm", "captain", "demon"]:
 		for stage in [0, 5]:
 			var r := Rules.new(3)

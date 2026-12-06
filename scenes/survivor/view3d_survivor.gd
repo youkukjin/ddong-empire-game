@@ -1279,6 +1279,58 @@ func bskill_fire(id: int, zone: Dictionary) -> void:
 	tw.tween_property(n.fill, "albedo_color:a", 0.0, 0.3)
 	tw.tween_callback(g.queue_free)
 	burst(g.position + Vector3(0, 0.4, 0), Color(1, 0.5, 0.2), 6, 1.0)
+	_bskill_impact(zone, g.position)
+
+
+## 3D 임팩트: 터진 모양 그대로 충격파·불꽃·파편이 솟고 화면이 살짝 흔들려요 (글자 없음)
+func _bskill_impact(zone: Dictionary, at: Vector3) -> void:
+	var hot := Color(1, 0.55, 0.2)
+	match String(zone.shape):
+		"circle":    # 바위 쿵: 둥근 충격파 + 솟는 바위 파편
+			_bs_wave(at, float(zone.r) * K, Color(1, 0.7, 0.35))
+			for i in 8:
+				var a := TAU * i / 8.0
+				var rock := Kit.sphere(self, randf_range(0.14, 0.26), Color(0.42, 0.36, 0.32), at + Vector3(cos(a), 0.1, sin(a)) * float(zone.r) * K * 0.5)
+				_bs_fly(rock, Vector3(cos(a) * 1.4, randf_range(2.0, 3.2), sin(a) * 1.4))
+			shake(0.2, 0.3)
+		"donut":    # 링: 가운데서 바깥으로 퍼지는 큰 충격파 두 겹
+			_bs_wave(at, float(zone.r) * K, hot)
+			get_tree().create_timer(0.12).timeout.connect(_bs_wave.bind(at, float(zone.r) * K * 0.8, Color(1, 0.9, 0.6)))
+			shake(0.16, 0.26)
+		_:    # 줄: 줄 따라 불꽃 기둥이 차례로 솟아요
+			var dir := Vector2.from_angle(float(zone.ang))
+			for i in 7:
+				var f := (i + 0.5) / 7.0
+				var pos := to3(Vector2(zone.pos) + dir * float(zone.len) * f, 0.2)
+				get_tree().create_timer(0.03 * i).timeout.connect(func() -> void:
+					var fl := Kit.sphere(self, 0.28 + float(zone.r) * K * 0.3, hot.lightened(0.3), pos)
+					fl.material_override = Kit.mat(hot.lightened(0.3), 2.5, 0.5, true, false)
+					_bs_fly(fl, Vector3(0, 2.4, 0), 0.35)
+					burst(pos + Vector3(0, 0.3, 0), hot, 3, 0.8))
+			shake(0.12, 0.22)
+
+
+func _bs_wave(at: Vector3, r: float, col: Color) -> void:
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.9
+	tm.outer_radius = 1.0
+	var ring := MeshInstance3D.new()
+	ring.mesh = tm
+	ring.scale = Vector3(0.2, 0.5, 0.2)
+	ring.material_override = _fx_mat(Color(col.r, col.g, col.b, 0.9), 3.0)
+	ring.position = at + Vector3(0, 0.15, 0)
+	add_child(ring)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(ring, "scale", Vector3(r, 0.5, r), 0.4).set_ease(Tween.EASE_OUT)
+	tw.tween_property(ring.material_override, "albedo_color:a", 0.0, 0.4)
+	tw.chain().tween_callback(ring.queue_free)
+
+
+func _bs_fly(n: Node3D, vel: Vector3, life: float = 0.6) -> void:
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(n, "position", n.position + vel * life, life).set_ease(Tween.EASE_OUT)
+	tw.tween_property(n, "scale", Vector3.ONE * 0.1, life).set_delay(life * 0.5)
+	tw.chain().tween_callback(n.queue_free)
 
 
 func bskill_clear(id: int, only: Node3D = null) -> void:
