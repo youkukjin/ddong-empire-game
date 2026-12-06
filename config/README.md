@@ -52,6 +52,7 @@
 | `raid_time` / `raid_daily_limit` | 300 / 3 | 60~900초 / 0~50 | 제한 시간, 보스마다 하루 도전 횟수 (0이면 막음) |
 | `switches.raid` | true | true/false | 레이드 도전 막기 (`switches.ads`가 꺼지면 광고가 필요한 도전도 못 해요) |
 | `attendance_season` | 1 | 1 ~ 100000 | **출석 시즌 번호.** 숫자를 올리면(예: 1 → 2) 모든 사람의 출석 칸이 1일째로 돌아가요. 받은 똥전은 그대로예요. 앱을 켜서 새 설정을 받은 뒤 적용되고, 클라우드 저장에서 불러온 기록도 똑같이 되돌려요. 오늘 이미 연 사람은 내일 1일째를 받아요. 숫자를 내리면 아무 일도 없어요 |
+| `switches.gags` | true | true/false | 개그 연출 7가지(영웅 쓰러짐, 레벨업 한마디, 보스 한마디, 졸개 뱅글·모자, 옷 상자 소동, 결과 칭호, 대기 몸짓)를 끄고 켜요 |
 | `switches.hero_stage_lock` | false | true/false | 켜면 영웅 해금에 무대 클리어가 더 필요해요(오픈 날 켜기). 이미 연 영웅은 그대로. 무대는 `hero_stage`(영웅id→무대 번호 0~10)로 바꿔요 |
 | `switches.force_update` | true | true/false | true면 업데이트 안내 창에 '나중에' 단추가 없어요 (업데이트해야만 놀 수 있어요). 켜져 있으니 `latest_version_code`는 새 버전이 테스터에게 실제로 게시된 뒤에만 올리세요 (먼저 올리면 아무도 못 놀아요) |
 | `switches.coupon` | true | true/false | 쿠폰 입력. false면 처음 화면에 쿠폰 단추가 안 나와요 |

@@ -87,7 +87,7 @@ godot --headless --path . --import                    # 처음 한 번
 ```
 xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저장 폴더>
 ```
-- 종류: screenshots(전체) · font_shots · title_bright_shots · attendance_shots · rune_shots · stage67_shots · story_shots · evo_shots(진화) · gag_shots(몸짓) · wardrobe_shots · kid_awaken_shots · overlap_shots · loading_shots · update_shots · skill_gallery.
+- 종류: screenshots(전체) · font_shots · title_bright_shots · attendance_shots · rune_shots · stage67_shots · story_shots · evo_shots(진화) · gag_shots(몸짓) · gags_shots(개그 7가지) · wardrobe_shots · kid_awaken_shots · overlap_shots · loading_shots · update_shots · skill_gallery.
 - 결과는 프로젝트 파일 `ddong-empire-game/screens/…`에 올려 주인님께 보여 줌.
 
 ## 7. 빌드·출시 (AAB만, 폰 시험용 APK는 안 만듦)
@@ -133,3 +133,5 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 - 각성 보스 상한: survivor_rules.gd `_boss_awaken_limit` (damage()에서 보스에게만 호출), `awaken_n`, 원격 설정 awaken_boss_cap·awaken_boss_dmg, 시뮬 tests/awaken_boss_sim.gd
 
 | 영웅 해금 무대 조건 | survivor_rules.gd `HEROES[].stage`·`hero_need_stage`·`hero_stage_ok`; remote_config.gd `hero_stage`·switch `hero_stage_lock`; hero_select.gd `_stage_ok`·`_pick`; 확인 tests/hero_stage_lock_test.gd |
+
+| 개그 연출 7가지 | scripts/gags.gd(대사·칭호·`on()`), hero_models.gd Gag `lose`·`cheer`·`surprise`·`_lose_anim`·`_alt`(대기 둘째 판), survivor_rules.gd `fart_blast`(spin_t·hat_off)·`SPIN_TIME`·`outfit_drop_fx`, view3d_survivor.gd `_sync_enemies`(뱅글)·`_hat_fly`·`on_outfit_drop`·`gag_lose/cheer/surprise`, survivor.gd `_boss_quip`·`_add_hero_bubble`·`_finish`(쓰러짐 1.5초)·`_fart_n`·`_taken`(칭호), 원격 설정 switches.gags; 확인 tests/gags_test.gd, 캡처 tests/gags_shots.gd |

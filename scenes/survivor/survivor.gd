@@ -18,6 +18,7 @@ const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const HERO_SCENE := "res://scenes/survivor/hero_select.tscn"
 const RAID_SCENE := "res://scenes/survivor/raid_select.tscn"
 const ItemNav := preload("res://scenes/survivor/item_nav.gd")
+const Gags := preload("res://scripts/gags.gd")
 const Runes := preload("res://scenes/survivor/runes.gd")
 const CENTER := Vector2(360, 640)    # 세로 화면 가운데
 const JOY_R := 90.0
@@ -30,6 +31,8 @@ var _finger := Vector2.ZERO
 var _hit_sound_cd := 0.0
 var _gag_cd := 0.0
 var _fart_t := 8.0
+var _fart_n := 0         # 이번 판에 뀐 방귀 수 (결과 칭호용)
+var _taken := 0.0        # 이번 판에 받은 피해 합 (결과 칭호용)
 const KILL_GAGS := ["뽀직!", "으악 냄새!", "엄마~!", "꾸에엑", "내 똥꼬!", "퐁!", "변기로 돌아갈래!", "물 내려줘~", "뿌직!"]
 const HURT_GAGS := ["아야 내 엉덩이!", "으앙!", "냄새나!", "반칙이야!"]
 const LOSE_GAGS := ["똥꼬에 힘이 빠졌어요...", "변기로 휘리릭~", "잠깐 화장실 다녀올게요!", "으앙, 물 내려가요~"]
@@ -426,6 +429,7 @@ func _play_process(delta: float) -> void:
 				_fart_t *= 0.65
 			if rules.tummy > 0.0:
 				_fart_t = randf_range(0.8, 1.6)    # 썩은 빵 배탈: 방귀가 마구 나와요
+			_fart_n += 1
 			Sound.play("fart", randf_range(0.85, 1.25), -5.0)
 			for fev in rules.fart_blast():
 				_on_event(fev)
@@ -445,6 +449,10 @@ func _play_process(delta: float) -> void:
 	var events: Array = rules.tick(delta * (view3d.evo_slow() if view3d else 1.0), dir)
 	for ev in events:
 		_on_event(ev)
+	while not rules.outfit_drop_fx.is_empty():
+		var odf: Dictionary = rules.outfit_drop_fx.pop_front()
+		if Gags.on() and view3d:
+			view3d.on_outfit_drop(odf.pos, int(odf.grade))
 	while not rules.outfit_new.is_empty():
 		_on_outfit(String(rules.outfit_new.pop_front()))
 	if view3d and not rules.evo_fx.is_empty():
@@ -674,6 +682,7 @@ func _on_event(ev: Dictionary) -> void:
 		"gem":
 			_sfx("coin", randf_range(1.0, 1.3), -14.0)
 		"hurt":
+			_taken += float(ev.dmg)
 			_sfx("hurt", 1.0, -13.0, 0.6)    # 여럿에게 둘러싸여 맞아도 시끄럽지 않게
 			if view3d:
 				view3d.gag_hurt()
@@ -724,6 +733,22 @@ func _on_event(ev: Dictionary) -> void:
 			_sfx("roar", 1.0, -14.0, 1.0)
 			if ev.text != "" and view3d:
 				view3d.impact(CENTER + Vector2(0, -260), ev.text, Color(1, 0.35, 0.35), 1.6)
+			_boss_quip(ev.enemy)
+
+
+## 보스가 이름 인사 뒤에 한마디 더 외쳐요 (보스 고유 스킬과 어울리게, 작은 글씨 말풍선)
+func _boss_quip(e: Dictionary) -> void:
+	if not Gags.on() or not view3d:
+		return
+	var kind := String(e.kind)
+	if kind == "demon" and rules.is_dragon_stage():
+		kind = "final"
+	var line := Gags.boss_quip(kind)
+	if line == "":
+		return
+	await get_tree().create_timer(1.3).timeout
+	if is_instance_valid(view3d) and phase == Phase.PLAY:
+		view3d.comic(world_to_screen(e.pos) + Vector2(0, -110), line, Color(1, 0.8, 0.75), 0.55)
 
 
 ## 왕자 머리 위에 -2, +25 같은 숫자가 톡 튀어 올라요
@@ -851,6 +876,24 @@ func _show_cards() -> void:
 		tw.tween_interval(0.08 * i)
 		tw.tween_property(b, "modulate:a", 1.0, 0.15)
 	_add_reroll_button(dim)
+	if Gags.on():
+		_add_hero_bubble(dim)
+
+
+## 레벨업 카드 아래에서 영웅이 한마디 해요 (말풍선)
+func _add_hero_bubble(dim: Control) -> void:
+	var l := Label.new()
+	l.text = "%s: %s" % [String(Rules.HEROES[rules.hero_id].short), Gags.level_line(rules.hero_id)]
+	l.position = Vector2(40, 1232)
+	l.size = Vector2(640, 40)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(l, 34, Color(1, 0.95, 0.6), Cute.COCOA, 10)
+	dim.add_child(l)
+	var tw := l.create_tween()
+	l.modulate.a = 0.0
+	tw.tween_property(l, "modulate:a", 1.0, 0.25)
+	if view3d:
+		view3d.gag_cheer()
 
 
 ## 다시 뽑기 버튼 (2026-11-30 주인님: "1회 무료", "2회 광고", "3회 불가" = 무료 1번 + 광고 2번, 4번째는 안 돼요)
@@ -1101,6 +1144,12 @@ func _finish(win: bool) -> void:
 	if view3d:
 		view3d.sync(rules, 0.0)
 	_result = {"win": win, "earned": earned, "best": best, "place": place}
+	if Gags.on() and view3d:
+		# 영웅마다 우스운 쓰러짐을 잠깐 보여 주고 결과 창을 띄워요
+		view3d.gag_lose()
+		await get_tree().create_timer(1.5).timeout
+		if phase != Phase.RESULT or not is_inside_tree():
+			return
 	_show_result()
 
 
@@ -1122,6 +1171,10 @@ func _show_result() -> void:
 	lines += "\n\n" + rank_text(place, rules.stage, 3)
 	var title := "무한 모드에서 쓰러졌어요!" if win else "쓰러졌어요!"
 	lines = LOSE_GAGS.pick_random() + "\n" + lines
+	if Gags.on():
+		var ts: Array = Gags.titles({"farts": _fart_n, "kills": rules.kills, "taken": _taken, "time": rules.time,
+			"level": rules.level, "cleared": rules.boss_defeated})
+		lines = "칭호: " + " / ".join(ts) + "\n" + lines
 	if not win:
 		lines += "\n팁: 멈추지 말고 빙글빙글 돌면서 구슬을 모아요"
 	var buttons: Array = []
