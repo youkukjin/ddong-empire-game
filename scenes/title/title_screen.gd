@@ -20,6 +20,8 @@ const StageView := preload("res://scripts/view3d/stage_view.gd")
 const Village := preload("res://scripts/view3d/village_scene.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Remote := preload("res://scripts/remote_config.gd")
+const Coupon := preload("res://scripts/coupon.gd")
+const CouponUI := preload("res://scenes/title/coupon_ui.gd")
 const PowerSaver := preload("res://scripts/power_saver.gd")
 const AppVersion := preload("res://scripts/app_version.gd")
 const Attendance := preload("res://scripts/attendance.gd")
@@ -90,6 +92,7 @@ func _ready() -> void:
 	select_button.visible = false    # 상점은 일단 뺐어요 (2026-11-29 사용자: "상점은 일단 빼두자")
 	_play_title_bounce()
 	_add_attendance_button()
+	_add_coupon_button()
 	if tester_gift > 0:
 		_show_tester_gift(tester_gift)
 
@@ -105,6 +108,15 @@ func _add_attendance_button() -> void:
 	attend_button = AttendanceUI.make_button(open_attendance)
 	attend_button.position = Vector2(560, 268)
 	add_child(attend_button)
+
+
+## 왼쪽 위 '쿠폰' 단추 (2026-12-06 주인님: 운영 웹에서 만든 쿠폰 입력). 원격 설정 switches.coupon 으로 끌 수 있어요.
+func _add_coupon_button() -> void:
+	if not Coupon.enabled():
+		return
+	var b := CouponUI.make_button(func() -> void: CouponUI.open(self))
+	b.position = Vector2(40, 268)
+	add_child(b)
 
 
 func open_attendance() -> Control:

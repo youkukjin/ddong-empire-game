@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>똥제국 쿠폰 운영</title>
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#4a2e1a;--sub:#8a6a50;--accent:#e08a1e;--bad:#c0392b;--ok:#2e8b57;--line:#ead9c0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Malgun Gothic",sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:8px 0 4px}h2{font-size:18px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
+button{padding:10px 16px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button.ghost{background:#f1e4cf;color:var(--ink)}button.small{padding:5px 10px;font-size:14px}button.bad{background:var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+.hint{color:var(--sub);font-size:14px}.msg{margin:8px 0;font-weight:600}.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+code{background:#f6ecda;padding:2px 6px;border-radius:6px;font-size:15px}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:#f1e4cf}.tag.off{background:#f5c6c0}
+.new{background:#fff3d6;border:2px dashed var(--accent);border-radius:12px;padding:12px;margin-top:12px}
+.new code{font-size:20px;display:inline-block;margin:3px 0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>🪙 똥제국 쿠폰 운영</h1>
+<p class="hint">관리자 전용이에요. 아래 열쇠(토큰)가 있는 사람만 쿠폰을 올릴 수 있어요. 이 주소를 아무에게나 알려도 열쇠가 없으면 아무것도 못 해요.</p>
+
+<section class="card" id="loginCard">
+  <h2>1. 열쇠 넣기</h2>
+  <label for="repo">저장소</label>
+  <input id="repo" value="youkukjin/ddong-empire-game" autocomplete="off">
+  <label for="token">GitHub 토큰 (Fine-grained, 이 저장소 Contents: Read and write만)</label>
+  <input id="token" type="password" placeholder="github_pat_..." autocomplete="off">
+  <p class="hint">토큰은 이 탭이 열려 있는 동안만 기억하고(창을 닫으면 사라져요), 깃허브 말고 어디로도 보내지 않아요. 만드는 법은 아래 '도움말'을 보세요.</p>
+  <button id="loginBtn">연결하기</button>
+  <div class="msg" id="loginMsg"></div>
+</section>
+
+<section class="card hidden" id="mainCard">
+  <h2>2. 쿠폰 만들기</h2>
+  <div class="row">
+    <div><label for="label">메모 (나만 봐요)</label><input id="label" placeholder="예: 12월 카톡 이벤트"></div>
+    <div><label for="count">몇 장 만들까요 (1~50)</label><input id="count" type="number" min="1" max="50" value="1"></div>
+  </div>
+  <div class="row">
+    <div><label for="coins">똥전 (0~20,000)</label><input id="coins" type="number" min="0" max="20000" value="1000"></div>
+    <div><label for="runeN">룬 개수 (0~3)</label><input id="runeN" type="number" min="0" max="3" value="0"></div>
+    <div><label for="runeG">룬 등급</label><select id="runeG"><option value="0">일반</option><option value="1" selected>고급</option><option value="2">희귀</option></select></div>
+  </div>
+  <div class="row">
+    <div><label for="exp">기한 (이 날까지, 비우면 없음)</label><input id="exp" type="date"></div>
+  </div>
+  <p class="hint">한 사람(저장 기록) 하나당 쿠폰 하나는 한 번만 쓸 수 있어요. 같은 코드를 여러 사람에게 나눠 줄 수 있어요 (기한으로 관리). 한 사람에게만 주려면 1장 만들어 그 사람에게만 보내세요.</p>
+  <button id="makeBtn">만들고 올리기</button>
+  <div class="msg" id="makeMsg"></div>
+  <div id="newBox"></div>
+</section>
+
+<section class="card hidden" id="listCard">
+  <h2>3. 올라간 쿠폰</h2>
+  <p class="hint">코드는 보안 때문에 저장소에 암호처럼 섞어서만 올라가요. 그래서 <b>만든 직후에만</b> 코드를 볼 수 있어요 (이 브라우저에 사본을 남겨 두긴 해요).</p>
+  <div style="overflow-x:auto"><table id="tbl"></table></div>
+  <div class="msg" id="listMsg"></div>
+</section>
+
+<details class="card"><summary><b>도움말: 토큰 만들기 · 게임에 언제 반영되나요</b></summary>
+<ol>
+<li>깃허브에 로그인 → 오른쪽 위 사진 → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token</li>
+<li>Repository access: <b>Only select repositories</b> → ddong-empire-game만 고르기</li>
+<li>Permissions → Repository permissions → <b>Contents: Read and write</b> (다른 건 모두 No access)</li>
+<li>만료일은 짧게(예: 30일). 만든 토큰을 위 칸에 붙여 넣기. 토큰은 남에게 보여 주지 마세요.</li>
+</ol>
+<p>올리면 몇 분 안에 게임이 받아 가요(깃허브가 예전 파일을 잠깐 들고 있을 수 있어요). 게임 안 '쿠폰' 단추에서 코드를 넣으면 바로 받아요.</p>
+<p>쿠폰을 못 쓰게 하려면 목록에서 <b>끄기</b>, 완전히 지우려면 <b>지우기</b>.</p>
+</details>
+</main>
+<script>
+"use strict";
+// 게임(scripts/coupon.gd)과 똑같아야 하는 값
+const PEPPER="ddong-coupon-v1:", ALPHABET="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", CODE_LEN=12;
+const MAX_COINS=20000, MAX_RUNE_GRADE=2, MAX_RUNES=3, MAX_COUPONS=500;
+const PATH="config/coupons.json", GRADE=["일반","고급","희귀"];
+const $=id=>document.getElementById(id);
+let repo="",token="",sha=null,data={format:1,coupons:[]};
+const LS_KEY="ddongCouponCodes";   // 이 브라우저에만 남는 코드 사본 {id: code}
+
+function headers(){return {Authorization:"Bearer "+token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}}
+function say(el,t,cls){el.textContent=t;el.className="msg "+(cls||"")}
+async function sha256hex(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function randomCode(){
+  const out=[];const lim=256-(256%ALPHABET.length);
+  while(out.length<CODE_LEN){const a=crypto.getRandomValues(new Uint8Array(32));for(const v of a){if(v<lim&&out.length<CODE_LEN)out.push(ALPHABET[v%ALPHABET.length])}}
+  return out.join("");
+}
+const pretty=c=>c.match(/.{4}/g).join("-");
+const saved=()=>{try{return JSON.parse(localStorage.getItem(LS_KEY)||"{}")}catch(e){return {}}};
+const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+
+async function load(){
+  const r=await fetch(`https://api.github.com/repos/${repo}/contents/${PATH}`,{headers:headers(),cache:"no-store"});
+  if(r.status===404){sha=null;data={format:1,coupons:[]};return}
+  if(!r.ok)throw new Error(r.status===401||r.status===403?"열쇠(토큰)가 틀렸거나 권한이 없어요 ("+r.status+")":"불러오기 실패 ("+r.status+")");
+  const j=await r.json();sha=j.sha;data=JSON.parse(unb64(j.content));
+  if(!Array.isArray(data.coupons))data={format:1,coupons:[]};
+}
+async function save(msg){
+  const body={message:msg,content:b64(JSON.stringify(data,null,2)+"\n"),branch:"main"};
+  if(sha)body.sha=sha;
+  const r=await fetch(`https://api.github.com/repos/${repo}/contents/${PATH}`,{method:"PUT",headers:{...headers(),"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!r.ok){const t=await r.text();throw new Error(r.status===409||r.status===422?"다른 곳에서 먼저 바뀌었어요. 다시 연결하기를 눌러 주세요.":"올리기 실패 ("+r.status+") "+t.slice(0,120))}
+  sha=(await r.json()).content.sha;
+}
+function render(){
+  const codes=saved(),t=$("tbl");
+  const today=new Date().toISOString().slice(0,10);
+  t.innerHTML="<tr><th>메모</th><th>코드</th><th>보상</th><th>기한</th><th></th></tr>";
+  if(!data.coupons.length){t.innerHTML+="<tr><td colspan=5 class=hint>아직 없어요</td></tr>"}
+  data.coupons.forEach((c,i)=>{
+    const tr=document.createElement("tr");
+    const rew=[c.coins?c.coins.toLocaleString()+" 똥전":"",c.rune_n?`${GRADE[c.rune_grade]} 룬 ${c.rune_n}개`:""].filter(Boolean).join(", ")||"-";
+    const st=c.off?'<span class="tag off">꺼짐</span>':(c.exp&&c.exp<today?'<span class="tag off">기한 끝</span>':"");
+    const code=codes[c.id]?`<code>${pretty(codes[c.id])}</code>`:'<span class="hint">(안 보임)</span>';
+    tr.innerHTML=`<td></td><td>${code}</td><td>${rew}</td><td>${c.exp||"없음"} ${st}</td><td></td>`;
+    tr.children[0].textContent=c.note||c.id;
+    const bx=tr.children[4];
+    const b1=document.createElement("button");b1.className="small ghost";b1.textContent=c.off?"켜기":"끄기";
+    b1.onclick=()=>change(i,"toggle");
+    const b2=document.createElement("button");b2.className="small bad";b2.textContent="지우기";b2.style.marginLeft="4px";
+    b2.onclick=()=>{if(confirm("정말 지울까요?"))change(i,"del")};
+    bx.append(b1,b2);t.appendChild(tr);
+  });
+}
+async function change(i,what){
+  try{
+    await load();                     // 최신을 다시 받아서 고쳐요
+    const c=data.coupons[i];
+    if(what==="toggle")c.off=!c.off;else data.coupons.splice(i,1);
+    await save("쿠폰: "+(what==="toggle"?"켜기/끄기":"지우기"));
+    say($("listMsg"),"반영했어요","ok");render();
+  }catch(e){say($("listMsg"),e.message,"err")}
+}
+function clampInt(v,lo,hi){v=parseInt(v,10);return isNaN(v)?lo:Math.min(hi,Math.max(lo,v))}
+
+$("loginBtn").onclick=async()=>{
+  repo=$("repo").value.trim();token=$("token").value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token){say($("loginMsg"),"저장소와 토큰을 넣어 주세요","err");return}
+  say($("loginMsg"),"연결하는 중...");
+  try{
+    await load();
+    sessionStorage.setItem("ddongTok",token);
+    $("loginCard").classList.add("hidden");$("mainCard").classList.remove("hidden");$("listCard").classList.remove("hidden");
+    render();
+  }catch(e){say($("loginMsg"),e.message,"err")}
+};
+$("makeBtn").onclick=async()=>{
+  const coins=clampInt($("coins").value,0,MAX_COINS),runeN=clampInt($("runeN").value,0,MAX_RUNES),runeG=clampInt($("runeG").value,0,MAX_RUNE_GRADE),n=clampInt($("count").value,1,50);
+  const exp=$("exp").value,note=$("label").value.trim().slice(0,40);
+  if(coins===0&&runeN===0){say($("makeMsg"),"똥전이나 룬 중 하나는 있어야 해요","err");return}
+  $("makeBtn").disabled=true;say($("makeMsg"),"올리는 중...");
+  try{
+    await load();
+    if(data.coupons.length+n>MAX_COUPONS)throw new Error("쿠폰이 너무 많아요 (최대 "+MAX_COUPONS+"). 안 쓰는 걸 지워 주세요");
+    const codes=saved(),made=[];
+    for(let k=0;k<n;k++){
+      const code=randomCode(),id="c"+Date.now().toString(36)+k;
+      data.coupons.push({id,h:await sha256hex(PEPPER+code),coins,rune_grade:runeG,rune_n:runeN,exp:exp||"",off:false,note});
+      codes[id]=code;made.push(code);
+    }
+    await save(`쿠폰 ${n}장 추가${note?": "+note:""}`);
+    localStorage.setItem(LS_KEY,JSON.stringify(codes));
+    say($("makeMsg"),"올렸어요! 게임에는 몇 분 안에 반영돼요.","ok");
+    $("newBox").innerHTML=`<div class="new"><b>새 코드 (복사해서 전해 주세요)</b><br>${made.map(c=>`<code>${pretty(c)}</code>`).join("<br>")}<br><button class="small ghost" id="cp">모두 복사</button></div>`;
+    $("cp").onclick=()=>navigator.clipboard.writeText(made.map(pretty).join("\n")).then(()=>$("cp").textContent="복사했어요");
+    render();
+  }catch(e){say($("makeMsg"),e.message,"err")}
+  $("makeBtn").disabled=false;
+};
+const pre=sessionStorage.getItem("ddongTok");if(pre)$("token").value=pre;
+</script>
+</body>
+</html>

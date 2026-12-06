@@ -52,6 +52,7 @@ Godot 4.7 / GDScript. 규칙 숫자는 `*_rules.gd`에 모여 있어요. 게임 
 | `scripts/cloud_save.gd` (오토로드 CloudSave) | 플레이 게임즈 업로드/내려받기·로그인 재시도. 플러그인 `DdongPgs`. 설정 `cloud_config.gd` |
 | `scripts/name_filter.gd` | 닉네임 비속어 검사 `is_bad()`(욕설·비하·성적 표현·초성·띄어쓰기·숫자/기호 우회, '똥' '방귀'는 허용). profile.gd 저장 때와 save_data.set_nickname이 부름. 시험 name_filter_test |
 | `scripts/leaderboard.gd` | 세계 순위표(플레이 게임즈 순위표): 점수 올리기(submit, 판 끝에 survivor.gd가 부름)·불러오기·읽기. 플러그인 `submit_score`·`load_board`·신호 `board_loaded/failed`. ID는 `cloud_config.gd` BOARD_IDS. 화면 `scenes/title/ranking.gd`(탭 없이 한 화면: 구글 연동이면 세계 순위 목록+내 줄 파란 테두리, 아니거나 못 불러오면 이 기기 기록). 순위표 화면을 열면 옛 기록도 올림, 비면 3초 뒤 한 번 다시 불러옴, 아래 작은 진단 줄(올리기 결과·불러온 인원, 원격 설정 switches.leaderboard_debug 로 끔). 시험 leaderboard_test |
+| `scripts/coupon.gd` · `scenes/title/coupon_ui.gd` | 쿠폰: 코드 정리·해시 맞추기·상한(똥전 2만·룬 3개 희귀까지)·한 번만·기한·틀리면 쉬기, 목록은 `config/coupons.json`(받기 누를 때만 받음). 창 `CouponUI.open`, 처음 화면 왼쪽 위 단추. 운영 웹 `tools/coupon-admin/index.html`(GitHub 토큰으로 커밋). 설명 docs/coupon.md, 시험 coupon_test |
 | `scripts/remote_config.gd` (`Remote`) | `fetch/refetch`, `num(key)`, `on(switch)`, `boss_hp_mult`, `attend_rewards`, `notice`, `update_available`. 범위·키 목록 `NUMBERS/SWITCHES`. 파일 틀리면 전체 무시 |
 | `scripts/play_update.gd` (오토로드 PlayUpdate) | 인앱 즉시 업데이트, 플러그인 `DdongUpdate` |
 | `scripts/ads.gd` + `ad_config.gd` | 보상형 광고 `show_rewarded(parent, place, done)`, places: revive·double_coins·reroll. `USE_TEST_ADS=true`. 광고 호출은 ads.gd 한 곳 |

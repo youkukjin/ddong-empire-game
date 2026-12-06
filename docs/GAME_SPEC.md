@@ -106,6 +106,9 @@
 | 순위표 | 한 화면 합침(2026-12-06 주인님): 탭 없이 구글 연동이면 세계 순위 목록에 내 줄 강조, 아니면 이 기기 기록(닉네임·국기 8개국). 세계 순위([제안] 2026-12-02, 구글 Play 게임즈 순위표, 무대마다 1개=10개, 점수=버틴 시간, 구글 이름·영웅·국기, 내 순위 파란 테두리). 구글 연동·순위표 ID가 있을 때만 켜짐 |
 | 상점 | 버튼 숨김(결제 없음) |
 
+## 6-2. 쿠폰 (2026-12-06 주인님 "쿠폰 줄 수 있는 운영 웹")
+처음 화면 왼쪽 위 쿠폰 단추에서 12글자 코드를 넣으면 똥전(최대 2만)·룬(최대 3개, 희귀까지)을 받아요. 한 기록당 쿠폰 1회, 기한 선택, 목록 `config/coupons.json`, 운영 웹 `tools/coupon-admin`. 자세히 docs/coupon.md
+
 ## 7. 스토리 모드 (이야기책)
 - 세로 그림 이야기책(scenes/story/story_book): 장 1~8마다 동화책 그림 한 장씩 + 글 + 짧은 놀이(톡톡 잡기·타이밍·굴 달리기·보스·연타). 하트, 다시 하기, 별.
 - 옛 1~8장 가로 놀이판(scenes/chapter1~8)은 코드만 남고 메뉴에서 안 열림.
@@ -125,7 +128,7 @@
 | rune_p_* , rune_max | 룬 확률, 2 | 등급별 확률 |
 | boss_hp_mult, mid_boss_off | 1.0, [] | 보스 체력 배수, 끌 중간 보스 |
 | attendance_season, attend_rewards | 1, 30개 | 출석 |
-| switches | ads·tester_gift·runes·attendance·raid·force_update | 기능 끄기 |
+| switches | ads·tester_gift·runes·coupon·attendance·raid·force_update | 기능 끄기 |
 | raid_boss_hp/boss_dmg/attack_interval/time/daily_limit/free/reward_grade | 30000/100/60/300/3/1/1(고급 룬) | 레이드 |
 | raid2_boss_hp/boss_dmg/attack_interval/reward_grade, raid_names | 34000/70/20/2(희귀 룬), 보스 이름 | 두 번째 레이드 보스 먹물 똥문어 |
 | notice | "" | 처음 화면 알림(120자) |
