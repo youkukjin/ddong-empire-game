@@ -217,6 +217,10 @@ func _on_coin_tap(ev: InputEvent) -> void:
 		_refresh()
 
 
+func _stage_ok(id: String) -> bool:
+	return Rules.hero_stage_ok(id, Save.survivor_stages_open(), Save.hero_unlocked(id, _cost(id)))
+
+
 func _cost(id: String) -> int:
 	return int(Rules.HEROES[id].cost)
 
@@ -243,8 +247,12 @@ func _refresh() -> void:
 		row.chosen = id == cur
 		row.queue_redraw()
 		if not open:
-			b.text = "%d 똥전" % _cost(id)
-			b.disabled = Save.survivor_coins() < _cost(id)
+			if _stage_ok(id):
+				b.text = "%d 똥전" % _cost(id)
+				b.disabled = Save.survivor_coins() < _cost(id)
+			else:
+				b.text = "무대 %d 클리어\n+ %d 똥전" % [Rules.hero_need_stage(id), _cost(id)]
+				b.disabled = true
 		elif id == cur:
 			b.text = "골랐어요"
 			b.disabled = true
@@ -464,6 +472,10 @@ func _skill_up(sid: String) -> void:
 
 func _pick(id: String) -> void:
 	if not Save.hero_unlocked(id, _cost(id)):
+		if not _stage_ok(id):
+			_note.text = "무대 %d의 대마왕을 물리쳐야 열려요!" % Rules.hero_need_stage(id)
+			Sound.play("hurt", 1.3, -6.0)
+			return
 		if not Save.unlock_hero(id, _cost(id)):
 			Sound.play("hurt", 1.3, -6.0)
 			return

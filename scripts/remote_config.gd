@@ -82,6 +82,7 @@ const SWITCHES := {
 	"leaderboard_debug": true,  # 순위표 화면 아래에 점수 올리기·불러오기 결과 작은 글씨 (문제 찾을 때만, 끄면 안 보여요)
 	"raid": true,            # 혼자 하는 레이드 (끄면 장 고르기에서 버튼이 흐려져요)
 	"power_save_default": false,    # 절전 모드(30fps)를 처음부터 켜 둘지. 주인님이 설정에서 한 번이라도 고르면 그 선택을 따라요
+	"hero_stage_lock": false,    # 영웅 해금에 '무대 클리어'도 필요하게 (오픈 때 켜요. 이미 연 영웅은 그대로)
 	"force_update": true,    # 켜면 업데이트 안내 창에 "나중에"가 없어요. 2026-12-01 주인님: 새 버전이면 무조건 업데이트 → 기본 켬
 }
 ## 30일 출석 똥통: 칸마다 똥전 (꼭 30개, 하나에 0 ~ 100000). 개수가 틀리면 파일 전체를 무시해요.
@@ -127,6 +128,13 @@ static func mid_boss_off() -> Array:
 ## 플레이 스토어에 이 앱보다 새 버전이 올라가 있는지 (원격 설정의 latest_version_code 와 비교)
 static func update_available(current_code: int) -> bool:
 	return int(num("latest_version_code")) > current_code
+
+
+## 영웅 해금에 필요한 무대 (원격 설정 hero_stage 에 없으면 기본값)
+static func hero_stage(id: String, default_stage: int) -> int:
+	_ensure_cache()
+	var h: Dictionary = _data.get("hero_stage", {})
+	return clampi(int(h.get(id, default_stage)), 0, 10)
 
 
 ## 30일 출석 똥통 칸마다 똥전 (원격 설정에 없으면 빈 배열 → 게임 기본값)
@@ -254,6 +262,16 @@ static func parse(text: String) -> Variant:
 				return null
 			b[String(kind)] = float(v)
 		out["boss_hp_mult"] = b
+	if raw.has("hero_stage"):
+		if typeof(raw.hero_stage) != TYPE_DICTIONARY:
+			return null
+		var hs := {}
+		for k in raw.hero_stage:
+			var v = raw.hero_stage[k]
+			if typeof(v) != TYPE_FLOAT and typeof(v) != TYPE_INT:
+				return null
+			hs[String(k)] = int(v)
+		out["hero_stage"] = hs
 	if raw.has("mid_boss_off"):
 		if typeof(raw.mid_boss_off) != TYPE_ARRAY:
 			return null

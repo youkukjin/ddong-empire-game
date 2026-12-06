@@ -295,19 +295,19 @@ const HEROES := {
 		"skill": "무럭무럭: 경험치 +10%", "desc": "작고 약하지만 쑥쑥 자라요"},
 	"runny": {"name": "쌩쌩이 (설사 똥)", "short": "폭주", "hp": 85.0, "speed": 1.3, "weapon": "plunger", "cost": 0,
 		"skill": "설사 묻히기: 때린 적이 4초 동안 계속 아파요", "desc": "빠르고, 스킬마다 설사가 따로 묻어 쌓여요"},
-	"gassy": {"name": "뿌웅이 (방귀 똥)", "short": "방귀", "hp": 80.0, "speed": 0.95, "weapon": "gasball", "cost": 400,
+	"gassy": {"name": "뿌웅이 (방귀 똥)", "short": "방귀", "hp": 80.0, "speed": 0.95, "weapon": "gasball", "cost": 400, "stage": 1,
 		"skill": "냄새 배기: 냄새 밴 적은 모든 공격에 더 아파요", "desc": "방귀로 적을 약하게 만들어요 (공격 범위 +10%)"},
-	"icy": {"name": "꽁꽁이 (얼음 똥)", "short": "얼음", "hp": 75.0, "speed": 1.0, "weapon": "icicle", "cost": 650,
+	"icy": {"name": "꽁꽁이 (얼음 똥)", "short": "얼음", "hp": 75.0, "speed": 1.0, "weapon": "icicle", "cost": 650, "stage": 2,
 		"skill": "꽁꽁: 공격 속도 +6%, 공격력 +12%", "desc": "얼음 조각으로 적을 얼려요"},
-	"rock": {"name": "우직돌 (돌 똥)", "short": "거인", "hp": 130.0, "speed": 0.85, "weapon": "gravel", "cost": 1000,
+	"rock": {"name": "우직돌 (돌 똥)", "short": "거인", "hp": 130.0, "speed": 0.85, "weapon": "gravel", "cost": 1000, "stage": 3,
 		"skill": "단단: 방어력 +8%, 공격력 +8%", "desc": "튼튼해요! 스토리를 끝까지 깨도 열려요"},
-	"prince": {"name": "금똥왕 (똥 왕자)", "short": "신", "hp": 120.0, "speed": 1.1, "weapon": "beam", "cost": 2500,
+	"prince": {"name": "금똥왕 (똥 왕자)", "short": "신", "hp": 120.0, "speed": 1.1, "weapon": "beam", "cost": 2500, "stage": 4,
 		"skill": "왕의 힘: 공격력 +15%, 크리티컬 +4%, 각성 빨리", "desc": "철퇴도 들고 시작! 똥 제국에서 가장 강해요"},
 	# 똥건 [제안] 2026-12-02 아드님 그림. 근접 몸통 전용. 근육 게이지 + 30마리 처치마다 체력 3% 회복. docs/character-ddonggun.md
-	"ddonggun": {"name": "똥건 (근육 똥)", "short": "근육", "hp": 134.0, "speed": 0.9, "weapon": "barbell", "cost": 3500,
+	"ddonggun": {"name": "똥건 (근육 똥)", "short": "근육", "hp": 134.0, "speed": 0.9, "weapon": "barbell", "cost": 3500, "stage": 5,
 		"skill": "근육 게이지: 잡을수록 공격력 +30%·범위 +15%까지 UP, 30마리마다 체력 3% 회복. 맞으면 3%씩 줄고 각성 땐 꽉 차요", "desc": "근육질 몸으로 부딪쳐요! 똥파리가 따라다녀요"},
 	# 똥연 [제안] 2026-12-03 아드님 그림. 외계 똥, 분홍 광선검. docs/character-ddongyeon.md
-	"ddongyeon": {"name": "똥연 (외계 똥)", "short": "외계", "hp": 115.0, "speed": 1.05, "weapon": "saber", "cost": 4500,
+	"ddongyeon": {"name": "똥연 (외계 똥)", "short": "외계", "hp": 115.0, "speed": 1.05, "weapon": "saber", "cost": 4500, "stage": 6,
 		"skill": "외계 두뇌: 크리티컬 +6%, 공격 속도 +5%", "desc": "광선검과 UFO로 싸우는 외계 똥! 별 위성이 따라다녀요"},
 }
 ## 캐릭터마다 레벨업 카드에 나오는 무기가 달라요 (2026-11-28 사용자: "케릭터마다 스킬이 달라야").
@@ -1018,6 +1018,21 @@ func _raid_slam(ev: Array) -> void:
 
 ## 서바이버 무대 (2026-11-28 사용자: "서바이버 챕터도 늘려주고", "챕터마다 배경음악도 다르게").
 ## 앞 무대에서 대마왕을 물리치면 다음 무대가 열려요. mult: 적 체력·공격·똥전 배수.
+## 영웅 해금에 필요한 무대 ([제안] 2026-12-06): 무대 N의 대마왕을 물리쳐야 해요.
+## 원격 설정 switches.hero_stage_lock 이 켜져 있을 때만 적용(오픈 때 켬). 값은 원격 설정 hero_stage 로 바꿀 수 있어요.
+## 이미 연 영웅(저장 기록)은 그대로 열려 있어요.
+static func hero_need_stage(id: String) -> int:
+	if not Remote.on("hero_stage_lock"):
+		return 0
+	var d := int(HEROES[id].get("stage", 0))
+	return maxi(0, Remote.hero_stage(id, d))
+
+
+## 무대 조건을 채웠는지 (stages_open = 열린 무대 수, 무대 N 클리어 = 열린 무대가 N+1 이상)
+static func hero_stage_ok(id: String, stages_open: int, already_open := false) -> bool:
+	return already_open or stages_open - 1 >= hero_need_stage(id)
+
+
 const STAGES := [
 	{"name": "성 안 마당", "mult": 1.0, "coin": 0.86, "tip": "처음 가는 기본 무대", "ground": Color(0.3, 0.26, 0.29), "wall": Color(0.4, 0.36, 0.4), "fog": Color(0.14, 0.07, 0.12),
 		"tint": Color(1, 1, 1), "props": "yard", "bricks": 1.0, "music": "happy", "boss_line": "똥 대마왕: 내 황금 변기를 지켜라!"},
