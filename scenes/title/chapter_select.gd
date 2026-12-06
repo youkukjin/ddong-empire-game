@@ -15,6 +15,7 @@ const WARDROBE_SCENE := "res://scenes/survivor/wardrobe.tscn"
 const FlagIcon := preload("res://scripts/art/flag_icon.gd")
 const Cute := preload("res://scripts/art/cute.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
+const MenuBackdrop := preload("res://scripts/art/menu_backdrop.gd")
 const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 
 
@@ -22,7 +23,7 @@ func _ready() -> void:
 	ScreenMode.portrait(get_tree())
 	ScreenMode.fit(self)    # 긴 폰·태블릿: 가운데 맞춤, 바탕은 화면 끝까지
 	Sound.ensure()
-	add_child(Cute.Paper.new())
+	add_child(MenuBackdrop.new())
 	var title := Label.new()
 	title.text = "무엇을 할까요?"
 	title.position = Vector2(0, 30)
@@ -105,10 +106,20 @@ func _open(n: int) -> void:
 ## 이야기 칸 안의 3D 똥 (고른 똥, 무대 색 배경)
 func _story_hero_view(stage_idx: int) -> Control:
 	var st: Dictionary = SurvivorRules.STAGES[stage_idx]
+	# 둥근 모서리로 잘라 보여요 (2026-12-06 주인님 "세련되게"): 둥근 Panel이 자식을 모양대로 잘라요
+	var mask := Panel.new()
+	mask.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mask.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mask.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	var mb := StyleBoxFlat.new()
+	mb.bg_color = Color.WHITE
+	mb.set_corner_radius_all(40)
+	mask.add_theme_stylebox_override("panel", mb)
 	var holder := Control.new()
 	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
 	holder.clip_contents = true
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mask.add_child(holder)
 	# 무대 배경: 위는 무대 안개색(하늘), 아래는 무대 땅색. 그 위에 똥이 서 있어요.
 	var sky := ColorRect.new()
 	sky.color = (st.fog as Color).lightened(0.35)
@@ -300,4 +311,4 @@ func _story_hero_view(stage_idx: int) -> Control:
 	var hero: Node3D = HeroModels.make(Save.survivor_hero())
 	hero.scale = Vector3.ONE * 1.0
 	vp.add_child(hero)
-	return holder
+	return mask
