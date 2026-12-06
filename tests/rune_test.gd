@@ -42,7 +42,7 @@ func _run() -> void:
 	for st in [0, 6]:
 		for i in 1000:
 			var plan := Runes.plan_run(rng, kit, st)
-			if plan.size() > 2 or plan.filter(func(r): return Runes.grade_of(r.rid) == Runes.LEGEND).size() > 1:
+			if plan.size() > 3 or plan.filter(func(r): return Runes.grade_of(r.rid) == Runes.LEGEND).size() > 1:
 				too_many = true
 			for r in plan:
 				counts[Runes.grade_of(r.rid)] += 1
@@ -50,7 +50,7 @@ func _run() -> void:
 					legends[0 if st == 0 else 1] += 1
 					legend_not_demon = legend_not_demon or r.carrier != "demon"
 	print("  2000판: 등급별 ", counts, ", 전설 무대1 ", legends[0], "개 / 무대7 ", legends[1], "개")
-	check(not too_many, "한 판에 많아야 2개, 전설은 1개")
+	check(not too_many, "한 판에 많아야 3개, 전설은 1개")
 	check(not legend_not_demon, "전설은 똥 대마왕이 들고 있어요")
 	check(legends[0] >= 3 and legends[0] <= 20, "무대 1 전설은 100판에 1개쯤 (1000판에 %d개)" % legends[0])
 	check(legends[1] >= 25 and legends[1] <= 60, "무대 7 전설은 25판에 1개쯤 (1000판에 %d개)" % legends[1])
@@ -70,10 +70,19 @@ func _run() -> void:
 	Runes.add("pierce:2", 2)
 	Runes.add("L:plane:0", 1)
 	Runes.add("L:candy:1", 1)
-	check(Runes.slots("kid", "plane") == 1, "룬 칸은 처음엔 1개")
-	check(Runes.block_reason("kid", "plane", 1, "pierce:2") != "", "두 번째 칸은 잠겨 있어요")
-	Save.set_value("sk_kid_plane", Runes.SLOT2_LV, "survivor")
-	check(Runes.slots("kid", "plane") == 2, "스킬 강화 Lv%d이면 칸이 하나 더" % Runes.SLOT2_LV)
+	check(Runes.slots("kid", "plane") == 0, "룬 칸은 Lv10 전엔 0개")
+	check(Runes.block_reason("kid", "plane", 0, "pierce:2") != "", "첫째 칸은 Lv10 전엔 잠겨 있어요")
+	Save.set_value("sk_kid_plane", 10, "survivor")
+	check(Runes.slots("kid", "plane") == 1, "스킬 강화 Lv10이면 칸 1개")
+	Save.set_value("sk_kid_plane", 20, "survivor")
+	check(Runes.slots("kid", "plane") == 2, "Lv20이면 칸 2개")
+	Save.set_value("sk_kid_plane", 30, "survivor")
+	check(Runes.slots("kid", "plane") == 3, "Lv30이면 칸 3개")
+	Save.set_value("sk_kid_plane", 5, "survivor")
+	Save.set_value("sk_rune_kid_plane_0", "split:0", "survivor")
+	check(Runes.is_open("kid", "plane", 0), "옛 저장에 끼운 룬 칸은 Lv가 낮아도 열려 있어요")
+	Save.set_value("sk_rune_kid_plane_0", "", "survivor")
+	Save.set_value("sk_kid_plane", 30, "survivor")
 	check(Runes.equip("kid", "plane", 0, "pierce:2") and Runes.count("pierce:2") == 1, "끼우면 주머니에서 빠져요")
 	check(not Runes.equip("kid", "plane", 1, "pierce:2"), "같은 룬을 한 스킬에 두 개는 못 끼워요")
 	check(not Runes.equip("kid", "marbles", 0, "L:plane:0"), "전설 룬은 그 스킬에만")
@@ -129,6 +138,7 @@ func _run() -> void:
 	DirAccess.remove_absolute(Save.path)
 	Runes.cheat_fill("kid")
 	Save.set_value("coins", 99999, "survivor")
+	Save.set_value("sk_kid_plane", 10, "survivor")    # 첫째 룬 칸은 Lv10에 열려요
 	var sel = await open_scene("res://scenes/survivor/hero_select.tscn")
 	sel._open_skills("kid")
 	await frames(2)

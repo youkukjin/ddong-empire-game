@@ -74,7 +74,7 @@
 | 얻는 법 | 판 중 적이 떨어뜨림(일반/고급=졸개, 희귀/영웅=중간 보스, 전설=마지막 보스). 돈·광고로 안 팜 |
 | 확률(한 판) | 30% / 12% / 6% / 4% / 전설 1~4%(무대마다 오르되 영웅 4%를 못 넘음, 7~10번 4%). 게임 안에 공개 |
 | 합성 | 같은 종류·등급 3개 → 위 등급 1개 (영웅까지). 전설 합성 불가. 70판 보장은 없음(주인님 결정) |
-| 칸 | 스킬마다 1칸, 스킬 강화 Lv10이면 2칸 |
+| 칸 | 스킬마다 3칸, 스킬 강화 Lv10·20·30에 하나씩 (2026-12-06). 옛 저장에 끼운 룬은 그대로 열려 있음 |
 
 ## 5-1b. 보스 고유 스킬 (2026-12-06 [제안])
 보스마다 예고(빨간 바닥) 뒤 터지는 고유 공격 하나: 박쥐 초음파 링, 골렘 바위 쿵, 드래곤 세 갈래 숨결, 무사 대장 돌격 베기, 대마왕 어둠 십자 폭발, 똥 드래곤 불꽃 별. 표와 숫자는 docs/boss-skills.md. 원격 설정 boss_skill_dmg·boss_skill_cd·switches.boss_skill.
@@ -130,7 +130,7 @@
 | latest_version_code | 0 | 옛 폰(121 이하)용 업데이트 안내 백업. 새 버전이 플레이에 실제로 보인 뒤에만 올리기 |
 | reroll_free / reroll_ads | 1 / 2 | 카드 다시 뽑기 |
 | revive_hp/invuln/clear_r/calm/dmg_bonus | 1.0/6/900/10/0.3 | 광고 부활 |
-| rune_p_* , rune_max | 룬 확률, 2 | 등급별 확률 |
+| rune_p_* , rune_max | 룬 확률, 3 | 등급별 확률 |
 | boss_hp_mult, mid_boss_off | 1.0, [] | 보스 체력 배수, 끌 중간 보스 |
 | attendance_season, attend_rewards | 1, 30개 | 출석 |
 | switches | ads·tester_gift·runes·coupon·attendance·raid·force_update | 기능 끄기 |
