@@ -18,7 +18,7 @@ const GRADES := [
 	{"name": "고급", "color": Color(0.35, 0.78, 0.38), "from": "보통 적"},
 	{"name": "희귀", "color": Color(0.32, 0.58, 1.0), "from": "중간 보스"},
 	{"name": "영웅", "color": Color(0.7, 0.4, 0.95), "from": "중간 보스"},
-	{"name": "전설", "color": Color(1.0, 0.74, 0.15), "from": "똥 대마왕"},
+	{"name": "전설", "color": Color(1.0, 0.74, 0.15), "from": "마지막 보스"},
 ]
 ## 원격 설정 칸 이름 (등급 순서)
 const ODDS_KEYS := ["rune_p_common", "rune_p_uncommon", "rune_p_rare", "rune_p_epic", "rune_p_legend"]
@@ -288,9 +288,11 @@ static func odds(stage := 0) -> Array:
 
 
 ## 전설 확률: 무대 1은 rune_p_legend, 무대가 하나 오를 때마다 rune_p_legend_step 씩 올라요
-## 2026-11-30 주인님 "전설확률 장마다 조금씩 올리는방향으로" (기본 1% → 무대 7은 4%, 무대 10은 5.5%)
+## 2026-11-30 주인님 "전설확률 장마다 조금씩 올리는방향으로" (기본 1% → 무대 7부터 4%, 영웅 확률이 상한)
 static func legend_odds(stage: int) -> float:
-	return clampf(Remote.num("rune_p_legend") + Remote.num("rune_p_legend_step") * maxi(stage, 0), 0.0, 1.0)
+	## 2026-12-06 주인님 "전설룬이 영웅확률 넘지 못하게": 전설은 영웅 확률(rune_p_epic)까지만
+	var p := Remote.num("rune_p_legend") + Remote.num("rune_p_legend_step") * maxi(stage, 0)
+	return clampf(minf(p, Remote.num("rune_p_epic")), 0.0, 1.0)
 
 
 static func max_per_run() -> int:

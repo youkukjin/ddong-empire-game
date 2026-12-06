@@ -165,7 +165,7 @@ func _fill_bag() -> void:
 		_label(row, Vector2(78, 44), Vector2(540, 70), "%s: %s\n%s" % [_skill_name(Runes.legend_skill(rid)), Runes.desc_of(rid), _power(rid)], 17, COCOA)
 	if not any:
 		var row := _card(Vector2(624, 84))
-		_label(row, Vector2(16, 6), Vector2(600, 72), "아직 없어요. 똥 대마왕이 아주 가끔 떨어뜨려요!", 20, COCOA.lightened(0.2))
+		_label(row, Vector2(16, 6), Vector2(600, 72), "아직 없어요. 마지막 보스가 아주 가끔 떨어뜨려요!", 20, COCOA.lightened(0.2))
 
 
 ## 2026-12-06 주인님 "어느 정도 강해지는지 표현이 안 됨": 등급마다 전투력 몇 % 오르는지 숫자로 (표시만, 계산은 Runes.POWER_PCT)
@@ -231,7 +231,7 @@ func _fill_odds() -> void:
 	var info := _card(Vector2(624, 250))
 	info.name = "Info"
 	var il := _label(info, Vector2(16, 6), Vector2(600, 238),
-		"- 판을 시작할 때 등급마다 따로 뽑아요. 룬이 0개인 판도, 2개인 판도 있어요\n- 같은 등급은 한 판에 1개, 모두 합쳐 최대 %d개예요\n- 일반·고급은 보통 적, 희귀·영웅은 중간 보스, 전설은 똥 대마왕이 들고 있어요. 물리치고 주워야 가져요\n- 전설은 그 판 캐릭터 스킬 하나에 맞춰 나와요. 서바이버 모드에서만 나와요" % Runes.max_per_run(), 19, COCOA)
+		"- 판을 시작할 때 등급마다 따로 뽑아요. 룬이 0개인 판도, 2개인 판도 있어요\n- 같은 등급은 한 판에 1개, 모두 합쳐 최대 %d개예요\n- 일반·고급은 보통 적, 희귀·영웅은 중간 보스, 전설은 마지막 보스가 들고 있어요. 물리치고 주워야 가져요\n- 전설은 그 판 캐릭터 스킬 하나에 맞춰 나와요. 서바이버 모드에서만 나와요" % Runes.max_per_run(), 19, COCOA)
 	il.name = "InfoText"
 
 
