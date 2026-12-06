@@ -46,6 +46,9 @@ static func storm_rate_at(t: float) -> float:
 	if s == 3:
 		var step := Remote.num("storm_step_min") * 60.0
 		r *= 1.0 + 0.25 * maxf(t - storm_time() - 2.0 * step, 0.0) / step
+		# 2026-12-06 주인님 "폭풍3단계도 9분부터는 더강해져": 9분부터 피해가 한 단계 더 세져요 (원격 storm_late_min·storm_late_mult)
+		if t >= Remote.num("storm_late_min") * 60.0:
+			r *= Remote.num("storm_late_mult")
 	return r
 
 
@@ -864,6 +867,10 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 				e.radius = 72.0
 				e.dash = 4.0
 	var pm := power_mult() * stage_mult()
+	# 2026-12-06 주인님 "8분부터 적들 더강해지고": 8분 이후에 나오는 적은 체력·공격이 한 단계 더 세요 (원격 late_start_min·late_hp_mult·late_dmg_mult)
+	var late := time >= Remote.num("late_start_min") * 60.0
+	e.hp *= (Remote.num("late_hp_mult") if late else 1.0)
+	e.dmg *= (Remote.num("late_dmg_mult") if late else 1.0)
 	e.hp *= pm * Remote.num("enemy_hp_mult") * (Remote.boss_hp_mult(kind) if e.boss else 1.0) * hard_mult("hard_hp_mult")
 	e.dmg *= sqrt(stage_mult()) * power_mult() * Remote.num("enemy_dmg_mult") * hard_mult("hard_dmg_mult")
 	if e.boss and not raid:
