@@ -56,6 +56,30 @@ func _run() -> void:
 	check(legends[1] >= 25 and legends[1] <= 60, "무대 7 전설은 25판에 1개쯤 (1000판에 %d개)" % legends[1])
 	check(legends[1] > legends[0], "높은 무대일수록 전설이 잘 나와요")
 	check(counts[0] > counts[1] and counts[1] > counts[2] and counts[2] > counts[3], "낮은 등급일수록 많이 나와요")
+	# ---- 어려움 전용 룬 (2026-12-06): 희귀·영웅만, 어려움에서만, 아주 드물게
+	var nh := 0
+	var hh := 0
+	var hcount := {2: 0, 3: 0}
+	var over := false
+	for i in 4000:
+		for r in Runes.plan_run(rng, kit, 0, 1.0, false):
+			nh += 1 if Runes.is_hard(r.rid) else 0
+		var hp := Runes.plan_run(rng, kit, 0, 1.0, true)
+		if hp.size() > 3:
+			over = true
+		for r in hp:
+			if Runes.is_hard(r.rid):
+				hh += 1
+				hcount[Runes.grade_of(r.rid)] += 1
+	print("  4000판 어려움 전용 룬: 일반난이도 ", nh, "개, 어려움 ", hh, "개 ", hcount)
+	check(nh == 0, "일반 난이도에서는 어려움 전용 룬이 안 나와요")
+	check(hh > 0 and hcount[2] > hcount[3] and float(hh) / 4000.0 < Remote.num("rune_p_rare"), "어려움 전용 룬은 일반 희귀 룬보다 훨씬 드물어요")
+	check(not over, "어려움에서도 한 판 3개를 안 넘어요")
+	check(Runes.is_hard("split:3!") and Runes.grade_of("split:3!") == 3 and Runes.kind_of("split:3!") == "split" and Runes.name_of("split:3!") == "지옥 갈래 룬" and not Runes.can_merge("split:3!"), "어려움 룬 이름·등급·합치기 불가")
+	check(float(Runes.fx_of("split:3!").split) == 6.0 and float(Runes.fx_of("split:2!").split) > float(Runes.fx_of("split:2").split), "어려움 룬은 같은 등급 일반 룬보다 세요")
+	Save.set_value("rune_split_3h", 2, "survivor")
+	check(Runes.count("split:3!") == 2 and Runes.owned()[0][0] == "split:3!", "어려움 룬도 주머니에 저장돼요")
+	Save.set_value("rune_split_3h", 0, "survivor")
 	check(not Remote.NUMBERS.has("rune_pity"), "70판 전설 보장 설정은 없어졌어요")
 
 	# ---- 합치기
@@ -156,7 +180,7 @@ func _run() -> void:
 	(sel._panel.get_child(1).find_child("Btn_룬확률", true, false) as Button).pressed.emit()
 	await frames(2)
 	var odds: Node = sel.get_node_or_null("RuneUI_odds")
-	check(odds != null and (odds.find_child("Odds_4", true, false).find_child("Pct", true, false) as Label).text == "1~5.5%", "룬 확률 창에 전설 1~5.5%%가 보여요")
+	check(odds != null and (odds.find_child("Odds_4", true, false).find_child("Pct", true, false) as Label).text == "1~4%", "룬 확률 창에 전설 1~4%%가 보여요")
 	check(odds.find_child("Pity", true, false) == null, "전설 기운(70판 보장) 칸은 없어요")
 	var l7: Label = odds.find_child("Legend_6", true, false)
 	check(l7 != null and l7.text.ends_with("4%"), "무대마다 전설 확률이 보여요 (무대 7: 4%%)")

@@ -167,6 +167,28 @@ func _fill_bag() -> void:
 	if not any:
 		var row := _card(Vector2(624, 84))
 		_label(row, Vector2(16, 6), Vector2(600, 72), "아직 없어요. 마지막 보스가 아주 가끔 떨어뜨려요!", 20, COCOA.lightened(0.2))
+	# 어려움 전용 룬 (합쳐서는 못 만들어요, 어려움 난이도 중간 보스가 아주 가끔)
+	var hrow := _card(Vector2(624, 90))
+	hrow.name = "HardRuneHead"
+	_label(hrow, Vector2(16, 6), Vector2(600, 78), "어려움 전용 룬 (합칠 수 없어요)\n어려움 난이도에서만 아주 가끔 나와요", 22, Color(0.85, 0.2, 0.2))
+	var hany := false
+	for o in Runes.owned():
+		var hrid := String(o[0])
+		if not Runes.is_hard(hrid):
+			continue
+		hany = true
+		var hr := _card(Vector2(624, 120))
+		hr.name = "HardRune_" + hrid.replace(":", "_").replace("!", "h")
+		var hchip := RuneChip.new()
+		hchip.rid = hrid
+		hchip.position = Vector2(8, 28)
+		hchip.size = Vector2(60, 60)
+		hr.add_child(hchip)
+		_label(hr, Vector2(78, 4), Vector2(540, 40), "%s %s  %d개" % [Runes.grade_name(hrid), Runes.name_of(hrid), int(o[1])], 24, Runes.color_of(hrid).darkened(0.3))
+		_label(hr, Vector2(78, 44), Vector2(540, 70), "%s\n%s" % [Runes.desc_of(hrid), _power(hrid)], 17, COCOA)
+	if not hany:
+		var hr := _card(Vector2(624, 70))
+		_label(hr, Vector2(16, 6), Vector2(600, 60), "아직 없어요", 20, COCOA.lightened(0.2))
 
 
 ## 2026-12-06 주인님 "어느 정도 강해지는지 표현이 안 됨": 등급마다 전투력 몇 % 오르는지 숫자로 (표시만, 계산은 Runes.POWER_PCT)
@@ -232,7 +254,7 @@ func _fill_odds() -> void:
 	var info := _card(Vector2(624, 250))
 	info.name = "Info"
 	var il := _label(info, Vector2(16, 6), Vector2(600, 238),
-		"- 판을 시작할 때 등급마다 따로 뽑아요. 룬이 0개인 판도, 2개인 판도 있어요\n- 같은 등급은 한 판에 1개, 모두 합쳐 최대 %d개예요\n- 일반·고급은 보통 적, 희귀·영웅은 중간 보스, 전설은 마지막 보스가 들고 있어요. 물리치고 주워야 가져요\n- 전설은 그 판 캐릭터 스킬 하나에 맞춰 나와요. 서바이버 모드에서만 나와요" % Runes.max_per_run(), 19, COCOA)
+		"- 판을 시작할 때 등급마다 따로 뽑아요. 룬이 0개인 판도 있어요\n- 같은 등급은 한 판에 1개, 모두 합쳐 최대 %d개예요\n- 일반·고급은 보통 적, 희귀·영웅은 중간 보스, 전설은 마지막 보스가 들고 있어요\n- 어려움 전용 룬은 어려움 중간 보스만 (희귀급 %s·영웅급 %s)" % [Runes.max_per_run(), Runes.pct_text(Runes.hard_odds(2)), Runes.pct_text(Runes.hard_odds(3))], 19, COCOA)
 	il.name = "InfoText"
 
 
@@ -336,6 +358,9 @@ class RuneChip extends Control:
 			draw_circle(mid + Vector2(sx * r * 0.32, r * 0.15), r * 0.14, Color(0.15, 0.08, 0.06))
 			draw_circle(mid + Vector2(sx * r * 0.32 - r * 0.04, r * 0.1), r * 0.05, Color.WHITE)
 			draw_circle(mid + Vector2(sx * r * 0.55, r * 0.42), r * 0.1, Color(1, 0.5, 0.6, 0.6))
+		if Runes.is_hard(rid):    # 어려움 전용: 빨간 뿔
+			for sx in [-1.0, 1.0]:
+				draw_colored_polygon(PackedVector2Array([mid + Vector2(sx * r * 0.45, -r * 1.05), mid + Vector2(sx * r * 0.95, -r * 1.75), mid + Vector2(sx * r * 0.85, -r * 0.75)]), Color(0.9, 0.15, 0.1))
 		if Runes.grade_of(rid) == Runes.LEGEND:
 			var top := mid + Vector2(0, -r * 1.35)
 			draw_colored_polygon(PackedVector2Array([top + Vector2(-r * 0.5, 0), top + Vector2(-r * 0.4, -r * 0.45), top + Vector2(-r * 0.15, -r * 0.15), top + Vector2(0, -r * 0.55), top + Vector2(r * 0.15, -r * 0.15), top + Vector2(r * 0.4, -r * 0.45), top + Vector2(r * 0.5, 0)]), Color(1, 0.85, 0.2))

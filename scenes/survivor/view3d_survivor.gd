@@ -3118,7 +3118,7 @@ static func make_rune(n: Node3D, rid: String) -> Node3D:
 	beam.transparency = 0.7
 	var glow := Kit.sphere(n, 0.6 + g * 0.08, c, Vector3(0, 0.02, 0), Vector3(1, 0.08, 1), 0.8, false)
 	glow.transparency = 0.4
-	_item_label(n, "%s 룬" % Runes.grade_name(rid), c.lightened(0.35), 2.0)
+	_item_label(n, ("어려움 " if Runes.is_hard(rid) else "") + "%s 룬" % Runes.grade_name(rid), c.lightened(0.35), 2.0)
 	return n
 
 

@@ -539,6 +539,8 @@ func _run() -> void:
 	check(rq2.equip_ids == ["shoe_rain"] and rq2.max_hp == hpk + 5.0, "똥마다 자기 장비만 낄 수 있어요 (꼬마 똥은 광부 헬멧 못 껴요)")
 	var heroes_items := {}
 	for eid in Rules.EQUIP:
+		if Rules.is_hard_outfit(String(eid)):
+			continue    # 어려움 전용 옷은 따로 세요
 		heroes_items[Rules.EQUIP[eid].hero] = int(heroes_items.get(Rules.EQUIP[eid].hero, 0)) + 1
 	check(heroes_items.size() == 9 and heroes_items["rock"] == 13 and heroes_items["ddonggun"] == 13 and heroes_items["ddongyeon"] == 13, "똥마다 5칸 13벌이 따로 있어요")
 	var per_slot_ok := true
@@ -546,10 +548,44 @@ func _run() -> void:
 		for sl in Rules.EQUIP_SLOTS:
 			var cnt := 0
 			for eid in Rules.EQUIP:
-				if Rules.EQUIP[eid].hero == String(hh) and Rules.EQUIP[eid].slot == sl:
+				if Rules.EQUIP[eid].hero == String(hh) and Rules.EQUIP[eid].slot == sl and not Rules.is_hard_outfit(String(eid)):
 					cnt += 1
 			per_slot_ok = per_slot_ok and cnt == (2 if sl == "glove" or sl == "armor" else 3)
 	check(per_slot_ok, "영웅마다 모자·신발·목걸이 3벌씩, 장갑·갑옷 2벌씩")
+	# 어려움 전용 옷 (2026-12-06): 영웅마다 칸마다 1벌, 어려움에서만 떨어져요
+	var hard_ok := true
+	for hh in Rules.HEROES:
+		for sl in Rules.EQUIP_SLOTS:
+			var hc := 0
+			for eid in Rules.EQUIP:
+				if Rules.is_hard_outfit(String(eid)) and Rules.EQUIP[eid].hero == String(hh) and Rules.EQUIP[eid].slot == sl:
+					hc += 1
+			hard_ok = hard_ok and hc == 1
+	check(hard_ok, "영웅마다 어려움 전용 옷이 칸마다 1벌 (영웅당 5벌)")
+	check(Rules.outfit_source("hat_h_kid") == "hard_mid" and Rules.outfit_source("armor_h_kid") == "hard_final" and Rules.outfit_grade("hat_h_kid") == 3 and Rules.outfit_grade("armor_h_kid") == 4, "어려움 전용 옷 나오는 곳·등급")
+	var hd := Rules.new(61)
+	hd.set_hero("kid")
+	hd.outfit_pool = ["hat_h_kid", "armor_h_kid"]
+	var hboss := {"boss": true, "kind": "demon", "pos": Vector2.ZERO}
+	for i in 100:
+		hd._outfit_drop(hboss)
+	check(hd.items.is_empty(), "일반 난이도에서는 어려움 전용 옷이 안 나와요")
+	hd.set_hard(true)
+	for i in 300:
+		hd._outfit_drop(hboss)
+	check(hd.items.size() == 1 and hd.outfit_pool == ["hat_h_kid"], "어려움 마지막 보스는 어려움 갑옷·목걸이만")
+	var hmid := {"boss": true, "kind": "bat", "pos": Vector2.ZERO}
+	for i in 300:
+		hd._outfit_drop(hmid)
+	check(hd.items.size() == 2 and hd.outfit_pool.is_empty(), "어려움 중간 보스는 어려움 모자·장갑·신발")
+	var hr := Rules.new(62)
+	hr.set_hero("kid")
+	hr.set_hard(true)
+	hr.raid = true
+	hr.outfit_pool = ["hat_h_kid"]
+	for i in 300:
+		hr._outfit_drop(hboss)
+	check(hr.items.is_empty(), "레이드에서는 안 나와요")
 	# 옷 강화 (2026-12-06)
 	check(Rules.outfit_max_lv("hat_cap") == 5 and Rules.outfit_max_lv("armor_ddongyeon_b") == 10, "옷 강화 최고 단계는 등급이 높을수록 커요")
 	check(Rules.outfit_up_cost("hat_cap", 0) == 60 and Rules.outfit_up_cost("hat_cap", 2) == 180 and Rules.outfit_up_cost("hat_cap", 5) == 0, "강화 값은 단계마다 늘고 끝에서 0")

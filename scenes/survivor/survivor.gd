@@ -96,10 +96,10 @@ func _setup() -> void:
 			eq_lv[eid] = Save.equip_level(eid)
 	rules.apply_equip(eq, eq_lv)
 	for oid in Rules.EQUIP:    # 아직 못 가진 이 영웅의 옷 = 이번 판에 드랍될 수 있는 옷
-		if Rules.EQUIP[oid].hero == hid and not bool(Rules.EQUIP[oid].get("retired", false)) and not Save.equip_owned(String(oid)):
+		if Rules.EQUIP[oid].hero == hid and not bool(Rules.EQUIP[oid].get("retired", false)) and (rules.hard or not Rules.is_hard_outfit(String(oid))) and not Save.equip_owned(String(oid)):
 			rules.outfit_pool.append(String(oid))
 	rules.apply_runes(Runes.fx_for_hero(hid))    # 끼운 룬
-	rules.rune_plan = Runes.plan_run(rules.rng, Rules.kit_of(hid), rules.stage, rules.hard_mult("hard_drop_mult"))    # 이번 판에 나올 룬
+	rules.rune_plan = Runes.plan_run(rules.rng, Rules.kit_of(hid), rules.stage, 1.0, rules.hard)    # 이번 판에 나올 룬
 	if raid_run:
 		rules.start_raid(raid_kind)
 	add_view3d(View)
@@ -1377,7 +1377,7 @@ func _on_rune(rid: String, pos: Vector2) -> void:
 	Runes.pick_up(rid)
 	var g := Runes.grade_of(rid)
 	var col := Runes.color_of(rid)
-	var text := "룬 획득! %s %s" % [Runes.grade_name(rid), Runes.name_of(rid)]
+	var text := "룬 획득! %s %s%s" % [Runes.grade_name(rid), Runes.name_of(rid), " (어려움 전용)" if Runes.is_hard(rid) else ""]
 	if g == Runes.LEGEND:
 		Sound.play("win", 1.0, 0.0)
 		Sound.play("roar", 1.3, -6.0)
