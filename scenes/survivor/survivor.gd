@@ -20,6 +20,7 @@ const HERO_SCENE := "res://scenes/survivor/hero_select.tscn"
 const RAID_SCENE := "res://scenes/survivor/raid_select.tscn"
 const ItemNav := preload("res://scenes/survivor/item_nav.gd")
 const Titles := preload("res://scripts/titles.gd")
+const Charms := preload("res://scenes/survivor/charms.gd")
 const Gags := preload("res://scripts/gags.gd")
 const Runes := preload("res://scenes/survivor/runes.gd")
 const CENTER := Vector2(360, 640)    # 세로 화면 가운데
@@ -102,6 +103,7 @@ func _setup() -> void:
 		if Rules.EQUIP[oid].hero == hid and not bool(Rules.EQUIP[oid].get("retired", false)) and (rules.hard or not Rules.is_hard_outfit(String(oid))) and not Save.equip_owned(String(oid)):
 			rules.outfit_pool.append(String(oid))
 	rules.apply_title(Titles.current_fx(), Titles.power())    # 단 칭호
+	rules.apply_charm(Charms.equipped(hid))    # 끼운 부적 (영웅마다 한 개)
 	rules.apply_runes(Runes.fx_for_hero(hid))    # 끼운 룬
 	rules.rune_plan = Runes.plan_run(rules.rng, Rules.kit_of(hid), rules.stage, 1.0, rules.hard)    # 이번 판에 나올 룬
 	if raid_run:
@@ -669,6 +671,29 @@ func _on_event(ev: Dictionary) -> void:
 				view3d.comic(CENTER + Vector2(0, 60), "새 무대 열림: " + String(Rules.STAGES[rules.stage + 1].name), Color(0.6, 1, 0.6), 0.9)
 			if view3d:
 				view3d.comic(CENTER + Vector2(0, -100), "적이 점점 세져요! " + Rules.storm_label() + "부터 똥 폭풍!", Color(1, 0.85, 0.4), 0.7)
+		"charm_tissue":
+			_sfx("power", 0.7, -2.0)
+			impact(CENTER + Vector2(0, -160), "휴지 한 칸! 다시 일어나요", Color(1, 1, 1), 1.2)
+			if view3d:
+				view3d.on_charm_tissue(float(ev.radius))
+		"charm_signal":
+			_sfx("power", 1.1, -2.0)
+			impact(CENTER + Vector2(0, -200), "쾌변 신호! %d초 폭증" % int(ev.sec), Color(1, 0.85, 0.3), 1.4)
+			if view3d:
+				view3d.on_charm_signal()
+		"charm_bidet":
+			_sfx("swing", 0.6, -4.0)
+			if view3d:
+				view3d.on_charm_bidet(ev.dir, float(ev.len))
+		"charm_air":
+			_sfx("coin", 1.6, -8.0)
+			if view3d:
+				view3d.comic(CENTER + Vector2(0, -130), "향기 보호막!", Color(0.5, 1, 0.75), 0.6)
+		"charm_pop":
+			_sfx("clang", 1.4, -4.0)
+			if view3d:
+				view3d.comic(CENTER + Vector2(0, -130), "톡! 막았어요", Color(0.5, 1, 0.75), 0.7)
+				view3d.on_charm_pop()
 		"storm":
 			_sfx("roar", 0.7, -12.0)
 			impact(CENTER + Vector2(0, -240), "똥 폭풍 %d단계!" % int(ev.get("stage", 1)), Color(0.75, 0.5, 0.25), 1.6)
@@ -1213,8 +1238,12 @@ func _finish(win: bool) -> void:
 	var earned: int = rules.earned_coins()
 	var best: bool = Save.record_survivor(earned, rules.time, win)
 	if not rules.raid:    # 칭호 미션 숫자 모으기 (레이드는 빼요)
+		var charms_before := Charms.unlocked_ids()
 		_new_titles = Titles.record_run({"farts": _fart_n, "kills": rules.kills, "bosses": _boss_n, "cleared": rules.boss_defeated,
-			"taken": _taken, "time": rules.time})
+			"taken": _taken, "time": rules.time, "storm": rules.storm_stage > 0})
+		for cid in Charms.unlocked_ids():
+			if not charms_before.has(cid):
+				_new_titles.append(String(Charms.DATA[cid].name))
 	# 스킬별 한 판 최고 피해를 기록해요 (강화창에 보여줘요, 2026-11-29 사용자 "스킬강화창에 데미지들을 표현해줘")
 	for k in rules.dmg_by:
 		var dk := "dbest_%s_%s" % [rules.hero_id, String(k)]
@@ -1264,7 +1293,7 @@ func _show_result() -> void:
 			"level": rules.level, "cleared": rules.boss_defeated})
 		lines = "칭호: " + " / ".join(ts) + "\n" + lines
 	if not _new_titles.is_empty() and Titles.on():
-		lines = "새 칭호 얻음! " + " / ".join(_new_titles) + "\n" + lines
+		lines = "새 칭호·부적 얻음! " + " / ".join(_new_titles) + "\n" + lines
 	if not win:
 		lines += "\n팁: 멈추지 말고 빙글빙글 돌면서 구슬을 모아요"
 	var buttons: Array = []

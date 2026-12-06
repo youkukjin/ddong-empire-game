@@ -11,6 +11,8 @@ const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 const Runes := preload("res://scenes/survivor/runes.gd")
 const RuneUI := preload("res://scenes/survivor/rune_ui.gd")
+const Remote := preload("res://scripts/remote_config.gd")
+const CharmUI := preload("res://scenes/survivor/charm_ui.gd")
 ## 캐릭터 칸에 보이는 짧은 무기 이름
 const SHORT := {"sword": "검", "chain": "철퇴", "fist": "주먹", "bomb": "폭탄", "flies": "파리", "beam": "광선", "boomerang": "부메랑", "cloud": "방귀", "lightning": "번개", "thorns": "가시", "puddle": "웅덩이", "ice": "얼음", "headbutt": "박치기"}
 const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
@@ -156,11 +158,18 @@ func _row(id: String, pos: Vector2) -> void:
 	row.add_child(sk)
 	skill_buttons[id] = sk
 	# 옷장: 스킬 강화처럼 이 캐릭터마다 따로 (2026-11-29 사용자 "서로의 옷장 따로 스킬처럼")
-	var wd := Cute.button("옷장", Vector2(142, 46), 20, Color(0.75, 0.55, 0.85))
+	var wd := Cute.button("옷장", Vector2(70, 46), 20, Color(0.75, 0.55, 0.85))
 	wd.name = "Wardrobe_" + id
 	wd.position = Vector2(4, ROW_H - 50.0)
 	wd.pressed.connect(_open_wardrobe.bind(id))
 	row.add_child(wd)
+	# 부적: 캐릭터마다 한 개 (2026-12-06 주인님). 미션을 깬 부적만 끼워요
+	if Remote.on("charms"):
+		var cb := Cute.button("부적", Vector2(70, 46), 20, Color(1.0, 0.75, 0.35))
+		cb.name = "Charm_" + id
+		cb.position = Vector2(78, ROW_H - 50.0)
+		cb.pressed.connect(_open_charm.bind(id))
+		row.add_child(cb)
 	rows[id] = row
 
 
@@ -442,6 +451,12 @@ func _open_wardrobe(hid: String) -> void:
 		w.queue_free()
 		_open_wardrobe(to))
 	add_child(w)
+
+
+## 부적 창을 이 창 위에 띄워요
+func _open_charm(hid: String) -> void:
+	Sound.play("click", 1.1, -6.0)
+	CharmUI.open(self, hid).closed.connect(_refresh)
 
 
 ## 숫자에 쉼표 (12345 → 12,345)
