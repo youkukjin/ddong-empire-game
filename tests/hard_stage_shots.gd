@@ -23,10 +23,13 @@ func _main() -> void:
 	Save.set_value("normal_all_clear", true, "survivor")
 	Save.set_value("hard", true, "survivor")
 	Save.set_value("hard_stages_open", 2, "survivor")
-	for s in [1, 2]:
+	for s in [1, 2, 99]:
+		if s == 99:    # 일반 난이도 화면도 비교용으로
+			Save.set_value("hard", false, "survivor")
+			s = 1
 		Save.set_survivor_stage(s)
 		change_scene_to_file("res://scenes/title/chapter_select.tscn")
 		for i in 30:
 			await process_frame
-		root.get_viewport().get_texture().get_image().save_png("%s/어려움-무대%d.png" % [out, s + 1])
+		root.get_viewport().get_texture().get_image().save_png("%s/%s-무대%d.png" % [out, "어려움" if Save.survivor_hard() else "일반", s + 1])
 	quit()
