@@ -310,9 +310,9 @@ const HEROES := {
 		"skill": "단단: 방어력 +8%, 공격력 +8%", "desc": "튼튼해요! 스토리를 끝까지 깨도 열려요"},
 	"prince": {"name": "금똥왕 (똥 왕자)", "short": "신", "hp": 120.0, "speed": 1.1, "weapon": "beam", "cost": 2500, "stage": 6,
 		"skill": "왕의 힘: 공격력 +15%, 크리티컬 +4%, 각성 빨리", "desc": "철퇴도 들고 시작! 똥 제국에서 가장 강해요"},
-	# 똥건 [제안] 2026-12-02 아드님 그림. 근접 몸통 전용. 근육 게이지 + 30마리 처치마다 체력 3% 회복. docs/character-ddonggun.md
+	# 똥건 [제안] 2026-12-02 아드님 그림. 근접 몸통 전용. 근육 게이지 + 50마리 처치마다 체력 2% 회복. docs/character-ddonggun.md
 	"ddonggun": {"name": "똥건 (근육 똥)", "short": "근육", "hp": 134.0, "speed": 0.9, "weapon": "barbell", "cost": 3500, "stage": 8,
-		"skill": "근육 게이지: 잡을수록 공격력 +30%·범위 +15%까지 UP, 30마리마다 체력 3% 회복. 맞으면 3%씩 줄고 각성 땐 꽉 차요", "desc": "근육질 몸으로 부딪쳐요! 똥파리가 따라다녀요"},
+		"skill": "근육 게이지: 잡을수록 공격력 +20%·범위 +10%까지 UP, 50마리마다 체력 2% 회복. 맞으면 3%씩 줄고 각성 땐 꽉 차요", "desc": "근육질 몸으로 부딪쳐요! 똥파리가 따라다녀요"},
 	# 똥연 [제안] 2026-12-03 아드님 그림. 외계 똥, 분홍 광선검. docs/character-ddongyeon.md
 	"ddongyeon": {"name": "똥연 (외계 똥)", "short": "외계", "hp": 115.0, "speed": 1.05, "weapon": "saber", "cost": 4500, "stage": 9,
 		"skill": "외계 두뇌: 크리티컬 +6%, 공격 속도 +5%", "desc": "광선검과 UFO로 싸우는 외계 똥! 별 위성이 따라다녀요"},
@@ -549,8 +549,8 @@ func pace() -> float:
 	return 10.0 + (time - BOSS_TIME) / 60.0 * 2.5    # 5분 뒤엔 더 빨리 늘어요
 
 
-## 똥건 근육 게이지 [제안]: 잡을수록 커지고(최대 +30%) 맞으면 줄어요. 범위와 공격력에 곱해져요.
-const MUSCLE_MAX := 0.3
+## 똥건 근육 게이지 [제안]: 잡을수록 커지고(최대 +20%) 맞으면 줄어요. 범위와 공격력에 곱해져요.
+const MUSCLE_MAX := 0.2
 var muscle := 0.0
 var muscle_max_add := 0.0    # 특성 '근육 똥'으로 늘어나요
 
@@ -1540,9 +1540,9 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 	enemies.erase(e)
 	kills += 1
 	if hero_id == "ddonggun":
-		muscle = minf(muscle + 0.006, MUSCLE_MAX + muscle_max_add)
-		if kills % 30 == 0:
-			hp = minf(hp + max_hp * 0.03, max_hp)
+		muscle = minf(muscle + 0.004, MUSCLE_MAX + muscle_max_add)
+		if kills % 50 == 0:
+			hp = minf(hp + max_hp * 0.02, max_hp)
 	if god_left <= 0.0:    # 각성 중에 물리친 적은 게이지에 안 쳐요
 		god_gauge = minf(god_gauge + (8.0 if e.boss else 1.0) * god_rate * float(STAGES[stage].get("god", 1.0)) / god_need(), 1.0)
 	var value := 1
@@ -3140,7 +3140,7 @@ func _rune(sid: String, k: String) -> float:
 ## 지금 스킬의 공격 범위 (거대 룬이면 커져요)
 func _ar() -> float:
 	var g := _rune(_src, "giant")
-	return bonus.area * (g if g > 0.0 else 1.0) * (1.0 + muscle * 0.5)    # 근육은 범위엔 절반만 (최대 +15%)
+	return bonus.area * (g if g > 0.0 else 1.0) * (1.0 + muscle * 0.5)    # 근육은 범위엔 절반만 (최대 +10%)
 
 
 func _rune_ready(key: String, gap: float) -> bool:
