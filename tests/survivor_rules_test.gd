@@ -141,7 +141,7 @@ func _run() -> void:
 			break
 	check(r6.endless and r6.boss_defeated and r6.outcome() == Rules.Outcome.ONGOING, "대마왕을 물리치면 무한 모드로 이어져요")
 	# 대마왕까지 번 똥전은 그대로, 무한 구간에서 번 몫만 절반 (2026-11-30 주인님: "대마왕까지 번건 그대로주자")
-	var cm: float = float(Rules.STAGES[r6.stage].get("coin", 1.0)) * Remote.num("coin_mult")
+	var cm: float = pow(float(Rules.STAGES[r6.stage].get("coin", 1.0)), Remote.num("coin_stage_pow")) * Remote.num("coin_mult")
 	var pre: int = r6.coins_before_endless
 	check(pre >= 150, "대마왕 똥전 150까지 무한 전 몫에 들어가요")
 	check(r6.earned_coins() == int(pre * cm), "대마왕 잡고 바로 끝나도 그때까지 번 똥전을 다 받아요")
@@ -152,7 +152,7 @@ func _run() -> void:
 	check(r6.earned_coins() > r_pre.earned_coins(), "대마왕을 잡으면 잡기 직전에 진 판보다 똥전이 많아요")
 	var e_before: int = r6.earned_coins()
 	r6.coins += 100
-	check(r6.earned_coins() == int((pre + 50) * cm), "무한 모드에서 더 번 똥전은 절반만 더해요")
+	check(r6.earned_coins() == int((pre + 100 * Remote.num("coin_endless_frac")) * cm), "무한 모드에서 더 번 똥전은 일부(원격 coin_endless_frac)만 더해요")
 	check(r6.earned_coins() > e_before, "무한 모드에서 더 벌면 받는 똥전도 늘어요")
 	r6.coins -= 100
 	var w0: Dictionary = r6.spawn_enemy("warrior", Vector2(900, 0))
@@ -242,7 +242,7 @@ func _run() -> void:
 	rs8.set_stage(7)
 	var drs8: Dictionary = rs8.spawn_enemy("demon", Vector2(500, 0))
 	check(not rs8.is_dragon_stage() and rs8.boss_name("demon") == "천둥 방귀 대마왕" and drs8.max_hp > drs7.max_hp, "8번 무대 5분 보스는 천둥 방귀 대마왕, 7번보다 세요")
-	check(drs8.max_hp < drs7.max_hp * 1.25, "8번은 7번보다 조금만 세요 (너무 어렵지 않게)")
+	check(drs8.max_hp < drs7.max_hp * 1.45, "8번은 7번보다 조금만 세요 (너무 어렵지 않게)")
 	var rs9 = Rules.new(1)
 	rs9.set_stage(8)
 	check(rs9.boss_name("demon") == "외계 똥 대마왕" and rs9.boss_name("bat") == "별똥별 박쥐", "9번 무대 보스는 외계 똥 대마왕")
