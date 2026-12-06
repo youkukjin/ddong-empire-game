@@ -561,7 +561,7 @@ func damage_mult() -> float:
 
 ## 캐릭터별 기본 피해 보정 (2026-12-03 균형 점검): 시작 스킬 모양 때문에 생기는 세기 차이를 맞춰요.
 ## 화면에 보이는 특성 퍼센트(HERO_INNATE)와는 따로예요. 표: docs/BALANCE.md
-const HERO_POWER := {"kid": 1.0, "runny": 1.7, "gassy": 1.2, "icy": 1.7, "rock": 1.0, "prince": 1.15, "ddonggun": 2.0, "ddongyeon": 1.9}
+const HERO_POWER := {"kid": 1.0, "runny": 1.7, "gassy": 1.2, "icy": 1.7, "rock": 1.0, "prince": 1.15, "ddonggun": 1.4, "ddongyeon": 1.9}
 
 
 ## 캐릭터마다 각성이 달라요 (2026-11-28 사용자: "각성효과도 다 다르게"). 모두 7초 동안 안 아파요.
