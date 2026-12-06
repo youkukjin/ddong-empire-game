@@ -2797,24 +2797,26 @@ static func retired_equip() -> Array:
 	return out
 
 
-func apply_equip(ids: Array) -> void:
+func apply_equip(ids: Array, levels: Dictionary = {}) -> void:
 	equip_ids = []
 	for id in ids:
 		if not equip_fits(String(id), hero_id):
 			continue
 		equip_ids.append(id)
 		var fx: Dictionary = EQUIP[id].fx
+		var em := outfit_mult(clampi(int(levels.get(id, 0)), 0, outfit_max_lv(String(id))))    # 강화 단계만큼 키워요
 		for k in fx:
+			var amt := float(fx[k]) * em
 			match String(k):
 				"hp":
-					max_hp += float(fx[k])
-					hp += float(fx[k])
+					max_hp += amt
+					hp += amt
 				"crit":
-					crit_bonus += float(fx[k])
+					crit_bonus += amt
 				"cool":
-					bonus.cool = maxf(bonus.cool - float(fx[k]), 0.5)
+					bonus.cool = maxf(bonus.cool - amt, 0.5)
 				_:
-					bonus[k] += float(fx[k])
+					bonus[k] += amt
 
 
 func apply_forge(levels: Dictionary) -> void:
@@ -3300,6 +3302,51 @@ static func outfit_grade(id: String) -> int:
 	if c <= 600:
 		return 2
 	return 3 if c <= 800 else 4
+
+
+## 옷 강화 (2026-12-06 주인님 "옷장 옷들도 강화 가능하게") [제안]
+## 등급이 높을수록 많이 키워요: 일반 5 · 고급 6 · 희귀 7 · 영웅 8 · 전설 10단계. 한 단계마다 처음 능력의 +12%(원격 outfit_up_gain).
+const OUTFIT_MAX_LV := [5, 6, 7, 8, 10]
+const OUTFIT_UP_BASE := [60, 80, 100, 120, 150]    # 한 단계 값 = 이 숫자 × (지금 단계+1) × 원격 outfit_up_cost
+
+
+static func outfit_max_lv(id: String) -> int:
+	return int(OUTFIT_MAX_LV[outfit_grade(id)])
+
+
+## 지금 단계에서 다음 단계로 가는 똥전 (끝이면 0)
+static func outfit_up_cost(id: String, lv: int) -> int:
+	if lv >= outfit_max_lv(id):
+		return 0
+	return roundi(float(OUTFIT_UP_BASE[outfit_grade(id)]) * float(lv + 1) * Remote.num("outfit_up_cost"))
+
+
+## 강화 단계가 lv일 때 능력치에 곱하는 수 (0단계 = 1.0)
+static func outfit_mult(lv: int) -> float:
+	return 1.0 + Remote.num("outfit_up_gain") * float(lv)
+
+
+## 옷 설명 글을 단계에 맞게 (숫자만 키워요: "방어력 +5%" -> "방어력 +6%")
+static func outfit_desc(id: String, lv: int) -> String:
+	var fx: Dictionary = EQUIP[id].fx
+	var names := {"hp": "체력", "crit": "크리티컬", "speed": "이동 속도", "armor": "방어력", "dmg": "공격력", "area": "공격 범위", "xp": "경험치", "magnet": "줍는 거리", "cool": "공격 속도", "luck": "행운", "regen": "체력 회복"}
+	var parts: Array = []
+	var m := outfit_mult(lv)
+	for k in fx:
+		var v := float(fx[k]) * m
+		var nm := String(names.get(String(k), String(k)))
+		if String(k) == "hp":
+			parts.append("%s +%s" % [nm, _trim(v)])
+		elif String(k) == "regen":
+			parts.append("%s +%s/초" % [nm, _trim(v)])
+		else:
+			parts.append("%s +%s%%" % [nm, _trim(v * 100.0)])
+	return ", ".join(parts)
+
+
+static func _trim(v: float) -> String:
+	var r := snappedf(v, 0.1)
+	return str(int(r)) if is_equal_approx(r, round(r)) else "%.1f" % r
 
 
 ## 옷이 나오는 곳: "mid" 중간 보스(일반·고급), "final" 마지막 보스(희귀·영웅), "high" 무대 6번부터 마지막 보스(전설)

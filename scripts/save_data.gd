@@ -401,6 +401,20 @@ static func grant_equip(id: String) -> bool:
 	return true
 
 
+## 옷 강화 단계 (0부터, 2026-12-06 주인님 "옷도 강화 가능하게"). 옛 저장엔 없으니 0.
+static func equip_level(id: String) -> int:
+	return int(get_value("eq_lv_" + id, 0, "survivor"))
+
+
+## 똥전이 충분하고 옷이 있으면 빼고 한 단계 올려요. 올렸으면 true.
+static func buy_equip_up(id: String, cost: int) -> bool:
+	if not equip_owned(id) or survivor_coins() < cost:
+		return false
+	set_value("coins", survivor_coins() - cost, "survivor")
+	set_value("eq_lv_" + id, equip_level(id) + 1, "survivor")
+	return true
+
+
 ## 2026-12-04 "각 캐릭마다 옷장 다르게": 없어진 공용 장비는 산 값 그대로 똥전으로 돌려주고 벗겨요. 한 번만.
 ## retired: [{id, cost}] 목록. 돌려준 똥전 수를 돌려줘요.
 static func migrate_equip_split(retired: Array) -> int:

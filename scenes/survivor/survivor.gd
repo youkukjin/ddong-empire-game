@@ -87,11 +87,13 @@ func _setup() -> void:
 	rules.apply_skill_levels(sk)    # 스킬별 강화
 	Save.migrate_equip_split(Rules.retired_equip())
 	var eq: Array = []
+	var eq_lv := {}
 	for slot in Rules.EQUIP_SLOTS:
 		var eid := Save.equipped(slot, hid)
 		if eid != "" and Save.equip_owned(eid):
 			eq.append(eid)
-	rules.apply_equip(eq)
+			eq_lv[eid] = Save.equip_level(eid)
+	rules.apply_equip(eq, eq_lv)
 	for oid in Rules.EQUIP:    # 아직 못 가진 이 영웅의 옷 = 이번 판에 드랍될 수 있는 옷
 		if Rules.EQUIP[oid].hero == hid and not bool(Rules.EQUIP[oid].get("retired", false)) and not Save.equip_owned(String(oid)):
 			rules.outfit_pool.append(String(oid))
