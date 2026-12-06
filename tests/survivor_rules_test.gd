@@ -781,4 +781,21 @@ func _run() -> void:
 	check(te._ready_weapon("stomp", 3.0, 0.0), "쌍둥이: 첫 발사")
 	check(not te._ready_weapon("stomp", 3.0, 0.1) and te._ready_weapon("stomp", 3.0, 0.25) and te._echo_now, "쌍둥이: 0.3초쯤 뒤 메아리가 한 번 더 터져요")
 	check(not te._ready_weapon("stomp", 3.0, 0.5) or not te._echo_now, "쌍둥이: 메아리는 개수만큼만")
+	# 방귀 넉백 강화 (2026-12-06): 방귀 폭발은 크게 밀되 상한 안, 보스는 안 밀려요
+	var tk = Rules.new(5)
+	tk.set_hero("gassy")
+	tk.weapons.clear()
+	tk.weapons["stink"] = 1
+	tk.spawn_enemy("warrior", Vector2(100, 0))
+	tk.spawn_enemy("warrior", Vector2(0, 100))
+	tk.enemies[1].boss = true
+	tk.enemies[0].hp = 99999.0
+	tk.enemies[1].hp = 99999.0
+	var p1: Vector2 = tk.enemies[0].pos
+	var p2: Vector2 = tk.enemies[1].pos
+	tk.knock_instant = true
+	tk.tick(0.1, Vector2.ZERO)
+	var moved: float = tk.enemies[0].pos.distance_to(p1)
+	check(moved >= 150.0 and moved <= Rules.KNOCK_MAX + 1.0, "방귀 폭발: 크게 밀리되 상한 안 (%.0f)" % moved)
+	check(tk.enemies[1].pos.distance_to(p2) < 30.0, "방귀 폭발: 보스는 안 밀려요")
 	Remote.reset()
