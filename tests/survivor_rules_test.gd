@@ -393,7 +393,7 @@ func _run() -> void:
 	ri.drop_item("heal", ri.hero)
 	ri.choices = []
 	ri.tick(0.01, Vector2.ZERO)
-	check(ri.hp >= 75.0 and ri.items.is_empty(), "생명력 똥을 주우면 체력 +30")
+	check(absf(ri.hp - (50.0 + ri.max_hp * 0.3)) < 1.0 and ri.items.is_empty(), "생명력 똥을 주우면 최대 체력의 30% 회복")
 	ri.xp = -9999
 	ri.choices = []
 	ri.gems.append({"pos": ri.hero + Vector2(1500, 0), "value": 1})

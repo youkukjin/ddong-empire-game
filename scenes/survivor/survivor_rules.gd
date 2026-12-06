@@ -245,7 +245,7 @@ var gems: Array = []                 # {pos, value}
 var items: Array = []                # {kind: "heal"|"magnet"|"bread"|"rocket", pos, age}
 var vacuum := 0.0
 var _ring_t := 0.0                    # 자석 똥을 먹으면 잠깐 모든 구슬이 날아와요
-const ITEM_HEAL := 30.0
+const ITEM_HEAL_FRAC := 0.3            # 생명력 똥: 최대 체력의 30% (원격 설정 item_heal_frac)
 var bombs: Array = []                # {pos, target, t}
 var shots: Array = []                # 날아가는 것 {kind, pos, vel, life, r, dmg, pierce, hit}
 var puddles: Array = []              # {pos, r, life, dmg}
@@ -2702,9 +2702,10 @@ func _collect(delta: float, ev: Array) -> void:
 		if hero.distance_to(it.pos) < HERO_RADIUS + 26.0:
 			items.erase(it)
 			if it.kind == "heal":
-				var amount := minf(ITEM_HEAL, max_hp - hp)
+				var heal_amt: float = max_hp * Remote.num("item_heal_frac")
+				var amount := minf(heal_amt, max_hp - hp)
 				hp += amount
-				ev.append({"type": "heal", "amount": ITEM_HEAL})
+				ev.append({"type": "heal", "amount": heal_amt})
 			elif it.kind == "bean":
 				bean = BEAN_TIME
 				ev.append({"type": "bean"})
