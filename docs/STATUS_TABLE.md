@@ -30,7 +30,7 @@
 | `hard_dmg_mult` | 어려움: 적 공격력 배수 | *기본값* 1.8 | | 1~5 |
 | `hard_spawn_mult` | 어려움: 졸개 나오는 속도 | *기본값* 1.3 | | 1~3 |
 | `hard_coin_mult` | 어려움: 똥전 배수 | *기본값* 2.0 | | 1~6 |
-| `hard_xp_mult` | 어려움: 경험치 배수 | *기본값* 1.2 | | 1~3 |
+| `hard_xp_mult` | 어려움: 경험치 배수 (구슬은 무대·난이도 똑같이 1.0 고정) | *기본값* 1.0 | | 1~1 |
 | `hard_drop_mult` | 어려움: 룬·옷 드랍 확률 배수 | *기본값* 1.3 | | 1~3 |
 
 <small>출처: `config/remote_config.json`, 범위·기본값 `scripts/remote_config.gd:25-60`. 어려움 수치는 `[제안]`.</small>

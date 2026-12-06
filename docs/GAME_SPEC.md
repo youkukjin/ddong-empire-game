@@ -128,6 +128,7 @@
 |---|---|---|
 | enemy_hp_mult / enemy_dmg_mult | 1.0 / 1.15 | 적 체력·공격력 배수 |
 | coin_mult / xp_mult | 1.0 | 똥전·경험치 배수 |
+| hard_xp_mult | 1.0 (고정) | 어려움에서도 경험치 구슬은 일반과 똑같아요. 무대별 경험치 배수는 없고, 레벨업 필요량도 무대와 상관없이 같아요 (2026-12-06 주인님) |
 | fps_normal / fps_saver | 60 / 30 | 초당 최대 그림 수(발열). 설정 창 '절전 모드'가 켜지면 saver. switches.power_save_default(false)로 처음 값 조절 |
 | late_start_min·late_hp_mult·late_dmg_mult | 8 / 1.3 / 1.2 | 8분 이후 나오는 적 체력·공격 배수 |
 | storm_late_min·storm_late_mult | 9 / 1.5 | 9분부터 폭풍 3단계 피해 배수 |
