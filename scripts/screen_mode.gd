@@ -2,6 +2,7 @@ extends RefCounted
 ## 화면 방향 (2026-11-28 사용자 요청: 게임 전체를 세로로).
 ## 기본은 세로 720x1280이에요. 아직 세로로 바꾸지 않은 장은 들어갈 때 가로 1280x720으로 돌려요.
 
+const PcSupport := preload("res://scripts/pc_support.gd")
 const PORTRAIT := Vector2i(720, 1280)
 const LANDSCAPE := Vector2i(1280, 720)
 
@@ -33,8 +34,9 @@ static func is_portrait(tree: SceneTree) -> bool:
 
 static func _apply(tree: SceneTree, size: Vector2i, orientation: int) -> void:
 	var root := tree.root
+	PcSupport.install(tree)
 	# 세로 화면은 긴 폰·태블릿에서 남는 곳까지 화면 전체를 써요 (2026-12-01)
-	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND if size.y > size.x else Window.CONTENT_SCALE_ASPECT_KEEP
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND if size.y > size.x and not PcSupport.wide_window(tree) else Window.CONTENT_SCALE_ASPECT_KEEP
 	if root.content_scale_size == size:
 		return
 	root.content_scale_size = size
