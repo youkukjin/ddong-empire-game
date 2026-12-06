@@ -779,11 +779,11 @@ func _run() -> void:
 	var rgun2 = Rules.new(42)
 	rgun2.set_hero("ddonggun")
 	rgun2.hp = 10.0
-	rgun2.kills = 29
+	rgun2.kills = 49
 	var e30 := {"pos": Vector2(900, 900), "hp": 1.0, "boss": false, "kind": "warrior", "radius": 20.0, "id": 777}
 	rgun2.enemies.append(e30)
 	rgun2._on_kill(e30, [])
-	check(rgun2.hp > 10.0 and rgun2.muscle > 0.0, "똥건: 30마리 처치하면 체력 회복, 근육 게이지 +")
+	check(rgun2.hp > 10.0 and rgun2.muscle > 0.0, "똥건: 50마리 처치하면 체력 회복, 근육 게이지 +")
 	# 쌍둥이 똥(금왕관): 모든 영웅의 시작 스킬 여섯이 개수/메아리로 늘어나는지 (2026-12-06)
 	for hid in Rules.HERO_KITS:
 		for wid in Rules.HERO_KITS[hid]:
