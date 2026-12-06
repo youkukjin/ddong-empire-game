@@ -197,8 +197,8 @@ func _place_camera() -> void:
 	var b := _cam_transform().basis
 	# 스킬 진화 순간: 카메라가 살짝 다가갔다가 돌아와요 (1초 안팎)
 	var zoom: float = 1.0 - 0.14 * sin(clampf(1.0 - _evo_spot / EVO_SPOT, 0.0, 1.0) * PI) if _evo_spot > 0.0 else 1.0
-	# 똥 폭풍 (2026-12-06 주인님 "폭풍일 때는 좀 더 멀리서"): 단계마다 카메라가 1.0 → 1.1 → 1.2 → 1.3배로 천천히 멀어져요
-	_storm_zoom = lerpf(_storm_zoom, 1.0 + 0.1 * storm_stage, clampf(get_process_delta_time() * 1.2, 0.0, 1.0))
+	# 똥 폭풍 (2026-12-06 주인님 "폭풍일 때는 좀 더 멀리서"): 단계마다 카메라가 1.0 → 1.18 → 1.36 → 1.54배로 천천히 멀어져요
+	_storm_zoom = lerpf(_storm_zoom, 1.0 + 0.18 * storm_stage, clampf(get_process_delta_time() * 1.2, 0.0, 1.0))
 	zoom *= _storm_zoom
 	camera.transform = Transform3D(b, hero3 + Vector3(0, sin(p), cos(p)) * CAM_DIST * zoom + Vector3(0, 0.5, 0))
 	if _ground:

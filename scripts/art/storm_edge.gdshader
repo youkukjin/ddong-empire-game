@@ -24,7 +24,7 @@ vec4 storm(vec2 uv0, float tm) {
 	float l1 = clamp(level, 0.0, 1.0);
 	float l2 = clamp(level - 1.0, 0.0, 1.0);
 	float l3 = clamp(level - 2.0, 0.0, 1.0);
-	float thick = 0.05 * l1 + 0.045 * l2 + 0.09 * l3;
+	float thick = 0.028 * l1 + 0.024 * l2 + 0.05 * l3;
 	float breathe = 1.0 + 0.06 * sin(tm * 0.9);
 	float n = fbm(q * 7.0 + vec2(0.0, tm * 0.05));
 	float edge = thick * breathe * (0.55 + 0.9 * n);
@@ -50,7 +50,7 @@ vec4 storm(vec2 uv0, float tm) {
 		float cols = 14.0;
 		float cx = floor(q.x * cols);
 		float rnd = hash(vec2(cx, 1.3));
-		float len = (0.05 + 0.2 * rnd) * (0.6 + 0.4 * sin(tm * 0.35 + rnd * 20.0));
+		float len = (0.03 + 0.12 * rnd) * (0.6 + 0.4 * sin(tm * 0.35 + rnd * 20.0));
 		float fx = fract(q.x * cols) - 0.5;
 		float wob = 0.12 * sin(q.y * 20.0 + rnd * 9.0);
 		float wdt = 0.12 + 0.1 * rnd;
@@ -64,7 +64,7 @@ vec4 storm(vec2 uv0, float tm) {
 		float rb = hash(vec2(cb, 5.5));
 		float fb = fract(q.x * 9.0 + 3.0) - 0.5;
 		float yb = (h - q.y);
-		float hb = (0.03 + 0.05 * rb) * (0.7 + 0.3 * sin(tm * 0.5 + rb * 11.0));
+		float hb = (0.02 + 0.03 * rb) * (0.7 + 0.3 * sin(tm * 0.5 + rb * 11.0));
 		drip = max(drip, (1.0 - smoothstep(0.3, 0.45, length(vec2(fb, (yb - hb) * 8.0)))) * l2 * 0.9);
 	}
 	m = max(m, drip);
