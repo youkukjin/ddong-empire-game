@@ -26,6 +26,7 @@ func _main() -> void:
 	# 몇 개는 산 것·끼운 것으로
 	for id in Rules.EQUIP:
 		Save.set_value("eq_own_" + String(id), true, "survivor")
+		Save.set_value("eq_lv_" + String(id), 2, "survivor")
 	# 따로 여는 옷장 화면 (메뉴의 똥 옷장)
 	# 칸마다 옷이 3벌씩: 첫 벌(A)과 둘째 벌(B)을 각각 입은 모습
 	for pass_i in 3:

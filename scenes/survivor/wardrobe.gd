@@ -22,6 +22,7 @@ var coin_label: Label
 var _odds_note: Label
 const SRC_SHORT := {"mid": "중간 보스", "final": "마지막 보스", "high": "6무대 보스"}
 var buttons: Dictionary = {}     # id -> Button
+var ups: Dictionary = {}         # id -> 강화 Button
 var hero: Node3D
 var hid := "kid"
 ## 캐릭터 고르기 창 안에 띄울 때 (2026-11-29 사용자: "똥옷장도 캐릭터창에서 고를 수 있게")
@@ -134,10 +135,20 @@ func _row(id: String, pos: Vector2) -> void:
 	add_child(row)
 	var b := Cute.button("", Vector2(170, 42), 22, GOLD)
 	b.name = "Equip_" + id
-	b.position = Vector2(504, 1)
+	b.custom_minimum_size = Vector2(124, 42)
+	b.size = Vector2(124, 42)
+	b.position = Vector2(554, 1)
 	b.pressed.connect(_press.bind(id))
 	row.add_child(b)
 	buttons[id] = b
+	var u := Cute.button("", Vector2(112, 42), 20, Color(0.55, 0.6, 0.95))
+	u.name = "Up_" + id
+	u.custom_minimum_size = Vector2(112, 42)
+	u.size = Vector2(112, 42)
+	u.position = Vector2(436, 1)
+	u.pressed.connect(_up.bind(id))
+	row.add_child(u)
+	ups[id] = u
 
 
 func _press(id: String) -> void:
@@ -153,6 +164,21 @@ func _press(id: String) -> void:
 	else:
 		Save.set_equipped(slot, id, hid)
 		Sound.play("power", 1.3, -6.0)
+	_refresh()
+
+
+## 옷 강화: 똥전으로 한 단계 (끝이면 안 돼요)
+func _up(id: String) -> void:
+	var lv := Save.equip_level(id)
+	var cost := Rules.outfit_up_cost(id, lv)
+	if not Save.equip_owned(id) or cost <= 0:
+		return
+	if Save.buy_equip_up(id, cost):
+		Sound.play("power", 1.4, -6.0)
+	else:
+		Sound.play("hurt", 1.2, -6.0)
+		_odds_note.text = "똥전이 모자라요 (%d 필요)" % cost
+		return
 	_refresh()
 
 
@@ -191,7 +217,7 @@ func current_equip() -> Array:
 
 
 func _refresh() -> void:
-	coin_label.text = "옷은 보스에게서 나와요"
+	coin_label.text = "똥전 %d  ·  옷은 보스에게서 나와요" % Save.survivor_coins()
 	for id in buttons:
 		var b: Button = buttons[id]
 		var e: Dictionary = Rules.EQUIP[id]
@@ -207,6 +233,17 @@ func _refresh() -> void:
 		else:
 			b.text = SRC_SHORT[Rules.outfit_source(id)]    # 살 수 없어요: 어디서 나오는지 보여 줘요
 			Cute.style_button(b, Color(0.78, 0.75, 0.72), 22)
+		var u: Button = ups[id]
+		var lv := Save.equip_level(id)
+		var cost := Rules.outfit_up_cost(id, lv)
+		row.lv = lv
+		u.visible = row.owned
+		if cost <= 0:
+			u.text = "최고!"
+			u.disabled = true
+		else:
+			u.text = "강화 %d" % cost
+			u.disabled = Save.survivor_coins() < cost
 		row.queue_redraw()
 	if hero:
 		HeroModels.apply_gear(hero, {"equip": current_equip()})
@@ -252,6 +289,7 @@ class EquipRow extends Control:
 	var id := ""
 	var owned := false
 	var worn := false
+	var lv := 0
 
 	func _draw() -> void:
 		var sb := StyleBoxFlat.new()
@@ -265,8 +303,10 @@ class EquipRow extends Control:
 		var gr: Dictionary = Rules.OUTFIT_GRADES[Rules.outfit_grade(id)]
 		var nc: Color = gr.color.darkened(0.2)    # 이름 빛깔 = 등급 (룬처럼)
 		# 2026-11-30 주인님 "글씨가 너무 작다": 이름 28, 효과 글씨 24 안팎 (칸에 맞게 조금 줄어들 수 있어요)
-		var ns := Cute.fit_size(FONT, String(e.name), 28, 196, 22)
-		draw_string_outline(FONT, Vector2(14, 34), String(e.name), HORIZONTAL_ALIGNMENT_LEFT, -1, ns, 5, Color(1, 1, 1))
-		draw_string(FONT, Vector2(14, 34), String(e.name), HORIZONTAL_ALIGNMENT_LEFT, -1, ns, nc)
-		var ds := Cute.fit_size(FONT, String(e.desc), 24, 236, 19)
-		draw_string(FONT, Vector2(214, 33), String(e.desc), HORIZONTAL_ALIGNMENT_LEFT, -1, ds, Color(0.2, 0.55, 0.5))
+		var label := String(e.name) + (" +%d" % lv if lv > 0 else "")    # 강화한 옷은 이름 뒤에 단계
+		var ns := Cute.fit_size(FONT, label, 28, 176, 20)
+		draw_string_outline(FONT, Vector2(14, 34), label, HORIZONTAL_ALIGNMENT_LEFT, -1, ns, 5, Color(1, 1, 1))
+		draw_string(FONT, Vector2(14, 34), label, HORIZONTAL_ALIGNMENT_LEFT, -1, ns, nc)
+		var dtxt := Rules.outfit_desc(id, lv)    # 지금 단계의 효과
+		var ds := Cute.fit_size(FONT, dtxt, 24, 220, 16)
+		draw_string(FONT, Vector2(198, 33), dtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, ds, Color(0.2, 0.55, 0.5))
