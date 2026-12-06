@@ -16,7 +16,7 @@ func _main() -> void:
 	bg.color = Color(0.96, 0.9, 0.78)
 	bg.size = Vector2(720, 1280)
 	root.add_child(bg)
-	var ids := ["headbutt", "tackle", "pushup", "dungfly", "mob", "musclearmor"]
+	var ids := ["barbell", "headbutt", "tackle", "pushup", "dungfly", "musclearmor"]
 	for i in ids.size():
 		var v = Icon3D.make_view(ids[i], Vector2(300, 300), 0.0)
 		v.position = Vector2(30 + (i % 2) * 340, 30 + (i / 2) * 330)

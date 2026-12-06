@@ -85,7 +85,7 @@ func _run() -> void:
 		r9.choices = []
 	check(seen.has("beam") and seen.has("bolt") and r9.shots.size() + r9.puddles.size() > 0 or seen.has("ice"), "광선, 번개, 얼음, 웅덩이가 나와요")
 	check(r9.cloud_radius() > 0.0, "방귀 구름이 둘레에 있어요")
-	check(Rules.WEAPONS.size() == 54 and Rules.BASE_WEAPONS.size() == 12 and Rules.PASSIVES.size() == 11, "무기 54개(왕자 기본 12 + 똥마다 자기만의 스킬 6개씩 42), 능력치 11개")
+	check(Rules.WEAPONS.size() == 55 and Rules.BASE_WEAPONS.size() == 12 and Rules.PASSIVES.size() == 11, "무기 55개(왕자 기본 12 + 똥마다 자기만의 스킬 6개씩 42), 능력치 11개")
 	var seen_w := {}
 	var dup := false
 	for hid in Rules.HERO_KITS:
@@ -487,7 +487,7 @@ func _run() -> void:
 		rr.tick(0.05, Vector2.RIGHT)
 	check(rr.puddles.size() >= 1, "주르륵 똥 특성: 지나간 자리에 웅덩이")
 	# 새 스킬 10개가 모두 적을 아프게 해요
-	for wid in ["marbles", "slingshot", "banana", "spray", "stink", "mine", "snowball", "frost", "boulder", "quake", "plane", "squirt", "candy", "rope", "flush", "plunger", "geyser", "gasball", "twister", "bombard", "beans", "icicle", "shard", "blizzard", "gravel", "stomp", "spikes", "meteor"]:
+	for wid in ["barbell", "marbles", "slingshot", "banana", "spray", "stink", "mine", "snowball", "frost", "boulder", "quake", "plane", "squirt", "candy", "rope", "flush", "plunger", "geyser", "gasball", "twister", "bombard", "beans", "icicle", "shard", "blizzard", "gravel", "stomp", "spikes", "meteor"]:
 		var rw = Rules.new(40)
 		rw.weapons = {wid: 3}
 		rw.hp = 1e9
@@ -707,8 +707,8 @@ func _run() -> void:
 	var rgun = Rules.new(41)
 	rgun.set_hero("ddonggun")
 	check(rgun.max_hp == 134.0 and rgun.bonus.speed == 0.9 and Rules.HEROES["ddonggun"].cost == 3500, "똥건: 체력 134, 속도 0.9, 해금 3500")
-	check(rgun.weapons.has("headbutt") and Rules.HERO_KITS["ddonggun"].size() == 6, "똥건: 시작 스킬 박치기, 스킬 6개")
-	rgun.weapons = {"headbutt": 5, "tackle": 5, "pushup": 5, "dungfly": 5, "mob": 5, "musclearmor": 5}
+	check(rgun.weapons.has("barbell") and not rgun.weapons.has("headbutt") and Rules.HERO_KITS["ddonggun"].size() == 6, "똥건: 시작 스킬 아령 던지기(원거리), 스킬 6개")
+	rgun.weapons = {"headbutt": 5, "tackle": 5, "pushup": 5, "dungfly": 5, "barbell": 5, "musclearmor": 5}
 	for i in 40:
 		rgun.spawn_enemy("warrior", Vector2(randf_range(-250, 250), randf_range(-250, 250)))
 	var gk := {}

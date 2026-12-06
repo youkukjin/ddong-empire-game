@@ -119,7 +119,7 @@ func _ready() -> void:
 	halo_mesh.radial_segments = 16
 	halo_mesh.rings = 8
 	_halos = _multimesh(halo_mesh, halo_mat, false)
-	for look in ["plane", "drop", "plunger", "bean", "shard", "flake", "pebble", "candy", "tornado", "balloon", "poopshot", "saberwave", "star"]:
+	for look in ["plane", "drop", "plunger", "bean", "shard", "flake", "pebble", "candy", "tornado", "balloon", "poopshot", "saberwave", "star", "barbell"]:
 		var lm: ShaderMaterial = _vertex_color_mat()
 		if look == "plane" or look == "saberwave" or look == "star":
 			lm.next_pass = null    # 얇은 종이·칼날·별은 바깥 테두리를 그리면 까맣게 덮여요
@@ -482,14 +482,14 @@ func _vertex_color_mat(unshaded := false) -> Material:
 ## 작은 투사체를 한눈에 알아보게 제 모양으로 (2026-11-29 사용자: "작아서 종이비행기인지 구분이 안 돼")
 var _looks := {}
 ## 색을 꼭짓점에 굽는 모양(종이비행기·뚫어뻥)은 흰색으로, 나머지는 스킬 색으로 칠해요
-const BAKED_LOOKS := ["plane", "plunger", "candy", "shard", "flake", "tornado", "balloon", "poopshot", "saberwave", "star"]
+const BAKED_LOOKS := ["plane", "plunger", "candy", "shard", "flake", "tornado", "balloon", "poopshot", "saberwave", "star", "barbell"]
 ## 스킬 카드 그림과 똑같은 모양으로 날아가는 것 (2026-11-29 사용자: "스킬에 나와있는게 날라 갔으면")
-const ICON_LOOKS := {"candy": "candy", "shard": "shard", "flake": "blizzard", "tornado": "twister", "balloon": "gasball", "poopshot": "poopshot"}
+const ICON_LOOKS := {"candy": "candy", "shard": "shard", "flake": "blizzard", "tornado": "twister", "balloon": "gasball", "poopshot": "poopshot", "barbell": "barbell"}
 ## 눕히지 않고 서 있는 모양 (회오리·풍선·똥은 세워서 날아가요)
 const UPRIGHT_LOOKS := ["tornado", "balloon", "poopshot"]
 ## 화면에서 보이는 길이 (3D 단위, 똥 왕자 키가 약 1)
 ## 2026-11-29 사용자 "투사체가 확실히 보였으면": 작은 것(물방울·콩·얼음·눈송이·돌)을 조금 키우고 둘레에 빛무리를 둘러요
-const LOOK_SIZE := {"plane": 0.66, "drop": 0.5, "plunger": 0.66, "bean": 0.44, "shard": 0.6, "flake": 0.6, "pebble": 0.48, "candy": 0.64, "tornado": 1.15, "balloon": 0.85, "poopshot": 0.5, "saberwave": 1.0, "star": 0.55}
+const LOOK_SIZE := {"plane": 0.66, "drop": 0.5, "plunger": 0.66, "bean": 0.44, "shard": 0.6, "flake": 0.6, "pebble": 0.48, "candy": 0.64, "tornado": 1.15, "balloon": 0.85, "poopshot": 0.5, "saberwave": 1.0, "star": 0.55, "barbell": 0.8}
 
 
 func _part(st: SurfaceTool, mesh: Mesh, xf: Transform3D, col: Color) -> void:
@@ -1714,7 +1714,7 @@ func on_ice_hit(pos: Vector2, evo: bool) -> void:
 var _shot_hit_cd := 0.0
 ## 던진 것마다 맞을 때 튀는 조각 모양이 달라요: 얼음은 얼음 조각, 물총은 물방울, 종이비행기는 종이 조각, 돌은 돌 부스러기, 방귀는 초록 뭉치
 const SHOT_STYLE := {"shard": "ice", "blizzard": "ice", "snowball": "snow", "icicle": "ice",
-	"squirt": "water", "spray": "mud", "plane": "paper", "slingshot": "rock", "gravel": "rock", "boulder": "rock",
+	"squirt": "water", "spray": "mud", "plane": "paper", "slingshot": "rock", "gravel": "rock", "boulder": "rock", "barbell": "rock",
 	"gasball": "fart", "twister": "fart", "beans": "fart", "marbles": "glass", "candy": "candy", "plunger": "plunger"}
 
 
@@ -2678,6 +2678,8 @@ func sync(rules, delta: float) -> void:
 						lb = Basis(Vector3.UP, sin(_t * 3.0 + i) * 0.6) * Basis(Vector3.FORWARD, sin(_t * 4.0 + i) * 0.15)    # 둥실둥실 흔들
 					"poopshot":
 						lb = lb * Basis(Vector3.RIGHT, _t * 10.0 + i)    # 데굴데굴
+					"barbell":
+						lb = lb * Basis(Vector3.RIGHT, _t * 9.0 + i)    # 묵직하게 빙글빙글
 				_put(lmm, ln, lb * Basis.from_scale(Vector3.ONE * ls), to3(sh.pos, 0.55 + ls * 0.3), Color.WHITE if look in BAKED_LOOKS else sh.get("color", Color.WHITE))
 				look_n[look] = ln + 1
 			continue

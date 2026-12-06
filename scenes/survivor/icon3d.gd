@@ -940,6 +940,17 @@ static func build(p: Node3D, id: String) -> void:
 			for i in 4:
 				Kit.cylinder(p, 0.4, 0.4, 0.12, GOLD, Vector3(i * 0.05, -0.5 + i * 0.14, 0), 0.3)
 			Kit.cylinder(p, 0.4, 0.4, 0.12, GOLD, Vector3(0.5, 0.0, 0.1), 0.3).rotation.x = PI / 2
+		"barbell":
+			# 아령 던지기: 가운데 쇠 막대 + 양쪽 묵직한 쇠 원판 (휙 날아가는 속도선)
+			var bar := Kit.cylinder(p, 0.07, 0.07, 1.3, Color(0.78, 0.8, 0.86), Vector3(0, 0, 0), 0.0)
+			bar.rotation.z = PI / 2.0
+			for sx in [-1.0, 1.0]:
+				var big := Kit.cylinder(p, 0.36, 0.36, 0.2, Color(0.32, 0.34, 0.42), Vector3(sx * 0.46, 0, 0))
+				big.rotation.z = PI / 2.0
+				var small := Kit.cylinder(p, 0.26, 0.26, 0.16, Color(0.5, 0.52, 0.6), Vector3(sx * 0.62, 0, 0))
+				small.rotation.z = PI / 2.0
+			for k in 2:
+				Kit.box(p, Vector3(0.5, 0.04, 0.03), Color(1, 1, 1), Vector3(-0.1 - k * 0.25, 0.5 - k * 0.2, -0.3), 0.6, false)
 		"poopshot":    # 새총 총알: 눈 달린 작은 똥 (날아가는 모양)
 			_poop(p, 0.8, POOP, Vector3(0, -0.5, 0))
 			for sx in [-1.0, 1.0]:
