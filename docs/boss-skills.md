@@ -18,8 +18,11 @@
 - 부활 숨 돌리기·각성 중에는 쿨타임이 멈춰요. 레이드는 따로(레이드 보스는 자기 패턴).
 
 ## 원격 설정
-`boss_skill_dmg`(피해 배수, 기본 1.0), `boss_skill_cd`(쿨타임 배수, 기본 1.0), `switches.boss_skill`(끄면 보스가 몸으로만 부딪쳐요).
+`boss_skill_dmg`(피해 배수, 기본 1.0), `boss_skill_cd`(쿨타임 배수, 기본 0.75 = 표의 쿨타임보다 25% 더 자주), `switches.boss_skill`(끄면 보스가 몸으로만 부딪쳐요).
 보스 강화(`enemy_dmg_mult`·`boss_hp_mult` 등)와 충돌하지 않아요: 스킬 피해는 몸통 피해 위에 곱해질 뿐이고 `boss_skill_dmg`로 따로 낮출 수 있어요.
 
 ## 코드
 `survivor_rules.gd` `BOSS_SKILLS`·`boss_skill_zones`·`_boss_skill_tick`(예고 `bskill_warn`, 터짐 `bskill_fire` 이벤트), 그림 `view3d_survivor.gd` `bskill_warn/fire/clear`, 확인 `tests/boss_skill_test.gd`, 캡처 `tests/boss_skill_shots.gd`(project-files/ddong-empire-game/screens/boss-skills).
+
+## 3D 임팩트 (2026-12-06 주인님 "보스 스킬에도 3d 임팩트넣자")
+터질 때 모양대로: 원(바위 쿵)=둥근 충격파+솟는 바위 파편, 띠=충격파 두 겹, 줄=줄 따라 불꽃 기둥이 차례로 솟음. 화면 흔들림은 약하게, 글자 없음. 그림 `view3d_survivor.gd` `_bskill_impact`. 판정 범위와 같은 크기예요.
