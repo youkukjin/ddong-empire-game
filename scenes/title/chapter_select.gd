@@ -1,6 +1,7 @@
 extends Control
 ## 장 고르기: 열린 장을 골라서 바로 할 수 있어요. 깬 장에는 최고 별이 보여요.
 
+const UserLevel := preload("res://scripts/user_level.gd")
 const Sound := preload("res://scripts/audio/sound.gd")
 const Save := preload("res://scripts/save_data.gd")
 const Remote := preload("res://scripts/remote_config.gd")
@@ -172,6 +173,12 @@ func _ready() -> void:
 	flag.position = Vector2(14, 9)
 	flag.size = Vector2(60, 42)
 	me.add_child(flag)
+	if UserLevel.enabled():    # 닉네임 옆 사용자 레벨
+		var lv := Label.new()
+		lv.text = "Lv.%d" % UserLevel.level()
+		Cute.style_label(lv, 28, Color(1, 0.9, 0.4), Color(0.2, 0.1, 0.1), 5)
+		lv.position = Vector2(305, 18)
+		add_child(lv)
 
 func _num(v: float) -> String:
 	return str(snappedf(v, 0.1))

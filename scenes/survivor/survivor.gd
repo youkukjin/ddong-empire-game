@@ -23,6 +23,8 @@ const ResultItems := preload("res://scenes/survivor/result_items.gd")
 const Titles := preload("res://scripts/titles.gd")
 const Charms := preload("res://scenes/survivor/charms.gd")
 const Gags := preload("res://scripts/gags.gd")
+const UserLevel := preload("res://scripts/user_level.gd")
+const LevelUI := preload("res://scenes/title/level_ui.gd")
 const Runes := preload("res://scenes/survivor/runes.gd")
 const CENTER := Vector2(360, 640)    # 세로 화면 가운데
 const JOY_R := 90.0
@@ -1228,6 +1230,8 @@ func _ad_mult_text(m: float) -> String:
 var _ad_mult := 2.0
 
 var _result := {}
+var _ulv := {}    # 이번 판 사용자 레벨 결과 {gain, from, to, coins, info}
+var _ulv_shown := false
 var _new_titles: Array = []    # 이번 판에 새로 얻은 칭호
 var _doubled := false
 var _new_runes := {}      # 이번 판에 처음 얻은 룬 (결과 창 NEW 표시)
@@ -1246,6 +1250,9 @@ func _finish(win: bool) -> void:
 	god_button.visible = false
 	var earned: int = rules.earned_coins()
 	var best: bool = Save.record_survivor(earned, rules.time, win)
+	_ulv = {}
+	if not rules.raid:    # 사용자 레벨 경험치 (2026-12-06 아드님 제안)
+		_ulv = UserLevel.add_xp(UserLevel.gain_of_run(rules.kills, rules.time, rules.hard))
 	if not rules.raid:    # 칭호 미션 숫자 모으기 (레이드는 빼요)
 		var charms_before := Charms.unlocked_ids()
 		_new_titles = Titles.record_run({"farts": _fart_n, "kills": rules.kills, "bosses": _boss_n, "cleared": rules.boss_defeated,
@@ -1284,6 +1291,9 @@ func _show_result() -> void:
 	var place: int = _result.place
 	var got := earned + (_ad_bonus(earned) if _doubled else 0)
 	var lines := "버틴 시간 %s   레벨 %d   물리친 적 %d\n똥전 +%d%s (모은 똥전 %d)" % [time_text(rules.time), rules.level, rules.kills, got, (" (광고 %s!)" % _ad_mult_text(_ad_mult)) if _doubled else "", Save.survivor_coins()]
+	var ulv_line := LevelUI.result_text(_ulv)
+	if ulv_line != "":
+		lines += "\n" + ulv_line
 	if place > 0:
 		lines += "\n순위 %d위!%s" % [place, " 새 기록!" if best else ""]
 	lines += "\n\n" + damage_text(rules.damage_report())
@@ -1312,6 +1322,9 @@ func _show_result() -> void:
 		["장 고르기", go_select],
 		["처음으로", go_title],
 	], _death_portrait(_me_badge(), items_box != null), items_box)
+	if not _ulv_shown:    # 레벨이 올랐으면 축하 연출 (한 번만)
+		_ulv_shown = true
+		LevelUI.celebrate(overlay_root, _ulv)
 
 
 ## 이번 판에 주운 아이템 칸 (아이콘·개수·NEW, 없으면 null)

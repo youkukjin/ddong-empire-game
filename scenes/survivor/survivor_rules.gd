@@ -6,7 +6,8 @@ extends RefCounted
 ## 숫자는 처음 정한 값이라 해보고 고쳐요.
 
 const Gags := preload("res://scripts/gags.gd")
-const Remote := preload("res://scripts/remote_config.gd")    # 원격 설정 (자잘한 숫자 조정)
+const Remote := preload("res://scripts/remote_config.gd")
+const UserLevel := preload("res://scripts/user_level.gd")    # 원격 설정 (자잘한 숫자 조정)
 
 const ARENA := 4000.0                 # 마당 한 변 (가운데가 0,0). 둘레는 성벽이에요
 const HERO_SPEED := 240.0
@@ -454,6 +455,8 @@ func set_hero(id: String) -> void:
 	if not HEROES.has(id):
 		return
 	hero_id = id
+	user_atk = UserLevel.atk_mult()
+	user_hurt = UserLevel.hurt_mult()
 	var h: Dictionary = HEROES[id]
 	max_hp = float(h.hp)
 	hp = max_hp
@@ -558,8 +561,13 @@ var muscle := 0.0
 var muscle_max_add := 0.0    # 특성 '근육 똥'으로 늘어나요
 
 
+## 사용자 레벨 보너스 (판을 시작할 때 한 번 읽어요: 공격력 배수, 받는 피해 배수)
+var user_atk := 1.0
+var user_hurt := 1.0
+
+
 func damage_mult() -> float:
-	return bonus.dmg * float(HERO_POWER.get(hero_id, 1.0)) * (god_dmg() if god_left > 0.0 else 1.0) * (1.0 + muscle) * charm_dmg()
+	return bonus.dmg * float(HERO_POWER.get(hero_id, 1.0)) * (god_dmg() if god_left > 0.0 else 1.0) * (1.0 + muscle) * charm_dmg() * user_atk
 
 
 ## 캐릭터별 기본 피해 보정 (2026-12-03 균형 점검): 시작 스킬 모양 때문에 생기는 세기 차이를 맞춰요.
@@ -1033,7 +1041,7 @@ func _raid_slam(ev: Array) -> void:
 	raid_rings = []
 	if inside and invuln <= 0.0 and god_left <= 0.0 and not _charm_block(ev):
 		var guard: float = bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")
-		var taken: float = Remote.num(spec.dmg) * maxf(0.4, 1.0 - guard)
+		var taken: float = Remote.num(spec.dmg) * maxf(0.4, 1.0 - guard) * user_hurt
 		hp -= taken
 		invuln = HURT_INVULN
 		ev.append({"type": "hurt", "dmg": taken, "pos": hero})
@@ -1133,7 +1141,7 @@ func _boss_skill_tick(delta: float, ev: Array) -> void:
 				ev.append({"type": "bskill_fire", "id": e.id, "zone": z})
 				if _zone_hits_hero(z) and invuln <= 0.0 and god_left <= 0.0 and not _charm_block(ev):
 					var guard: float = bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")
-					var taken: float = maxf(float(e.dmg), 1.0) * float(spec.dmg) * Remote.num("boss_skill_dmg") * maxf(0.4, 1.0 - guard)
+					var taken: float = maxf(float(e.dmg), 1.0) * float(spec.dmg) * Remote.num("boss_skill_dmg") * maxf(0.4, 1.0 - guard) * user_hurt
 					hp -= taken
 					invuln = HURT_INVULN
 					ev.append({"type": "hurt", "dmg": taken, "pos": hero})
@@ -1397,7 +1405,7 @@ func _move_enemies(delta: float, ev: Array) -> void:
 			ev.append({"type": "bonk", "pos": e.pos})
 		if d < e.radius + HERO_RADIUS and invuln <= 0.0 and god_left <= 0.0 and float(e.dmg) > 0.0 and not _charm_block(ev):
 			var guard: float = (bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")) / (1.0 + overtime() * 0.5)    # 무한 모드에선 갑옷이 점점 덜 막아요
-			var taken: float = e.dmg * maxf(0.4, 1.0 - guard)
+			var taken: float = e.dmg * maxf(0.4, 1.0 - guard) * user_hurt
 			hp -= taken
 			if hero_id == "ddonggun":
 				muscle = maxf(muscle - 0.03, 0.0)

@@ -26,6 +26,7 @@ const PowerSaver := preload("res://scripts/power_saver.gd")
 const AppVersion := preload("res://scripts/app_version.gd")
 const Attendance := preload("res://scripts/attendance.gd")
 const MissionTabs := preload("res://scenes/title/mission_tabs.gd")
+const LevelUI := preload("res://scenes/title/level_ui.gd")
 const AttendanceUI := preload("res://scenes/title/attendance_ui.gd")
 
 @onready var start_button: Button = %StartButton
@@ -97,6 +98,7 @@ func _ready() -> void:
 	_add_attendance_button()
 	_add_coupon_button()
 	_add_mission_button()
+	_add_level_pill()
 	if tester_gift > 0:
 		_show_tester_gift(tester_gift)
 
@@ -852,3 +854,12 @@ func _add_version_label() -> void:
 	lb.offset_right = -16
 	lb.offset_bottom = -(10.0 + safe.y)
 	add_child(lb)
+
+
+## 사용자 레벨 (2026-12-06 아드님 제안): 왼쪽 위에 'Lv.12 닉네임'과 경험치 바. 누르면 이름 바꾸는 창으로 가요.
+func _add_level_pill() -> void:
+	var p := LevelUI.make_pill(330.0)
+	if p == null:
+		return
+	p.position = Vector2(24, 6)
+	add_child(p)
