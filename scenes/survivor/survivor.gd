@@ -976,6 +976,12 @@ func _input(event: InputEvent) -> void:
 		_select_card(_card_sel - 1)
 	elif k in [KEY_DOWN, KEY_S]:
 		_select_card(_card_sel + 1)
+	elif k in [KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3]:    # PC: 숫자키로 바로 고르기
+		var n := 0 if k in [KEY_1, KEY_KP_1] else (1 if k in [KEY_2, KEY_KP_2] else 2)
+		if n < _card_nodes.size():
+			get_viewport().set_input_as_handled()
+			choose_card(n)
+		return
 	elif k in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 		get_viewport().set_input_as_handled()
 		choose_card(_card_sel)
