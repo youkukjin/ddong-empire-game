@@ -88,7 +88,7 @@ godot --headless --path . --import                    # 처음 한 번
 ```
 xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저장 폴더>
 ```
-- 종류: screenshots(전체) · font_shots · title_bright_shots · attendance_shots · rune_shots · stage67_shots · story_shots · evo_shots(진화) · gag_shots(몸짓) · gags_shots(개그 7가지) · wardrobe_shots · kid_awaken_shots · overlap_shots · loading_shots · update_shots · skill_gallery.
+- 종류: screenshots(전체) · font_shots · title_bright_shots · attendance_shots · rune_shots · stage67_shots · story_shots · evo_shots(진화) · gag_shots(몸짓) · gags_shots(개그 7가지) · wardrobe_shots · odds_shots(옷 확률 창) · kid_awaken_shots · overlap_shots · loading_shots · update_shots · skill_gallery.
 - 결과는 프로젝트 파일 `ddong-empire-game/screens/…`에 올려 주인님께 보여 줌.
 
 ## 7. 빌드·출시 (AAB만, 폰 시험용 APK는 안 만듦)

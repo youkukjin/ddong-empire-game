@@ -198,22 +198,28 @@ func _show_odds() -> void:
 	Sound.play("click", 0.9, -6.0)
 	var dim := ColorRect.new()
 	dim.name = "OddsPanel"
-	dim.color = Color(0, 0, 0, 0.55)
+	dim.color = Color(0.12, 0.07, 0.12, 0.8)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP    # 뒤 옷장이 눌리지 않게
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
+	# 2026-12-06 주인님 "잘 안 보인다": 바탕 없는 Panel이라 뒤 옷장이 비쳤어요 → 불투명 크림 카드
 	var box := Panel.new()
-	box.position = Vector2(40, 300)
-	box.size = Vector2(640, 780)
+	box.add_theme_stylebox_override("panel", Cute.panel_style())
+	box.set_anchors_preset(Control.PRESET_CENTER)    # 긴 폰·짧은 폰 모두 가운데
+	box.offset_left = -330
+	box.offset_right = 330
+	box.offset_top = -400
+	box.offset_bottom = 400
 	dim.add_child(box)
 	var l := Label.new()
-	l.position = Vector2(24, 20)
-	l.size = Vector2(592, 620)
+	l.position = Vector2(36, 32)
+	l.size = Vector2(588, 600)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.text = "옷은 살 수 없고 보스를 물리치면 땅에 떨어져요 (주워야 해요)\n아직 못 가진 이 똥의 옷만 나와요\n\n중간 보스 한 마리: %d%%\n   일반·고급 옷\n마지막 보스(대마왕·드래곤): %d%%\n   희귀·영웅 옷\n무대 6번부터 마지막 보스: %d%%\n   전설 옷\n\n어려움 전용 옷 (어려움에서만):\n중간 보스 %s%%: 모자·장갑·신발\n마지막 보스 %s%%: 갑옷·목걸이\n\n칸: 모자·장갑·신발·갑옷·목걸이 / 레이드에서는 안 나와요" % [roundi(Remote.num("outfit_p_mid") * 100.0), roundi(Remote.num("outfit_p_final") * 100.0), roundi(Remote.num("outfit_p_high") * 100.0), _pct1(Remote.num("outfit_p_hard_mid") * Remote.num("hard_drop_mult")), _pct1(Remote.num("outfit_p_hard_final") * Remote.num("hard_drop_mult"))]
 	Cute.style_label(l, 28, CREAM)
 	box.add_child(l)
 	var ok := Cute.button("닫기", Vector2(240, 80), 30, Cute.CARAMEL)
-	ok.position = Vector2(200, 660)
+	ok.position = Vector2(210, 676)
 	ok.pressed.connect(dim.queue_free)
 	box.add_child(ok)
 
