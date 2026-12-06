@@ -58,7 +58,7 @@ Godot 4.7 / GDScript. 규칙 숫자는 `*_rules.gd`에 모여 있어요. 게임 
 | `scripts/play_update.gd` (오토로드 PlayUpdate) | 인앱 즉시 업데이트, 플러그인 `DdongUpdate` |
 | `scripts/ads.gd` + `ad_config.gd` | 보상형 광고 `show_rewarded(parent, place, done)`, places: revive·double_coins·reroll. `USE_TEST_ADS=true`. 광고 호출은 ads.gd 한 곳 |
 | `scripts/attendance.gd` | 30일 출석 `claim()`, `sync_season()` |
-| `scripts/app_version.gd` | `VERSION_CODE`(export_presets.cfg와 같아야 함) |
+| `scripts/app_version.gd` | `VERSION_CODE`·`VERSION_NAME`(export_presets.cfg와 같아야 함, 빌드 스크립트가 자동으로 맞춤). 처음 화면 오른쪽 아래 `VersionLabel`이 "v0.25.19 (137)"로 보여 줌 |
 
 ## 4. 꼭 지킬 규칙
 | 규칙 | 방법 |
@@ -94,7 +94,7 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 ## 7. 빌드·출시 (AAB만, 폰 시험용 APK는 안 만듦)
 | 단계 | 방법 |
 |---|---|
-| 버전 올리기 | `export_presets.cfg` version/code·name + `scripts/app_version.gd VERSION_CODE`(PR로 머지). 지금 124, 다음 125 이상. 폰에 실제로 보인 뒤에만 원격 latest_version_code 올리기 |
+| 버전 올리기 | `export_presets.cfg` version/code·name + `scripts/app_version.gd VERSION_CODE·VERSION_NAME`(PR로 머지). 지금 124, 다음 125 이상. 폰에 실제로 보인 뒤에만 원격 latest_version_code 올리기 |
 | 빌드 | `GODOT=<godot4.7> UPLOAD_KS=<p12> UPLOAD_KS_PASS=<비번> tools/build_play_aab.sh <출력폴더 미리 만들기>/ddong-empire-vX-play.aab` (그래들, CHEAT_COINS 자동 끔) |
 | 준비물 | Godot 4.7 + 내보내기 템플릿(GitHub 릴리스), JDK 17, Android SDK(sdkmanager: platforms;android-36 · build-tools;36.1.0 · ndk;29.0.14206865), gradle 8.14.3(`GRADLE_DIST_URL=file://`) |
 | 흔한 실패 | 처음 내보내기가 import 직후 한 번 실패 → 다시 실행. maven 429 → 재시도 |

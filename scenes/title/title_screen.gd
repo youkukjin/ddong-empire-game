@@ -46,6 +46,7 @@ func _ready() -> void:
 	PlayUpdate.check(not PlayUpdate.declined)
 	ScreenMode.portrait(get_tree())
 	ScreenMode.fit(self)    # 긴 폰·태블릿: 가운데 맞춤, 바탕은 화면 끝까지
+	_add_version_label()
 	Sound.ensure()
 	if StageView.can_show():
 		$Background.visible = false
@@ -807,3 +808,23 @@ func _soften_title() -> void:
 		dust.queue_redraw())
 	add_child(timer)
 	timer.start()
+
+
+## 맨 아래 오른쪽 구석에 작게 버전을 보여 줘요 ("v0.25.19 (137)"). 긴 폰·제스처 막대 안쪽에 와요.
+func _add_version_label() -> void:
+	var lb := Label.new()
+	lb.name = "VersionLabel"
+	lb.text = "v%s (%d)" % [AppVersion.VERSION_NAME, AppVersion.VERSION_CODE]
+	lb.add_theme_font_size_override("font_size", 22)
+	lb.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
+	lb.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.02))
+	lb.add_theme_constant_override("outline_size", 6)
+	lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	lb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lb.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	lb.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	lb.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var safe := ScreenMode.safe_insets(get_tree())
+	lb.offset_right = -16
+	lb.offset_bottom = -(10.0 + safe.y)
+	add_child(lb)
