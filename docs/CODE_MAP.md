@@ -145,3 +145,5 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 - 순위표: `Leaderboard.board_id/available/submit/load_board(stage, hard)`, ID는 `CloudConfig.BOARD_IDS_HARD`(비면 구글 건너뜀)
 - 원격: 숫자 `hard_hp_mult hard_dmg_mult hard_spawn_mult hard_coin_mult hard_xp_mult hard_drop_mult`, 스위치 `hard_mode`
 - 테스트: `tests/hard_mode_test.gd`, 시뮬 `tests/balance_sim.gd -- hard=1`
+
+- 장갑·갑옷 위치(2026-12-06): `hero_models.gd` 의 `_hand_spots(hero)`(영웅별 손 자리, 장갑은 팔 노드에 매닮, hero meta glove_nodes 로 정리)·`_glove_on_hands`·`_armor_spot(hero)`. 새 영웅을 넣으면 `_hand_spots`·`_armor_spot` 에 한 줄 추가. 확인 도우미 tests/glove_shots.gd (인자: 폴더 [h|armor|acc0~2]).
