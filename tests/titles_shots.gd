@@ -17,9 +17,11 @@ func _initialize() -> void:
 
 func _main() -> void:
 	Save.set_value("tester_gift_given", true, "gift")
-	Titles.record_run({"farts": 1200, "kills": 2500, "bosses": 8, "cleared": true, "taken": 3000.0, "time": 400.0})
+	Titles.record_run({"farts": 5200, "kills": 5500, "bosses": 8, "cleared": true, "taken": 3000.0, "time": 400.0})
 	Titles.set_equipped("fart2")
-	for sc in ["chapter_select", "titles_ui"]:
+	const Daily := preload("res://scripts/daily_missions.gd")
+	Daily.record({"farts": 400, "kills": 3000, "bosses": 10, "runs": 1, "minutes": 3})
+	for sc in ["chapter_select", "titles_ui", "daily_ui"]:
 		change_scene_to_file("res://scenes/title/%s.tscn" % sc)
 		for i in 30:
 			await process_frame
