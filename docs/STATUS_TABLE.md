@@ -75,6 +75,7 @@
 | `hard_rune_p_rare` | 어려움 전용 룬(희귀급) 한 판에 나올 확률 | 1.5% | 0~1 |
 | `hard_rune_p_epic` | 어려움 전용 룬(영웅급) | 0.6% | 0~1 |
 | `outfit_up_gain` | 옷 강화 한 단계당 능력치 증가 | +12% | 0~1 |
+| `upgrade_cost_mult` | 캐릭터·스킬·옷 강화 똥전 공통 배수 | 1.2 | 0.1~10 |
 | `outfit_up_cost` | 옷 강화 똥전 배수 | 1.0 | 0.1~10 |
 
 못 가진 옷만 나와요. 옷은 똥전으로 못 사요(보스 드랍만). <small>출처: `remote_config.json`, `runes.gd:292-301`, `docs/BALANCE.md` 8·9.</small>
