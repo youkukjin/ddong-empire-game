@@ -49,6 +49,20 @@ const VALUES := {
 	"magnet": [30.0, 45.0, 60.0, 80.0],
 	"frost": [[0.05, 0.5], [0.1, 0.8], [0.15, 1.2], [0.2, 1.5]],
 }
+## 어려움 전용 룬 (2026-12-06 주인님 "룬도", "룬 입수 난이도는 더 안 나오게") [제안]: 아이디 끝에 "!" (예: "split:2!").
+## 희귀(2)·영웅(3)만. 효과 종류는 같고 수치만 한 단계 더 세요. 어려움에서만, 아주 드물게 나와요 (원격 hard_rune_p_rare/epic)
+const HARD_PREFIX := ["", "", "불꽃 ", "지옥 "]
+## 값은 [희귀, 영웅] 순서. 희귀 어려움 룬 = 일반 영웅 룬 수치, 영웅 어려움 룬 = 그보다 더 세요
+const HARD_VALUES := {
+	"split": [5, 6],
+	"pierce": [4, 5],
+	"sticky": [[0.5, 3.0], [0.65, 3.5]],
+	"echo": [0.8, 1.0],
+	"giant": [1.8, 2.1],
+	"chain": [4, 6],
+	"magnet": [80.0, 110.0],
+	"frost": [[0.2, 1.5], [0.28, 1.8]],
+}
 const SPLIT_HIT := 0.8    # 갈래 룬: 한 갈래의 피해
 const LEGEND_DMG := 0.3    # 전설 룬은 모두 그 스킬 피해 +30%를 더 가져요
 
@@ -118,10 +132,14 @@ const LEGENDS := {
 
 # ------------------------------------------------------------------ 이름과 모양
 
+static func is_hard(rid: String) -> bool:
+	return rid.ends_with("!")
+
+
 static func grade_of(rid: String) -> int:
 	if rid.begins_with("L:"):
 		return LEGEND
-	return int(rid.get_slice(":", 1))
+	return int(rid.trim_suffix("!").get_slice(":", 1))
 
 
 static func kind_of(rid: String) -> String:
@@ -147,19 +165,21 @@ static func _legend(rid: String) -> Array:
 static func name_of(rid: String) -> String:
 	if rid.begins_with("L:"):
 		return String(_legend(rid)[0])
-	return String(KINDS[kind_of(rid)].name)
+	return (HARD_PREFIX[grade_of(rid)] if is_hard(rid) else "") + String(KINDS[kind_of(rid)].name)
 
 
 static func short_of(rid: String) -> String:
 	if rid.begins_with("L:"):
 		return String(_legend(rid)[0])
-	return String(KINDS[kind_of(rid)].short)
+	return (HARD_PREFIX[grade_of(rid)] if is_hard(rid) else "") + String(KINDS[kind_of(rid)].short)
 
 
 ## 끼우면 어떻게 바뀌는지 한 줄
 static func desc_of(rid: String) -> String:
 	if rid.begins_with("L:"):
 		return String(_legend(rid)[1]) + " (" + _fx_text(fx_of(rid)) + ")"
+	if is_hard(rid):
+		return String(KINDS[kind_of(rid)].desc) + ": " + _fx_text(fx_of(rid)) + " (어려움 전용)"
 	return String(KINDS[kind_of(rid)].desc) + ": " + value_text(kind_of(rid), grade_of(rid))
 
 
@@ -215,7 +235,7 @@ static func fx_of(rid: String) -> Dictionary:
 		return fx
 	var kind := kind_of(rid)
 	var g := grade_of(rid)
-	var v = VALUES[kind][g]
+	var v = HARD_VALUES[kind][g - 2] if is_hard(rid) else VALUES[kind][g]
 	match kind:
 		"sticky":
 			fx.slow = v[0]
@@ -311,7 +331,7 @@ static func pct_text(p: float) -> String:
 ## 판을 시작할 때 이번 판 룬을 미리 정해요.
 ## 등급마다 따로 확률을 굴리고, 높은 등급부터 많아야 rune_max 개(전설은 1개)만 남겨요.
 ## carrier: 누가 들고 있나 — "enemy"(보통 적, at_kills 번째 처치), "mid"(중간 보스), "demon"(똥 대마왕)
-static func plan_run(rng: RandomNumberGenerator, kit: Array, stage := 0, drop_mult := 1.0) -> Array:
+static func plan_run(rng: RandomNumberGenerator, kit: Array, stage := 0, drop_mult := 1.0, hard := false) -> Array:
 	if not enabled():
 		return []
 	var p := odds(stage)
@@ -332,7 +352,16 @@ static func plan_run(rng: RandomNumberGenerator, kit: Array, stage := 0, drop_mu
 			rid = "%s:%d" % [KIND_ORDER[rng.randi() % KIND_ORDER.size()], g]
 			carrier = "mid" if g >= 2 else "enemy"
 		out.append({"rid": rid, "carrier": carrier, "at_kills": rng.randi_range(40, 160), "done": false})
+	if hard:    # 어려움 전용 룬: 영웅부터 따로 굴려요. 한 판 합계는 rune_max를 안 넘어요
+		for g in [3, 2]:
+			if out.size() < max_per_run() and rng.randf() < hard_odds(g):
+				out.append({"rid": "%s:%d!" % [KIND_ORDER[rng.randi() % KIND_ORDER.size()], g], "carrier": "mid", "at_kills": rng.randi_range(40, 160), "done": false})
 	return out
+
+
+## 어려움 전용 룬 확률 (g 2 희귀, 3 영웅): 원격 hard_rune_p_rare / hard_rune_p_epic
+static func hard_odds(g: int) -> float:
+	return Remote.num("hard_rune_p_epic" if g == 3 else "hard_rune_p_rare")
 
 
 ## 룬을 줍자마자 주머니에 넣어요 (판을 그만둬도 남아요).
@@ -345,7 +374,7 @@ static func pick_up(rid: String) -> void:
 # ------------------------------------------------------------------ 주머니와 저장
 
 static func _key(rid: String) -> String:
-	return "rune_" + rid.replace(":", "_")
+	return "rune_" + rid.replace(":", "_").replace("!", "h")
 
 
 static func count(rid: String) -> int:
@@ -364,6 +393,11 @@ static func owned() -> Array:
 			var rid := "L:%s:%d" % [sid, k]
 			if count(rid) > 0:
 				out.append([rid, count(rid)])
+	for g in [3, 2]:
+		for kind in KIND_ORDER:
+			var hrid := "%s:%d!" % [kind, g]
+			if count(hrid) > 0:
+				out.append([hrid, count(hrid)])
 	for g in range(3, -1, -1):
 		for kind in KIND_ORDER:
 			var rid := "%s:%d" % [kind, g]
@@ -374,7 +408,7 @@ static func owned() -> Array:
 
 ## 같은 룬 3개 → 한 등급 위 1개 (영웅까지만). 합쳤으면 true
 static func can_merge(rid: String) -> bool:
-	return not rid.begins_with("L:") and grade_of(rid) < 3 and count(rid) >= 3
+	return not rid.begins_with("L:") and not is_hard(rid) and grade_of(rid) < 3 and count(rid) >= 3
 
 
 static func merge(rid: String) -> bool:
@@ -516,6 +550,8 @@ static func cheat_fill(hid: String) -> void:
 	for kind in KIND_ORDER:
 		for g in 4:
 			add("%s:%d" % [kind, g], 3)
+		add("%s:2!" % kind, 1)
+		add("%s:3!" % kind, 1)
 	for sid in _hero_skills(hid):
 		for k in 3:
 			add("L:%s:%d" % [sid, k], 1)

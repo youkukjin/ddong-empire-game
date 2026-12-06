@@ -485,6 +485,8 @@ static func _equip_models(root_g: Node3D, ids: Array, h: float, w: float, is_pri
 				Kit.sphere(g, 0.16, Color(0.8, 0.85, 0.95), Vector3(w * 0.95, h * 0.85, 0.1), Vector3(1.2, 0.5, 1.2), 0.5)
 				Kit.sphere(g, 0.08, Color(0.5, 1.0, 0.7), Vector3(w * 0.95, h * 0.9, 0.1), Vector3.ONE, 0.9)
 				Kit.cylinder(g, 0.0, 0.1, 0.25, Color(1, 1, 0.6), Vector3(w * 0.95, h * 0.72, 0.1), 0.5, false)
+		if String(id).contains("_h_") and (String(id).begins_with("hat_") or String(id).begins_with("shoe_") or String(id).begins_with("acc_")):
+			_hard_gear(g, String(id), top, h, w)    # 어려움 전용 모자·신발·목걸이
 		if String(id).begins_with("glove_") or String(id).begins_with("armor_"):
 			_generic_gear(g, String(id), h, w)
 		if feet_x >= 0.0 and String(id).begins_with("shoe_"):    # 신발을 실제 발 위치로 (좌우 ±feet_x, 앞 feet_z)
@@ -495,11 +497,32 @@ static func _equip_models(root_g: Node3D, ids: Array, h: float, w: float, is_pri
 				m.position.z += feet_z - w * 0.4
 
 
+## 어려움 전용 옷: 붉은 색에 불꽃 느낌 (모자=뿔, 신발=불꽃 발, 목걸이=불씨 펜던트)
+static func _hard_gear(g: Node3D, id: String, top: float, h: float, w: float) -> void:
+	var Rules2 := preload("res://scenes/survivor/survivor_rules.gd")
+	var col: Color = Rules2.EQUIP[id].get("col", Color(0.85, 0.2, 0.15))
+	var flame := Color(1.0, 0.65, 0.12)
+	if id.begins_with("hat_"):
+		Kit.sphere(g, 0.36, col.darkened(0.35), Vector3(0, top + 0.04, 0), Vector3(1.15, 0.6, 1.1))
+		Kit.torus(g, 0.3, 0.4, flame, Vector3(0, top - 0.02, 0))
+		for sx in [-1.0, 1.0]:
+			var horn := Kit.cylinder(g, 0.0, 0.1, 0.34, col, Vector3(sx * 0.25, top + 0.3, 0), 0.5, false)
+			horn.rotation.z = -sx * 0.35
+	elif id.begins_with("shoe_"):
+		for sx in [-1.0, 1.0]:
+			Kit.sphere(g, 0.24, col.darkened(0.3), Vector3(sx * w * 0.5, 0.18, w * 0.4), Vector3(1, 0.5, 1.2), 0.6)
+			Kit.torus(g, 0.16, 0.27, flame, Vector3(sx * w * 0.5, 0.05, w * 0.4), 0.9)
+	else:
+		Kit.torus(g, w * 0.4, w * 0.5, flame, Vector3(0, h * 0.62, w * 0.18))
+		Kit.sphere(g, 0.16, col, Vector3(0, h * 0.48, w * 0.55), Vector3(1, 1.2, 0.8), 0.9)
+		Kit.sphere(g, 0.07, flame, Vector3(0, h * 0.5, w * 0.68), Vector3.ONE, 1.0)
+
+
 ## 장갑·갑옷 공통 모양: 옷마다 정한 색(col)으로 양손 장갑 / 몸 앞 흉갑 (b 옷은 더 크고 금테·반짝)
 static func _generic_gear(g: Node3D, id: String, h: float, w: float) -> void:
 	var Rules2 := preload("res://scenes/survivor/survivor_rules.gd")
 	var col: Color = Rules2.EQUIP[id].get("col", Color(0.8, 0.8, 0.8))
-	var big := id.ends_with("_b")
+	var big := id.ends_with("_b") or bool(Rules2.EQUIP[id].get("hard", false))
 	if id.begins_with("glove_"):
 		var r := 0.2 if big else 0.16
 		for sx in [-1.0, 1.0]:

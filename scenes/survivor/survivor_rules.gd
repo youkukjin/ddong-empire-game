@@ -2785,6 +2785,47 @@ const EQUIP := {
 	"armor_ddonggun_b": {"slot": "armor", "hero": "ddonggun", "name": "철벽 근육 갑옷", "desc": "방어력 +7%, 체력 +12", "cost": 900, "col": Color(0.6, 0.62, 0.7), "fx": {"armor": 0.07, "hp": 12.0}},
 	"glove_ddongyeon_a": {"slot": "glove", "hero": "ddongyeon", "name": "은하 광택 장갑", "desc": "행운 +10%", "cost": 420, "col": Color(0.7, 0.55, 1.0), "fx": {"luck": 0.10}},
 	"glove_ddongyeon_b": {"slot": "glove", "hero": "ddongyeon", "name": "별빛 파워 글러브", "desc": "공격 범위 +7%", "cost": 700, "col": Color(0.4, 0.95, 0.9), "fx": {"area": 0.07}},
+	# 어려움 전용 옷 (2026-12-06 주인님 "옷장옷 어려움난이도에서 구하는 것들도 넣어줘") [제안]: 영웅당 5벌(칸마다 1벌), 어려움에서만 보스가 줘요. 모자·장갑·신발=영웅급, 갑옷·목걸이=전설급
+	"hat_h_kid": {"slot": "hat", "hero": "kid", "hard": true, "name": "불꽃 새싹 모자", "desc": "경험치 +8%", "cost": 750, "col": Color(1, 0.45, 0.15), "fx": {"xp": 0.08}},
+	"glove_h_kid": {"slot": "glove", "hero": "kid", "hard": true, "name": "용암 털장갑", "desc": "공격력 +6%", "cost": 750, "col": Color(1, 0.45, 0.15), "fx": {"dmg": 0.06}},
+	"shoe_h_kid": {"slot": "shoe", "hero": "kid", "hard": true, "name": "불똥 장화", "desc": "이동 +6%, 체력 +8", "cost": 750, "col": Color(1, 0.45, 0.15), "fx": {"speed": 0.06, "hp": 8.0}},
+	"armor_h_kid": {"slot": "armor", "hero": "kid", "hard": true, "name": "화염 새싹 조끼", "desc": "공격력 +8%, 체력 +12", "cost": 1000, "col": Color(1, 0.45, 0.15), "fx": {"dmg": 0.08, "hp": 12.0}},
+	"acc_h_kid": {"slot": "acc", "hero": "kid", "hard": true, "name": "불씨 사탕 목걸이", "desc": "체력 회복 +0.35/초", "cost": 1000, "col": Color(1, 0.45, 0.15), "fx": {"regen": 0.35}},
+	"hat_h_runny": {"slot": "hat", "hero": "runny", "hard": true, "name": "용암 양동이", "desc": "공격 범위 +7%", "cost": 750, "col": Color(0.9, 0.25, 0.15), "fx": {"area": 0.07}},
+	"glove_h_runny": {"slot": "glove", "hero": "runny", "hard": true, "name": "마그마 고무장갑", "desc": "이동 속도 +6%", "cost": 750, "col": Color(0.9, 0.25, 0.15), "fx": {"speed": 0.06}},
+	"shoe_h_runny": {"slot": "shoe", "hero": "runny", "hard": true, "name": "불꽃 오리발", "desc": "이동 속도 +8%", "cost": 750, "col": Color(0.9, 0.25, 0.15), "fx": {"speed": 0.08}},
+	"armor_h_runny": {"slot": "armor", "hero": "runny", "hard": true, "name": "붉은 물살 비옷", "desc": "체력 +14, 공격 속도 +5%", "cost": 1000, "col": Color(0.9, 0.25, 0.15), "fx": {"hp": 14.0, "cool": 0.05}},
+	"acc_h_runny": {"slot": "acc", "hero": "runny", "hard": true, "name": "끓는 휴지 목걸이", "desc": "행운 +15%", "cost": 1000, "col": Color(0.9, 0.25, 0.15), "fx": {"luck": 0.15}},
+	"hat_h_gassy": {"slot": "hat", "hero": "gassy", "hard": true, "name": "지옥 방독면", "desc": "방어력 +7%, 체력 +6", "cost": 750, "col": Color(0.85, 0.3, 0.1), "fx": {"armor": 0.07, "hp": 6.0}},
+	"glove_h_gassy": {"slot": "glove", "hero": "gassy", "hard": true, "name": "불방귀 폭탄 장갑", "desc": "공격력 +6%", "cost": 750, "col": Color(0.85, 0.3, 0.1), "fx": {"dmg": 0.06}},
+	"shoe_h_gassy": {"slot": "shoe", "hero": "gassy", "hard": true, "name": "폭죽 고무신", "desc": "공격 속도 +6%", "cost": 750, "col": Color(0.85, 0.3, 0.1), "fx": {"cool": 0.06}},
+	"armor_h_gassy": {"slot": "armor", "hero": "gassy", "hard": true, "name": "화염 쿠션 갑옷", "desc": "방어력 +8%, 공격 속도 +5%", "cost": 1000, "col": Color(0.85, 0.3, 0.1), "fx": {"armor": 0.08, "cool": 0.05}},
+	"acc_h_gassy": {"slot": "acc", "hero": "gassy", "hard": true, "name": "불꽃 풍선 목걸이", "desc": "공격 범위 +8%", "cost": 1000, "col": Color(0.85, 0.3, 0.1), "fx": {"area": 0.08}},
+	"hat_h_icy": {"slot": "hat", "hero": "icy", "hard": true, "name": "불타는 얼음 왕관", "desc": "크리티컬 +6%", "cost": 750, "col": Color(0.9, 0.3, 0.35), "fx": {"crit": 0.06}},
+	"glove_h_icy": {"slot": "glove", "hero": "icy", "hard": true, "name": "녹는 불꽃 장갑", "desc": "방어력 +6%", "cost": 750, "col": Color(0.9, 0.3, 0.35), "fx": {"armor": 0.06}},
+	"shoe_h_icy": {"slot": "shoe", "hero": "icy", "hard": true, "name": "불꽃 스케이트", "desc": "이동 속도 +8%", "cost": 750, "col": Color(0.9, 0.3, 0.35), "fx": {"speed": 0.08}},
+	"armor_h_icy": {"slot": "armor", "hero": "icy", "hard": true, "name": "용암 빙하 갑옷", "desc": "방어력 +8%, 크리티컬 +5%", "cost": 1000, "col": Color(0.9, 0.3, 0.35), "fx": {"armor": 0.08, "crit": 0.05}},
+	"acc_h_icy": {"slot": "acc", "hero": "icy", "hard": true, "name": "붉은 고드름 목걸이", "desc": "공격력 +7%", "cost": 1000, "col": Color(0.9, 0.3, 0.35), "fx": {"dmg": 0.07}},
+	"hat_h_rock": {"slot": "hat", "hero": "rock", "hard": true, "name": "용암 광부 헬멧", "desc": "방어력 +8%", "cost": 750, "col": Color(0.8, 0.25, 0.1), "fx": {"armor": 0.08}},
+	"glove_h_rock": {"slot": "glove", "hero": "rock", "hard": true, "name": "불주먹 바위장갑", "desc": "공격력 +8%", "cost": 750, "col": Color(0.8, 0.25, 0.1), "fx": {"dmg": 0.08}},
+	"shoe_h_rock": {"slot": "shoe", "hero": "rock", "hard": true, "name": "활화산 쇠장화", "desc": "체력 +16", "cost": 750, "col": Color(0.8, 0.25, 0.1), "fx": {"hp": 16.0}},
+	"armor_h_rock": {"slot": "armor", "hero": "rock", "hard": true, "name": "마그마 대갑옷", "desc": "방어력 +9%, 체력 +14", "cost": 1000, "col": Color(0.8, 0.25, 0.1), "fx": {"armor": 0.09, "hp": 14.0}},
+	"acc_h_rock": {"slot": "acc", "hero": "rock", "hard": true, "name": "불꽃 곡괭이 목걸이", "desc": "공격력 +8%", "cost": 1000, "col": Color(0.8, 0.25, 0.1), "fx": {"dmg": 0.08}},
+	"hat_h_prince": {"slot": "hat", "hero": "prince", "hard": true, "name": "불꽃 왕관", "desc": "공격력 +7%", "cost": 750, "col": Color(0.7, 0.08, 0.12), "fx": {"dmg": 0.07}},
+	"glove_h_prince": {"slot": "glove", "hero": "prince", "hard": true, "name": "검붉은 왕실 장갑", "desc": "크리티컬 +6%", "cost": 750, "col": Color(0.7, 0.08, 0.12), "fx": {"crit": 0.06}},
+	"shoe_h_prince": {"slot": "shoe", "hero": "prince", "hard": true, "name": "지옥 금장화", "desc": "이동 +5%, 공격 속도 +4%", "cost": 750, "col": Color(0.7, 0.08, 0.12), "fx": {"speed": 0.05, "cool": 0.04}},
+	"armor_h_prince": {"slot": "armor", "hero": "prince", "hard": true, "name": "마왕 왕의 갑옷", "desc": "공격력 +8%, 방어력 +7%", "cost": 1000, "col": Color(0.7, 0.08, 0.12), "fx": {"dmg": 0.08, "armor": 0.07}},
+	"acc_h_prince": {"slot": "acc", "hero": "prince", "hard": true, "name": "붉은 훈장", "desc": "크리티컬 +6%, 공격력 +4%", "cost": 1000, "col": Color(0.7, 0.08, 0.12), "fx": {"crit": 0.06, "dmg": 0.04}},
+	"hat_h_ddonggun": {"slot": "hat", "hero": "ddonggun", "hard": true, "name": "지옥 헬스 머리띠", "desc": "공격력 +6%", "cost": 750, "col": Color(0.85, 0.1, 0.1), "fx": {"dmg": 0.06}},
+	"glove_h_ddonggun": {"slot": "glove", "hero": "ddonggun", "hard": true, "name": "용암 복싱 글러브", "desc": "공격력 +8%", "cost": 750, "col": Color(0.85, 0.1, 0.1), "fx": {"dmg": 0.08}},
+	"shoe_h_ddonggun": {"slot": "shoe", "hero": "ddonggun", "hard": true, "name": "불꽃 런닝화", "desc": "이동 속도 +7%", "cost": 750, "col": Color(0.85, 0.1, 0.1), "fx": {"speed": 0.07}},
+	"armor_h_ddonggun": {"slot": "armor", "hero": "ddonggun", "hard": true, "name": "지옥 근육 갑옷", "desc": "방어력 +8%, 체력 +14", "cost": 1000, "col": Color(0.85, 0.1, 0.1), "fx": {"armor": 0.08, "hp": 14.0}},
+	"acc_h_ddonggun": {"slot": "acc", "hero": "ddonggun", "hard": true, "name": "불타는 금메달", "desc": "공격력 +7%", "cost": 1000, "col": Color(0.85, 0.1, 0.1), "fx": {"dmg": 0.07}},
+	"hat_h_ddongyeon": {"slot": "hat", "hero": "ddongyeon", "hard": true, "name": "불꽃 우주 헬멧", "desc": "행운 +12%", "cost": 750, "col": Color(0.8, 0.15, 0.4), "fx": {"luck": 0.12}},
+	"glove_h_ddongyeon": {"slot": "glove", "hero": "ddongyeon", "hard": true, "name": "붉은 은하 장갑", "desc": "공격 범위 +7%", "cost": 750, "col": Color(0.8, 0.15, 0.4), "fx": {"area": 0.07}},
+	"shoe_h_ddongyeon": {"slot": "shoe", "hero": "ddongyeon", "hard": true, "name": "혜성 부스터 신발", "desc": "이동 속도 +8%", "cost": 750, "col": Color(0.8, 0.15, 0.4), "fx": {"speed": 0.08}},
+	"armor_h_ddongyeon": {"slot": "armor", "hero": "ddongyeon", "hard": true, "name": "블랙홀 갑옷", "desc": "방어력 +8%, 체력 +12", "cost": 1000, "col": Color(0.8, 0.15, 0.4), "fx": {"armor": 0.08, "hp": 12.0}},
+	"acc_h_ddongyeon": {"slot": "acc", "hero": "ddongyeon", "hard": true, "name": "붉은 토성 목걸이", "desc": "공격 범위 +8%, 공격 속도 +4%", "cost": 1000, "col": Color(0.8, 0.15, 0.4), "fx": {"area": 0.08, "cool": 0.04}},
 	"armor_ddongyeon_a": {"slot": "armor", "hero": "ddongyeon", "name": "우주 비행복", "desc": "방어력 +5%", "cost": 520, "col": Color(0.85, 0.9, 1.0), "fx": {"armor": 0.05}},
 	"armor_ddongyeon_b": {"slot": "armor", "hero": "ddongyeon", "name": "은하 수호 갑옷", "desc": "방어력 +6%, 행운 +10%", "cost": 900, "col": Color(0.55, 0.4, 0.9), "fx": {"armor": 0.06, "luck": 0.10}},
 }
@@ -3364,13 +3405,21 @@ static func _trim(v: float) -> String:
 
 ## 옷이 나오는 곳: "mid" 중간 보스(일반·고급), "final" 마지막 보스(희귀·영웅), "high" 무대 6번부터 마지막 보스(전설)
 static func outfit_source(id: String) -> String:
+	if is_hard_outfit(id):    # 어려움 전용: 모자·장갑·신발은 중간 보스, 갑옷·목걸이는 마지막 보스
+		return "hard_mid" if outfit_grade(id) <= 3 else "hard_final"
 	var g := outfit_grade(id)
 	if g <= 1:
 		return "mid"
 	return "final" if g <= 3 else "high"
 
 
+static func is_hard_outfit(id: String) -> bool:
+	return EQUIP.has(id) and bool(EQUIP[id].get("hard", false))
+
+
 static func outfit_source_text(id: String) -> String:
+	if is_hard_outfit(id):
+		return "어려움의 " + ("중간 보스" if outfit_source(id) == "hard_mid" else "마지막 보스")
 	return String(OUTFIT_GRADES[outfit_grade(id)].from)
 
 
@@ -3383,9 +3432,15 @@ func _outfit_drop(e: Dictionary) -> void:
 	if e.kind == "demon" and stage >= OUTFIT_FIRST_HIGH_STAGE:
 		want.append("high")
 		p = Remote.num("outfit_p_high")
+	_outfit_roll(e, want, p)
+	if hard:    # 어려움 전용 옷은 따로 굴려요 (일반 난이도·레이드에서는 풀에 없어요)
+		_outfit_roll(e, ["hard_mid"] if e.kind != "demon" else ["hard_final"], Remote.num("outfit_p_hard_mid") if e.kind != "demon" else Remote.num("outfit_p_hard_final"))
+
+
+func _outfit_roll(e: Dictionary, want: Array, p: float) -> void:
 	var cand: Array = []
 	for id in outfit_pool:
-		if want.has(outfit_source(String(id))):
+		if want.has(outfit_source(String(id))) and (hard or not is_hard_outfit(String(id))):
 			cand.append(id)
 	if cand.is_empty() or rng.randf() >= minf(p * hard_mult("hard_drop_mult"), 1.0):
 		return

@@ -20,7 +20,8 @@ const GOLD := Color(1.0, 0.72, 0.3)
 
 var coin_label: Label
 var _odds_note: Label
-const SRC_SHORT := {"mid": "중간 보스", "final": "마지막 보스", "high": "6무대 보스"}
+const SRC_SHORT := {"mid": "중간 보스", "final": "마지막 보스", "high": "6무대 보스", "hard_mid": "어려움에서", "hard_final": "어려움에서"}
+var _rows: Control    # 옷 줄이 담기는 스크롤 안쪽 (어려움 전용 옷이 늘어서 스크롤)
 var buttons: Dictionary = {}     # id -> Button
 var ups: Dictionary = {}         # id -> 강화 Button
 var hero: Node3D
@@ -95,7 +96,15 @@ func _ready() -> void:
 				Save.set_survivor_hero(to)
 				get_tree().reload_current_scene())
 		add_child(arrow)
-	var y := 338.0
+	var scroll := ScrollContainer.new()
+	scroll.name = "RowScroll"
+	scroll.position = Vector2(0, 338)
+	scroll.size = Vector2(720, 822)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	_rows = Control.new()
+	scroll.add_child(_rows)
+	var y := 0.0
 	for slot in Rules.EQUIP_SLOTS:
 		var head := Label.new()
 		head.text = String(Rules.EQUIP_SLOTS[slot])
@@ -103,12 +112,14 @@ func _ready() -> void:
 		head.size = Vector2(720, 30)
 		head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		Cute.style_label(head, 26, CREAM.darkened(0.2))
-		add_child(head)
+		_rows.add_child(head)
 		y += 32.0
 		for id in Rules.EQUIP:
 			if Rules.EQUIP[id].slot == slot and Rules.equip_fits(String(id), hid):    # 지금 똥이 낄 수 있는 것만
 				_row(String(id), Vector2(20, y))
 				y += 46.0
+	_rows.custom_minimum_size = Vector2(720, y + 8.0)
+	Cute.touch_scroll(scroll)
 	var play := Cute.button("서바이버 시작!", Vector2(400, 90), 32, Color(1, 0.72, 0.25))
 	play.name = "Btn_시작"
 	play.position = Vector2(20, 1170)
@@ -132,7 +143,7 @@ func _row(id: String, pos: Vector2) -> void:
 	row.id = id
 	row.position = pos
 	row.size = Vector2(680, 44)
-	add_child(row)
+	_rows.add_child(row)
 	var b := Cute.button("", Vector2(170, 42), 22, GOLD)
 	b.name = "Equip_" + id
 	b.custom_minimum_size = Vector2(124, 42)
@@ -192,19 +203,23 @@ func _show_odds() -> void:
 	add_child(dim)
 	var box := Panel.new()
 	box.position = Vector2(40, 300)
-	box.size = Vector2(640, 600)
+	box.size = Vector2(640, 780)
 	dim.add_child(box)
 	var l := Label.new()
 	l.position = Vector2(24, 20)
-	l.size = Vector2(592, 440)
+	l.size = Vector2(592, 620)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.text = "옷은 살 수 없고 보스를 물리치면 땅에 떨어져요 (주워야 해요)\n아직 못 가진 이 똥의 옷만 나와요\n\n중간 보스 한 마리: %d%%\n   일반·고급 옷\n마지막 보스(대마왕·드래곤): %d%%\n   희귀·영웅 옷\n무대 6번부터 마지막 보스: %d%%\n   전설 옷\n\n칸: 모자·장갑·신발·갑옷·목걸이 / 레이드에서는 안 나와요" % [roundi(Remote.num("outfit_p_mid") * 100.0), roundi(Remote.num("outfit_p_final") * 100.0), roundi(Remote.num("outfit_p_high") * 100.0)]
+	l.text = "옷은 살 수 없고 보스를 물리치면 땅에 떨어져요 (주워야 해요)\n아직 못 가진 이 똥의 옷만 나와요\n\n중간 보스 한 마리: %d%%\n   일반·고급 옷\n마지막 보스(대마왕·드래곤): %d%%\n   희귀·영웅 옷\n무대 6번부터 마지막 보스: %d%%\n   전설 옷\n\n어려움 전용 옷 (어려움에서만):\n중간 보스 %s%%: 모자·장갑·신발\n마지막 보스 %s%%: 갑옷·목걸이\n\n칸: 모자·장갑·신발·갑옷·목걸이 / 레이드에서는 안 나와요" % [roundi(Remote.num("outfit_p_mid") * 100.0), roundi(Remote.num("outfit_p_final") * 100.0), roundi(Remote.num("outfit_p_high") * 100.0), _pct1(Remote.num("outfit_p_hard_mid") * Remote.num("hard_drop_mult")), _pct1(Remote.num("outfit_p_hard_final") * Remote.num("hard_drop_mult"))]
 	Cute.style_label(l, 28, CREAM)
 	box.add_child(l)
 	var ok := Cute.button("닫기", Vector2(240, 80), 30, Cute.CARAMEL)
-	ok.position = Vector2(200, 480)
+	ok.position = Vector2(200, 660)
 	ok.pressed.connect(dim.queue_free)
 	box.add_child(ok)
+
+
+func _pct1(v: float) -> String:
+	return str(snappedf(v * 100.0, 0.1)).trim_suffix(".0")
 
 
 func current_equip() -> Array:
