@@ -20,6 +20,7 @@ const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
 const ROW_H := 198.0
 
 const BG := Color(1.0, 0.969, 0.91)    # 2026-11-29 사용자 "UI 귀엽고 깔끔하게": 밝은 크림 바탕 (메뉴와 같게)
+const MenuBackdrop := preload("res://scripts/art/menu_backdrop.gd")
 const SHELF := Color(1, 1, 1)
 const CREAM := Color(0.43, 0.26, 0.17)    # 글자 (코코아색)
 const GOLD := Color(1.0, 0.72, 0.3)
@@ -48,7 +49,7 @@ func _ready() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	bg.queue_free()
-	Cute.paper(self)
+	add_child(MenuBackdrop.new())
 	var title := Label.new()
 	title.text = "캐릭터 고르기"
 	title.position = Vector2(0, 20)
@@ -492,14 +493,10 @@ class HeroRow extends Control:
 	var level := 1
 
 	func _draw() -> void:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = SHELF if not chosen else SHELF.lerp(GOLD, 0.25)
-		sb.set_corner_radius_all(16)
-		sb.border_color = GOLD if chosen else Color(0.93, 0.85, 0.8)
-		sb.set_border_width_all(4 if chosen else 3)
-		sb.shadow_color = Color(0.4, 0.2, 0.2, 0.15)
-		sb.shadow_size = 6
-		sb.shadow_offset = Vector2(0, 4)
+		var sb := Cute.glass(28, SHELF if not chosen else SHELF.lerp(GOLD, 0.3), 0.92)
+		if chosen:
+			sb.border_color = GOLD
+			sb.set_border_width_all(4)
 		draw_style_box(sb, Rect2(Vector2.ZERO, size))
 		var h: Dictionary = Rules.HEROES[id]
 		var x := 158.0

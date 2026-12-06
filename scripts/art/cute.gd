@@ -104,17 +104,47 @@ static func style_button(btn: Button, color: Color, font_size := 0) -> void:
 	btn.add_theme_stylebox_override("pressed", _jelly(color.darkened(0.08), r, true))
 	var off := _jelly(LOCKED, r, false)
 	btn.add_theme_stylebox_override("disabled", off)
+	_press_anim(btn)
+
+
+## 누르면 쏙 작아지고, 떼면 말랑하게 튀어 올라와요 (2026-12-06 주인님 "부드럽게"). 단추마다 한 번만 달아요.
+static func _press_anim(btn: Button) -> void:
+	if btn.has_meta("press_anim"):
+		return
+	btn.set_meta("press_anim", true)
+	btn.resized.connect(func() -> void: btn.pivot_offset = btn.size * 0.5)
+	btn.button_down.connect(func() -> void:
+		if btn.disabled:
+			return
+		btn.create_tween().tween_property(btn, "scale", Vector2(0.96, 0.96), 0.07))
+	btn.button_up.connect(func() -> void:
+		var tw := btn.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(btn, "scale", Vector2.ONE, 0.22))
+
+
+## 반투명 흰 유리 카드: 배경 풍경이 살짝 비치는 둥근 칸 (메뉴 목록 칸에 써요)
+static func glass(radius := 30, tint := Color(1, 1, 1), alpha := 0.88) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(tint, alpha)
+	s.set_corner_radius_all(radius)
+	s.border_color = Color(1, 1, 1, 0.95)
+	s.set_border_width_all(3)
+	s.shadow_color = Color(0.15, 0.25, 0.4, 0.2)
+	s.shadow_size = 14
+	s.shadow_offset = Vector2(0, 6)
+	s.anti_aliasing = true
+	return s
 
 
 static func _jelly(color: Color, radius: int, pressed: bool) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = color
 	s.set_corner_radius_all(radius)
-	s.border_color = color.darkened(0.3)
-	s.set_border_width_all(3)    # 둥근 테두리로 또렷하게
-	s.border_width_bottom = 4 if pressed else 9
-	s.shadow_color = Color(0.2, 0.1, 0.15, 0.18 if pressed else 0.28)
-	s.shadow_size = 4 if pressed else 10
+	s.border_color = color.darkened(0.22)
+	s.set_border_width_all(2)    # 얇고 부드러운 테두리 (2026-12-06 주인님 "세련되게")
+	s.border_width_bottom = 4 if pressed else 7
+	s.shadow_color = Color(0.2, 0.1, 0.15, 0.14 if pressed else 0.22)
+	s.shadow_size = 4 if pressed else 14
 	s.shadow_offset = Vector2(0, 3 if pressed else 8)
 	s.content_margin_left = 14
 	s.content_margin_right = 14
