@@ -111,12 +111,16 @@ func _add_attendance_button() -> void:
 
 
 ## 왼쪽 위 '쿠폰' 단추 (2026-12-06 주인님: 운영 웹에서 만든 쿠폰 입력). 원격 설정 switches.coupon 으로 끌 수 있어요.
+var coupon_button: Control = null
+
+
 func _add_coupon_button() -> void:
-	if not Coupon.enabled():
+	if not Coupon.enabled() or (coupon_button and is_instance_valid(coupon_button)):
 		return
 	var b := CouponUI.make_button(func() -> void: CouponUI.open(self))
 	b.position = Vector2(40, 268)
 	add_child(b)
+	coupon_button = b
 
 
 func open_attendance() -> Control:
@@ -540,6 +544,7 @@ func _on_remote_config(_ok: bool) -> void:
 	PowerSaver.apply()    # 새 설정의 프레임 제한 반영
 	if is_inside_tree():
 		_show_notice()
+		_add_coupon_button()    # 서버 주소가 방금 들어왔을 수 있어요
 		# 새 설정에 출석 시즌이 바뀌었을 수 있어요 (빨간 점·똥통 다시 그리기)
 		if attend_button and is_instance_valid(attend_button):
 			AttendanceUI.refresh_button(attend_button)

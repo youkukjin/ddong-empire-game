@@ -16,7 +16,7 @@ static func make_button(on_press: Callable) -> Button:
 	return b
 
 
-static func open(parent: Node, list_override: Variant = null) -> Control:
+static func open(parent: Node, server_url := "") -> Control:
 	var old := parent.get_node_or_null("Coupon")
 	if old:
 		return old
@@ -82,22 +82,14 @@ static func open(parent: Node, list_override: Variant = null) -> Control:
 			return
 		go.disabled = true
 		msg.text = "확인하는 중..."
-		var done := func(ok: bool, list: Array) -> void:
+		Coupon.redeem(parent.get_tree(), code, func(r: Dictionary) -> void:
 			if not is_instance_valid(shade):
 				return
 			go.disabled = false
-			if not ok:
-				msg.text = "쿠폰을 불러오지 못했어요.\n인터넷을 확인해 주세요"
-				return
-			var r := Coupon.redeem(code, list)
 			msg.text = _result_text(r)
 			if r.ok:
 				edit.text = ""
-				Sound.play("coin")
-		if list_override != null:
-			done.call(true, list_override)
-		else:
-			Coupon.fetch(parent.get_tree(), done)
+				Sound.play("coin"), server_url)
 	go.pressed.connect(run)
 	edit.text_submitted.connect(func(_t: String) -> void: run.call())
 	Cute.touch_scroll(shade)

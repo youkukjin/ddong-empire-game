@@ -85,6 +85,7 @@ const SWITCHES := {
 ## 30일 출석 똥통: 칸마다 똥전 (꼭 30개, 하나에 0 ~ 100000). 개수가 틀리면 파일 전체를 무시해요.
 const ATTEND_DAYS := 30
 const ATTEND_MAX := 100000
+const COUPON_URL_PREFIX := "https://script.google.com/macros/s/"
 const NOTICE_MAX := 120      # 처음 화면 알림 글자 수 제한
 
 static var _data := {}           # 검사를 통과한 값만 들어 있어요
@@ -141,6 +142,11 @@ static func raid_name(kind: String, fallback: String) -> String:
 
 
 ## 처음 화면에 띄울 알림 (없으면 빈 글자)
+static func coupon_url() -> String:
+	_ensure_cache()
+	return String(_data.get("coupon_url", ""))
+
+
 static func notice() -> String:
 	_ensure_cache()
 	return String(_data.get("notice", ""))
@@ -271,6 +277,13 @@ static func parse(text: String) -> Variant:
 				return null
 			rn[String(k)] = String(raw.raid_names[k]).strip_edges().left(16)
 		out["raid_names"] = rn
+	if raw.has("coupon_url"):    # 쿠폰 서버 주소 (구글 Apps Script 웹앱만, 비우면 쿠폰 단추가 안 나와요)
+		if typeof(raw.coupon_url) != TYPE_STRING:
+			return null
+		var cu := String(raw.coupon_url).strip_edges()
+		if cu != "" and not (cu.begins_with(COUPON_URL_PREFIX) and cu.length() <= 300):
+			return null
+		out["coupon_url"] = cu
 	if raw.has("notice"):
 		if typeof(raw.notice) != TYPE_STRING:
 			return null

@@ -48,7 +48,8 @@
 | `switches.raid` | true | true/false | 레이드 도전 막기 (`switches.ads`가 꺼지면 광고가 필요한 도전도 못 해요) |
 | `attendance_season` | 1 | 1 ~ 100000 | **출석 시즌 번호.** 숫자를 올리면(예: 1 → 2) 모든 사람의 출석 칸이 1일째로 돌아가요. 받은 똥전은 그대로예요. 앱을 켜서 새 설정을 받은 뒤 적용되고, 클라우드 저장에서 불러온 기록도 똑같이 되돌려요. 오늘 이미 연 사람은 내일 1일째를 받아요. 숫자를 내리면 아무 일도 없어요 |
 | `switches.force_update` | true | true/false | true면 업데이트 안내 창에 '나중에' 단추가 없어요 (업데이트해야만 놀 수 있어요). 켜져 있으니 `latest_version_code`는 새 버전이 테스터에게 실제로 게시된 뒤에만 올리세요 (먼저 올리면 아무도 못 놀아요) |
-| `switches.coupon` | true | true/false | 쿠폰 입력. false면 처음 화면에 쿠폰 단추가 안 나와요 (쿠폰 목록은 `config/coupons.json`, 운영 웹 `tools/coupon-admin`, 설명 `docs/coupon.md`) |
+| `switches.coupon` | true | true/false | 쿠폰 입력. false면 처음 화면에 쿠폰 단추가 안 나와요 |
+| `coupon_url` | 비어 있음 | 문자열 | 쿠폰 서버(구글 Apps Script 웹앱) 주소. `https://script.google.com/macros/s/`로 시작해야 해요. **비어 있으면 쿠폰 단추가 안 나와요** |
 | `switches.attendance` | true | true/false | 30일 출석 똥통. false면 처음 화면에 출석 버튼이 안 나와요 (이미 받은 칸은 그대로 남아요) |
 | `notice` | "" | 120자까지 | 처음 화면 아래에 8초 동안 뜨는 알림. 비우면 안 떠요 |
 
