@@ -21,7 +21,7 @@ func _main() -> void:
 	Titles.set_equipped("fart2")
 	const Daily := preload("res://scripts/daily_missions.gd")
 	Daily.record({"farts": 60, "kills": 100, "bosses": 1, "runs": 1, "minutes": 3})
-	for sc in ["chapter_select", "titles_ui"]:
+	for sc in ["chapter_select", "titles_ui", "daily_ui"]:
 		change_scene_to_file("res://scenes/title/%s.tscn" % sc)
 		for i in 30:
 			await process_frame

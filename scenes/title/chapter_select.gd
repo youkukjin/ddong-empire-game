@@ -41,11 +41,17 @@ func _ready() -> void:
 	add_child(story)
 	story.add_child(_story_hero_view(clampi(Save.survivor_stage(), 0, SurvivorRules.STAGES.size() - 1)))
 	# 혼자 하는 레이드 (2026-12-01 아드님 제안): 돌연변이 똥드래곤
-	var raid := Cute.button("혼자 하는 레이드 · 보스 2마리", Vector2(660, 80), 29, Color(0.62, 0.4, 0.9))
+	var raid := Cute.button("혼자 하는 레이드", Vector2(420, 80), 29, Color(0.62, 0.4, 0.9))
 	raid.name = "Btn_레이드"
 	raid.position = Vector2(30, 1074)
 	raid.pressed.connect(func() -> void: get_tree().change_scene_to_file(RAID_SCENE))
 	add_child(raid)
+	if Remote.on("daily"):    # 매일 미션 (칭호 미션과 따로)
+		var dm := Cute.button("매일 미션", Vector2(230, 80), 29, Color(0.98, 0.6, 0.2))
+		dm.name = "Btn_매일미션"
+		dm.position = Vector2(460, 1074)
+		dm.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/title/daily_ui.tscn"))
+		add_child(dm)
 	var back := Cute.button("← 처음으로", Vector2(260, 76), 30, Cute.CARAMEL)
 	back.name = "Btn_처음으로"
 	back.position = Vector2(230, 1170)

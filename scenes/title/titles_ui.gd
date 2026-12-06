@@ -6,7 +6,6 @@ const Sound := preload("res://scripts/audio/sound.gd")
 const Save := preload("res://scripts/save_data.gd")
 const Cute := preload("res://scripts/art/cute.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
-const Daily := preload("res://scripts/daily_missions.gd")
 const Titles := preload("res://scripts/titles.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
@@ -40,11 +39,8 @@ func _ready() -> void:
 	add_child(_now)
 	var scroll := ScrollContainer.new()
 	scroll.name = "RowScroll"
-	var top := 200.0
-	if Daily.on():
-		top = _build_daily()
-	scroll.position = Vector2(0, top)
-	scroll.size = Vector2(720, 1160.0 - top)
+	scroll.position = Vector2(0, 200)
+	scroll.size = Vector2(720, 960)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
 	_rows = Control.new()
@@ -74,39 +70,6 @@ func _ready() -> void:
 	_refresh()
 
 
-var _daily_btns := {}
-
-
-## 오늘의 미션 3줄 (위쪽). 아래 칭호 목록은 그만큼 내려가요. 칸의 아래 끝 y를 돌려줘요.
-func _build_daily() -> float:
-	var head := Label.new()
-	head.text = "오늘의 미션 (매일 새로!)"
-	head.position = Vector2(0, 192)
-	head.size = Vector2(720, 36)
-	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Cute.style_label(head, 28, Color(0.88, 0.45, 0.1), Color.WHITE, 6)
-	add_child(head)
-	var y := 232.0
-	for m in Daily.todays():
-		var row := DailyRow.new()
-		row.m = m
-		row.position = Vector2(20, y)
-		row.size = Vector2(680, 76)
-		add_child(row)
-		var b := Cute.button("", Vector2(180, 52), 24, Color(1, 0.72, 0.3))
-		b.name = "Daily_" + String(m.id)
-		b.position = Vector2(486, 12)
-		b.size = Vector2(180, 52)
-		b.pressed.connect(func() -> void:
-			if Daily.claim(m) > 0:
-				Sound.play("click", 1.2, 0.0)
-			_refresh())
-		row.add_child(b)
-		_daily_btns[String(m.id)] = [b, m, row]
-		y += 82.0
-	return y + 10.0
-
-
 func _press(id: String) -> void:
 	Sound.play("click", 1.0, 0.0)
 	Titles.set_equipped("" if Titles.equipped() == id else id)
@@ -120,14 +83,6 @@ func _refresh() -> void:
 	else:
 		var t := Titles.get_title(cur)
 		_now.text = "[%s] 달았어요!\n%s" % [t.name, Rules.fx_text(t.fx)]
-	for id in _daily_btns:
-		var db: Button = _daily_btns[id][0]
-		var dm: Dictionary = _daily_btns[id][1]
-		var got := Daily.claimed(dm)
-		db.disabled = got or not Daily.done(dm)
-		db.text = "받음" if got else ("똥전 %d 받기" % Daily.reward(dm) if Daily.done(dm) else "똥전 %d" % Daily.reward(dm))
-		Cute.style_button(db, Color(0.78, 0.75, 0.72) if db.disabled else Color(1, 0.72, 0.3), 24)
-		_daily_btns[id][2].queue_redraw()
 	for id in _buttons:
 		var b: Button = _buttons[id]
 		var open := Titles.unlocked(String(id))
@@ -135,23 +90,6 @@ func _refresh() -> void:
 		b.text = "벗기" if id == cur else ("달기" if open else "잠김")
 		Cute.style_button(b, Cute.MINT if id == cur else (Color(1, 0.72, 0.3) if open else Color(0.78, 0.75, 0.72)), 26)
 		b.get_parent().queue_redraw()
-
-
-class DailyRow extends Control:
-	var m := {}
-
-	func _draw() -> void:
-		var done := Daily.done(m)
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(1, 0.97, 0.85) if not Daily.claimed(m) else Color(0.9, 0.95, 0.9)
-		sb.set_corner_radius_all(14)
-		sb.border_color = Color(0.95, 0.75, 0.3) if not done else Color(0.45, 0.85, 0.6)
-		sb.set_border_width_all(3)
-		draw_style_box(sb, Rect2(Vector2.ZERO, size))
-		var t := String(m.text)
-		draw_string(FONT, Vector2(14, 34), t, HORIZONTAL_ALIGNMENT_LEFT, 460, Cute.fit_size(FONT, t, 28, 460, 18), Color(0.45, 0.3, 0.2))
-		var pr := "%d / %d" % [Daily.progress(m), int(m.need)]
-		draw_string(FONT, Vector2(14, 64), pr, HORIZONTAL_ALIGNMENT_LEFT, 460, 22, Color(0.2, 0.55, 0.5) if done else Color(0.55, 0.45, 0.4))
 
 
 class TitleRow extends Control:
