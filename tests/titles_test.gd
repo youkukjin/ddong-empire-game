@@ -19,10 +19,10 @@ func _initialize() -> void:
 	ok(Titles.count("kills") == 0 and Titles.equipped() == "" and Titles.unlocked_ids().is_empty(), "옛 저장 호환")
 	for t in Titles.LIST:
 		ok(Titles.COUNTERS.has(t.key) and int(t.need) > 0 and not t.fx.is_empty() and String(t.gag) != "", "칭호 항목 " + String(t.id))
-	var n1 := Titles.record_run({"farts": 120, "kills": 400, "bosses": 3, "cleared": false, "taken": 0.0, "time": 130.0})
-	ok("방귀 꿈나무" in n1 and n1.size() == 1, "방귀 100번 칭호 " + str(n1))
+	var n1 := Titles.record_run({"farts": 320, "kills": 1000, "bosses": 3, "cleared": false, "taken": 0.0, "time": 130.0})
+	ok("방귀 꿈나무" in n1 and n1.size() == 1, "방귀 300번 칭호 " + str(n1))
 	ok(Titles.count("runs") == 1 and Titles.count("falls") == 1 and Titles.count("clean") == 1 and Titles.count("minutes") == 2, "숫자 모음")
-	var n2 := Titles.record_run({"farts": 0, "kills": 700, "bosses": 0, "cleared": true, "taken": 50.0, "time": 300.0})
+	var n2 := Titles.record_run({"farts": 0, "kills": 2200, "bosses": 0, "cleared": true, "taken": 50.0, "time": 300.0})
 	ok("똥 청소부" in n2 and Titles.count("clears") == 1 and Titles.count("falls") == 1, "청소부 칭호")
 	ok(Titles.record_run({"farts": 1, "kills": 1}).is_empty(), "새 칭호 없으면 빈 목록")
 	ok(Titles.equipped() == "", "달기 전엔 없음")
