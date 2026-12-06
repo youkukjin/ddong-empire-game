@@ -133,3 +133,5 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 - 각성 보스 상한: survivor_rules.gd `_boss_awaken_limit` (damage()에서 보스에게만 호출), `awaken_n`, 원격 설정 awaken_boss_cap·awaken_boss_dmg, 시뮬 tests/awaken_boss_sim.gd
 
 | 영웅 해금 무대 조건 | survivor_rules.gd `HEROES[].stage`·`hero_need_stage`·`hero_stage_ok`; remote_config.gd `hero_stage`·switch `hero_stage_lock`; hero_select.gd `_stage_ok`·`_pick`; 확인 tests/hero_stage_lock_test.gd |
+
+- scripts/art/menu_backdrop.gd: 메뉴 공통 움직이는 배경 (add_child(MenuBackdrop.new())). Cute.glass(): 유리 카드 스타일, Cute._press_anim(): 단추 눌림 애니메이션(style_button이 자동으로 달아요). 처음 화면 꾸밈은 title_screen.gd _soften_title().
