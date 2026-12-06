@@ -476,6 +476,7 @@ static func set_equipped(slot: String, id: String, hid := "") -> void:
 
 ## 버틴 시간 순위표 (위에서부터 오래 버틴 순, 10개까지). 각 칸: {time, level, kills, cleared, date}
 static func survivor_ranks() -> Array:
+	sync_board_season()
 	return get_value("ranks", [], "survivor")
 
 
@@ -494,6 +495,7 @@ static func add_survivor_rank(entry: Dictionary) -> int:
 
 ## 무대별 순위표: 같은 무대·같은 캐릭터는 가장 오래 버틴 기록 하나만 (2026-11-29 사용자 요청)
 static func _add_board(entry: Dictionary) -> bool:
+	sync_board_season()
 	if not entry.has("hero"):
 		return false
 	var best: Dictionary = get_value("board", {}, "survivor")
@@ -505,8 +507,24 @@ static func _add_board(entry: Dictionary) -> bool:
 	return true
 
 
+## 순위표 시즌 (2026-12-06 주인님: 오픈 때 순위표 초기화). 원격 설정 leaderboard_season 이 저장된 시즌보다 크면
+## 이 기기의 무대별 기록·최근 기록만 비워요 (똥전·강화 등은 그대로). 시즌이 내려가도 되돌리지 않아요.
+static func sync_board_season() -> bool:
+	var want := int(preload("res://scripts/remote_config.gd").num("leaderboard_season"))
+	var cfg := _load()
+	var have := int(cfg.get_value("survivor", "board_season", 1))
+	if want <= have:
+		return false
+	cfg.set_value("survivor", "board_season", want)
+	cfg.set_value("survivor", "board", {})
+	cfg.set_value("survivor", "ranks", [])
+	_store(cfg)
+	return true
+
+
 ## 한 무대의 순위 (오래 버틴 순, 캐릭터마다 한 줄)
 static func survivor_board(stage: int, hard := false) -> Array:
+	sync_board_season()
 	var best: Dictionary = get_value("board", {}, "survivor")
 	var out: Array = []
 	for k in best:

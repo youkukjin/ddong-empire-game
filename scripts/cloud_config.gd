@@ -39,3 +39,26 @@ static func res_values_xml(id: String = PROJECT_ID) -> String:
 ## 만드는 법: docs/hard-leaderboard-setup.md
 const BOARD_IDS_HARD := ["", "", "", "", "", "", "", "", "", ""]
 const BOARD_IDS := ["CgkIv97L-aUREAIQAw", "CgkIv97L-aUREAIQBA", "CgkIv97L-aUREAIQBQ", "CgkIv97L-aUREAIQBg", "CgkIv97L-aUREAIQBw", "CgkIv97L-aUREAIQCA", "CgkIv97L-aUREAIQCQ", "CgkIv97L-aUREAIQCg", "CgkIv97L-aUREAIQCw", "CgkIv97L-aUREAIQAg"]
+
+## 순위표 시즌별 ID 묶음 (2026-12-06 주인님 "오픈할 때 순위표 초기화"). 순서 = 시즌 1, 2, ...
+## 게시된 순위표는 점수를 못 지워서, 오픈 때 쓸 새 순위표 10개를 미리 만들어 시즌 2 칸에 넣고
+## 원격 설정 leaderboard_season 을 2로 올리면 앱 업데이트 없이 갈아타요. 비어 있는 시즌은 건너뛰고 앞 시즌을 써요.
+const BOARD_SETS := [BOARD_IDS, []]
+## 어려움 순위표도 같은 시즌 번호로 (시즌 1 = BOARD_IDS_HARD)
+const BOARD_SETS_HARD := [BOARD_IDS_HARD, []]
+
+
+## 원격 설정 시즌에 맞는 ID 묶음 (그 시즌이 비어 있으면 ID가 있는 가장 가까운 앞 시즌)
+static func ids_for_season(season: int, hard := false) -> Array:
+	var sets: Array = BOARD_SETS_HARD if hard else BOARD_SETS
+	for s in range(mini(season, sets.size()), 0, -1):
+		if not _all_blank(sets[s - 1]):
+			return sets[s - 1]
+	return BOARD_IDS_HARD if hard else BOARD_IDS
+
+
+static func _all_blank(ids: Array) -> bool:
+	for id in ids:
+		if String(id) != "":
+			return false
+	return true

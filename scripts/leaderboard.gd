@@ -19,6 +19,10 @@ static func plugin() -> Object:
 	return CloudSaveScript._find_plugin()
 
 
+static func _season() -> int:
+	return int(preload("res://scripts/remote_config.gd").num("leaderboard_season"))
+
+
 ## 어려움 시험용 가짜 ID
 static var ids_override_hard: Array = []
 
@@ -26,9 +30,9 @@ static var ids_override_hard: Array = []
 static func board_id(stage: int, hard := false) -> String:
 	var ids: Array
 	if hard:
-		ids = ids_override_hard if not ids_override_hard.is_empty() else CloudConfig.BOARD_IDS_HARD
+		ids = ids_override_hard if not ids_override_hard.is_empty() else CloudConfig.ids_for_season(_season(), true)
 	else:
-		ids = ids_override if not ids_override.is_empty() else CloudConfig.BOARD_IDS
+		ids = ids_override if not ids_override.is_empty() else CloudConfig.ids_for_season(_season())
 	return String(ids[stage]) if stage >= 0 and stage < ids.size() else ""
 
 

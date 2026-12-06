@@ -3,6 +3,7 @@ extends "res://tests/test_base.gd"
 ## 실행: godot --headless --path . -s tests/leaderboard_test.gd
 const Leaderboard := preload("res://scripts/leaderboard.gd")
 const CloudSaveScript := preload("res://scripts/cloud_save.gd")
+const Remote := preload("res://scripts/remote_config.gd")
 
 
 class FakePgs extends Object:
@@ -97,4 +98,18 @@ func _run() -> void:
 	scene.queue_free()
 	CloudSaveScript.plugin_override = null
 	Leaderboard.ids_override = []
+	# 시즌: 새 ID가 없으면 앞 시즌을 쓰고, 시즌이 오르면 이 기기 기록만 비워요
+	var CC := preload("res://scripts/cloud_config.gd")
+	check(CC.ids_for_season(2) == CC.BOARD_IDS, "시즌 2 ID가 비어 있으면 시즌 1을 써요")
+	Remote.cache_path = "user://test_remote_lb.json"
+	Save._add_board({"stage": 0, "hero": "a", "time": 50.0})
+	check(Save.survivor_board(0).size() >= 1, "기록 하나")
+	Remote.apply_text(JSON.stringify({"format": 1, "leaderboard_season": 2}))
+	check(Save.survivor_board(0).is_empty(), "시즌이 오르면 이 기기 기록이 비어요")
+	Save._add_board({"stage": 0, "hero": "a", "time": 60.0})
+	check(Save.survivor_board(0).size() == 1, "새 시즌 기록은 남아요")
+	Remote.reset()
+	Remote.apply_text(JSON.stringify({"format": 1, "leaderboard_season": 1}))
+	check(Save.survivor_board(0).size() == 1, "시즌 숫자가 내려가도 안 지워요")
+	Remote.reset()
 	fake.free()
