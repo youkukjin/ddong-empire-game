@@ -20,7 +20,7 @@ static func plugin() -> Object:
 
 
 static func board_id(stage: int) -> String:
-	var ids: Array = ids_override if not ids_override.is_empty() else CloudConfig.BOARD_IDS
+	var ids: Array = ids_override if not ids_override.is_empty() else CloudConfig.ids_for_season(int(preload("res://scripts/remote_config.gd").num("leaderboard_season")))
 	return String(ids[stage]) if stage >= 0 and stage < ids.size() else ""
 
 

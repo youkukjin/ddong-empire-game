@@ -128,6 +128,7 @@
 | rune_p_* , rune_max | 룬 확률, 2 | 등급별 확률 |
 | boss_hp_mult, mid_boss_off | 1.0, [] | 보스 체력 배수, 끌 중간 보스 |
 | attendance_season, attend_rewards | 1, 30개 | 출석 |
+| leaderboard_season | 1 | 순위표 초기화: 올리면 새 세계 순위표 세트(BOARD_SETS)로 갈아타고 이 기기 무대별 기록도 비움 |
 | switches | ads·tester_gift·runes·coupon·attendance·raid·force_update | 기능 끄기 |
 | raid_boss_hp/boss_dmg/attack_interval/time/daily_limit/free/reward_grade | 30000/100/60/300/3/1/1(고급 룬) | 레이드 |
 | raid2_boss_hp/boss_dmg/attack_interval/reward_grade, raid_names | 34000/70/20/2(희귀 룬), 보스 이름 | 두 번째 레이드 보스 먹물 똥문어 |

@@ -36,3 +36,16 @@ static func res_values_xml(id: String = PROJECT_ID) -> String:
 ## Play Console > Play 게임즈 서비스 > 순위표에서 만든 뒤 각 순위표의 ID(CgkI... 로 시작)를 여기에 붙여 넣어요.
 ## 비어 있는 칸의 무대는 세계 순위를 안 보여 주고 점수도 안 올려요. 만드는 법: docs/play-games-setup.md
 const BOARD_IDS := ["CgkIv97L-aUREAIQAw", "CgkIv97L-aUREAIQBA", "CgkIv97L-aUREAIQBQ", "CgkIv97L-aUREAIQBg", "CgkIv97L-aUREAIQBw", "CgkIv97L-aUREAIQCA", "CgkIv97L-aUREAIQCQ", "CgkIv97L-aUREAIQCg", "CgkIv97L-aUREAIQCw", "CgkIv97L-aUREAIQAg"]
+
+## 순위표 시즌별 ID 묶음 (2026-12-06 주인님 "오픈할 때 순위표 초기화"). 순서 = 시즌 1, 2, ...
+## 게시된 순위표는 점수를 못 지워서, 오픈 때 쓸 새 순위표 10개를 미리 만들어 시즌 2 칸에 넣고
+## 원격 설정 leaderboard_season 을 2로 올리면 앱 업데이트 없이 갈아타요. 비어 있는 시즌은 건너뛰고 앞 시즌을 써요.
+const BOARD_SETS := [BOARD_IDS, []]
+
+
+## 원격 설정 시즌에 맞는 ID 묶음 (그 시즌이 비어 있으면 ID가 있는 가장 가까운 앞 시즌)
+static func ids_for_season(season: int) -> Array:
+	for s in range(mini(season, BOARD_SETS.size()), 0, -1):
+		if not BOARD_SETS[s - 1].is_empty():
+			return BOARD_SETS[s - 1]
+	return BOARD_IDS
