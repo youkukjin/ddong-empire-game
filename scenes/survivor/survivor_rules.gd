@@ -17,6 +17,11 @@ const MAGNET := 140.0                 # 구슬을 끌어오는 거리
 const ENEMY_CAP := 150
 const MID_BOSS_TIME := 120.0          # 두 번째 중간 보스 시간
 const BOSS_TIME := 300.0
+## 2026-12-06 주인님 "일반모드 보스들 더 강하게, 6장부터는 더 강하게": 무대별 보스(중간 보스·대마왕) 체력 배수 [제안]
+## 무대 1~5는 약간(1.15~1.35), 6부터 단계가 확 올라요. 원격 boss_stage_mult 로 한꺼번에 조절
+const STAGE_BOSS_HP := [1.15, 1.2, 1.25, 1.3, 1.35, 2.0, 2.4, 2.8, 3.2, 3.6]
+## 보스 공격력 배수 (1~5는 +5~15%, 6부터 +30~70%) [제안]
+const STAGE_BOSS_DMG := [1.05, 1.08, 1.1, 1.12, 1.15, 1.3, 1.4, 1.5, 1.6, 1.7]
 ## 똥 폭풍(가만히 있어도 체력이 줄어요)은 7분부터 (2026-11-30 사용자: "폭풍은 7분 부터 나오게 하고", 예전엔 8분)
 ## 시작 시각은 원격 설정 storm_start_min 으로도 바꿀 수 있어요 (기본 7분)
 static func storm_time() -> float:
@@ -859,6 +864,9 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 	var pm := power_mult() * stage_mult()
 	e.hp *= pm * Remote.num("enemy_hp_mult") * (Remote.boss_hp_mult(kind) if e.boss else 1.0)
 	e.dmg *= sqrt(stage_mult()) * power_mult() * Remote.num("enemy_dmg_mult")
+	if e.boss and not raid:
+		e.hp *= STAGE_BOSS_HP[stage] * Remote.num("boss_stage_mult")
+		e.dmg *= STAGE_BOSS_DMG[stage] * Remote.num("boss_dmg_mult")
 	if not e.boss:
 		e.speed *= minf(1.0 + (pm - 1.0) * 0.25, 1.6)
 	e.max_hp = e.hp
@@ -3012,8 +3020,10 @@ func earned_coins() -> int:
 	# (예전엔 판 전체가 절반이라 대마왕 잡고 바로 끝나면 잡기 직전에 진 판보다 적었어요)
 	var base := float(_coin_base())
 	if endless and coins_before_endless >= 0:
-		base = coins_before_endless + (base - coins_before_endless) * 0.5
-	return int(base * float(STAGES[stage].get("coin", 1.0)) * Remote.num("coin_mult"))
+		base = coins_before_endless + (base - coins_before_endless) * Remote.num("coin_endless_frac")
+	# 2026-12-06 주인님 "똥전수급이 높네": 센 무대일수록 보상이 너무 가파르게 올라 → 무대 배수에 지수(기본 0.7)
+	var cm := pow(float(STAGES[stage].get("coin", 1.0)), Remote.num("coin_stage_pow"))
+	return int(base * cm * Remote.num("coin_mult"))
 
 
 ## 무대·원격 배율을 곱하기 전 똥전 (주운 똥전 + 처치 + 버틴 분)
