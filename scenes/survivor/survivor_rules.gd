@@ -2595,8 +2595,15 @@ const GROWTH_NAMES := {"hp": "체력", "dmg": "공격력", "xp": "경험치", "s
 
 
 ## Lv을 lv에서 lv+1로 올리는 값
+## Lv1→2는 100 똥전 고정 (2026-12-06 주인님), 그다음부터 한 단계에 +40 × 원격 upgrade_cost_mult
+static func _lv_cost(lv: int) -> int:
+	if lv < 1:
+		return roundi(40.0 * Remote.num("upgrade_cost_mult"))
+	return 100 + roundi(40.0 * float(lv - 1) * Remote.num("upgrade_cost_mult"))
+
+
 static func hero_lv_cost(lv: int) -> int:
-	return roundi(float(40 + 40 * lv) * Remote.num("upgrade_cost_mult"))    # 2026-12-06 주인님 "강화 똥전 1.2배"
+	return _lv_cost(lv)    # 2026-12-06 주인님 "강화 똥전 1.2배"
 
 
 ## "체력 +4, 공격력 +3%" 처럼 한 Lv에 오르는 것
@@ -2621,7 +2628,7 @@ var skill_up: Dictionary = {}    # {스킬 id: 강화 Lv}
 
 
 static func skill_lv_cost(lv: int) -> int:
-	return roundi(float(40 + 40 * lv) * Remote.num("upgrade_cost_mult"))    # 2026-12-06 강화 똥전 ×1.2 (원격). 이전 2026-11-29 사용자 "스킬강화 똥전 소모 더": 20+20lv → 40+40lv (Lv10까지 한 스킬 2,200)
+	return _lv_cost(lv)    # 2026-12-06 강화 똥전 ×1.2 (원격). 이전 2026-11-29 사용자 "스킬강화 똥전 소모 더": 20+20lv → 40+40lv 
 
 
 ## 캐릭터마다 무기 수는 같고(6개) 스타일만 달라요. 강화 비용도 같아요.
