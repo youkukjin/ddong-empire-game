@@ -130,3 +130,5 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 | 확인 | tests/survivor_rules_test.gd(똥연 3개), 캡처 tests/ddongyeon_shots.gd(models·icons·skills·game·idle) |
 
 - 각성 보스 상한: survivor_rules.gd `_boss_awaken_limit` (damage()에서 보스에게만 호출), `awaken_n`, 원격 설정 awaken_boss_cap·awaken_boss_dmg, 시뮬 tests/awaken_boss_sim.gd
+
+| 영웅 해금 무대 조건 | survivor_rules.gd `HEROES[].stage`·`hero_need_stage`·`hero_stage_ok`; remote_config.gd `hero_stage`·switch `hero_stage_lock`; hero_select.gd `_stage_ok`·`_pick`; 확인 tests/hero_stage_lock_test.gd |
