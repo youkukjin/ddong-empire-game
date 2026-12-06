@@ -6,7 +6,7 @@ Godot 4.7 / GDScript. 규칙 숫자는 `*_rules.gd`에 모여 있어요. 게임 
 | 경로 | 내용 |
 |---|---|
 | `scenes/title/` | loading_screen(첫 화면, 설정 미리 받기) · title_screen · chapter_select(스토리/서바이버 고르기) · attendance_ui · ranking · profile · shop(숨김) |
-| `scenes/survivor/` | **메인 게임**. survivor.gd(화면·입력·UI) · survivor_rules.gd(모든 규칙·데이터) · view3d_survivor.gd(3D 그리기) · hero_models.gd(캐릭터 3D·Gag 몸짓) · icon3d.gd(스킬 아이콘) · hero_select · forge · wardrobe · skill_card · runes.gd(룬 데이터) · rune_ui.gd · item_nav.gd |
+| `scenes/survivor/` | **메인 게임**. survivor.gd(화면·입력·UI) · survivor_rules.gd(모든 규칙·데이터) · view3d_survivor.gd(3D 그리기) · hero_models.gd(캐릭터 3D·Gag 몸짓) · icon3d.gd(스킬 아이콘) · death_portrait.gd(결과 창 쓰러진 영웅 3D 그림, `DeathPortrait.make(hid,size)`, 눈은 Kit.eye의 meta `eye_r`로 찾아 X자 처리, 확인 tests/death_shots.gd) · hero_select · forge · wardrobe · skill_card · runes.gd(룬 데이터) · rune_ui.gd · item_nav.gd |
 | `scenes/story/story_book.gd` | 세로 그림 이야기책 + 장별 놀이 |
 | `scenes/chapter1~8/` | 옛 가로 놀이판(메뉴에서 안 열림). stageN.gd / stageN_rules.gd / view3d_chN.gd |
 | `scripts/` | 공통: save_data(Save) · remote_config · power_saver(프레임 제한·절전 모드) · cloud_save · play_update · ads · ad_config · attendance · screen_mode · game_session · app_version · chapters · stage_base |
