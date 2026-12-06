@@ -308,7 +308,7 @@ func _story_hero_view(stage_idx: int) -> Control:
 	cam.position = Vector3(0, 1.5, 7.5)
 	cam.rotation_degrees = Vector3(-7, 0, 0)
 	vp.add_child(cam)
-	var hero: Node3D = HeroModels.make(Save.survivor_hero())
+	var hero: Node3D = HeroModels.make_dressed(Save.survivor_hero())
 	hero.scale = Vector3.ONE * 1.0
 	vp.add_child(hero)
 	return mask

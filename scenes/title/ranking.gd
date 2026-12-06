@@ -334,7 +334,7 @@ func _hero_view(id: String, size: Vector2) -> Control:
 	cam.fov = 32.0
 	vp.add_child(cam)
 	cam.look_at_from_position(Vector3(0, 1.5, 4.0), Vector3(0, 0.8, 0), Vector3.UP)
-	var hero := HeroModels.make(id)
+	var hero := HeroModels.make_dressed(id)
 	vp.add_child(hero)
 	var tw := hero.create_tween().set_loops()
 	tw.tween_property(hero, "rotation:y", 0.5, 1.4).set_trans(Tween.TRANS_SINE)

@@ -189,7 +189,7 @@ func _hero_view(id: String, size: Vector2) -> SubViewportContainer:
 	cam.fov = 25.0
 	vp.add_child(cam)
 	cam.look_at_from_position(Vector3(0, 1.6, 5.6), Vector3(0, 0.98, 0), Vector3.UP)
-	var hero := HeroModels.make(id)
+	var hero := HeroModels.make_dressed(id)
 	hero.set_meta("spin", true)
 	vp.add_child(hero)
 	var tw := hero.create_tween().set_loops()
