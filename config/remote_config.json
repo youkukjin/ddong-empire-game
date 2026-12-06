@@ -35,7 +35,7 @@
   "outfit_p_mid": 0.15,
   "outfit_p_final": 0.30,
   "outfit_p_high": 0.20,
-  "rune_max": 2,
+  "rune_max": 3,
   "boss_hp_mult": {"bat": 1.0, "captain": 1.0, "golem": 1.0, "wyrm": 1.0, "demon": 1.0},
   "mid_boss_off": [],
   "raid_boss_hp": 30000,
