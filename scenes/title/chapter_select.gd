@@ -107,19 +107,26 @@ func _ready() -> void:
 	heroes.position = Vector2(30, 760)
 	heroes.pressed.connect(func() -> void: get_tree().change_scene_to_file(HERO_SCENE))
 	add_child(heroes)
-	var wardrobe := Cute.button("똥 옷장", Vector2(400, 130), 34, Color(0.75, 0.55, 0.85))
+	var wardrobe := Cute.button("똥 옷장", Vector2(230, 130), 32, Color(0.75, 0.55, 0.85))
 	wardrobe.name = "Btn_옷장"
 	wardrobe.position = Vector2(30, 940)
 	wardrobe.pressed.connect(func() -> void: get_tree().change_scene_to_file(WARDROBE_SCENE))
 	add_child(wardrobe)
+	# 칭호 미션 (2026-12-06 주인님 "개그 요소로 칭호 효과 미션")
+	if Remote.on("titles"):
+		var tl := Cute.button("칭호\n미션", Vector2(210, 130), 32, Color(1, 0.62, 0.55))
+		tl.name = "Btn_칭호"
+		tl.position = Vector2(270, 940)
+		tl.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/title/titles_ui.tscn"))
+		add_child(tl)
 	# 내 이름과 국기 (순위표에 보여요)
-	var me := Cute.button("\n" + Save.nickname(), Vector2(240, 130), 26, Cute.SKY)
+	var me := Cute.button("\n" + Save.nickname(), Vector2(200, 130), 24, Cute.SKY)
 	me.name = "Btn_내이름"
-	me.position = Vector2(450, 940)
+	me.position = Vector2(490, 940)
 	me.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/title/profile.tscn"))
 	add_child(me)
 	var flag := FlagIcon.new(Save.country())
-	flag.position = Vector2(85, 12)
+	flag.position = Vector2(65, 12)
 	flag.size = Vector2(70, 42)
 	me.add_child(flag)
 
