@@ -559,7 +559,7 @@ var muscle_max_add := 0.0    # 특성 '근육 똥'으로 늘어나요
 
 
 func damage_mult() -> float:
-	return bonus.dmg * float(HERO_POWER.get(hero_id, 1.0)) * (god_dmg() if god_left > 0.0 else 1.0) * (1.0 + muscle)
+	return bonus.dmg * float(HERO_POWER.get(hero_id, 1.0)) * (god_dmg() if god_left > 0.0 else 1.0) * (1.0 + muscle) * charm_dmg()
 
 
 ## 캐릭터별 기본 피해 보정 (2026-12-03 균형 점검): 시작 스킬 모양 때문에 생기는 세기 차이를 맞춰요.
@@ -752,6 +752,7 @@ func tick(delta: float, move: Vector2) -> Array:
 	if ns > storm_stage:
 		storm_stage = ns
 		ev.append({"type": "storm", "stage": ns})
+		_charm_storm(ns, ev)
 	revive_calm = maxf(revive_calm - delta, 0.0)
 	if ns > 0 and god_left <= 0.0 and revive_calm <= 0.0:
 		hp -= max_hp * storm_rate_at(time) * delta
@@ -774,6 +775,7 @@ func tick(delta: float, move: Vector2) -> Array:
 			flee_left = FLEE_TIME
 			ev.append({"type": "flee"})
 	flee_left = maxf(flee_left - delta, 0.0)
+	_charm_tick(delta, ev)
 	_tummy_tick(delta)
 	_rocket_tick(delta, ev)
 	_bean_tick(delta)
@@ -787,6 +789,7 @@ func tick(delta: float, move: Vector2) -> Array:
 	for e in enemies.duplicate():
 		if e.hp <= 0.0:
 			_on_kill(e, ev)
+	_charm_rescue(ev)
 	return ev
 
 
@@ -1028,7 +1031,7 @@ func _raid_slam(ev: Array) -> void:
 		if hero.distance_to(p) < rr + HERO_RADIUS:
 			inside = true
 	raid_rings = []
-	if inside and invuln <= 0.0 and god_left <= 0.0:
+	if inside and invuln <= 0.0 and god_left <= 0.0 and not _charm_block(ev):
 		var guard: float = bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")
 		var taken: float = Remote.num(spec.dmg) * maxf(0.4, 1.0 - guard)
 		hp -= taken
@@ -1128,7 +1131,7 @@ func _boss_skill_tick(delta: float, ev: Array) -> void:
 					continue
 				z.done = true
 				ev.append({"type": "bskill_fire", "id": e.id, "zone": z})
-				if _zone_hits_hero(z) and invuln <= 0.0 and god_left <= 0.0:
+				if _zone_hits_hero(z) and invuln <= 0.0 and god_left <= 0.0 and not _charm_block(ev):
 					var guard: float = bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")
 					var taken: float = maxf(float(e.dmg), 1.0) * float(spec.dmg) * Remote.num("boss_skill_dmg") * maxf(0.4, 1.0 - guard)
 					hp -= taken
@@ -1392,7 +1395,7 @@ func _move_enemies(delta: float, ev: Array) -> void:
 		if hero_id == "rock" and not e.boss and d < e.radius + HERO_RADIUS + 4.0 and _hit_once(e, "bonk", 0.6):
 			_push(e, (e.pos - hero).normalized() * 90.0)
 			ev.append({"type": "bonk", "pos": e.pos})
-		if d < e.radius + HERO_RADIUS and invuln <= 0.0 and god_left <= 0.0 and float(e.dmg) > 0.0:
+		if d < e.radius + HERO_RADIUS and invuln <= 0.0 and god_left <= 0.0 and float(e.dmg) > 0.0 and not _charm_block(ev):
 			var guard: float = (bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")) / (1.0 + overtime() * 0.5)    # 무한 모드에선 갑옷이 점점 덜 막아요
 			var taken: float = e.dmg * maxf(0.4, 1.0 - guard)
 			hp -= taken
@@ -1612,7 +1615,7 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 # ------------------------------------------------------------------ 무기
 
 func _cool(base: float) -> float:
-	return base * bonus.cool * ((GOD_COOL if hero_id == "prince" else 0.85) if god_left > 0.0 else 1.0)
+	return base * bonus.cool * ((GOD_COOL if hero_id == "prince" else 0.85) if god_left > 0.0 else 1.0) / charm_dmg()
 
 
 ## 쌍둥이 메아리: 개수를 늘릴 수 없는 범위·근접 스킬(원 모양으로 터지는 것)은 금왕관(쌍둥이 똥)이 있으면
@@ -3248,12 +3251,119 @@ func earned_coins() -> int:
 		base = coins_before_endless + (base - coins_before_endless) * Remote.num("coin_endless_frac")
 	# 2026-12-06 주인님 "똥전수급이 높네": 센 무대일수록 보상이 너무 가파르게 올라 → 무대 배수에 지수(기본 0.7)
 	var cm := pow(float(STAGES[stage].get("coin", 1.0)), Remote.num("coin_stage_pow"))
-	return int(base * cm * Remote.num("coin_mult") * hard_mult("hard_coin_mult"))
+	var clover := 1.0 + Remote.num("charm_clover") if charm == "clover" else 1.0    # 네잎클로버 똥 부적
+	return int(base * cm * Remote.num("coin_mult") * hard_mult("hard_coin_mult") * clover)
 
 
 ## 무대·원격 배율을 곱하기 전 똥전 (주운 똥전 + 처치 + 버틴 분)
 func _coin_base() -> int:
 	return coins + kills / 12 + minute() * 8
+
+
+# ------------------------------------------------------------------ 코믹 부적 (2026-12-06 주인님, docs/charms.md)
+## 영웅마다 한 칸. 끼운 부적 하나의 효과만 켜져요. 숫자는 모두 원격 설정 charm_*.
+var charm := ""                 # 끼운 부적 id ("" = 없음)
+var charm_used := false         # 휴지 한 칸: 이미 썼는지
+var charm_shield := false       # 방향제: 보호막이 지금 있는지
+var charm_buff := 0.0           # 쾌변 신호: 남은 시간
+var _charm_t := 0.0             # 비데·방향제 간격 시계
+var _charm_signaled := false
+
+
+func apply_charm(id: String) -> void:
+	charm = id
+	charm_used = false
+	charm_shield = false
+	charm_buff = 0.0
+	_charm_t = 0.0
+	_charm_signaled = false
+	if id == "plunger":
+		bonus.magnet += Remote.num("charm_magnet")
+	if id == "freshener":
+		charm_shield = true    # 판 시작부터 한 겹 있어요
+
+
+func charm_dmg() -> float:
+	return 1.0 + Remote.num("charm_signal_up") if charm_buff > 0.0 else 1.0
+
+
+## 한 번 맞는 걸 보호막이 막아요 (맞기 직전에 불러요). 막았으면 true
+func _charm_block(ev: Array) -> bool:
+	if charm_shield:
+		charm_shield = false
+		_charm_t = 0.0
+		invuln = maxf(invuln, 0.4)
+		ev.append({"type": "charm_pop", "pos": hero})
+		return true
+	return false
+
+
+## 매 틱: 비데 물줄기·방향제 보호막·쾌변 신호 시간
+func _charm_tick(delta: float, ev: Array) -> void:
+	if charm == "":
+		return
+	charm_buff = maxf(charm_buff - delta, 0.0)
+	match charm:
+		"bidet":
+			_charm_t += delta
+			if _charm_t >= Remote.num("charm_bidet_cd"):
+				_charm_t = 0.0
+				_charm_bidet(ev)
+		"freshener":
+			if charm_shield:
+				hp = minf(max_hp, hp + max_hp * Remote.num("charm_air_regen") * delta)
+			else:
+				_charm_t += delta
+				if _charm_t >= Remote.num("charm_air_cd"):
+					charm_shield = true
+					_charm_t = 0.0
+					ev.append({"type": "charm_air", "pos": hero})
+
+
+func _charm_bidet(ev: Array) -> void:
+	var dir := facing.normalized() if facing.length() > 0.01 else Vector2.RIGHT
+	var length := Remote.num("charm_bidet_len")
+	var half := 150.0
+	var n := 0
+	for e in enemies:
+		var rel: Vector2 = e.pos - hero
+		var along := rel.dot(dir)
+		if along < 0.0 or along > length + e.radius:
+			continue
+		if absf(rel.dot(dir.orthogonal())) > half + e.radius:
+			continue
+		n += 1
+		_slow(e, Remote.num("charm_bidet_slow"), Remote.num("charm_bidet_slow_sec"))
+		if not e.boss:
+			_push(e, dir * Remote.num("charm_bidet_push"))
+	ev.append({"type": "charm_bidet", "pos": hero, "dir": dir, "len": length, "hits": n})
+
+
+## 휴지 한 칸: 쓰러질 때 한 번 일어나요 (tick 끝에서 불러요)
+func _charm_rescue(ev: Array) -> void:
+	if charm != "tissue" or charm_used or hp > 0.0:
+		return
+	charm_used = true
+	hp = max_hp * Remote.num("charm_tissue_hp")
+	invuln = maxf(invuln, Remote.num("charm_tissue_invuln"))
+	var r := Remote.num("charm_tissue_r")
+	for e in enemies:
+		var to: Vector2 = e.pos - hero
+		if to.length() < r:
+			var d := to.normalized() if to.length() > 0.01 else Vector2.UP
+			if e.boss:
+				e.pos = hero + d * (r * 0.5 + e.radius)
+			else:
+				_push(e, d * KNOCK_MAX)
+	ev.append({"type": "charm_tissue", "pos": hero, "radius": r})
+
+
+## 폭풍이 시작될 때 쾌변 신호가 터져요
+func _charm_storm(stage: int, ev: Array) -> void:
+	if charm == "signal" and not _charm_signaled and stage >= int(Remote.num("charm_signal_stage")):
+		_charm_signaled = true
+		charm_buff = Remote.num("charm_signal_sec")
+		ev.append({"type": "charm_signal", "pos": hero, "sec": charm_buff})
 
 
 # ------------------------------------------------------------------ 룬 (2026-11-30, docs/rune-system.md)

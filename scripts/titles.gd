@@ -10,7 +10,7 @@ const SECTION := "titles"
 ## 모으는 숫자 (key -> 쉬운 이름)
 const COUNTERS := {
 	"farts": "방귀", "kills": "물리친 적", "bosses": "보스 처치", "clears": "대마왕 처치", "clean": "안 맞은 판",
-	"taken": "받은 피해", "runs": "도전한 판", "falls": "쓰러진 횟수", "minutes": "버틴 시간(분)",
+	"taken": "받은 피해", "runs": "도전한 판", "falls": "쓰러진 횟수", "minutes": "버틴 시간(분)", "storms": "똥 폭풍 만난 판",
 }
 
 ## 칭호 목록. need = 채울 숫자, fx = 달면 생기는 능력치(Rules의 apply와 같은 이름), gag = 달았을 때 한마디
@@ -77,7 +77,7 @@ static func record_run(stats: Dictionary) -> Array:
 		"clears": 1 if bool(stats.get("cleared", false)) else 0,
 		"clean": 1 if float(stats.get("taken", 0.0)) <= 0.0 and float(stats.get("time", 0.0)) >= 60.0 else 0,
 		"taken": int(round(float(stats.get("taken", 0.0)))), "runs": 1,
-		"falls": 0 if bool(stats.get("cleared", false)) else 1, "minutes": int(float(stats.get("time", 0.0)) / 60.0),
+		"falls": 0 if bool(stats.get("cleared", false)) else 1, "storms": 1 if bool(stats.get("storm", false)) else 0, "minutes": int(float(stats.get("time", 0.0)) / 60.0),
 	}
 	for k in add:
 		if int(add[k]) != 0:

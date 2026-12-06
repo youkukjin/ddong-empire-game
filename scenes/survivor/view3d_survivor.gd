@@ -2802,6 +2802,205 @@ func on_fart_fog() -> void:
 
 
 ## 적들이 코를 쥐고 도망가요
+# ------------------------------------------------------------------ 코믹 부적 연출 (2026-12-06)
+## 3D 모양으로 보여 줘요 (글자 대신): 휴지 롤, 황금 후광, 비데 물줄기, 향기 보호막
+var _charm_bubble: Node3D = null
+var _charm_halo: Node3D = null
+
+
+## 만든 연출 덩어리를 secs 동안 커지며 흐려지다 지워요
+func _charm_vanish(node: Node3D, secs: float, grow := 1.0) -> void:
+	var tw := node.create_tween().set_parallel(true)
+	if grow != 1.0:
+		tw.tween_property(node, "scale", node.scale * grow, secs).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(v: float) -> void:
+		if is_instance_valid(node):
+			_fade_deep(node, v), 0.0, 1.0, secs)
+	tw.chain().tween_callback(node.queue_free)
+
+
+func _fade_deep(node: Node, t: float) -> void:
+	if node is GeometryInstance3D:
+		(node as GeometryInstance3D).transparency = t
+	for c in node.get_children():
+		_fade_deep(c, t)
+
+
+func _charm_ring(pos: Vector3, col: Color, r: float, secs: float, thick := 0.3) -> void:
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 1.0 - thick
+	tm.outer_radius = 1.0
+	ring.mesh = tm
+	ring.material_override = _fx_mat(col, 3.0)
+	ring.position = pos
+	ring.scale = Vector3(0.2, 0.2, 0.2)
+	add_child(ring)
+	var tw := ring.create_tween().set_parallel(true)
+	tw.tween_property(ring, "scale", Vector3(r, minf(r * 0.4, 1.2), r), secs).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(ring, "transparency", 1.0, secs)
+	tw.chain().tween_callback(ring.queue_free)
+
+
+## 휴지 한 칸: 휴지 롤이 폭 솟으며 하얀 휴지가 둘레로 펼쳐지고 적이 밀려나요
+func on_charm_tissue(radius: float) -> void:
+	var roll := Node3D.new()
+	roll.position = hero3 + Vector3(0, 0.9, 0)
+	add_child(roll)
+	var paper := Color(0.97, 0.97, 1.0)
+	Kit.cylinder(roll, 0.55, 0.55, 0.7, paper, Vector3.ZERO, 0.6)
+	Kit.cylinder(roll, 0.2, 0.2, 0.74, Color(0.82, 0.68, 0.5), Vector3.ZERO, 0.1)    # 속 종이심
+	Kit.cylinder(roll, 0.575, 0.575, 0.06, Color(0.9, 0.9, 0.95), Vector3(0, 0.2, 0), 0.4)    # 휴지 결
+	var tw := roll.create_tween().set_parallel(true)
+	tw.tween_property(roll, "position:y", hero3.y + 2.4, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(roll, "rotation:y", TAU * 1.5, 0.9)
+	tw.chain().tween_callback(roll.queue_free)
+	for i in 14:    # 펼쳐지는 휴지 띠
+		var a := TAU * i / 14.0 + randf() * 0.2
+		var strip := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.28, 0.02, 1.1)
+		strip.mesh = bm
+		strip.material_override = _fx_mat(paper, 1.2)
+		strip.position = hero3 + Vector3(0, 0.5, 0)
+		strip.rotation.y = a
+		add_child(strip)
+		var tgt := hero3 + Vector3(cos(a), 0, sin(a)).rotated(Vector3.UP, 0.0) * radius * K * randf_range(0.6, 1.0) + Vector3(0, 0.3, 0)
+		strip.rotation.y = atan2(cos(a), sin(a)) + 0.0
+		var st := strip.create_tween().set_parallel(true)
+		st.tween_property(strip, "position", tgt, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		st.tween_property(strip, "rotation:z", randf_range(-3.0, 3.0), 0.6)
+		st.tween_property(strip, "transparency", 1.0, 0.9).set_delay(0.3)
+		st.chain().tween_callback(strip.queue_free)
+	_charm_ring(hero3 + Vector3(0, 0.15, 0), Color(1, 1, 1), radius * K, 0.55)
+	burst(hero3 + Vector3(0, 0.7, 0), Color(1, 1, 1), 26, 1.7)
+	flash(Color(1, 1, 1), 0.45)
+	shake(0.3, 0.35)
+
+
+## 쾌변 신호: 거대한 황금 후광이 하늘로 솟으며 퍼져요. 켜져 있는 동안은 머리 위 황금 고리가 돌아요
+func on_charm_signal() -> void:
+	var gold := Color(1.0, 0.85, 0.3)
+	var pillar := Node3D.new()
+	pillar.position = hero3
+	add_child(pillar)
+	var col := Kit.cylinder(pillar, 0.35, 0.7, 7.0, gold, Vector3(0, 3.5, 0), 2.5, false)
+	col.material_override = _fx_mat(gold, 2.5)
+	Kit.light(pillar, Vector3(0, 1.5, 0), gold, 4.0, 9.0)
+	_charm_vanish(pillar, 0.9, 1.3)
+	for k in 3:
+		_charm_ring(hero3 + Vector3(0, 0.1 + k * 0.4, 0), gold.lightened(k * 0.15), 5.0 - k * 1.2, 0.7 + k * 0.15, 0.12)
+	burst(hero3 + Vector3(0, 1.0, 0), gold, 40, 2.2)
+	flash(Color(1, 0.9, 0.4), 0.55)
+	shake(0.4, 0.5)
+
+
+## 비데 물줄기: 앞으로 쭉 뻗는 푸른 물줄기와 튀는 물방울
+func on_charm_bidet(dir: Vector2, length: float) -> void:
+	var d := Vector3(dir.x, 0, dir.y).normalized()
+	var blue := Color(0.4, 0.78, 1.0)
+	var jet := Node3D.new()
+	jet.position = hero3 + Vector3(0, 0.7, 0) + d * 0.5
+	jet.rotation.y = atan2(d.x, d.z)
+	add_child(jet)
+	var len3 := length * K
+	var body := MeshInstance3D.new()    # 길쭉한 물기둥 (끝으로 갈수록 굵게)
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.9
+	cm.bottom_radius = 0.2
+	cm.height = len3
+	body.mesh = cm
+	body.material_override = _fx_mat(blue, 1.6)
+	body.rotation.x = PI / 2.0
+	body.position = Vector3(0, 0, len3 / 2.0)
+	jet.add_child(body)
+	var core := MeshInstance3D.new()
+	var cm2 := CylinderMesh.new()
+	cm2.top_radius = 0.35
+	cm2.bottom_radius = 0.1
+	cm2.height = len3
+	core.mesh = cm2
+	core.material_override = _fx_mat(Color(0.9, 0.97, 1.0), 2.5)
+	core.rotation.x = PI / 2.0
+	core.position = body.position
+	jet.add_child(core)
+	jet.scale = Vector3(0.3, 0.3, 0.1)
+	var tw := jet.create_tween()
+	tw.tween_property(jet, "scale", Vector3.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(v: float) -> void:
+		if is_instance_valid(jet):
+			_fade_deep(jet, v), 0.0, 1.0, 0.35)
+	tw.tween_callback(jet.queue_free)
+	for i in 10:    # 튀는 물방울
+		var drop := Kit.sphere(self, 0.16, Color(0.8, 0.95, 1.0), hero3 + Vector3(0, 0.7, 0) + d * 0.6, Vector3.ONE, 1.5, false)
+		drop.material_override = _fx_mat(Color(0.8, 0.95, 1.0), 2.0)
+		var to := hero3 + d * len3 * randf_range(0.5, 1.05) + d.cross(Vector3.UP) * randf_range(-1.0, 1.0) + Vector3(0, randf_range(0.2, 1.4), 0)
+		var dt := drop.create_tween().set_parallel(true)
+		dt.tween_property(drop, "position", to, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).set_delay(i * 0.02)
+		dt.tween_property(drop, "transparency", 1.0, 0.3).set_delay(0.25 + i * 0.02)
+		dt.chain().tween_callback(drop.queue_free)
+	burst(hero3 + d * len3 * 0.85 + Vector3(0, 0.5, 0), blue, 14, 1.3)
+
+
+## 보호막이 막아 줬어요: 투명한 방울이 톡 터져요
+func on_charm_pop() -> void:
+	var mint := Color(0.55, 1.0, 0.8)
+	_charm_ring(hero3 + Vector3(0, 0.6, 0), mint, 2.6, 0.4, 0.2)
+	burst(hero3 + Vector3(0, 0.8, 0), mint, 20, 1.4)
+	shake(0.15, 0.2)
+
+
+## 방향제 보호막(향기 방울)과 쾌변 후광(머리 위 황금 고리)을 따라다니게 해요. sync()에서 매 프레임 불러요
+func _charm_follow(rules) -> void:
+	if rules.charm_shield:
+		if _charm_bubble == null or not is_instance_valid(_charm_bubble):
+			_charm_bubble = Node3D.new()
+			add_child(_charm_bubble)
+			var mint := Color(0.6, 1.0, 0.8)
+			var sh := Kit.sphere(_charm_bubble, 0.95, mint, Vector3(0, 0.55, 0), Vector3.ONE, 0.8, false)
+			var bm := StandardMaterial3D.new()    # 속이 비치는 향기 방울
+			bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			bm.albedo_color = Color(mint.r, mint.g, mint.b, 0.26)
+			bm.emission_enabled = true
+			bm.emission = mint
+			bm.emission_energy_multiplier = 0.5
+			bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+			sh.material_override = bm
+			for i in 5:    # 방울 속 반짝이 (향기)
+				var a := TAU * i / 5.0
+				var sp := Kit.sphere(_charm_bubble, 0.1, Color(1, 1, 1), Vector3(cos(a) * 0.6, 0.4 + (i % 2) * 0.4, sin(a) * 0.6), Vector3.ONE, 2.0, false)
+				sp.material_override = _fx_mat(Color(1, 1, 1), 2.5)
+		_charm_bubble.position = hero3
+		_charm_bubble.rotation.y += 0.03
+		var pulse := 1.0 + sin(_t * 4.0) * 0.04
+		_charm_bubble.scale = Vector3.ONE * pulse
+	elif _charm_bubble != null:
+		if is_instance_valid(_charm_bubble):
+			_charm_bubble.queue_free()
+		_charm_bubble = null
+	if rules.charm_buff > 0.0:
+		if _charm_halo == null or not is_instance_valid(_charm_halo):
+			_charm_halo = Node3D.new()
+			add_child(_charm_halo)
+			var gold := Color(1.0, 0.85, 0.3)
+			var ring := MeshInstance3D.new()
+			var tm := TorusMesh.new()
+			tm.inner_radius = 0.62
+			tm.outer_radius = 0.82
+			ring.mesh = tm
+			ring.material_override = _fx_mat(gold, 3.0)
+			_charm_halo.add_child(ring)
+			Kit.light(_charm_halo, Vector3(0, -0.4, 0), gold, 2.0, 5.0)
+		_charm_halo.position = hero3 + Vector3(0, 2.0, 0)
+		_charm_halo.rotation.y += 0.05
+		_charm_halo.rotation.x = sin(_t * 3.0) * 0.12
+		_charm_halo.scale = Vector3.ONE * (1.0 if rules.charm_buff > 2.0 else 0.6 + 0.4 * (0.5 + 0.5 * sin(_t * 24.0)))    # 끝나기 전 깜빡
+	elif _charm_halo != null:
+		if is_instance_valid(_charm_halo):
+			_charm_halo.queue_free()
+		_charm_halo = null
+
+
 func on_flee(rules) -> void:
 	var n := 0
 	for e in rules.enemies:
@@ -2824,6 +3023,7 @@ func sync(rules, delta: float) -> void:
 		"crown": int(rules.passives.get("crown", 0)) if rules.hero_id == "prince" else 0, "thorns": int(rules.weapons.get("thorns", 0)), "equip": rules.equip_ids})
 	hero3 = to3(rules.hero)
 	prince3d.position = hero3
+	_charm_follow(rules)
 	_hero_w = rules.hero
 	if _gag == null:
 		_hook_gag()
