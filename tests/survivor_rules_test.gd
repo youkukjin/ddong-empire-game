@@ -257,7 +257,7 @@ func _run() -> void:
 	check(rs10.boss_defeated and rs10.endless and not ev10.any(func(x): return x.type == "god_ending"), "10번 드래곤을 물리치면 무한 모드 (각성 결말은 7번에만)")
 	for si in Rules.STAGES.size():
 		check(Sound.MUSIC.has(String(Rules.STAGES[si].music)) and ResourceLoader.exists("res://assets/music/%s.ogg" % Rules.STAGES[si].music), "무대 %d 배경음악이 있어요" % (si + 1))
-	check(is_equal_approx(Runes.legend_odds(9), 0.055), "10번 무대 전설 룬 확률 5.5%")
+	check(is_equal_approx(Runes.legend_odds(9), 0.04), "10번 무대 전설 룬 확률은 영웅 확률 4%로 막혀요")
 	Save.set_value("stages_open", 1, "survivor")
 	Rules.current_stage = 0
 
