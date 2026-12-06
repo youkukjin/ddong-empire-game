@@ -69,6 +69,8 @@ func _run() -> void:
 	var preset := FileAccess.get_file_as_string("res://export_presets.cfg")
 	var m := RegEx.create_from_string("version/code=(\\d+)").search(preset)
 	check(m != null and int(m.get_string(1)) == AppVersion.VERSION_CODE, "앱 안 버전 번호가 export_presets.cfg 와 같아요")
+	var mn := RegEx.create_from_string("version/name=\"([^\"]+)\"").search(preset)
+	check(mn != null and mn.get_string(1) == AppVersion.VERSION_NAME, "앱 안 버전 이름이 export_presets.cfg 와 같아요")
 	Remote.reset()
 	DirAccess.remove_absolute(Remote.cache_path)
 	check(not Remote.update_available(AppVersion.VERSION_CODE), "설정이 없으면 업데이트 없음 (평소처럼 시작)")

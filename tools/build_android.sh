@@ -53,6 +53,8 @@ fi
 # 앱 안의 버전 번호(업데이트 확인용)를 이번 빌드의 versionCode 와 같게
 CODE=$(sed -n 's/^version\/code=//p' "$PRESET" | head -1)
 sed -i "s/^const VERSION_CODE := .*/const VERSION_CODE := $CODE/" "$AV"
+NAME=$(sed -n 's/^version\/name="\(.*\)"/\1/p' "$PRESET" | head -1)
+sed -i "s/^const VERSION_NAME := .*/const VERSION_NAME := \"$NAME\"/" "$AV"
 
 # 3) 내보내기 (열쇠는 환경 변수로만 넘겨요: 저장소에 남지 않아요)
 export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$KS"
