@@ -465,12 +465,33 @@ static func _equip_models(root_g: Node3D, ids: Array, h: float, w: float, is_pri
 				Kit.sphere(g, 0.16, Color(0.8, 0.85, 0.95), Vector3(w * 0.95, h * 0.85, 0.1), Vector3(1.2, 0.5, 1.2), 0.5)
 				Kit.sphere(g, 0.08, Color(0.5, 1.0, 0.7), Vector3(w * 0.95, h * 0.9, 0.1), Vector3.ONE, 0.9)
 				Kit.cylinder(g, 0.0, 0.1, 0.25, Color(1, 1, 0.6), Vector3(w * 0.95, h * 0.72, 0.1), 0.5, false)
+		if String(id).begins_with("glove_") or String(id).begins_with("armor_"):
+			_generic_gear(g, String(id), h, w)
 		if feet_x >= 0.0 and String(id).begins_with("shoe_"):    # 신발을 실제 발 위치로 (좌우 ±feet_x, 앞 feet_z)
 			for ci in range(n0, g.get_child_count()):
 				var m := g.get_child(ci) as Node3D
 				var sg := signf(m.position.x)
 				m.position.x += sg * (feet_x - w * 0.5)
 				m.position.z += feet_z - w * 0.4
+
+
+## 장갑·갑옷 공통 모양: 옷마다 정한 색(col)으로 양손 장갑 / 몸 앞 흉갑 (b 옷은 더 크고 금테·반짝)
+static func _generic_gear(g: Node3D, id: String, h: float, w: float) -> void:
+	var Rules2 := preload("res://scenes/survivor/survivor_rules.gd")
+	var col: Color = Rules2.EQUIP[id].get("col", Color(0.8, 0.8, 0.8))
+	var big := id.ends_with("_b")
+	if id.begins_with("glove_"):
+		var r := 0.2 if big else 0.16
+		for sx in [-1.0, 1.0]:
+			Kit.sphere(g, r, col, Vector3(sx * w * 0.98, h * 0.36, 0.08), Vector3.ONE, 0.5)
+			Kit.torus(g, r * 0.8, r * 1.05, Color(1, 0.9, 0.4) if big else col.lightened(0.3), Vector3(sx * w * 0.98, h * 0.36 + r * 0.7, 0.08)).rotation.z = PI / 2
+		return
+	Kit.sphere(g, w * 0.62, col, Vector3(0, h * 0.4, w * 0.3), Vector3(1.0, 0.8, 0.45), 0.5)
+	Kit.torus(g, w * 0.5, w * 0.62, Color(1, 0.88, 0.35) if big else col.lightened(0.35), Vector3(0, h * 0.62, w * 0.1))
+	if big:
+		Kit.sphere(g, 0.1, Color(1, 1, 1), Vector3(0, h * 0.45, w * 0.7), Vector3.ONE, 0.9)
+		for sx in [-1.0, 1.0]:
+			Kit.sphere(g, w * 0.25, col.lightened(0.15), Vector3(sx * w * 0.7, h * 0.66, 0.0), Vector3(1.0, 0.7, 1.0), 0.5)
 
 
 ## 약한 똥 캐릭터 (몸통 세 겹 + 얼굴 + 캐릭터마다 다른 소품)

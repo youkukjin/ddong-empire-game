@@ -540,7 +540,7 @@ func _run() -> void:
 	var heroes_items := {}
 	for eid in Rules.EQUIP:
 		heroes_items[Rules.EQUIP[eid].hero] = int(heroes_items.get(Rules.EQUIP[eid].hero, 0)) + 1
-	check(heroes_items.size() == 9 and heroes_items["rock"] == 9 and heroes_items["ddonggun"] == 9 and heroes_items["ddongyeon"] == 9, "똥마다 모자·신발·장신구가 세 벌씩 따로 있어요")
+	check(heroes_items.size() == 9 and heroes_items["rock"] == 13 and heroes_items["ddonggun"] == 13 and heroes_items["ddongyeon"] == 13, "똥마다 5칸 13벌이 따로 있어요")
 	var per_slot_ok := true
 	for hh in Rules.HEROES:
 		for sl in Rules.EQUIP_SLOTS:
@@ -548,8 +548,8 @@ func _run() -> void:
 			for eid in Rules.EQUIP:
 				if Rules.EQUIP[eid].hero == String(hh) and Rules.EQUIP[eid].slot == sl:
 					cnt += 1
-			per_slot_ok = per_slot_ok and cnt == 3
-	check(per_slot_ok, "영웅마다 칸(모자·신발·장신구)에 옷이 3벌씩")
+			per_slot_ok = per_slot_ok and cnt == (2 if sl == "glove" or sl == "armor" else 3)
+	check(per_slot_ok, "영웅마다 모자·신발·목걸이 3벌씩, 장갑·갑옷 2벌씩")
 	# 옛 공용 장비는 산 값 그대로 똥전으로 돌려주고 벗겨요 (한 번만)
 	Save.set_value("eq_own_hat_straw", true, "survivor")
 	Save.set_value("eq_hat", "hat_straw", "survivor")
@@ -557,11 +557,17 @@ func _run() -> void:
 	check(Save.migrate_equip_split(Rules.retired_equip()) == 120 and Save.survivor_coins() == 130 and not Save.equip_owned("hat_straw") and Save.equipped("hat") == "", "옛 공용 장비는 똥전으로 돌려줘요")
 	check(Save.migrate_equip_split(Rules.retired_equip()) == 0, "돌려주기는 한 번만")
 	Save.set_value("eq_split_v1", null, "survivor")
-	Save.set_value("coins", 500, "survivor")
-	check(Save.buy_equip("hat_pirate", 300) and Save.survivor_coins() == 200 and Save.equip_owned("hat_pirate"), "똥전으로 해적 모자를 사요")
-	check(not Save.buy_equip("hat_tiara", 700), "똥전이 모자라면 못 사요")
+	check(Save.grant_equip("hat_pirate") and Save.equip_owned("hat_pirate") and not Save.grant_equip("hat_pirate"), "옷을 드랍으로 얻어요 (같은 옷은 두 번 안 줘요)")
 	Save.set_equipped("hat", "hat_pirate")
-	check(Save.equipped("hat") == "hat_pirate", "산 모자를 끼워요")
+	check(Save.equipped("hat") == "hat_pirate", "얻은 모자를 끼워요")
+	var od := Rules.new()
+	od.set_hero("kid")
+	od.outfit_pool = ["hat_cap", "hat_graduate", "hat_royalcrown"]
+	check(Rules.outfit_source("hat_cap") == "mid" and Rules.outfit_source("hat_graduate") == "mid" and Rules.outfit_grade("armor_kid_b") == 4 and Rules.outfit_source("armor_kid_b") == "high", "옷값으로 나오는 곳이 나뉘어요")
+	var mid := {"boss": true, "kind": "bat", "pos": Vector2.ZERO}
+	for i in 200:
+		od._outfit_drop(mid)
+	check(od.items.size() == 2 and od.outfit_pool == ["hat_royalcrown"], "중간 보스는 중간 보스 옷만, 못 가진 옷만 한 번씩 땅에 떨어져요")
 	Save.set_equipped("hat", "hat_cap", "kid")
 	check(Save.equipped("hat", "kid") == "hat_cap" and Save.equipped("hat", "icy") == "hat_pirate", "옷장은 캐릭터마다 따로 (따로 안 끼운 캐릭터는 예전 것)")
 	Save.set_equipped("hat", "", "icy")

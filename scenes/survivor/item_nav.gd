@@ -116,7 +116,7 @@ func _icon(kind: String, c: Vector2, col: Color) -> void:
 			Cute.eye(self, c + Vector2(7, 2), 4.5)
 			draw_line(c + Vector2(-13, -9), c + Vector2(-3, -4), Color(0.25, 0.08, 0.2), 4.0, true)
 			draw_line(c + Vector2(13, -9), c + Vector2(3, -4), Color(0.25, 0.08, 0.2), 4.0, true)
-		"rune":    # 반짝 수정 마름모
+		"rune", "outfit":    # 반짝 수정 마름모 (옷 상자도 같은 표시)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -17), c + Vector2(12, 0), c + Vector2(0, 17), c + Vector2(-12, 0)]), Color(1, 1, 1))
 			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -12), c + Vector2(8, 0), c + Vector2(0, 12), c + Vector2(-8, 0)]), col.darkened(0.15))
 		_:

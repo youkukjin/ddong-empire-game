@@ -388,10 +388,10 @@ static func equip_owned(id: String) -> bool:
 	return bool(get_value("eq_own_" + id, false, "survivor"))
 
 
-static func buy_equip(id: String, cost: int) -> bool:
-	if equip_owned(id) or survivor_coins() < cost:
+## 옷을 얻었어요 (보스 드랍). 이미 있으면 false
+static func grant_equip(id: String) -> bool:
+	if equip_owned(id):
 		return false
-	set_value("coins", survivor_coins() - cost, "survivor")
 	set_value("eq_own_" + id, true, "survivor")
 	return true
 

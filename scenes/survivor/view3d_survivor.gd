@@ -1460,6 +1460,8 @@ func _sync_items(rules) -> void:
 			_items.append(null)
 			_item_kinds.append("")
 		var ik: String = it.kind if it.kind != "rune" else "rune|" + String(it.rid)    # 룬은 등급마다 빛깔이 달라요
+		if it.kind == "outfit":
+			ik = "outfit|" + String(it.oid)
 		if _items[i] == null or _item_kinds[i] != ik:
 			if _items[i] != null:
 				_items[i].queue_free()
@@ -1486,6 +1488,16 @@ func _make_item(kind: String) -> Node3D:
 	if kind == "bean":
 		_item_label(n, "방귀 콩", Color(0.7, 0.92, 0.5), 1.4)
 		return _make_bean(n)
+	if kind.begins_with("outfit|"):    # 옷 선물 상자: 금빛 상자 + 빨간 리본 + 이름표
+		var oid := kind.get_slice("|", 1)
+		_item_label(n, String(Rules.EQUIP[oid].name) if Rules.EQUIP.has(oid) else "새 옷", Color(1.0, 0.85, 0.35), 1.5)
+		Kit.box(n, Vector3(0.6, 0.45, 0.6), Color(1.0, 0.8, 0.25), Vector3(0, 0.25, 0), 1.0, false)
+		Kit.box(n, Vector3(0.64, 0.12, 0.64), Color(1.0, 0.9, 0.5), Vector3(0, 0.52, 0), 1.0, false)
+		Kit.box(n, Vector3(0.12, 0.5, 0.66), Color(0.9, 0.2, 0.25), Vector3(0, 0.26, 0), 1.0, false)
+		Kit.box(n, Vector3(0.66, 0.5, 0.12), Color(0.9, 0.2, 0.25), Vector3(0, 0.26, 0), 1.0, false)
+		Kit.sphere(n, 0.12, Color(0.9, 0.2, 0.25), Vector3(-0.1, 0.65, 0), Vector3.ONE, 0.6)
+		Kit.sphere(n, 0.12, Color(0.9, 0.2, 0.25), Vector3(0.1, 0.65, 0), Vector3.ONE, 0.6)
+		return n
 	if kind.begins_with("rune|"):
 		return make_rune(n, kind.get_slice("|", 1))
 	var c := Color(0.95, 0.25, 0.3) if kind == "heal" else Color(0.3, 0.55, 1.0)

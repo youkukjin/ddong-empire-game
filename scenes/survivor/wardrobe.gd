@@ -6,6 +6,7 @@ const Sound := preload("res://scripts/audio/sound.gd")
 const Save := preload("res://scripts/save_data.gd")
 const Cute := preload("res://scripts/art/cute.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
+const Remote := preload("res://scripts/remote_config.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
@@ -18,6 +19,8 @@ const CREAM := Color(0.43, 0.26, 0.17)    # 글자 (코코아색)
 const GOLD := Color(1.0, 0.72, 0.3)
 
 var coin_label: Label
+var _odds_note: Label
+const SRC_SHORT := {"mid": "중간 보스", "final": "마지막 보스", "high": "6무대 보스"}
 var buttons: Dictionary = {}     # id -> Button
 var hero: Node3D
 var hid := "kid"
@@ -53,6 +56,12 @@ func _ready() -> void:
 	coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(coin_label, 32, Color(0.88, 0.55, 0.1), Color(1, 1, 1), 8)
 	add_child(coin_label)
+	_odds_note = coin_label
+	var odds := Cute.button("옷 확률", Vector2(150, 56), 24, Color(0.55, 0.6, 0.95))
+	odds.name = "Btn_옷확률"
+	odds.position = Vector2(540, 24)
+	odds.pressed.connect(_show_odds)
+	add_child(odds)
 	hid = target_hero if target_hero != "" else Save.survivor_hero()
 	if not Save.hero_unlocked(hid, int(Rules.HEROES.get(hid, {"cost": 0}).cost)):
 		hid = "kid"
@@ -90,15 +99,15 @@ func _ready() -> void:
 		var head := Label.new()
 		head.text = String(Rules.EQUIP_SLOTS[slot])
 		head.position = Vector2(0, y)
-		head.size = Vector2(720, 34)
+		head.size = Vector2(720, 30)
 		head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		Cute.style_label(head, 26, CREAM.darkened(0.2))
 		add_child(head)
-		y += 36.0
+		y += 32.0
 		for id in Rules.EQUIP:
 			if Rules.EQUIP[id].slot == slot and Rules.equip_fits(String(id), hid):    # 지금 똥이 낄 수 있는 것만
 				_row(String(id), Vector2(20, y))
-				y += 54.0
+				y += 46.0
 	var play := Cute.button("서바이버 시작!", Vector2(400, 90), 32, Color(1, 0.72, 0.25))
 	play.name = "Btn_시작"
 	play.position = Vector2(20, 1170)
@@ -121,11 +130,11 @@ func _row(id: String, pos: Vector2) -> void:
 	var row := EquipRow.new()
 	row.id = id
 	row.position = pos
-	row.size = Vector2(680, 50)
+	row.size = Vector2(680, 44)
 	add_child(row)
 	var b := Cute.button("", Vector2(170, 42), 22, GOLD)
 	b.name = "Equip_" + id
-	b.position = Vector2(504, 4)
+	b.position = Vector2(504, 1)
 	b.pressed.connect(_press.bind(id))
 	row.add_child(b)
 	buttons[id] = b
@@ -135,11 +144,9 @@ func _press(id: String) -> void:
 	var e: Dictionary = Rules.EQUIP[id]
 	var slot := String(e.slot)
 	if not Save.equip_owned(id):
-		if not Save.buy_equip(id, int(e.cost)):
-			Sound.play("hurt", 1.2, -6.0)
-			return
-		Sound.play("coin", 1.0, -2.0)
-		Save.set_equipped(slot, id, hid)
+		Sound.play("hurt", 1.2, -6.0)    # 옷은 살 수 없고 보스에게서만 나와요 (2026-12-06)
+		_odds_note.text = "%s: %s를 물리치면 가끔 나와요" % [String(e.name), Rules.outfit_source_text(id)]
+		return
 	elif Save.equipped(slot, hid) == id:
 		Save.set_equipped(slot, "", hid)      # 벗기
 		Sound.play("swing", 1.2, -6.0)
@@ -147,6 +154,31 @@ func _press(id: String) -> void:
 		Save.set_equipped(slot, id, hid)
 		Sound.play("power", 1.3, -6.0)
 	_refresh()
+
+
+## 옷 확률 창: 어디서 얼마나 나오는지 (원격 설정 숫자 그대로)
+func _show_odds() -> void:
+	Sound.play("click", 0.9, -6.0)
+	var dim := ColorRect.new()
+	dim.name = "OddsPanel"
+	dim.color = Color(0, 0, 0, 0.55)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+	var box := Panel.new()
+	box.position = Vector2(40, 300)
+	box.size = Vector2(640, 600)
+	dim.add_child(box)
+	var l := Label.new()
+	l.position = Vector2(24, 20)
+	l.size = Vector2(592, 440)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.text = "옷은 살 수 없고 보스를 물리치면 땅에 떨어져요 (주워야 해요)\n아직 못 가진 이 똥의 옷만 나와요\n\n중간 보스 한 마리: %d%%\n   일반·고급 옷\n마지막 보스(대마왕·드래곤): %d%%\n   희귀·영웅 옷\n무대 6번부터 마지막 보스: %d%%\n   전설 옷\n\n칸: 모자·장갑·신발·갑옷·목걸이 / 레이드에서는 안 나와요" % [roundi(Remote.num("outfit_p_mid") * 100.0), roundi(Remote.num("outfit_p_final") * 100.0), roundi(Remote.num("outfit_p_high") * 100.0)]
+	Cute.style_label(l, 28, CREAM)
+	box.add_child(l)
+	var ok := Cute.button("닫기", Vector2(240, 80), 30, Cute.CARAMEL)
+	ok.position = Vector2(200, 480)
+	ok.pressed.connect(dim.queue_free)
+	box.add_child(ok)
 
 
 func current_equip() -> Array:
@@ -159,7 +191,7 @@ func current_equip() -> Array:
 
 
 func _refresh() -> void:
-	coin_label.text = "똥전 %d" % Save.survivor_coins()
+	coin_label.text = "옷은 보스에게서 나와요"
 	for id in buttons:
 		var b: Button = buttons[id]
 		var e: Dictionary = Rules.EQUIP[id]
@@ -173,8 +205,8 @@ func _refresh() -> void:
 			b.text = "끼우기"
 			Cute.style_button(b, GOLD, 22)
 		else:
-			b.text = "%d 똥전" % int(e.cost)
-			Cute.style_button(b, GOLD if Save.survivor_coins() >= int(e.cost) else Color(0.78, 0.75, 0.72), 22)
+			b.text = SRC_SHORT[Rules.outfit_source(id)]    # 살 수 없어요: 어디서 나오는지 보여 줘요
+			Cute.style_button(b, Color(0.78, 0.75, 0.72), 22)
 		row.queue_redraw()
 	if hero:
 		HeroModels.apply_gear(hero, {"equip": current_equip()})
@@ -230,7 +262,8 @@ class EquipRow extends Control:
 		draw_style_box(sb, Rect2(Vector2.ZERO, size))
 		var e: Dictionary = Rules.EQUIP[id]
 		var mine := String(e.get("hero", "")) != ""
-		var nc := Color(0.88, 0.55, 0.1) if mine else CREAM    # 이 똥 전용 장비는 금색 이름
+		var gr: Dictionary = Rules.OUTFIT_GRADES[Rules.outfit_grade(id)]
+		var nc: Color = gr.color.darkened(0.2)    # 이름 빛깔 = 등급 (룬처럼)
 		# 2026-11-30 주인님 "글씨가 너무 작다": 이름 28, 효과 글씨 24 안팎 (칸에 맞게 조금 줄어들 수 있어요)
 		var ns := Cute.fit_size(FONT, String(e.name), 28, 196, 22)
 		draw_string_outline(FONT, Vector2(14, 34), String(e.name), HORIZONTAL_ALIGNMENT_LEFT, -1, ns, 5, Color(1, 1, 1))

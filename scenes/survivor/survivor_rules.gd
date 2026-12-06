@@ -1561,6 +1561,7 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 	if rng.randf() < 0.0015 * lf:
 		drop_item("bean", e.pos + Vector2(-18, -18))
 	_rune_drop(e)
+	_outfit_drop(e)
 	if e.boss:
 		coins += 150 if e.kind == "demon" else 30
 		if e.kind != "demon" and e.kind != "mutant" and e.kind != "octo":
@@ -2642,7 +2643,7 @@ static func forge_cost(id: String, lv: int) -> int:
 
 ## 똥 옷장: 똥전으로 사서 끼우는 장비 (2026-11-28 사용자: "똥전을 모아서 아이템도 착용할 수 있으면").
 ## 모자·신발·장신구 한 칸에 하나씩. 끼운 장비는 몸에 보이고 판 시작부터 힘이 돼요.
-const EQUIP_SLOTS := {"hat": "모자", "shoe": "신발", "acc": "장신구"}
+const EQUIP_SLOTS := {"hat": "모자", "glove": "장갑", "shoe": "신발", "armor": "갑옷", "acc": "목걸이"}
 ## 장비 (2026-11-28 사용자: "똥전 아이템 능력치 낮추고 아이템 더 늘려줘", "장비들도 각 캐릭터에 맞춰서 다 다르게").
 ## hero가 ""이면 모두 낄 수 있고, 이름이 있으면 그 똥만 끼워요. fx: 더해 주는 능력치 (조금씩만).
 const EQUIP := {
@@ -2730,6 +2731,39 @@ const EQUIP := {
 	"hat_spacehelm": {"slot": "hat", "hero": "ddongyeon", "name": "별빛 우주 헬멧", "desc": "방어력 +5%", "cost": 550, "fx": {"armor": 0.05}},
 	"shoe_float": {"slot": "shoe", "hero": "ddongyeon", "name": "둥실 무중력 신발", "desc": "이동 +5%, 줍는 거리 +8%", "cost": 550, "fx": {"speed": 0.05, "magnet": 0.08}},
 	"acc_drone": {"slot": "acc", "hero": "ddongyeon", "name": "꼬마 UFO 드론", "desc": "줍는 거리 +12%, 행운 +6%", "cost": 600, "fx": {"magnet": 0.12, "luck": 0.06}},
+	# 2026-12-06 주인님 "모자 장갑 신발 갑옷 목걸이": 장갑·갑옷 칸 추가 (영웅마다 2벌씩, 등급은 옷값으로: 일반 350↓ 고급 450↓ 희귀 600↓ 영웅 800↓ 전설 801↑)
+	"glove_kid_a": {"slot": "glove", "hero": "kid", "name": "꼬마 털장갑", "desc": "경험치 +6%", "cost": 420, "col": Color(0.9, 0.6, 0.3), "fx": {"xp": 0.06}},
+	"glove_kid_b": {"slot": "glove", "hero": "kid", "name": "무지개 장갑", "desc": "공격력 +5%", "cost": 700, "col": Color(0.95, 0.5, 0.8), "fx": {"dmg": 0.05}},
+	"armor_kid_a": {"slot": "armor", "hero": "kid", "name": "쑥쑥 새싹 조끼", "desc": "최대 체력 +10", "cost": 520, "col": Color(0.4, 0.75, 0.35), "fx": {"hp": 10.0}},
+	"armor_kid_b": {"slot": "armor", "hero": "kid", "name": "왕똥 황금 갑옷", "desc": "공격력 +6%, 체력 +10", "cost": 900, "col": Color(1.0, 0.8, 0.25), "fx": {"dmg": 0.06, "hp": 10.0}},
+	"glove_runny_a": {"slot": "glove", "hero": "runny", "name": "첨벙 고무장갑", "desc": "이동 속도 +5%", "cost": 420, "col": Color(1.0, 0.85, 0.2), "fx": {"speed": 0.05}},
+	"glove_runny_b": {"slot": "glove", "hero": "runny", "name": "폭포 물살 장갑", "desc": "공격 범위 +6%", "cost": 700, "col": Color(0.4, 0.75, 1.0), "fx": {"area": 0.06}},
+	"armor_runny_a": {"slot": "armor", "hero": "runny", "name": "물방울 비옷", "desc": "최대 체력 +10", "cost": 520, "col": Color(0.95, 0.8, 0.2), "fx": {"hp": 10.0}},
+	"armor_runny_b": {"slot": "armor", "hero": "runny", "name": "쌩쌩 수영복 갑옷", "desc": "이동 +5%, 공격 속도 +4%", "cost": 900, "col": Color(0.3, 0.7, 0.95), "fx": {"speed": 0.05, "cool": 0.04}},
+	"glove_gassy_a": {"slot": "glove", "hero": "gassy", "name": "뿡뿡 고무장갑", "desc": "공격력 +4%", "cost": 420, "col": Color(0.7, 0.85, 0.4), "fx": {"dmg": 0.04}},
+	"glove_gassy_b": {"slot": "glove", "hero": "gassy", "name": "방귀 폭탄 장갑", "desc": "공격 범위 +6%", "cost": 700, "col": Color(0.8, 0.9, 0.35), "fx": {"area": 0.06}},
+	"armor_gassy_a": {"slot": "armor", "hero": "gassy", "name": "구름 쿠션 조끼", "desc": "방어력 +5%", "cost": 520, "col": Color(0.8, 0.88, 0.6), "fx": {"armor": 0.05}},
+	"armor_gassy_b": {"slot": "armor", "hero": "gassy", "name": "방독 방귀 갑옷", "desc": "방어력 +6%, 공격 속도 +4%", "cost": 900, "col": Color(0.45, 0.55, 0.3), "fx": {"armor": 0.06, "cool": 0.04}},
+	"glove_icy_a": {"slot": "glove", "hero": "icy", "name": "꽁꽁 벙어리장갑", "desc": "방어력 +4%", "cost": 420, "col": Color(0.95, 0.4, 0.5), "fx": {"armor": 0.04}},
+	"glove_icy_b": {"slot": "glove", "hero": "icy", "name": "눈꽃 수정 장갑", "desc": "크리티컬 +5%", "cost": 700, "col": Color(0.7, 0.9, 1.0), "fx": {"crit": 0.05}},
+	"armor_icy_a": {"slot": "armor", "hero": "icy", "name": "얼음 비늘 조끼", "desc": "최대 체력 +10", "cost": 520, "col": Color(0.65, 0.88, 1.0), "fx": {"hp": 10.0}},
+	"armor_icy_b": {"slot": "armor", "hero": "icy", "name": "빙하 수정 갑옷", "desc": "방어력 +6%, 크리티컬 +4%", "cost": 900, "col": Color(0.5, 0.8, 1.0), "fx": {"armor": 0.06, "crit": 0.04}},
+	"glove_rock_a": {"slot": "glove", "hero": "rock", "name": "자갈 장갑", "desc": "공격력 +5%", "cost": 420, "col": Color(0.55, 0.5, 0.45), "fx": {"dmg": 0.05}},
+	"glove_rock_b": {"slot": "glove", "hero": "rock", "name": "묵직 바위 주먹", "desc": "공격력 +7%", "cost": 700, "col": Color(0.45, 0.4, 0.38), "fx": {"dmg": 0.07}},
+	"armor_rock_a": {"slot": "armor", "hero": "rock", "name": "돌 조각 흉갑", "desc": "방어력 +6%", "cost": 520, "col": Color(0.5, 0.48, 0.5), "fx": {"armor": 0.06}},
+	"armor_rock_b": {"slot": "armor", "hero": "rock", "name": "화강암 대갑옷", "desc": "방어력 +8%, 체력 +12", "cost": 900, "col": Color(0.38, 0.38, 0.42), "fx": {"armor": 0.08, "hp": 12.0}},
+	"glove_prince_a": {"slot": "glove", "hero": "prince", "name": "금실 하얀 장갑", "desc": "크리티컬 +4%", "cost": 420, "col": Color(1.0, 1.0, 0.95), "fx": {"crit": 0.04}},
+	"glove_prince_b": {"slot": "glove", "hero": "prince", "name": "보석 왕실 장갑", "desc": "공격력 +6%", "cost": 700, "col": Color(0.9, 0.2, 0.3), "fx": {"dmg": 0.06}},
+	"armor_prince_a": {"slot": "armor", "hero": "prince", "name": "붉은 왕실 조끼", "desc": "최대 체력 +12", "cost": 520, "col": Color(0.85, 0.15, 0.25), "fx": {"hp": 12.0}},
+	"armor_prince_b": {"slot": "armor", "hero": "prince", "name": "황금 왕의 갑옷", "desc": "공격력 +7%, 방어력 +6%", "cost": 900, "col": Color(1.0, 0.82, 0.2), "fx": {"dmg": 0.07, "armor": 0.06}},
+	"glove_ddonggun_a": {"slot": "glove", "hero": "ddonggun", "name": "근육 보호 장갑", "desc": "공격력 +5%", "cost": 420, "col": Color(0.15, 0.15, 0.18), "fx": {"dmg": 0.05}},
+	"glove_ddonggun_b": {"slot": "glove", "hero": "ddonggun", "name": "챔피언 복싱 글러브", "desc": "공격력 +7%", "cost": 700, "col": Color(0.9, 0.15, 0.15), "fx": {"dmg": 0.07}},
+	"armor_ddonggun_a": {"slot": "armor", "hero": "ddonggun", "name": "땀복 조끼", "desc": "체력 회복 +0.25/초", "cost": 520, "col": Color(0.5, 0.5, 0.55), "fx": {"regen": 0.25}},
+	"armor_ddonggun_b": {"slot": "armor", "hero": "ddonggun", "name": "철벽 근육 갑옷", "desc": "방어력 +7%, 체력 +12", "cost": 900, "col": Color(0.6, 0.62, 0.7), "fx": {"armor": 0.07, "hp": 12.0}},
+	"glove_ddongyeon_a": {"slot": "glove", "hero": "ddongyeon", "name": "은하 광택 장갑", "desc": "행운 +10%", "cost": 420, "col": Color(0.7, 0.55, 1.0), "fx": {"luck": 0.10}},
+	"glove_ddongyeon_b": {"slot": "glove", "hero": "ddongyeon", "name": "별빛 파워 글러브", "desc": "공격 범위 +7%", "cost": 700, "col": Color(0.4, 0.95, 0.9), "fx": {"area": 0.07}},
+	"armor_ddongyeon_a": {"slot": "armor", "hero": "ddongyeon", "name": "우주 비행복", "desc": "방어력 +5%", "cost": 520, "col": Color(0.85, 0.9, 1.0), "fx": {"armor": 0.05}},
+	"armor_ddongyeon_b": {"slot": "armor", "hero": "ddongyeon", "name": "은하 수호 갑옷", "desc": "방어력 +6%, 행운 +10%", "cost": 900, "col": Color(0.55, 0.4, 0.9), "fx": {"armor": 0.06, "luck": 0.10}},
 }
 var equip_ids: Array = []
 
@@ -2867,7 +2901,7 @@ func _collect(delta: float, ev: Array) -> void:
 	var mag: float = MAGNET * bonus.magnet
 	for it in items.duplicate():
 		it.age += delta
-		if it.kind == "rune" and hero.distance_to(it.pos) < 320.0:    # 룬은 가까이 가면 날아와요
+		if (it.kind == "rune" or it.kind == "outfit") and hero.distance_to(it.pos) < 320.0:    # 룬은 가까이 가면 날아와요
 			it.pos += (hero - it.pos).normalized() * minf(hero.distance_to(it.pos), 600.0 * delta)
 		if hero.distance_to(it.pos) < HERO_RADIUS + 26.0:
 			items.erase(it)
@@ -2885,6 +2919,9 @@ func _collect(delta: float, ev: Array) -> void:
 			elif it.kind == "bread":
 				tummy = TUMMY_TIME
 				ev.append({"type": "bread"})
+			elif it.kind == "outfit":
+				outfit_new.append(String(it.oid))
+				outfits_got.append(String(it.oid))
 			elif it.kind == "rune":
 				runes_got.append(String(it.rid))
 				ev.append({"type": "rune", "rid": String(it.rid), "pos": it.pos})
@@ -3061,6 +3098,13 @@ func _coin_base() -> int:
 var rune_fx := {}
 ## 이번 판 룬: 판을 시작할 때 정해 두고(scenes/survivor/runes.gd plan_run), 들고 있는 적을 물리치면 떨어져요
 var rune_plan: Array = []
+## 옷 드랍 (2026-12-06 주인님 "똥전 말고 드랍으로만"): 옷장 옷은 보스를 물리치면 가끔 떨어져요.
+## 살 수 없고, 아직 못 가진 이 영웅의 옷만 나와요 (그래서 같은 옷이 또 나오지 않아요).
+## 옷값(cost)으로 나오는 곳이 나뉘어요: 450 이하 = 중간 보스, 451~600 = 대마왕·드래곤, 601 이상 = 무대 6번부터 마지막 보스.
+var outfit_pool: Array = []      # 이 영웅이 아직 못 가진 옷 id (survivor.gd가 판 시작 때 채워요)
+var outfit_new: Array = []       # 이번에 떨어진 옷 (survivor.gd가 가져가 저장하고 알려요)
+var outfits_got: Array = []      # 이번 판에 얻은 옷 (결과 창에 보여 줘요)
+const OUTFIT_FIRST_HIGH_STAGE := 5    # 무대 6번(index 5)부터 비싼 옷도 나와요
 var runes_got: Array = []        # 이번 판에 주운 룬 (판이 끝나면 주머니에 넣어요. 진 판도 가져가요)
 var _rune_busy := false          # 룬이 만든 피해는 다시 룬을 부르지 않아요
 var _rune_cd := {}
@@ -3224,6 +3268,59 @@ func _rune_tick(delta: float, ev: Array) -> void:
 		ev.append({"type": "echo", "pos": e.pos})
 	_src = keep
 	_rune_busy = false
+
+
+## 옷 등급 (룬처럼 5단계, 옷값으로 나눠요): 0 일반 · 1 고급 · 2 희귀 · 3 영웅 · 4 전설
+const OUTFIT_GRADES := [
+	{"name": "일반", "color": Color(0.62, 0.62, 0.66), "from": "중간 보스"},
+	{"name": "고급", "color": Color(0.35, 0.78, 0.38), "from": "중간 보스"},
+	{"name": "희귀", "color": Color(0.32, 0.58, 1.0), "from": "마지막 보스"},
+	{"name": "영웅", "color": Color(0.7, 0.4, 0.95), "from": "마지막 보스"},
+	{"name": "전설", "color": Color(1.0, 0.74, 0.15), "from": "무대 6부터 마지막 보스"},
+]
+
+
+static func outfit_grade(id: String) -> int:
+	var c := int(EQUIP[id].cost)
+	if c <= 350:
+		return 0
+	if c <= 450:
+		return 1
+	if c <= 600:
+		return 2
+	return 3 if c <= 800 else 4
+
+
+## 옷이 나오는 곳: "mid" 중간 보스(일반·고급), "final" 마지막 보스(희귀·영웅), "high" 무대 6번부터 마지막 보스(전설)
+static func outfit_source(id: String) -> String:
+	var g := outfit_grade(id)
+	if g <= 1:
+		return "mid"
+	return "final" if g <= 3 else "high"
+
+
+static func outfit_source_text(id: String) -> String:
+	return String(OUTFIT_GRADES[outfit_grade(id)].from)
+
+
+## 보스를 물리치면 그 보스에서 나오는 옷 중 하나가 확률로 떨어져요 (확률은 원격 설정 outfit_p_*)
+func _outfit_drop(e: Dictionary) -> void:
+	if raid or not e.boss or outfit_pool.is_empty():
+		return
+	var want: Array = ["mid"] if e.kind != "demon" else ["final"]
+	var p := Remote.num("outfit_p_mid") if e.kind != "demon" else Remote.num("outfit_p_final")
+	if e.kind == "demon" and stage >= OUTFIT_FIRST_HIGH_STAGE:
+		want.append("high")
+		p = Remote.num("outfit_p_high")
+	var cand: Array = []
+	for id in outfit_pool:
+		if want.has(outfit_source(String(id))):
+			cand.append(id)
+	if cand.is_empty() or rng.randf() >= p:
+		return
+	var pick: String = String(cand[rng.randi() % cand.size()])
+	outfit_pool.erase(pick)
+	items.append({"kind": "outfit", "oid": pick, "pos": e.pos + Vector2(0, 24), "age": 0.0})    # 땅에 떨어져요. 주워야 옷장에 들어가요
 
 
 ## 룬을 들고 있던 적이 쓰러지면 룬이 떨어져요
