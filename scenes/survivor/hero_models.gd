@@ -88,9 +88,14 @@ static func apply_gear(hero: Node3D, gear: Dictionary) -> void:
 static func _equip_models(root_g: Node3D, ids: Array, h: float, w: float, is_prince: bool, hid := "", head_top := 0.0) -> void:
 	var base_top := h * (1.12 if is_prince else 1.0)
 	var hat_k := 1.0
+	var feet_x := -1.0    # 0 이상이면 신발을 이 위치(발)로 옮겨요
+	var feet_z := 0.0
 	if hid == "ddonggun" or hid == "ddongyeon":    # 키가 커서 머리 꼭대기·발 앞이 달라요
 		base_top = 2.15
 		w = 1.2
+		if hid == "ddongyeon":    # 2026-12-06: 똥연 발은 몸 가까이(x ±0.32, 앞 0.15)에 있어서 신발도 거기로
+			feet_x = 0.32
+			feet_z = 0.15
 	elif head_top > 0.0 and not is_prince:    # 2026-12-04: 똥마다 키가 달라 모자가 뜨거나 파묻히던 것을 머리 꼭대기에 맞춰요
 		base_top = head_top - 0.06
 		hat_k = 1.3    # 작은 똥도 모자가 한눈에 보이게 키워요
@@ -106,6 +111,7 @@ static func _equip_models(root_g: Node3D, ids: Array, h: float, w: float, is_pri
 			root_g.add_child(hn)
 			g = hn
 			top = 0.0
+		var n0 := g.get_child_count()
 		match String(id):
 			"hat_straw":
 				Kit.cylinder(g, 0.55, 0.6, 0.05, Color(0.95, 0.82, 0.45), Vector3(0, top, 0))
@@ -348,6 +354,12 @@ static func _equip_models(root_g: Node3D, ids: Array, h: float, w: float, is_pri
 				Kit.box(g, Vector3(0.16, 0.2, 0.34), Color(0.95, 0.95, 1.0), Vector3(w * 0.95, h * 0.3, 0.2))
 				Kit.cylinder(g, 0.05, 0.05, 0.3, Color(1, 0.45, 0.75), Vector3(w * 0.95, h * 0.33, 0.45)).rotation.x = PI / 2
 				Kit.sphere(g, 0.07, Color(0.4, 1.0, 0.9), Vector3(w * 0.95, h * 0.33, 0.62), Vector3.ONE, 0.9)
+		if feet_x >= 0.0 and String(id).begins_with("shoe_"):    # 신발을 실제 발 위치로 (좌우 ±feet_x, 앞 feet_z)
+			for ci in range(n0, g.get_child_count()):
+				var m := g.get_child(ci) as Node3D
+				var sg := signf(m.position.x)
+				m.position.x += sg * (feet_x - w * 0.5)
+				m.position.z += feet_z - w * 0.4
 
 
 ## 약한 똥 캐릭터 (몸통 세 겹 + 얼굴 + 캐릭터마다 다른 소품)
