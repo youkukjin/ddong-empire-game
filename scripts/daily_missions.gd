@@ -11,8 +11,8 @@ const COUNT := 3
 
 ## 미션 풀: key(Titles.record_run 의 이름과 같음), need, coins, text
 const POOL := [
-	{"id": "d_farts", "key": "farts", "need": 200, "coins": 100, "text": "방귀 200번 뀌기"},
-	{"id": "d_farts2", "key": "farts", "need": 400, "coins": 150, "text": "방귀 400번 뀌기"},
+	{"id": "d_farts", "key": "farts", "need": 400, "coins": 100, "text": "방귀 400번 뀌기"},
+	{"id": "d_farts2", "key": "farts", "need": 800, "coins": 150, "text": "방귀 800번 뀌기"},
 	{"id": "d_kills", "key": "kills", "need": 3000, "coins": 100, "text": "적 3,000마리 물리치기"},
 	{"id": "d_kills2", "key": "kills", "need": 6000, "coins": 150, "text": "적 6,000마리 물리치기"},
 	{"id": "d_boss", "key": "bosses", "need": 10, "coins": 120, "text": "보스 10마리 쓰러뜨리기"},
