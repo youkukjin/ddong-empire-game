@@ -10,6 +10,7 @@ const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const SkillCard := preload("res://scenes/survivor/skill_card.gd")
 const Icon3D := preload("res://scenes/survivor/icon3d.gd")
+const Stamina := preload("res://scripts/stamina.gd")
 const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
@@ -58,7 +59,7 @@ func _ready() -> void:
 	var play := Cute.button("서바이버 시작!", Vector2(400, 96), 34, Color(1, 0.72, 0.25))
 	play.name = "Btn_시작"
 	play.position = Vector2(20, 1110)
-	play.pressed.connect(func() -> void: get_tree().change_scene_to_file(SURVIVOR_SCENE))
+	play.pressed.connect(func() -> void: Stamina.gate(self, func() -> void: get_tree().change_scene_to_file(SURVIVOR_SCENE)))
 	add_child(play)
 	var back := Cute.button("장 고르기", Vector2(260, 96), 30, Cute.CARAMEL)
 	back.name = "Btn_장고르기"

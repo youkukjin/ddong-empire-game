@@ -10,6 +10,7 @@ const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const SHOP_SCENE := "res://scenes/title/shop.tscn"
 const RANK_SCENE := "res://scenes/title/ranking.tscn"
 const RAID_SCENE := "res://scenes/survivor/raid_select.tscn"
+const StaminaBadge := preload("res://scripts/stamina_badge.gd")
 const SURVIVOR_LOBBY := "res://scenes/title/chapter_select.tscn"
 const SurvivorRules := preload("res://scenes/survivor/survivor_rules.gd")
 const Session := preload("res://scripts/game_session.gd")
@@ -389,6 +390,8 @@ func _add_mode_buttons() -> void:
 	parent.add_child(raid_button)
 	parent.move_child(raid_button, story_button.get_index())
 	raid_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(RAID_SCENE))
+	# 스테미나 표시 (2026-12-06 아드님 제안): 쿠폰·미션 단추 아래 왼쪽
+	add_child(StaminaBadge.make(Vector2(40, 438)))
 
 
 func _on_story_pressed(n: int) -> void:

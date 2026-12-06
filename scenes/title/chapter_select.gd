@@ -9,6 +9,8 @@ const Session := preload("res://scripts/game_session.gd")
 const Chapters := preload("res://scripts/chapters.gd")
 const MISSION_SCENE := "res://scenes/title/daily_ui.tscn"
 const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
+const StaminaBadge := preload("res://scripts/stamina_badge.gd")
+const Stamina := preload("res://scripts/stamina.gd")
 const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
 const RAID_SCENE := "res://scenes/survivor/raid_select.tscn"
 const FORGE_SCENE := "res://scenes/survivor/forge.tscn"
@@ -35,6 +37,7 @@ func _ready() -> void:
 	Cute.style_label(title, 58, Color(0.85, 0.15, 0.12) if Save.survivor_hard() else Cute.PINK.darkened(0.15), Color.WHITE, 12)
 	title.add_theme_font_size_override("font_size", 52)
 	add_child(title)
+	add_child(StaminaBadge.make(Vector2(480, 12)))    # 스테미나 (2026-12-06 아드님 제안)
 	# 서바이버 화면 맨 위 칸: 이야기(스토리 모드는 따로 있어요) 대신 고른 똥을 지금 무대 색 배경 위에 크게
 	# (2026-11-29 사용자: "이야기는 빼고 여기에 내가 고른 캐릭터", "배경은 무대와 컨셉 맞추고")
 	var story := Cute.button("", Vector2(660, 280), 34, Cute.PEACH)
@@ -94,7 +97,7 @@ func _ready() -> void:
 	surv.disabled = locked
 	surv.add_theme_color_override("font_color", Cute.COCOA)
 	surv.add_theme_font_size_override("font_size", 60)
-	surv.pressed.connect(func() -> void: get_tree().change_scene_to_file(SURVIVOR_SCENE))
+	surv.pressed.connect(func() -> void: Stamina.gate(self, func() -> void: get_tree().change_scene_to_file(SURVIVOR_SCENE)))
 	add_child(surv)
 	# 난이도 고르기: 일반 / 어려움 (일반 전 무대를 클리어하면 어려움이 열려요, 2026-12-06 주인님)
 	if Remote.on("hard_mode"):
