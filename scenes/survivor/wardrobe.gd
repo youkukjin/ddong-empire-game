@@ -21,6 +21,7 @@ const GOLD := Color(1.0, 0.72, 0.3)
 var coin_label: Label
 var _odds_note: Label
 const SRC_SHORT := {"mid": "중간 보스", "final": "마지막 보스", "high": "6무대 보스", "hard_mid": "어려움에서", "hard_final": "어려움에서"}
+var _set_box: Control    # 세트 안내 (맞춘 벌 수와 덤 효과)
 var _rows: Control    # 옷 줄이 담기는 스크롤 안쪽 (어려움 전용 옷이 늘어서 스크롤)
 var buttons: Dictionary = {}     # id -> Button
 var ups: Dictionary = {}         # id -> 강화 Button
@@ -105,6 +106,13 @@ func _ready() -> void:
 	_rows = Control.new()
 	scroll.add_child(_rows)
 	var y := 0.0
+	if Remote.on("sets") and Rules.set_of_hero(hid) != "":    # 세트 안내 칸 (2026-12-06 개그 세트)
+		_set_box = SetBox.new()
+		_set_box.name = "SetBox"
+		_set_box.position = Vector2(20, 0)
+		_set_box.size = Vector2(680, 128)
+		_rows.add_child(_set_box)
+		y = 138.0
 	for slot in Rules.EQUIP_SLOTS:
 		var head := Label.new()
 		head.text = String(Rules.EQUIP_SLOTS[slot])
@@ -238,6 +246,8 @@ func current_equip() -> Array:
 
 
 func _refresh() -> void:
+	if _set_box:
+		_set_box.update_for(hid, current_equip())
 	coin_label.text = "똥전 %d  ·  옷은 보스에게서 나와요" % Save.survivor_coins()
 	for id in buttons:
 		var b: Button = buttons[id]
@@ -304,6 +314,47 @@ func _hero_view(size: Vector2) -> SubViewportContainer:
 	tw.tween_property(hero, "rotation:y", 0.7, 1.6).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(hero, "rotation:y", -0.7, 1.6).set_trans(Tween.TRANS_SINE)
 	return box
+
+
+## 세트 안내 칸: 세트 이름, 입은 벌 수, 3벌·5벌 덤 효과 (맞춘 단계는 초록)
+class SetBox extends Control:
+	var sid := ""
+	var count := 0
+	var worn: Array = []
+
+	func update_for(h: String, eq: Array) -> void:
+		sid = Rules.set_of_hero(h)
+		worn = eq
+		count = 0
+		for pc in Rules.OUTFIT_SETS[sid].pieces:
+			if eq.has(pc):
+				count += 1
+		queue_redraw()
+
+	func _draw() -> void:
+		if sid == "":
+			return
+		var st: Dictionary = Rules.OUTFIT_SETS[sid]
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1.0, 0.95, 0.78) if count < 3 else Color(0.82, 0.96, 0.82)
+		sb.set_corner_radius_all(14)
+		sb.border_color = Color(0.95, 0.75, 0.3) if count < 3 else Color(0.4, 0.8, 0.5)
+		sb.set_border_width_all(3)
+		draw_style_box(sb, Rect2(Vector2.ZERO, size))
+		var head := "%s  %d/5벌" % [String(st.name), count]
+		draw_string_outline(FONT, Vector2(14, 34), head, HORIZONTAL_ALIGNMENT_LEFT, 650, 30, 6, Color(1, 1, 1))
+		draw_string(FONT, Vector2(14, 34), head, HORIZONTAL_ALIGNMENT_LEFT, 650, 30, Color(0.85, 0.4, 0.15))
+		var c3 := Color(0.15, 0.55, 0.3) if count >= 3 else Color(0.55, 0.45, 0.4)
+		var c5 := Color(0.15, 0.55, 0.3) if count >= 5 else Color(0.55, 0.45, 0.4)
+		var t3 := "3벌: " + Rules.fx_text(st.fx3)
+		var t5 := "5벌: " + Rules.fx_text(st.fx5) + "  (" + String(st.gag) + ")"
+		draw_string(FONT, Vector2(14, 66), t3, HORIZONTAL_ALIGNMENT_LEFT, 650, Cute.fit_size(FONT, t3, 24, 650, 16), c3)
+		draw_string(FONT, Vector2(14, 96), t5, HORIZONTAL_ALIGNMENT_LEFT, 650, Cute.fit_size(FONT, t5, 24, 650, 14), c5)
+		var names: Array = []
+		for pc in st.pieces:
+			names.append(String(Rules.EQUIP[pc].name))
+		var t6 := "필요한 옷: " + ", ".join(names)
+		draw_string(FONT, Vector2(14, 120), t6, HORIZONTAL_ALIGNMENT_LEFT, 655, Cute.fit_size(FONT, t6, 18, 655, 11), Color(0.5, 0.4, 0.35))
 
 
 class EquipRow extends Control:

@@ -41,11 +41,17 @@ func _ready() -> void:
 	add_child(story)
 	story.add_child(_story_hero_view(clampi(Save.survivor_stage(), 0, SurvivorRules.STAGES.size() - 1)))
 	# 혼자 하는 레이드 (2026-12-01 아드님 제안): 돌연변이 똥드래곤
-	var raid := Cute.button("혼자 하는 레이드 · 보스 2마리", Vector2(660, 80), 29, Color(0.62, 0.4, 0.9))
+	var raid := Cute.button("혼자 하는 레이드", Vector2(420, 80), 29, Color(0.62, 0.4, 0.9))
 	raid.name = "Btn_레이드"
 	raid.position = Vector2(30, 1074)
 	raid.pressed.connect(func() -> void: get_tree().change_scene_to_file(RAID_SCENE))
 	add_child(raid)
+	if Remote.on("daily"):    # 매일 미션 (칭호 미션과 따로)
+		var dm := Cute.button("매일 미션", Vector2(230, 80), 29, Color(0.98, 0.6, 0.2))
+		dm.name = "Btn_매일미션"
+		dm.position = Vector2(460, 1074)
+		dm.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/title/daily_ui.tscn"))
+		add_child(dm)
 	var back := Cute.button("← 처음으로", Vector2(260, 76), 30, Cute.CARAMEL)
 	back.name = "Btn_처음으로"
 	back.position = Vector2(230, 1170)
@@ -107,19 +113,26 @@ func _ready() -> void:
 	heroes.position = Vector2(30, 760)
 	heroes.pressed.connect(func() -> void: get_tree().change_scene_to_file(HERO_SCENE))
 	add_child(heroes)
-	var wardrobe := Cute.button("똥 옷장", Vector2(400, 130), 34, Color(0.75, 0.55, 0.85))
+	var wardrobe := Cute.button("똥 옷장", Vector2(230, 130), 32, Color(0.75, 0.55, 0.85))
 	wardrobe.name = "Btn_옷장"
 	wardrobe.position = Vector2(30, 940)
 	wardrobe.pressed.connect(func() -> void: get_tree().change_scene_to_file(WARDROBE_SCENE))
 	add_child(wardrobe)
+	# 칭호 미션 (2026-12-06 주인님 "개그 요소로 칭호 효과 미션")
+	if Remote.on("titles"):
+		var tl := Cute.button("칭호\n미션", Vector2(210, 130), 32, Color(1, 0.62, 0.55))
+		tl.name = "Btn_칭호"
+		tl.position = Vector2(270, 940)
+		tl.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/title/titles_ui.tscn"))
+		add_child(tl)
 	# 내 이름과 국기 (순위표에 보여요)
-	var me := Cute.button("\n" + Save.nickname(), Vector2(240, 130), 26, Cute.SKY)
+	var me := Cute.button("\n" + Save.nickname(), Vector2(200, 130), 24, Cute.SKY)
 	me.name = "Btn_내이름"
-	me.position = Vector2(450, 940)
+	me.position = Vector2(490, 940)
 	me.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/title/profile.tscn"))
 	add_child(me)
 	var flag := FlagIcon.new(Save.country())
-	flag.position = Vector2(85, 12)
+	flag.position = Vector2(65, 12)
 	flag.size = Vector2(70, 42)
 	me.add_child(flag)
 
