@@ -3,6 +3,7 @@ extends RefCounted
 ## 똥 왕자는 장에서 쓰던 Prince3D 그대로, 나머지는 크기·색·소품이 다른 똥들.
 ## 모두 pose, blink, god, turn_deg 를 가져서 서바이버 화면이 똑같이 다룰 수 있어요.
 
+const Save := preload("res://scripts/save_data.gd")
 const Kit := preload("res://scripts/view3d/kit3d.gd")
 const Gags := preload("res://scripts/gags.gd")
 const Prince3D := preload("res://scripts/view3d/prince_3d.gd")
@@ -29,6 +30,24 @@ static func make(id: String) -> Node3D:
 ## 캐릭터의 몸짓 담당 (없으면 null)
 static func gag_of(hero: Node3D) -> Gag:
 	return hero.get_node_or_null("Gag") as Gag if hero else null
+
+
+## 옷장에서 이 영웅에게 입힌 옷 (대기 화면·영웅 고르기 등 메뉴 영웅에 쓰기)
+static func worn_ids(hid: String) -> Array:
+	var R = load("res://scenes/survivor/survivor_rules.gd")
+	var out: Array = []
+	for slot in R.EQUIP_SLOTS:
+		var eid: String = Save.equipped(slot, hid)
+		if eid != "" and Save.equip_owned(eid) and R.equip_fits(eid, hid):
+			out.append(eid)
+	return out
+
+
+## 메뉴용: 영웅을 만들고 입은 옷을 입혀요
+static func make_dressed(hid: String) -> Node3D:
+	var h := make(hid)
+	apply_gear(h, {"equip": worn_ids(hid)})
+	return h
 
 
 ## 고른 장비가 몸에 보여요 (2026-11-28 사용자: "갑옷 착용하면 이미지도 갑옷 입은 이미지로").
