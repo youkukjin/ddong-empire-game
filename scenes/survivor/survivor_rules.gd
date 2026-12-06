@@ -1427,7 +1427,7 @@ func _weapons(delta: float, ev: Array) -> void:
 		_src = "chain"    # 피해 기록에 '사슬 철퇴'로 남기기 (없으면 앞 무기 이름으로 잘못 남아요)
 		for b in chain_balls():
 			for e in enemies:
-				if (e.pos - b).length() < e.radius + 26.0 * _ar() and _hit_once(e, "chain", 0.45):
+				if (e.pos - b).length() < e.radius + 26.0 * _ar() and _hit_once(e, "chain", 0.45 / maxf(1.0 + _rune("chain", "cool"), 0.5)):    # 룬: 더 빨리 때려요 (2026-12-06)
 					damage(e, (7.0 + lv * 4.0) * (1.5 if evo else 1.0), ev, 12.0)
 	# 근육 주먹: 땅을 쾅! 진화: 더 넓고 적이 멈춰요
 	lv = lv_of("fist")
@@ -1493,8 +1493,8 @@ func _weapons(delta: float, ev: Array) -> void:
 			f.bite -= delta
 			if f.bite <= 0.0:
 				for e in enemies:
-					if e.hp > 0.0 and (f.pos - e.pos).length() < e.radius + 14.0:
-						f.bite = _cool(0.5)
+					if e.hp > 0.0 and (f.pos - e.pos).length() < e.radius + 14.0 * _ar():
+						f.bite = _cool(0.5) / maxf(1.0 + _rune(fkey, "cool"), 0.5)    # 룬: 더 빨리 물어요 (2026-12-06)
 						damage(e, (4.0 + lv * 2.0) * (2.0 if evolved.has(fkey) else 1.0), ev)
 						if evolved.has(fkey):
 							_slow(e, 0.0, 0.5)
@@ -1508,7 +1508,7 @@ func _weapons(delta: float, ev: Array) -> void:
 		var goal: Vector2 = target.pos if not target.is_empty() else hero + Vector2(cos(time * 3.0 + f.phase), sin(time * 3.0 + f.phase)) * 60.0
 		f.pos = (f.pos as Vector2).move_toward(goal, (330.0 if not evolved.has("flies") else 450.0) * delta)
 		f.bite -= delta
-		if not target.is_empty() and (f.pos - target.pos).length() < target.radius + 8.0 and f.bite <= 0.0:
+		if not target.is_empty() and (f.pos - target.pos).length() < target.radius + 8.0 * _ar() and f.bite <= 0.0:    # 거대 룬: 무는 범위도 커져요 (2026-12-06)
 			f.bite = _cool(0.6) / maxf(1.0 + _rune("flies", "cool"), 0.5)    # 공격 속도·룬도 무는 빠르기에 쳐요
 			damage(target, (4.0 + lv * 2.0) * (2.0 if evolved.has("flies") else 1.0), ev)
 	# 보라 광선: 가까운 적 쪽으로 쭉, 줄 위의 적 모두. 진화: 빙글 도는 무지개 광선
