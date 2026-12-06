@@ -89,6 +89,9 @@ func _setup() -> void:
 		if eid != "" and Save.equip_owned(eid):
 			eq.append(eid)
 	rules.apply_equip(eq)
+	for oid in Rules.EQUIP:    # 아직 못 가진 이 영웅의 옷 = 이번 판에 드랍될 수 있는 옷
+		if Rules.EQUIP[oid].hero == hid and not bool(Rules.EQUIP[oid].get("retired", false)) and not Save.equip_owned(String(oid)):
+			rules.outfit_pool.append(String(oid))
 	rules.apply_runes(Runes.fx_for_hero(hid))    # 끼운 룬
 	rules.rune_plan = Runes.plan_run(rules.rng, Rules.kit_of(hid), rules.stage)    # 이번 판에 나올 룬
 	if raid_run:
@@ -442,6 +445,8 @@ func _play_process(delta: float) -> void:
 	var events: Array = rules.tick(delta * (view3d.evo_slow() if view3d else 1.0), dir)
 	for ev in events:
 		_on_event(ev)
+	while not rules.outfit_new.is_empty():
+		_on_outfit(String(rules.outfit_new.pop_front()))
 	if view3d and not rules.evo_fx.is_empty():
 		for f in rules.evo_fx.slice(0, 4):    # 한 프레임에 너무 많이 그리지 않아요
 			view3d.evo_fire(f.pos, String(f.id))
@@ -1008,6 +1013,11 @@ func _finish_raid(win: bool) -> void:
 	else:
 		var why := "쓰러졌어요..." if rules.hp <= 0.0 else "시간이 끝났어요..."
 		lines = "%s\n보스 체력이 %d%% 남았어요\n(그 도전 기회는 돌아오지 않아요)" % [why, int(ceil(left * 100.0))]
+	if not rules.outfits_got.is_empty():
+		var on: Array = []
+		for oid in rules.outfits_got:
+			on.append(String(Rules.EQUIP[oid].name))
+		lines += "\n새 옷: " + ", ".join(on) + " (옷장에서 입어요)"
 	lines += "\n\n" + damage_text(rules.damage_report())
 	show_panel("레이드 성공!" if win else "레이드 실패", LOSE_GAGS.pick_random() + "\n" + lines if not win else lines, [
 		["레이드 창으로", func() -> void: change_scene(RAID_SCENE)],
@@ -1243,6 +1253,15 @@ class Joystick extends Control:
 		draw_circle(origin, 90.0, Color(1, 1, 1, 0.14))
 		draw_arc(origin, 90.0, 0, TAU, 48, Color(1, 1, 1, 0.5), 4.0)
 		draw_circle(finger, 38.0, Color(1, 0.85, 0.4, 0.55))
+
+
+## 보스가 옷을 떨어뜨렸어요: 바로 옷장에 들어가요
+func _on_outfit(id: String) -> void:
+	if not Save.grant_equip(id):
+		return
+	var text := "새 옷 획득! %s" % String(Rules.EQUIP[id].name)
+	Sound.play("win", 1.0, -2.0)
+	impact(CENTER + Vector2(0, -200), text, Color(1.0, 0.8, 0.3), 1.6)
 
 
 ## 룬을 주웠어요: 주머니에 바로 넣고, 등급이 높을수록 크게 (전설은 황금빛 기둥 + 큰 소리)
