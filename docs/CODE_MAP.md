@@ -16,7 +16,7 @@ Godot 4.7 / GDScript. 규칙 숫자는 `*_rules.gd`에 모여 있어요. 게임 
 | `scripts/battle/` | 옛 5~7장 싸움 공통 |
 | `config/` | remote_config.json(원격 설정) + README.md(키 설명) |
 | `android-plugin/` | 직접 만든 플러그인: ddong-admob · ddong-pgs(플레이 게임즈 저장) · ddong-update(인앱 업데이트). 빌드 `tools/build_*_plugin.sh`, 결과는 `addons/ddong_*` |
-| `tools/` | build_android.sh · build_play_aab.sh · make_icon · music/compose.py(오케스트라 곡 합성) |
+| `tools/` | build_android.sh · build_play_aab.sh · make_icon · music/compose.py(오케스트라 곡 합성, TENSION 표로 서바이버 곡만 템포↑·낮은 현 반복·4마디 고조 얹음 — 2026-12-06 긴장감) |
 | `tests/` | 자동 확인(`*_test.gd`)과 캡처 도우미(`*_shots.gd`) |
 | `docs/` | 이 문서들 + skill-attack-types · rune-system · play-in-app-update · play-games-setup · admob-setup · privacy-policy |
 
@@ -135,3 +135,4 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 | 영웅 해금 무대 조건 | survivor_rules.gd `HEROES[].stage`·`hero_need_stage`·`hero_stage_ok`; remote_config.gd `hero_stage`·switch `hero_stage_lock`; hero_select.gd `_stage_ok`·`_pick`; 확인 tests/hero_stage_lock_test.gd |
 
 | 개그 연출 7가지 | scripts/gags.gd(대사·칭호·`on()`), hero_models.gd Gag `lose`·`cheer`·`surprise`·`_lose_anim`·`_alt`(대기 둘째 판), survivor_rules.gd `fart_blast`(spin_t·hat_off)·`SPIN_TIME`·`outfit_drop_fx`, view3d_survivor.gd `_sync_enemies`(뱅글)·`_hat_fly`·`on_outfit_drop`·`gag_lose/cheer/surprise`, survivor.gd `_boss_quip`·`_add_hero_bubble`·`_finish`(쓰러짐 1.5초)·`_fart_n`·`_taken`(칭호), 원격 설정 switches.gags; 확인 tests/gags_test.gd, 캡처 tests/gags_shots.gd |
+- scripts/art/menu_backdrop.gd: 메뉴 공통 움직이는 배경 (add_child(MenuBackdrop.new())). Cute.glass(): 유리 카드 스타일, Cute._press_anim(): 단추 눌림 애니메이션(style_button이 자동으로 달아요). 처음 화면 꾸밈은 title_screen.gd _soften_title().
