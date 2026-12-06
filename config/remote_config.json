@@ -45,6 +45,6 @@
   "attendance_season": 1,
   "attend_rewards": [100, 120, 140, 160, 180, 200, 1000, 200, 220, 240, 260, 280, 300, 1600, 300, 320, 340, 360, 380, 400, 2400, 400, 420, 440, 460, 480, 500, 520, 540, 4000],
   "switches": {"ads": true, "tester_gift": true, "runes": true, "coupon": true, "attendance": true, "raid": true, "leaderboard_debug": true, "force_update": true},
-  "coupon_url": "https://script.google.com/macros/s/AKfycbwN7P9IeNk934igHrB-kMqkRtuZ3ZTtOdfdUoSPOhywcTGBc7QDIxlrpfRaCC_f-ilz2Q/exec",
+  "coupon_url": "https://script.google.com/macros/s/AKfycbwSJnSyt_JtxU14iMOwqCDfpiuP5eKBdZdKECAqAGkKORD-T7S71JwjNMAN3tG9tkyFGw/exec",
   "notice": ""
 }
