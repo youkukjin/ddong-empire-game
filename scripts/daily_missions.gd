@@ -15,7 +15,7 @@ const POOL := [
 	{"id": "d_farts2", "key": "farts", "need": 500, "coins": 150, "text": "방귀 500번 뀌기"},
 	{"id": "d_kills", "key": "kills", "need": 800, "coins": 100, "text": "적 800마리 물리치기"},
 	{"id": "d_kills2", "key": "kills", "need": 2000, "coins": 150, "text": "적 2,000마리 물리치기"},
-	{"id": "d_boss", "key": "bosses", "need": 3, "coins": 120, "text": "보스 3마리 쓰러뜨리기"},
+	{"id": "d_boss", "key": "bosses", "need": 5, "coins": 120, "text": "보스 5마리 쓰러뜨리기"},
 	{"id": "d_runs", "key": "runs", "need": 3, "coins": 100, "text": "서바이버 3판 하기"},
 	{"id": "d_runs2", "key": "runs", "need": 6, "coins": 150, "text": "서바이버 6판 하기"},
 	{"id": "d_time", "key": "minutes", "need": 15, "coins": 120, "text": "합쳐서 15분 버티기"},
