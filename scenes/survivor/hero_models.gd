@@ -354,6 +354,117 @@ static func _equip_models(root_g: Node3D, ids: Array, h: float, w: float, is_pri
 				Kit.box(g, Vector3(0.16, 0.2, 0.34), Color(0.95, 0.95, 1.0), Vector3(w * 0.95, h * 0.3, 0.2))
 				Kit.cylinder(g, 0.05, 0.05, 0.3, Color(1, 0.45, 0.75), Vector3(w * 0.95, h * 0.33, 0.45)).rotation.x = PI / 2
 				Kit.sphere(g, 0.07, Color(0.4, 1.0, 0.9), Vector3(w * 0.95, h * 0.33, 0.62), Vector3.ONE, 0.9)
+			"hat_graduate":
+				Kit.box(g, Vector3(0.7, 0.05, 0.7), Color(0.12, 0.12, 0.2), Vector3(0, top + 0.12, 0)).rotation.y = PI / 4
+				Kit.cylinder(g, 0.26, 0.28, 0.16, Color(0.12, 0.12, 0.2), Vector3(0, top + 0.02, 0))
+				Kit.cylinder(g, 0.015, 0.015, 0.3, Color(0.95, 0.75, 0.2), Vector3(0.28, top + 0.0, 0.0))
+				Kit.sphere(g, 0.07, Color(0.95, 0.75, 0.2), Vector3(0.28, top - 0.18, 0.0))
+			"shoe_growth":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.17, Color(0.4, 0.75, 0.3), Vector3(sx * w * 0.5, 0.16, w * 0.45), Vector3(1, 0.6, 1.5))
+					Kit.box(g, Vector3(0.28, 0.12, 0.4), Color(1, 1, 1), Vector3(sx * w * 0.5, 0.05, w * 0.45))
+					Kit.spike(g, 0.05, 0.16, Color(1, 0.8, 0.2), Vector3(sx * w * 0.5, 0.0, w * 0.45), Vector3.DOWN)
+			"acc_backpack":
+				Kit.box(g, Vector3(0.5, 0.55, 0.28), Color(0.95, 0.4, 0.3), Vector3(0, h * 0.4, -w * 0.78))
+				Kit.box(g, Vector3(0.36, 0.2, 0.06), Color(1, 0.8, 0.25), Vector3(0, h * 0.34, -w * 0.78 - 0.16))
+				Kit.torus(g, w * 0.55, w * 0.72, Color(0.75, 0.25, 0.2), Vector3(0, h * 0.62, 0))
+			"hat_shower":
+				Kit.sphere(g, 0.4, Color(0.65, 0.88, 1.0), Vector3(0, top, 0), Vector3(1, 0.6, 1.05))
+				Kit.torus(g, 0.34, 0.42, Color(1, 1, 1), Vector3(0, top - 0.1, 0))
+				for k in 3:
+					Kit.sphere(g, 0.07, Color(0.95, 0.97, 1.0), Vector3(-0.15 + k * 0.15, top + 0.18, 0.1), Vector3(1, 1, 0.6))
+			"shoe_surf":
+				for sx in [-1.0, 1.0]:
+					Kit.box(g, Vector3(0.3, 0.05, 0.75), Color(0.2, 0.7, 0.95), Vector3(sx * w * 0.5, 0.03, w * 0.5))
+					Kit.box(g, Vector3(0.08, 0.06, 0.6), Color(1, 1, 1), Vector3(sx * w * 0.5, 0.07, w * 0.5), 0.0, false)
+			"acc_watergun":
+				Kit.box(g, Vector3(0.18, 0.26, 0.4), Color(0.2, 0.65, 0.95), Vector3(w * 0.95, h * 0.3, 0.2))
+				Kit.cylinder(g, 0.06, 0.06, 0.34, Color(1, 0.85, 0.2), Vector3(w * 0.95, h * 0.38, 0.5)).rotation.x = PI / 2
+				Kit.sphere(g, 0.13, Color(0.6, 0.88, 1.0), Vector3(w * 0.95, h * 0.5, 0.12), Vector3.ONE, 0.4)
+			"hat_stinkfly":
+				Kit.sphere(g, 0.38, Color(0.45, 0.55, 0.25), Vector3(0, top, 0), Vector3(1, 0.55, 1))
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.12, Color(0.85, 0.95, 0.6), Vector3(sx * 0.2, top + 0.14, 0.2), Vector3.ONE, 0.4)
+					Kit.sphere(g, 0.2, Color(0.8, 0.9, 1.0), Vector3(sx * 0.3, top + 0.18, -0.12), Vector3(1.6, 0.2, 1), 0.3)
+				Kit.sphere(g, 0.1, Color(0.25, 0.3, 0.15), Vector3(0, top + 0.08, 0.3))
+			"shoe_bubble":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.17, Color(0.5, 0.65, 0.3), Vector3(sx * w * 0.5, 0.08, w * 0.45), Vector3(1, 0.55, 1.5))
+					Kit.sphere(g, 0.2, Color(0.8, 0.95, 0.85), Vector3(sx * w * 0.5, 0.34, w * 0.3), Vector3.ONE, 0.35)
+					Kit.sphere(g, 0.1, Color(0.9, 1, 0.9), Vector3(sx * w * 0.5 + 0.18, 0.56, w * 0.25), Vector3.ONE, 0.35)
+			"acc_trumpet":
+				Kit.cylinder(g, 0.05, 0.05, 0.55, Color(0.95, 0.75, 0.2), Vector3(w * 0.95, h * 0.4, 0.1)).material_override = Kit.metal(Color(0.95, 0.75, 0.2))
+				Kit.cylinder(g, 0.05, 0.22, 0.2, Color(0.95, 0.75, 0.2), Vector3(w * 0.95, h * 0.72, 0.1)).material_override = Kit.metal(Color(0.95, 0.75, 0.2))
+				Kit.sphere(g, 0.1, Color(0.6, 0.8, 0.35), Vector3(w * 0.95 + 0.12, h * 0.95, 0.1), Vector3.ONE, 0.3)
+			"hat_icecrown":
+				Kit.torus(g, 0.24, 0.32, Color(0.7, 0.9, 1.0), Vector3(0, top + 0.02, 0), 0.3)
+				for k in 5:
+					var a := TAU * k / 5.0
+					Kit.spike(g, 0.07, 0.4 + (k % 2) * 0.15, Color(0.82, 0.96, 1.0), Vector3(cos(a) * 0.28, top + 0.04, sin(a) * 0.28), Vector3.UP).material_override = Kit.mat(Color(0.82, 0.96, 1.0), 0.8)
+				Kit.sphere(g, 0.07, Color(0.3, 0.6, 1.0), Vector3(0, top + 0.05, 0.32), Vector3.ONE, 0.7)
+			"shoe_iceblock":
+				for sx in [-1.0, 1.0]:
+					Kit.box(g, Vector3(0.3, 0.26, 0.42), Color(0.75, 0.93, 1.0), Vector3(sx * w * 0.5, 0.13, w * 0.45), 0.4).material_override = Kit.mat(Color(0.75, 0.93, 1.0), 0.8)
+					Kit.spike(g, 0.06, 0.2, Color(1, 1, 1), Vector3(sx * w * 0.5, 0.26, w * 0.45), Vector3.UP)
+			"acc_snowglobe":
+				Kit.sphere(g, 0.26, Color(0.8, 0.93, 1.0), Vector3(w * 0.95, h * 0.45, 0.1), Vector3.ONE, 0.5).material_override = Kit.mat(Color(0.8, 0.93, 1.0), 0.6)
+				Kit.cylinder(g, 0.2, 0.24, 0.1, Color(0.5, 0.35, 0.2), Vector3(w * 0.95, h * 0.45 - 0.26, 0.1))
+				for k in 3:
+					Kit.sphere(g, 0.04, Color(1, 1, 1), Vector3(w * 0.95 - 0.08 + k * 0.08, h * 0.45 + (k % 2) * 0.1, 0.1), Vector3.ONE, 0.8)
+			"hat_crystal":
+				Kit.sphere(g, 0.4, Color(0.5, 0.5, 0.55), Vector3(0, top, 0), Vector3(1, 0.6, 1))
+				for k in 3:
+					Kit.spike(g, 0.1, 0.45 - k * 0.07, Color(0.7, 0.45, 0.95), Vector3(-0.18 + k * 0.18, top + 0.1, 0.0), Vector3(-0.3 + k * 0.3, 1, 0)).material_override = Kit.mat(Color(0.7, 0.45, 0.95), 0.6)
+			"shoe_moss":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.22, Color(0.48, 0.48, 0.52), Vector3(sx * w * 0.5, 0.12, w * 0.4), Vector3(1.1, 0.7, 1.3))
+					Kit.sphere(g, 0.2, Color(0.35, 0.6, 0.28), Vector3(sx * w * 0.5, 0.24, w * 0.38), Vector3(1.1, 0.35, 1.2))
+					Kit.sphere(g, 0.05, Color(1, 0.8, 0.9), Vector3(sx * w * 0.5 + 0.08, 0.32, w * 0.4))
+			"acc_hammer":
+				Kit.cylinder(g, 0.04, 0.04, 0.8, Color(0.6, 0.4, 0.2), Vector3(-w * 0.95, h * 0.45, 0))
+				Kit.box(g, Vector3(0.46, 0.3, 0.3), Color(0.52, 0.52, 0.56), Vector3(-w * 0.95, h * 0.88, 0))
+				Kit.sphere(g, 0.08, Color(0.4, 0.62, 0.32), Vector3(-w * 0.95 + 0.15, h * 0.88 + 0.18, 0), Vector3(1.4, 0.5, 1))
+			"hat_royalcrown":
+				Kit.cylinder(g, 0.3, 0.26, 0.22, Color(0.95, 0.75, 0.2), Vector3(0, top + 0.08, 0), 0.2)
+				for k in 5:
+					var a := TAU * k / 5.0
+					Kit.spike(g, 0.08, 0.3, Color(0.95, 0.75, 0.2), Vector3(cos(a) * 0.27, top + 0.18, sin(a) * 0.27), Vector3.UP)
+					Kit.sphere(g, 0.05, [Color(0.9, 0.15, 0.3), Color(0.2, 0.5, 0.95)][k % 2], Vector3(cos(a) * 0.27, top + 0.5, sin(a) * 0.27), Vector3.ONE, 0.6)
+			"shoe_gemboot":
+				for sx in [-1.0, 1.0]:
+					Kit.cylinder(g, 0.14, 0.16, 0.34, Color(0.25, 0.2, 0.55), Vector3(sx * w * 0.5, 0.17, w * 0.4))
+					Kit.sphere(g, 0.16, Color(0.25, 0.2, 0.55), Vector3(sx * w * 0.5, 0.06, w * 0.52), Vector3(1, 0.55, 1.4))
+					Kit.sphere(g, 0.07, Color(0.4, 0.95, 0.9), Vector3(sx * w * 0.5, 0.26, w * 0.56), Vector3.ONE, 0.8)
+					Kit.torus(g, 0.14, 0.18, Color(0.95, 0.75, 0.2), Vector3(sx * w * 0.5, 0.34, w * 0.4))
+			"acc_cape":
+				Kit.box(g, Vector3(0.12, 0.12, 0.04), Color(0.95, 0.75, 0.2), Vector3(w * 0.5, h * 0.6, w * 0.72), 0.2).rotation.z = PI / 4
+				Kit.sphere(g, 0.08, Color(0.9, 0.15, 0.3), Vector3(w * 0.5, h * 0.6, w * 0.76), Vector3.ONE, 0.7)
+				Kit.box(g, Vector3(0.16, 0.4, 0.04), Color(0.8, 0.12, 0.2), Vector3(w * 0.5, h * 0.4, w * 0.7))
+			"hat_towel":
+				Kit.torus(g, 0.36, 0.44, Color(1, 1, 1), Vector3(0, top - 0.1, 0))
+				Kit.box(g, Vector3(0.14, 0.35, 0.04), Color(1, 1, 1), Vector3(0.42, top - 0.3, 0.0))
+				Kit.sphere(g, 0.06, Color(0.6, 0.88, 1.0), Vector3(-0.3, top - 0.25, 0.3), Vector3(0.8, 1.35, 0.8), 0.4)
+			"shoe_rope":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.19, Color(0.95, 0.35, 0.3), Vector3(sx * w * 0.5, 0.1, w * 0.45), Vector3(1, 0.6, 1.5))
+					Kit.torus(g, 0.17, 0.2, Color(1, 0.95, 0.3), Vector3(sx * w * 0.5, 0.18, w * 0.35), 0.0).rotation.x = PI / 2
+					Kit.box(g, Vector3(0.3, 0.05, 0.05), Color(1, 1, 1), Vector3(sx * w * 0.5, 0.18, w * 0.6), 0.0, false)
+			"acc_belt":
+				Kit.torus(g, w * 0.7, w * 0.88, Color(0.2, 0.15, 0.1), Vector3(0, h * 0.3, 0))
+				Kit.box(g, Vector3(0.36, 0.26, 0.06), Color(0.95, 0.75, 0.2), Vector3(0, h * 0.3, w * 0.86), 0.3)
+				Kit.sphere(g, 0.07, Color(0.9, 0.15, 0.3), Vector3(0, h * 0.3, w * 0.9), Vector3.ONE, 0.6)
+			"hat_spacehelm":
+				Kit.sphere(g, 0.46, Color(0.75, 0.85, 1.0), Vector3(0, top - 0.02, 0), Vector3(1, 0.8, 1), 0.3).material_override = Kit.mat(Color(0.75, 0.85, 1.0), 0.45)
+				Kit.torus(g, 0.4, 0.5, Color(0.85, 0.88, 0.95), Vector3(0, top - 0.2, 0))
+				Kit.sphere(g, 0.07, Color(1, 0.4, 0.5), Vector3(0.3, top + 0.2, 0.0), Vector3.ONE, 0.8)
+			"shoe_float":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.22, Color(0.6, 0.45, 0.95), Vector3(sx * w * 0.5, 0.2, w * 0.4), Vector3(1, 0.3, 1), 0.7)
+					Kit.torus(g, 0.16, 0.26, Color(0.5, 0.95, 1.0), Vector3(sx * w * 0.5, 0.06, w * 0.4), 0.9)
+			"acc_drone":
+				Kit.sphere(g, 0.16, Color(0.8, 0.85, 0.95), Vector3(w * 0.95, h * 0.85, 0.1), Vector3(1.2, 0.5, 1.2), 0.5)
+				Kit.sphere(g, 0.08, Color(0.5, 1.0, 0.7), Vector3(w * 0.95, h * 0.9, 0.1), Vector3.ONE, 0.9)
+				Kit.cylinder(g, 0.0, 0.1, 0.25, Color(1, 1, 0.6), Vector3(w * 0.95, h * 0.72, 0.1), 0.5, false)
 		if feet_x >= 0.0 and String(id).begins_with("shoe_"):    # 신발을 실제 발 위치로 (좌우 ±feet_x, 앞 feet_z)
 			for ci in range(n0, g.get_child_count()):
 				var m := g.get_child(ci) as Node3D
