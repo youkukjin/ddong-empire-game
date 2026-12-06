@@ -4,6 +4,7 @@
   "enemy_hp_mult": 1.0,
   "enemy_dmg_mult": 1.15,
   "coin_mult": 1.0,
+  "awaken_sec": 5,
   "xp_mult": 1.0,
   "storm_start_min": 6,
   "storm_step_min": 1,

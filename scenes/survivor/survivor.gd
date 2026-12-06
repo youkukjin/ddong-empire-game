@@ -109,7 +109,7 @@ func _intro_pages() -> Array:
 			"어떻게 할까요?\n\n• 손가락으로 끌어서 걸어요, 공격은 알아서!\n• %d초마다 빨간 동그라미가 떠요\n  2초 뒤 쾅! 동그라미 밖으로 피해요\n• 졸개를 잡아 레벨 업, 카드로 더 강해져요\n• 쓰러지거나 시간이 끝나면 실패예요" % int(Remote.num("raid_attack_interval"))]
 	return [
 		"똥제국 서바이버\n\n%s에 똥 무사들이 끝없이 몰려와요!\n1분 40초마다 중간 보스, 5분을 버티면 %s이 나타나요." % [String(Rules.STAGES[rules.stage].name), rules.boss_name("demon")],
-		"어떻게 할까요?\n\n• 손가락으로 화면을 끌면 그쪽으로 걸어요\n• 공격은 내 똥이 알아서 해요\n• 적이 떨어뜨린 똥 구슬을 모으면 레벨 업!\n  카드 3장 중 하나를 골라 강해져요\n• 빨간 생명력 똥은 체력, 파란 자석 똥은 구슬을 몽땅 끌어와요\n• 게이지가 차면 '각성!' 버튼: 7초 동안 각성\n  공격력과 공격 속도 UP, 이동 속도 UP, 안 아파요!",
+		"어떻게 할까요?\n\n• 손가락으로 화면을 끌면 그쪽으로 걸어요\n• 공격은 내 똥이 알아서 해요\n• 적이 떨어뜨린 똥 구슬을 모으면 레벨 업!\n  카드 3장 중 하나를 골라 강해져요\n• 빨간 생명력 똥은 체력, 파란 자석 똥은 구슬을 몽땅 끌어와요\n• 게이지가 차면 '각성!' 버튼: 5초 동안 각성\n  공격력과 공격 속도 UP, 이동 속도 UP, 안 아파요!",
 	]
 
 
@@ -176,7 +176,7 @@ func _build_hud() -> void:
 	god_info = hud_label(Vector2(20, 196), 30, Color(1, 0.88, 0.3))
 	god_info.size = Vector2(680, 90)
 	god_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	god_info.text = "★ 똥의 신 7초 ★\n공격력 2배, 공격 속도 UP, 이동 속도 UP, 안 아파요!"
+	god_info.text = "★ 똥의 신 5초 ★\n공격력 2배, 공격 속도 UP, 이동 속도 UP, 안 아파요!"
 	god_info.visible = false
 	dmg_label = hud_label(Vector2(20, 1010), 21, Color(1, 0.95, 0.8))
 	dmg_label.size = Vector2(420, 130)
@@ -752,7 +752,7 @@ func _can_pause() -> bool:
 func _on_awaken() -> void:
 	if rules.awaken():
 		var gi: Dictionary = rules.god_info_of()
-		god_info.text = "★ %s 7초 ★\n%s, 안 아파요!" % [String(gi.name).trim_suffix("!"), gi.desc]
+		god_info.text = "★ %s %d초 ★\n%s, 안 아파요!" % [String(gi.name).trim_suffix("!"), int(Remote.num("awaken_sec")), gi.desc]
 		impact(CENTER + Vector2(0, -140), String(gi.name), Color(1, 0.85, 0.2), 1.8)
 		god_info.visible = true
 		Sound.play("flash", 1.0, 0.0)
