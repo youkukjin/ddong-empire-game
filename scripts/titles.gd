@@ -5,6 +5,7 @@ extends RefCounted
 ## 능력치는 소폭이고 원격 설정 title_power(기본 1.0)로 전체 크기를 조절, switches.titles 로 끌 수 있어요.
 const Save := preload("res://scripts/save_data.gd")
 const Remote := preload("res://scripts/remote_config.gd")
+const Daily := preload("res://scripts/daily_missions.gd")
 const SECTION := "titles"
 
 ## 모으는 숫자 (key -> 쉬운 이름)
@@ -17,18 +18,18 @@ const COUNTERS := {
 
 ## 칭호 목록. need = 채울 숫자, fx = 달면 생기는 능력치(Rules의 apply와 같은 이름), gag = 달았을 때 한마디
 const LIST := [
-	{"id": "fart1", "name": "방귀 꿈나무", "key": "farts", "need": 300, "fx": {"speed": 0.02}, "gag": "뿌웅~ 연습 중!"},
-	{"id": "fart2", "name": "방귀 대장", "key": "farts", "need": 3000, "fx": {"area": 0.03}, "gag": "내 방귀는 우렁차다!"},
-	{"id": "fart3", "name": "방귀 폭격기", "key": "farts", "need": 30000, "fx": {"area": 0.04, "dmg": 0.02}, "gag": "지구가 흔들린다, 뿡!"},
-	{"id": "kill1", "name": "똥 청소부", "key": "kills", "need": 3000, "fx": {"dmg": 0.02}, "gag": "빗자루 들고 출동!"},
-	{"id": "kill2", "name": "파리대왕", "key": "kills", "need": 30000, "fx": {"dmg": 0.04}, "gag": "파리들아, 짐을 따르라!"},
-	{"id": "boss1", "name": "보스 사냥꾼", "key": "bosses", "need": 60, "fx": {"crit": 0.03}, "gag": "보스? 간식이지!"},
-	{"id": "clear1", "name": "똥제국의 구세주", "key": "clears", "need": 15, "fx": {"hp": 10.0}, "gag": "제국이 나를 부른다!"},
-	{"id": "clean1", "name": "거의 안 맞은 깔끔쟁이", "key": "clean", "need": 10, "fx": {"armor": 0.03}, "gag": "옷에 흙 묻히기 싫어!"},
-	{"id": "tank1", "name": "엉덩이 맷집왕", "key": "taken", "need": 30000, "fx": {"hp": 12.0}, "gag": "아야! 안 아파요!"},
-	{"id": "run1", "name": "개근상 똥", "key": "runs", "need": 150, "fx": {"xp": 0.03}, "gag": "오늘도 출석 완료!"},
-	{"id": "fall1", "name": "넘어지기 달인", "key": "falls", "need": 100, "fx": {"hp": 8.0}, "gag": "괜찮아, 또 일어나면 돼!"},
-	{"id": "time1", "name": "화장실 단골손님", "key": "minutes", "need": 600, "fx": {"regen": 0.15}, "gag": "여기가 우리 집이야~"},
+	{"id": "fart1", "name": "방귀 꿈나무", "key": "farts", "need": 500, "fx": {"speed": 0.02}, "gag": "뿌웅~ 연습 중!"},
+	{"id": "fart2", "name": "방귀 대장", "key": "farts", "need": 5000, "fx": {"area": 0.03}, "gag": "내 방귀는 우렁차다!"},
+	{"id": "fart3", "name": "방귀 폭격기", "key": "farts", "need": 50000, "fx": {"area": 0.04, "dmg": 0.02}, "gag": "지구가 흔들린다, 뿡!"},
+	{"id": "kill1", "name": "똥 청소부", "key": "kills", "need": 5000, "fx": {"dmg": 0.02}, "gag": "빗자루 들고 출동!"},
+	{"id": "kill2", "name": "파리대왕", "key": "kills", "need": 100000, "fx": {"dmg": 0.04}, "gag": "파리들아, 짐을 따르라!"},
+	{"id": "boss1", "name": "보스 사냥꾼", "key": "bosses", "need": 100, "fx": {"crit": 0.03}, "gag": "보스? 간식이지!"},
+	{"id": "clear1", "name": "똥제국의 구세주", "key": "clears", "need": 30, "fx": {"hp": 10.0}, "gag": "제국이 나를 부른다!"},
+	{"id": "clean1", "name": "거의 안 맞은 깔끔쟁이", "key": "clean", "need": 20, "fx": {"armor": 0.03}, "gag": "옷에 흙 묻히기 싫어!"},
+	{"id": "tank1", "name": "엉덩이 맷집왕", "key": "taken", "need": 100000, "fx": {"hp": 12.0}, "gag": "아야! 안 아파요!"},
+	{"id": "run1", "name": "개근상 똥", "key": "runs", "need": 300, "fx": {"xp": 0.03}, "gag": "오늘도 출석 완료!"},
+	{"id": "fall1", "name": "넘어지기 달인", "key": "falls", "need": 200, "fx": {"hp": 8.0}, "gag": "괜찮아, 또 일어나면 돼!"},
+	{"id": "time1", "name": "화장실 단골손님", "key": "minutes", "need": 1800, "fx": {"regen": 0.15}, "gag": "여기가 우리 집이야~"},
 ]
 
 
@@ -81,6 +82,7 @@ static func record_run(stats: Dictionary) -> Array:
 		"taken": int(round(float(stats.get("taken", 0.0)))), "runs": 1,
 		"falls": 0 if bool(stats.get("cleared", false)) else 1, "minutes": int(float(stats.get("time", 0.0)) / 60.0),
 	}
+	Daily.record(add)    # 매일 미션도 같은 숫자로
 	for k in add:
 		if int(add[k]) != 0:
 			Save.set_value(k, count(String(k)) + int(add[k]), SECTION)
