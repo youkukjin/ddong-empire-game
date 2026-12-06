@@ -27,7 +27,7 @@ func _run() -> void:
 		Attendance.fake_today = "2027-01-%02d" % i
 		r = Attendance.claim()
 		total += int(r.coins)
-	check(r.day == 30 and r.coins == 2000 and Attendance.claimed() == 30, "30일째는 큰 똥통 2000")
+	check(r.day == 30 and r.coins == 4000 and Attendance.claimed() == 30, "30일째는 큰 똥통 4000")
 	check(Save.survivor_coins() == total, "받은 똥전이 모두 더해졌어요 (%d)" % total)
 	check(Attendance.board_claimed() == 30, "30일째 받은 날은 판이 꽉 찬 채로 보여요")
 	Attendance.fake_today = "2027-02-01"
