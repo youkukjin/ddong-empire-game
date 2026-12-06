@@ -27,14 +27,18 @@ func _run() -> void:
 	Titles.record_run({"farts": 0, "kills": 0, "bosses": 0, "cleared": false, "taken": 10.0, "time": 30.0})
 	for i in 9:
 		Titles.record_run({"cleared": false, "time": 30.0})
-	check(Charms.owned("tissue"), "쓰러진 횟수 10번이면 휴지 한 칸 열려요")
+	check(not Charms.owned("tissue"), "부적 미션은 10배라 10번으로는 아직 잠겨요")
+	check(Charms.need("tissue") == 100 and Charms.need("plunger") == 30000, "부적 목표 = 기본 x 10")
+	for i in 90:
+		Titles.record_run({"cleared": false, "time": 30.0})
+	check(Charms.owned("tissue"), "쓰러진 횟수 100번이면 휴지 한 칸 열려요")
 	check(not Charms.owned("plunger"), "다른 부적은 그대로 잠김")
 	Titles.record_run({"storm": true, "cleared": true, "time": 400.0})
 	check(Titles.count("storms") == 1, "똥 폭풍 만난 판 숫자가 쌓여요")
 	# ---- 영웅마다 한 칸
 	Charms.equip("kid", "tissue")
 	check(Charms.equipped("kid") == "tissue" and Charms.equipped("runny") == "", "영웅마다 따로 끼워요")
-	Save.set_value("farts", 1500, "titles")
+	Save.set_value("farts", 15000, "titles")
 	Charms.equip("kid", "freshener")
 	check(Charms.equipped("kid") == "freshener", "한 칸이라 새로 끼우면 바뀌어요")
 	Charms.equip("kid", "")

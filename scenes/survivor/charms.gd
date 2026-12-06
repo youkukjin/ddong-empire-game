@@ -33,18 +33,31 @@ static func exists(id: String) -> bool:
 
 
 ## 미션: 모은 숫자가 목표를 넘으면 열려요
+## 부적 미션 목표 = 기본 숫자 x 원격 설정 charm_mission_mult (기본 10배, 칭호 미션 숫자는 그대로)
+static func need(id: String) -> int:
+	return int(DATA[id].need) * maxi(1, roundi(Remote.num("charm_mission_mult")))
+
+
+## 한 번 열린 부적은 저장해 두어, 배수를 올려도 다시 잠기지 않아요 (소급 취소 없음)
 static func owned(id: String) -> bool:
-	return exists(id) and Titles.count(String(DATA[id].key)) >= int(DATA[id].need)
+	if not exists(id):
+		return false
+	if bool(Save.get_value("charm_got_" + id, false, "survivor")):
+		return true
+	if Titles.count(String(DATA[id].key)) >= need(id):
+		Save.set_value("charm_got_" + id, true, "survivor")
+		return true
+	return false
 
 
 static func progress(id: String) -> int:
-	return mini(Titles.count(String(DATA[id].key)), int(DATA[id].need))
+	return mini(Titles.count(String(DATA[id].key)), need(id))
 
 
 ## 미션 글 (예: "쓰러진 횟수 10번")
 static func mission_text(id: String) -> String:
 	var d: Dictionary = DATA[id]
-	return "%s %s" % [String(Titles.COUNTERS[d.key]), _comma(int(d.need))]
+	return "%s %s" % [String(Titles.COUNTERS[d.key]), _comma(need(id))]
 
 
 static func _comma(n: int) -> String:
