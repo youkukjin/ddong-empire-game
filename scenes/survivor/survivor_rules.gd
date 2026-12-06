@@ -2845,6 +2845,76 @@ const EQUIP := {
 }
 var equip_ids: Array = []
 
+## 옷 세트 (2026-12-06 주인님 "개그 요소로 아이템 세트 효과") [제안]
+## 영웅마다 세트 하나: 칸마다 정해진 옷 5벌. 3벌 맞추면 작은 덤(fx3), 5벌 다 맞추면 큰 덤(fx5)+개그 대사(line).
+## 능력치는 소폭이고 원격 설정 set_power(기본 1.0)로 전체를 줄이거나 늘려요. 새 영웅을 넣으면 세트도 하나 꼭 넣어요(테스트가 검사).
+const OUTFIT_SETS := {
+	"set_kid": {"hero": "kid", "name": "새싹 쑥쑥 세트", "pieces": ["hat_flower", "glove_kid_a", "shoe_frog", "armor_kid_a", "acc_lollipop"],
+		"fx3": {"xp": 0.04}, "fx5": {"xp": 0.08, "hp": 10.0}, "gag": "머리에서 꽃이 활짝!", "line": "나 이제 화단이야!"},
+	"set_runny": {"hero": "runny", "name": "화장실 대탈출 세트", "pieces": ["hat_bucket", "glove_runny_a", "shoe_flipper", "armor_runny_a", "acc_tissue"],
+		"fx3": {"speed": 0.03}, "fx5": {"speed": 0.06, "luck": 0.1}, "gag": "휴지 꼬리가 줄줄~", "line": "급해! 급해! 비켜~"},
+	"set_gassy": {"hero": "gassy", "name": "방독 뿡뿡 세트", "pieces": ["hat_gasmask", "glove_gassy_a", "shoe_cork", "armor_gassy_a", "acc_balloon"],
+		"fx3": {"area": 0.03}, "fx5": {"area": 0.07, "armor": 0.04}, "gag": "내 냄새에 내가 기절!", "line": "마스크 썼으니 안심 뿡!"},
+	"set_icy": {"hero": "icy", "name": "꽁꽁 눈사람 세트", "pieces": ["hat_snowman", "glove_icy_a", "shoe_snowshoe", "armor_icy_a", "acc_icicle"],
+		"fx3": {"armor": 0.03}, "fx5": {"armor": 0.05, "crit": 0.04}, "gag": "당근 코가 쏙!", "line": "난 눈사람이야! 안 녹아!"},
+	"set_rock": {"hero": "rock", "name": "돌머리 석공 세트", "pieces": ["hat_miner", "glove_rock_a", "shoe_boot", "armor_rock_a", "acc_pickaxe"],
+		"fx3": {"dmg": 0.03}, "fx5": {"dmg": 0.05, "hp": 10.0}, "gag": "돌머리가 반짝반짝!", "line": "땅땅! 바위도 일한다!"},
+	"set_prince": {"hero": "prince", "name": "에헴 왕실 세트", "pieces": ["hat_tiara", "glove_prince_a", "shoe_royal", "armor_prince_a", "acc_medal"],
+		"fx3": {"crit": 0.03}, "fx5": {"crit": 0.05, "dmg": 0.04}, "gag": "레드카펫이 쫙~", "line": "짐이 납신다! 에헴!"},
+	"set_ddonggun": {"hero": "ddonggun", "name": "득근 헬스장 세트", "pieces": ["hat_headband", "glove_ddonggun_a", "shoe_gym", "armor_ddonggun_a", "acc_shaker"],
+		"fx3": {"dmg": 0.03}, "fx5": {"dmg": 0.05, "regen": 0.25}, "gag": "근육이 번쩍번쩍!", "line": "오늘도 득근! 하나 더!"},
+	"set_ddongyeon": {"hero": "ddongyeon", "name": "UFO 외계인 세트", "pieces": ["hat_antenna", "glove_ddongyeon_a", "shoe_ufo", "armor_ddongyeon_a", "acc_orb"],
+		"fx3": {"luck": 0.06}, "fx5": {"luck": 0.1, "speed": 0.04}, "gag": "UFO가 머리 위를 빙글!", "line": "지구인, 반갑습니다!"},
+}
+var set_info: Dictionary = {}    # 지금 입은 세트 {id, name, count, fx, line, gag} (없으면 비었어요)
+
+
+## 세트 효과 크기 (원격 설정 set_power)
+static func set_mult() -> float:
+	return Remote.num("set_power") if Remote.on("sets") else 0.0
+
+
+## 입은 옷 ids로 세트가 몇 벌 맞는지. 3벌 미만이면 빈 사전.
+static func set_status(ids: Array, hid: String) -> Dictionary:
+	for sid in OUTFIT_SETS:
+		var st: Dictionary = OUTFIT_SETS[sid]
+		if st.hero != hid:
+			continue
+		var n := 0
+		for pc in st.pieces:
+			if ids.has(pc):
+				n += 1
+		if n >= 3:
+			var full: bool = n >= 5
+			return {"id": String(sid), "name": String(st.name), "count": n, "fx": st.fx5 if full else st.fx3,
+				"gag": String(st.gag) if full else "", "line": String(st.line) if full else ""}
+	return {}
+
+
+## 이 영웅의 세트 (id, 없으면 "")
+static func set_of_hero(hid: String) -> String:
+	for sid in OUTFIT_SETS:
+		if OUTFIT_SETS[sid].hero == hid:
+			return String(sid)
+	return ""
+
+
+## 세트 능력치 글 ("공격력 +3%, 체력 +10")
+static func fx_text(fx: Dictionary) -> String:
+	var names := {"hp": "체력", "crit": "크리티컬", "speed": "이동 속도", "armor": "방어력", "dmg": "공격력", "area": "공격 범위", "xp": "경험치", "magnet": "줍는 거리", "cool": "공격 속도", "luck": "행운", "regen": "체력 회복"}
+	var parts: Array = []
+	for k in fx:
+		var v := float(fx[k]) * set_mult()
+		var nm := String(names.get(String(k), String(k)))
+		if String(k) == "hp":
+			parts.append("%s +%s" % [nm, _trim(v)])
+		elif String(k) == "regen":
+			parts.append("%s +%s/초" % [nm, _trim(v)])
+		else:
+			parts.append("%s +%s%%" % [nm, _trim(v * 100.0)])
+	return ", ".join(parts)
+
+
 
 ## 이 똥이 낄 수 있는 장비인지
 static func equip_fits(id: String, hid: String) -> bool:
@@ -2871,20 +2941,33 @@ func apply_equip(ids: Array, levels: Dictionary = {}) -> void:
 		if not equip_fits(String(id), hero_id):
 			continue
 		equip_ids.append(id)
-		var fx: Dictionary = EQUIP[id].fx
 		var em := outfit_mult(clampi(int(levels.get(id, 0)), 0, outfit_max_lv(String(id))))    # 강화 단계만큼 키워요
-		for k in fx:
-			var amt := float(fx[k]) * em
-			match String(k):
-				"hp":
-					max_hp += amt
-					hp += amt
-				"crit":
-					crit_bonus += amt
-				"cool":
-					bonus.cool = maxf(bonus.cool - amt, 0.5)
-				_:
-					bonus[k] += amt
+		_add_fx(EQUIP[id].fx, em)
+	# 세트 효과 (2026-12-06 주인님 "개그로 아이템 세트 효과"): 같은 세트 옷을 3벌·5벌 맞추면 덤 능력치
+	set_info = set_status(equip_ids, hero_id)
+	if not set_info.is_empty():
+		_add_fx(set_info.fx, set_mult())
+
+
+## 단 칭호 능력치 (2026-12-06 칭호 미션): 크기는 원격 title_power
+func apply_title(fx: Dictionary, power: float) -> void:
+	if not fx.is_empty():
+		_add_fx(fx, power)
+
+
+func _add_fx(fx: Dictionary, em: float) -> void:
+	for k in fx:
+		var amt := float(fx[k]) * em
+		match String(k):
+			"hp":
+				max_hp += amt
+				hp += amt
+			"crit":
+				crit_bonus += amt
+			"cool":
+				bonus.cool = maxf(bonus.cool - amt, 0.5)
+			_:
+				bonus[k] += amt
 
 
 func apply_forge(levels: Dictionary) -> void:

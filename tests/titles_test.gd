@@ -1,0 +1,43 @@
+extends SceneTree
+## 칭호 미션 확인: godot --headless --path . -s tests/titles_test.gd
+const Save := preload("res://scripts/save_data.gd")
+const Titles := preload("res://scripts/titles.gd")
+const Rules := preload("res://scenes/survivor/survivor_rules.gd")
+var fails := 0
+
+
+func ok(c: bool, m: String) -> void:
+	if not c:
+		fails += 1
+		print("FAIL: ", m)
+
+
+func _initialize() -> void:
+	Save.path = "user://titles_test.cfg"
+	DirAccess.remove_absolute(Save.path)
+	# 옛 저장(칭호 칸 없음)에서도 0부터, 칭호 없음
+	ok(Titles.count("kills") == 0 and Titles.equipped() == "" and Titles.unlocked_ids().is_empty(), "옛 저장 호환")
+	for t in Titles.LIST:
+		ok(Titles.COUNTERS.has(t.key) and int(t.need) > 0 and not t.fx.is_empty() and String(t.gag) != "", "칭호 항목 " + String(t.id))
+	var n1 := Titles.record_run({"farts": 120, "kills": 400, "bosses": 3, "cleared": false, "taken": 0.0, "time": 130.0})
+	ok("방귀 꿈나무" in n1 and n1.size() == 1, "방귀 100번 칭호 " + str(n1))
+	ok(Titles.count("runs") == 1 and Titles.count("falls") == 1 and Titles.count("clean") == 1 and Titles.count("minutes") == 2, "숫자 모음")
+	var n2 := Titles.record_run({"farts": 0, "kills": 700, "bosses": 0, "cleared": true, "taken": 50.0, "time": 300.0})
+	ok("똥 청소부" in n2 and Titles.count("clears") == 1 and Titles.count("falls") == 1, "청소부 칭호")
+	ok(Titles.record_run({"farts": 1, "kills": 1}).is_empty(), "새 칭호 없으면 빈 목록")
+	ok(Titles.equipped() == "", "달기 전엔 없음")
+	Titles.set_equipped("kill2")
+	ok(Titles.equipped() == "", "못 얻은 칭호는 못 달아요")
+	Titles.set_equipped("kill1")
+	ok(Titles.equipped() == "kill1" and not Titles.current_fx().is_empty(), "칭호 달기")
+	var r = Rules.new(1)
+	r.set_hero("prince")
+	var d0: float = r.bonus.dmg
+	r.apply_title(Titles.current_fx(), Titles.power())
+	ok(r.bonus.dmg > d0, "칭호 능력치")
+	var r0 = Rules.new(1)
+	r0.set_hero("prince")
+	r0.apply_title(Titles.current_fx(), 0.0)
+	ok(is_equal_approx(r0.bonus.dmg, d0), "title_power 0이면 능력치 없음")
+	print("titles_test: ", "OK" if fails == 0 else "FAILED %d" % fails)
+	quit(1 if fails > 0 else 0)

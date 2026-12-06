@@ -18,6 +18,7 @@ const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const HERO_SCENE := "res://scenes/survivor/hero_select.tscn"
 const RAID_SCENE := "res://scenes/survivor/raid_select.tscn"
 const ItemNav := preload("res://scenes/survivor/item_nav.gd")
+const Titles := preload("res://scripts/titles.gd")
 const Gags := preload("res://scripts/gags.gd")
 const Runes := preload("res://scenes/survivor/runes.gd")
 const CENTER := Vector2(360, 640)    # 세로 화면 가운데
@@ -31,6 +32,7 @@ var _finger := Vector2.ZERO
 var _hit_sound_cd := 0.0
 var _gag_cd := 0.0
 var _fart_t := 8.0
+var _boss_n := 0        # 이번 판에 쓰러뜨린 보스 수 (칭호 미션용)
 var _fart_n := 0         # 이번 판에 뀐 방귀 수 (결과 칭호용)
 var _taken := 0.0        # 이번 판에 받은 피해 합 (결과 칭호용)
 const KILL_GAGS := ["뽀직!", "으악 냄새!", "엄마~!", "꾸에엑", "내 똥꼬!", "퐁!", "변기로 돌아갈래!", "물 내려줘~", "뿌직!"]
@@ -98,6 +100,7 @@ func _setup() -> void:
 	for oid in Rules.EQUIP:    # 아직 못 가진 이 영웅의 옷 = 이번 판에 드랍될 수 있는 옷
 		if Rules.EQUIP[oid].hero == hid and not bool(Rules.EQUIP[oid].get("retired", false)) and (rules.hard or not Rules.is_hard_outfit(String(oid))) and not Save.equip_owned(String(oid)):
 			rules.outfit_pool.append(String(oid))
+	rules.apply_title(Titles.current_fx(), Titles.power())    # 단 칭호
 	rules.apply_runes(Runes.fx_for_hero(hid))    # 끼운 룬
 	rules.rune_plan = Runes.plan_run(rules.rng, Rules.kit_of(hid), rules.stage, 1.0, rules.hard)    # 이번 판에 나올 룬
 	if raid_run:
@@ -108,6 +111,7 @@ func _setup() -> void:
 	# 카드·결과·멈춤 창은 가운데. 적이 나오는 테두리도 더 보이는 만큼 넓혀요.
 	ScreenMode.fit(overlay_root)
 	_pin_hud.call_deferred()
+	_set_gag.call_deferred()
 	var vs := ScreenMode.view_size(get_tree())
 	rules.view_stretch = maxf(1.0, (vs.y / vs.x) / (1280.0 / 720.0))
 
@@ -515,6 +519,7 @@ func _on_event(ev: Dictionary) -> void:
 					_gag_cd = 0.7
 					view3d.comic(world_to_screen(ev.enemy.pos) + Vector2(0, -50), KILL_GAGS.pick_random(), Color(1, 0.9, 0.6), 0.55)
 			if ev.enemy.boss:
+				_boss_n += 1
 				impact(world_to_screen(ev.enemy.pos), "콰앙!!", Color(1, 0.6, 0.2), 2.0)
 		"headbutt":
 			_sfx("clang", 0.55, -4.0, 0.3)
@@ -739,6 +744,29 @@ func _on_event(ev: Dictionary) -> void:
 			if ev.text != "" and view3d:
 				view3d.impact(CENTER + Vector2(0, -260), ev.text, Color(1, 0.35, 0.35), 1.6)
 			_boss_quip(ev.enemy)
+
+
+## 옷 세트를 다 맞춰 입으면 판이 시작될 때 개그 한마디 (3벌부터는 능력치만)
+func _set_gag() -> void:
+	var tg := Titles.current_gag()
+	if (rules.set_info.is_empty() or String(rules.set_info.gag) == "") and tg == "":
+		return
+	if not Gags.on():
+		return
+	while is_inside_tree() and phase != Phase.PLAY:
+		await get_tree().create_timer(0.3).timeout
+	await get_tree().create_timer(1.0).timeout
+	if tg != "" and is_inside_tree() and view3d and phase == Phase.PLAY:
+		view3d.comic(CENTER + Vector2(0, -280), "[%s] %s" % [Titles.current_name(), tg], Color(0.85, 0.95, 1.0), 0.6)
+		await get_tree().create_timer(1.8).timeout
+	if rules.set_info.is_empty() or String(rules.set_info.gag) == "":
+		return
+	if is_inside_tree() and view3d and phase == Phase.PLAY:
+		impact(CENTER + Vector2(0, -330), String(rules.set_info.name) + "!", Color(1, 0.85, 0.3), 1.2)
+		view3d.comic(CENTER + Vector2(0, -230), String(rules.set_info.line), Color(1, 0.95, 0.6), 0.7)
+		await get_tree().create_timer(1.6).timeout
+		if is_inside_tree() and view3d and phase == Phase.PLAY:
+			view3d.comic(CENTER + Vector2(0, -230), String(rules.set_info.gag), Color(0.8, 1, 0.8), 0.55)
 
 
 ## 보스가 이름 인사 뒤에 한마디 더 외쳐요 (보스 고유 스킬과 어울리게, 작은 글씨 말풍선)
@@ -1172,6 +1200,7 @@ func _ad_mult_text(m: float) -> String:
 var _ad_mult := 2.0
 
 var _result := {}
+var _new_titles: Array = []    # 이번 판에 새로 얻은 칭호
 var _doubled := false
 
 
@@ -1182,6 +1211,9 @@ func _finish(win: bool) -> void:
 	god_button.visible = false
 	var earned: int = rules.earned_coins()
 	var best: bool = Save.record_survivor(earned, rules.time, win)
+	if not rules.raid:    # 칭호 미션 숫자 모으기 (레이드는 빼요)
+		_new_titles = Titles.record_run({"farts": _fart_n, "kills": rules.kills, "bosses": _boss_n, "cleared": rules.boss_defeated,
+			"taken": _taken, "time": rules.time})
 	# 스킬별 한 판 최고 피해를 기록해요 (강화창에 보여줘요, 2026-11-29 사용자 "스킬강화창에 데미지들을 표현해줘")
 	for k in rules.dmg_by:
 		var dk := "dbest_%s_%s" % [rules.hero_id, String(k)]
@@ -1230,6 +1262,8 @@ func _show_result() -> void:
 		var ts: Array = Gags.titles({"farts": _fart_n, "kills": rules.kills, "taken": _taken, "time": rules.time,
 			"level": rules.level, "cleared": rules.boss_defeated})
 		lines = "칭호: " + " / ".join(ts) + "\n" + lines
+	if not _new_titles.is_empty() and Titles.on():
+		lines = "새 칭호 얻음! " + " / ".join(_new_titles) + "\n" + lines
 	if not win:
 		lines += "\n팁: 멈추지 말고 빙글빙글 돌면서 구슬을 모아요"
 	var buttons: Array = []

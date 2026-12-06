@@ -888,4 +888,27 @@ func _run() -> void:
 	var moved: float = tk.enemies[0].pos.distance_to(p1)
 	check(moved >= 150.0 and moved <= Rules.KNOCK_MAX + 1.0, "방귀 폭발: 크게 밀리되 상한 안 (%.0f)" % moved)
 	check(tk.enemies[1].pos.distance_to(p2) < 30.0, "방귀 폭발: 보스는 안 밀려요")
+	# 옷 세트 (2026-12-06): 영웅마다 세트 하나, 칸마다 그 영웅의 옷 5벌, 3벌·5벌 덤
+	for hid in Rules.HEROES:
+		var sid: String = Rules.set_of_hero(String(hid))
+		check(sid != "", "세트 있음: %s" % hid)
+		if sid == "":
+			continue
+		var st: Dictionary = Rules.OUTFIT_SETS[sid]
+		var slots := {}
+		for pc in st.pieces:
+			check(Rules.EQUIP.has(pc) and Rules.EQUIP[pc].hero == hid and not bool(Rules.EQUIP[pc].get("hard", false)), "세트 옷이 그 영웅의 일반 옷: %s %s" % [hid, pc])
+			slots[String(Rules.EQUIP[pc].slot)] = true
+		check(slots.size() == 5, "세트가 5칸을 하나씩: %s" % hid)
+		var set2 = Rules.new(1)
+		set2.set_hero(String(hid))
+		set2.apply_equip(st.pieces.slice(0, 2))
+		var set3 = Rules.new(1)
+		set3.set_hero(String(hid))
+		set3.apply_equip(st.pieces.slice(0, 3))
+		var set5 = Rules.new(1)
+		set5.set_hero(String(hid))
+		set5.apply_equip(st.pieces)
+		check(set2.set_info.is_empty() and set3.set_info.count == 3 and set3.set_info.gag == "", "3벌부터 세트: %s" % hid)
+		check(set5.set_info.count == 5 and String(set5.set_info.line) != "", "5벌 개그 대사: %s" % hid)
 	Remote.reset()
