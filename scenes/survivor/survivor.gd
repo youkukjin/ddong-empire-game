@@ -653,7 +653,7 @@ func _on_event(ev: Dictionary) -> void:
 		"storm":
 			_sfx("roar", 0.7, -12.0)
 			impact(CENTER + Vector2(0, -240), "똥 폭풍 %d단계!" % int(ev.get("stage", 1)), Color(0.75, 0.5, 0.25), 1.6)
-			_show_storm_tint()
+			_show_storm_tint(int(ev.get("stage", 1)))
 			Sound.storm_music(true)
 			if view3d:
 				view3d.comic(CENTER + Vector2(0, -100), "가만히 있으면 체력이 줄어요!" if int(ev.get("stage", 1)) == 1 else "폭풍이 더 세져요!", Color(1, 0.85, 0.4), 0.7)
@@ -747,20 +747,39 @@ func _hurt_number(v: float, color: Color) -> void:
 	tw.tween_callback(l.queue_free)
 
 
-## 똥 폭풍: 화면 가장자리에 옅은 갈색 막이 천천히 번져요 (흔들림·깜빡임 없이 어지럽지 않게)
-var _storm_tint: ColorRect = null
+## 똥 폭풍 가장자리 (2026-12-06 주인님 "1·2·3단계 이미지로"): 셰이더 한 장, 단계가 바뀌면 1.5초에 걸쳐 부드럽게.
+## 1단계 옅은 얼룩·방울 / 2단계 흐르는 똥물+파리 / 3단계 두껍게 차오름. 깜빡임·흔들림 없음, 가운데는 비움.
+var _storm_edge: ColorRect = null
+var _storm_level := 0.0
 
 
-func _show_storm_tint() -> void:
-	if _storm_tint != null or hud_root == null:
+func _show_storm_tint(stage: int = 1) -> void:
+	if hud_root == null:
 		return
-	_storm_tint = ColorRect.new()
-	_storm_tint.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_storm_tint.color = Color(0.4, 0.25, 0.1, 0.0)
-	_storm_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud_root.add_child(_storm_tint)
-	var tw := _storm_tint.create_tween()
-	tw.tween_property(_storm_tint, "color:a", 0.3, 1.5)
+	if _storm_edge == null:
+		_storm_edge = ColorRect.new()
+		_storm_edge.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_storm_edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://scripts/art/storm_edge.gdshader")
+		_storm_edge.material = mat
+		hud_root.add_child(_storm_edge)
+		hud_root.move_child(_storm_edge, 0)    # 표시 글자·버튼은 위에
+		_storm_edge.resized.connect(_fit_storm_edge)
+		_fit_storm_edge()
+	var tw := _storm_edge.create_tween()
+	tw.tween_method(_set_storm_level, _storm_level, float(clampi(stage, 1, 3)), 1.5)
+
+
+func _set_storm_level(v: float) -> void:
+	_storm_level = v
+	if _storm_edge:
+		(_storm_edge.material as ShaderMaterial).set_shader_parameter("level", v)
+
+
+func _fit_storm_edge() -> void:
+	if _storm_edge and _storm_edge.size.y > 0.0:
+		(_storm_edge.material as ShaderMaterial).set_shader_parameter("aspect", _storm_edge.size.x / _storm_edge.size.y)
 
 
 func _play_input(event: InputEvent) -> void:
