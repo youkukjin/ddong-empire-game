@@ -18,6 +18,7 @@ const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const HERO_SCENE := "res://scenes/survivor/hero_select.tscn"
 const RAID_SCENE := "res://scenes/survivor/raid_select.tscn"
 const ItemNav := preload("res://scenes/survivor/item_nav.gd")
+const Gags := preload("res://scripts/gags.gd")
 const Runes := preload("res://scenes/survivor/runes.gd")
 const CENTER := Vector2(360, 640)    # 세로 화면 가운데
 const JOY_R := 90.0
@@ -30,6 +31,8 @@ var _finger := Vector2.ZERO
 var _hit_sound_cd := 0.0
 var _gag_cd := 0.0
 var _fart_t := 8.0
+var _fart_n := 0         # 이번 판에 뀐 방귀 수 (결과 칭호용)
+var _taken := 0.0        # 이번 판에 받은 피해 합 (결과 칭호용)
 const KILL_GAGS := ["뽀직!", "으악 냄새!", "엄마~!", "꾸에엑", "내 똥꼬!", "퐁!", "변기로 돌아갈래!", "물 내려줘~", "뿌직!"]
 const HURT_GAGS := ["아야 내 엉덩이!", "으앙!", "냄새나!", "반칙이야!"]
 const LOSE_GAGS := ["똥꼬에 힘이 빠졌어요...", "변기로 휘리릭~", "잠깐 화장실 다녀올게요!", "으앙, 물 내려가요~"]
@@ -70,6 +73,7 @@ func _setup() -> void:
 	var raid_run: bool = Rules.raid_mode    # 레이드 창에서 왔으면 한 번만 레이드로 (다시 불러오면 평소 판)
 	var raid_kind: String = Rules.raid_pick
 	Rules.raid_mode = false
+	rules.set_hard(Save.survivor_hard() and not raid_run)
 	rules.set_stage(Rules.RAID_STAGE if raid_run else mini(Save.survivor_stage(), Save.survivor_stages_open() - 1))
 	Sound.survivor_music = "raid" if raid_run else String(Rules.STAGES[rules.stage].music)
 	Sound.storm_music(false)
@@ -84,13 +88,18 @@ func _setup() -> void:
 	rules.apply_skill_levels(sk)    # 스킬별 강화
 	Save.migrate_equip_split(Rules.retired_equip())
 	var eq: Array = []
+	var eq_lv := {}
 	for slot in Rules.EQUIP_SLOTS:
 		var eid := Save.equipped(slot, hid)
 		if eid != "" and Save.equip_owned(eid):
 			eq.append(eid)
-	rules.apply_equip(eq)
+			eq_lv[eid] = Save.equip_level(eid)
+	rules.apply_equip(eq, eq_lv)
+	for oid in Rules.EQUIP:    # 아직 못 가진 이 영웅의 옷 = 이번 판에 드랍될 수 있는 옷
+		if Rules.EQUIP[oid].hero == hid and not bool(Rules.EQUIP[oid].get("retired", false)) and not Save.equip_owned(String(oid)):
+			rules.outfit_pool.append(String(oid))
 	rules.apply_runes(Runes.fx_for_hero(hid))    # 끼운 룬
-	rules.rune_plan = Runes.plan_run(rules.rng, Rules.kit_of(hid), rules.stage)    # 이번 판에 나올 룬
+	rules.rune_plan = Runes.plan_run(rules.rng, Rules.kit_of(hid), rules.stage, rules.hard_mult("hard_drop_mult"))    # 이번 판에 나올 룬
 	if raid_run:
 		rules.start_raid(raid_kind)
 	add_view3d(View)
@@ -114,7 +123,7 @@ func _intro_pages() -> Array:
 			"어떻게 할까요?\n\n• 손가락으로 끌어서 걸어요, 공격은 알아서!\n• %d초마다 %s\n  2초 뒤 쾅! 동그라미 밖으로 피해요\n• 졸개를 잡아 레벨 업, 카드로 더 강해져요\n• 쓰러지거나 시간이 끝나면 실패예요" % [int(Remote.num(Rules.RAID_BOSSES[rules.raid_kind].interval)), circles]]
 	return [
 		"똥제국 서바이버\n\n%s에 똥 무사들이 끝없이 몰려와요!\n1분 40초마다 중간 보스, 5분을 버티면 %s이 나타나요." % [String(Rules.STAGES[rules.stage].name), rules.boss_name("demon")],
-		"어떻게 할까요?\n\n• 손가락으로 화면을 끌면 그쪽으로 걸어요\n• 공격은 내 똥이 알아서 해요\n• 적이 떨어뜨린 똥 구슬을 모으면 레벨 업!\n  카드 3장 중 하나를 골라 강해져요\n• 빨간 생명력 똥은 체력, 파란 자석 똥은 구슬을 몽땅 끌어와요\n• 게이지가 차면 '각성!' 버튼: 7초 동안 각성\n  공격력과 공격 속도 UP, 이동 속도 UP, 안 아파요!",
+		"어떻게 할까요?\n\n• 손가락으로 화면을 끌면 그쪽으로 걸어요\n• 공격은 내 똥이 알아서 해요\n• 적이 떨어뜨린 똥 구슬을 모으면 레벨 업!\n  카드 3장 중 하나를 골라 강해져요\n• 빨간 생명력 똥은 체력, 파란 자석 똥은 구슬을 몽땅 끌어와요\n• 게이지가 차면 '각성!' 버튼: 5초 동안 각성\n  공격력과 공격 속도 UP, 이동 속도 UP, 안 아파요!",
 	]
 
 
@@ -191,7 +200,7 @@ func _build_hud() -> void:
 	god_info = hud_label(Vector2(20, 196), 30, Color(1, 0.88, 0.3))
 	god_info.size = Vector2(680, 90)
 	god_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	god_info.text = "★ 똥의 신 7초 ★\n공격력 2배, 공격 속도 UP, 이동 속도 UP, 안 아파요!"
+	god_info.text = "★ 똥의 신 5초 ★\n공격력 2배, 공격 속도 UP, 이동 속도 UP, 안 아파요!"
 	god_info.visible = false
 	dmg_label = hud_label(Vector2(20, 1010), 21, Color(1, 0.95, 0.8))
 	dmg_label.size = Vector2(420, 130)
@@ -423,6 +432,7 @@ func _play_process(delta: float) -> void:
 				_fart_t *= 0.65
 			if rules.tummy > 0.0:
 				_fart_t = randf_range(0.8, 1.6)    # 썩은 빵 배탈: 방귀가 마구 나와요
+			_fart_n += 1
 			Sound.play("fart", randf_range(0.85, 1.25), -5.0)
 			for fev in rules.fart_blast():
 				_on_event(fev)
@@ -442,6 +452,12 @@ func _play_process(delta: float) -> void:
 	var events: Array = rules.tick(delta * (view3d.evo_slow() if view3d else 1.0), dir)
 	for ev in events:
 		_on_event(ev)
+	while not rules.outfit_drop_fx.is_empty():
+		var odf: Dictionary = rules.outfit_drop_fx.pop_front()
+		if Gags.on() and view3d:
+			view3d.on_outfit_drop(odf.pos, int(odf.grade))
+	while not rules.outfit_new.is_empty():
+		_on_outfit(String(rules.outfit_new.pop_front()))
 	if view3d and not rules.evo_fx.is_empty():
 		for f in rules.evo_fx.slice(0, 4):    # 한 프레임에 너무 많이 그리지 않아요
 			view3d.evo_fire(f.pos, String(f.id))
@@ -641,14 +657,16 @@ func _on_event(ev: Dictionary) -> void:
 		"endless":
 			_sfx("roar", 0.8, -10.0)
 			impact(CENTER + Vector2(0, -240), "무한 모드!", Color(1, 0.4, 0.35), 2.0)
-			if Save.clear_survivor_stage(rules.stage, Rules.STAGES.size()) and view3d:
+			if rules.hard:
+				pass    # 어려움은 무대를 새로 열지 않아요 (일반에서 모두 열려 있어요)
+			elif Save.clear_survivor_stage(rules.stage, Rules.STAGES.size()) and view3d:
 				view3d.comic(CENTER + Vector2(0, 60), "새 무대 열림: " + String(Rules.STAGES[rules.stage + 1].name), Color(0.6, 1, 0.6), 0.9)
 			if view3d:
 				view3d.comic(CENTER + Vector2(0, -100), "적이 점점 세져요! " + Rules.storm_label() + "부터 똥 폭풍!", Color(1, 0.85, 0.4), 0.7)
 		"storm":
 			_sfx("roar", 0.7, -12.0)
 			impact(CENTER + Vector2(0, -240), "똥 폭풍 %d단계!" % int(ev.get("stage", 1)), Color(0.75, 0.5, 0.25), 1.6)
-			_show_storm_tint()
+			_show_storm_tint(int(ev.get("stage", 1)))
 			Sound.storm_music(true)
 			if view3d:
 				view3d.comic(CENTER + Vector2(0, -100), "가만히 있으면 체력이 줄어요!" if int(ev.get("stage", 1)) == 1 else "폭풍이 더 세져요!", Color(1, 0.85, 0.4), 0.7)
@@ -669,6 +687,7 @@ func _on_event(ev: Dictionary) -> void:
 		"gem":
 			_sfx("coin", randf_range(1.0, 1.3), -14.0)
 		"hurt":
+			_taken += float(ev.dmg)
 			_sfx("hurt", 1.0, -13.0, 0.6)    # 여럿에게 둘러싸여 맞아도 시끄럽지 않게
 			if view3d:
 				view3d.gag_hurt()
@@ -705,11 +724,36 @@ func _on_event(ev: Dictionary) -> void:
 				if not ev.get("add", false):
 					view3d.raid_clear()
 				view3d.on_boom(ev.pos, ev.radius, Color(0.65, 0.35, 0.9, 0.8), "쾅!")
+		"bskill_warn":    # 보스 고유 스킬 예고 (큰 소리 없이 바닥 표시와 이름만)
+			if view3d:
+				view3d.bskill_warn(int(ev.id), ev.zones)
+				view3d.comic(CENTER + Vector2(0, -200), "%s! 빨간 곳을 피해요" % ev.name, Color(1, 0.5, 0.4), 0.6)
+		"bskill_fire":
+			_sfx("boom", 0.7, -12.0, 0.2)
+			shake(4.0)
+			if view3d:
+				view3d.bskill_fire(int(ev.id), ev.zone)
 		"boss":
 			# 보스 등장은 작은 으르렁 한 번만, 쾅 소리 없이 글자만 (2026-11-29 사용자: "적들이 몰려올때 등장 소리가 너무 크다니깐")
 			_sfx("roar", 1.0, -14.0, 1.0)
 			if ev.text != "" and view3d:
 				view3d.impact(CENTER + Vector2(0, -260), ev.text, Color(1, 0.35, 0.35), 1.6)
+			_boss_quip(ev.enemy)
+
+
+## 보스가 이름 인사 뒤에 한마디 더 외쳐요 (보스 고유 스킬과 어울리게, 작은 글씨 말풍선)
+func _boss_quip(e: Dictionary) -> void:
+	if not Gags.on() or not view3d:
+		return
+	var kind := String(e.kind)
+	if kind == "demon" and rules.is_dragon_stage():
+		kind = "final"
+	var line := Gags.boss_quip(kind)
+	if line == "":
+		return
+	await get_tree().create_timer(1.3).timeout
+	if is_instance_valid(view3d) and phase == Phase.PLAY:
+		view3d.comic(world_to_screen(e.pos) + Vector2(0, -110), line, Color(1, 0.8, 0.75), 0.55)
 
 
 ## 왕자 머리 위에 -2, +25 같은 숫자가 톡 튀어 올라요
@@ -733,28 +777,58 @@ func _hurt_number(v: float, color: Color) -> void:
 	tw.tween_callback(l.queue_free)
 
 
-## 똥 폭풍: 화면 가장자리에 옅은 갈색 막이 천천히 번져요 (흔들림·깜빡임 없이 어지럽지 않게)
-var _storm_tint: ColorRect = null
+## 똥 폭풍 가장자리 (2026-12-06 주인님 "1·2·3단계 이미지로"): 셰이더 한 장, 단계가 바뀌면 1.5초에 걸쳐 부드럽게.
+## 1단계 옅은 얼룩·방울 / 2단계 흐르는 똥물+파리 / 3단계 두껍게 차오름. 깜빡임·흔들림 없음, 가운데는 비움.
+var _storm_edge: ColorRect = null
+var _storm_level := 0.0
 
 
-func _show_storm_tint() -> void:
-	if _storm_tint != null or hud_root == null:
+func _show_storm_tint(stage: int = 1) -> void:
+	if hud_root == null:
 		return
-	_storm_tint = ColorRect.new()
-	_storm_tint.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_storm_tint.color = Color(0.4, 0.25, 0.1, 0.0)
-	_storm_tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud_root.add_child(_storm_tint)
-	var tw := _storm_tint.create_tween()
-	tw.tween_property(_storm_tint, "color:a", 0.3, 1.5)
+	if _storm_edge == null:
+		_storm_edge = ColorRect.new()
+		_storm_edge.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_storm_edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://scripts/art/storm_edge.gdshader")
+		_storm_edge.material = mat
+		hud_root.add_child(_storm_edge)
+		hud_root.move_child(_storm_edge, 0)    # 표시 글자·버튼은 위에
+		_storm_edge.resized.connect(_fit_storm_edge)
+		_fit_storm_edge()
+	var tw := _storm_edge.create_tween()
+	tw.tween_method(_set_storm_level, _storm_level, float(clampi(stage, 1, 3)), 1.5)
+
+
+func _set_storm_level(v: float) -> void:
+	_storm_level = v
+	if _storm_edge:
+		(_storm_edge.material as ShaderMaterial).set_shader_parameter("level", v)
+
+
+func _fit_storm_edge() -> void:
+	if _storm_edge and _storm_edge.size.y > 0.0:
+		(_storm_edge.material as ShaderMaterial).set_shader_parameter("aspect", _storm_edge.size.x / _storm_edge.size.y)
+
+
+var _touch_idx := 0
+var _held_idx := -1             # 카드 창이 뜬 채로 계속 누르고 있는 손가락 (닫히면 조이스틱이 이어져요)
+var _held_pos := Vector2.ZERO
 
 
 func _play_input(event: InputEvent) -> void:
 	if not rules.choices.is_empty():
+		if event is InputEventScreenTouch:
+			_held_idx = event.index if event.pressed else -1
+			_held_pos = event.position
+		elif event is InputEventScreenDrag and event.index == _held_idx:
+			_held_pos = event.position
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			_touching = true
+			_touch_idx = event.index
 			_origin = event.position
 			_finger = event.position
 			move = Vector2.ZERO
@@ -783,7 +857,7 @@ func _can_pause() -> bool:
 func _on_awaken() -> void:
 	if rules.awaken():
 		var gi: Dictionary = rules.god_info_of()
-		god_info.text = "★ %s 7초 ★\n%s, 안 아파요!" % [String(gi.name).trim_suffix("!"), gi.desc]
+		god_info.text = "★ %s %d초 ★\n%s, 안 아파요!" % [String(gi.name).trim_suffix("!"), int(Remote.num("awaken_sec")), gi.desc]
 		impact(CENTER + Vector2(0, -140), String(gi.name), Color(1, 0.85, 0.2), 1.8)
 		god_info.visible = true
 		Sound.play("flash", 1.0, 0.0)
@@ -795,6 +869,9 @@ func _on_awaken() -> void:
 # ------------------------------------------------------------------ 레벨업 카드
 
 func _show_cards() -> void:
+	if _touching:
+		_held_idx = _touch_idx
+		_held_pos = _finger
 	_touching = false
 	move = Vector2.ZERO
 	_refresh_pause_button()
@@ -837,6 +914,25 @@ func _show_cards() -> void:
 		tw.tween_interval(0.08 * i)
 		tw.tween_property(b, "modulate:a", 1.0, 0.15)
 	_add_reroll_button(dim)
+	Cute.input_shield.call_deferred(dim)    # 움직이던 손가락이 바로 카드를 누르지 않게 0.5초 막아요
+	if Gags.on():
+		_add_hero_bubble(dim)
+
+
+## 레벨업 카드 아래에서 영웅이 한마디 해요 (말풍선)
+func _add_hero_bubble(dim: Control) -> void:
+	var l := Label.new()
+	l.text = "%s: %s" % [String(Rules.HEROES[rules.hero_id].short), Gags.level_line(rules.hero_id)]
+	l.position = Vector2(40, 1232)
+	l.size = Vector2(640, 40)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(l, 34, Color(1, 0.95, 0.6), Cute.COCOA, 10)
+	dim.add_child(l)
+	var tw := l.create_tween()
+	l.modulate.a = 0.0
+	tw.tween_property(l, "modulate:a", 1.0, 0.25)
+	if view3d:
+		view3d.gag_cheer()
 
 
 ## 다시 뽑기 버튼 (2026-11-30 주인님: "1회 무료", "2회 광고", "3회 불가" = 무료 1번 + 광고 2번, 4번째는 안 돼요)
@@ -891,6 +987,8 @@ var _card_sel := 0
 func _input(event: InputEvent) -> void:
 	if rules == null or rules.choices.is_empty() or _card_nodes.is_empty():
 		return
+	if Cute.input_locked(overlay_root.get_node_or_null("Cards")):
+		return
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	var k: int = event.keycode
@@ -898,6 +996,12 @@ func _input(event: InputEvent) -> void:
 		_select_card(_card_sel - 1)
 	elif k in [KEY_DOWN, KEY_S]:
 		_select_card(_card_sel + 1)
+	elif k in [KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3]:    # PC: 숫자키로 바로 고르기
+		var n := 0 if k in [KEY_1, KEY_KP_1] else (1 if k in [KEY_2, KEY_KP_2] else 2)
+		if n < _card_nodes.size():
+			get_viewport().set_input_as_handled()
+			choose_card(n)
+		return
 	elif k in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 		get_viewport().set_input_as_handled()
 		choose_card(_card_sel)
@@ -936,6 +1040,12 @@ func choose_card(i: int) -> void:
 	_refresh_pause_button()
 	if not rules.choices.is_empty():
 		_show_cards()
+	elif _held_idx >= 0:
+		# 손가락을 안 뗐으면 그 자리에서 조이스틱이 이어져요
+		_touching = true
+		_origin = _held_pos
+		_finger = _held_pos
+		move = Vector2.ZERO
 
 
 # ------------------------------------------------------------------ 끝
@@ -999,6 +1109,11 @@ func _finish_raid(win: bool) -> void:
 	else:
 		var why := "쓰러졌어요..." if rules.hp <= 0.0 else "시간이 끝났어요..."
 		lines = "%s\n보스 체력이 %d%% 남았어요\n(그 도전 기회는 돌아오지 않아요)" % [why, int(ceil(left * 100.0))]
+	if not rules.outfits_got.is_empty():
+		var on: Array = []
+		for oid in rules.outfits_got:
+			on.append(String(Rules.EQUIP[oid].name))
+		lines += "\n새 옷: " + ", ".join(on) + " (옷장에서 입어요)"
 	lines += "\n\n" + damage_text(rules.damage_report())
 	show_panel("레이드 성공!" if win else "레이드 실패", LOSE_GAGS.pick_random() + "\n" + lines if not win else lines, [
 		["레이드 창으로", func() -> void: change_scene(RAID_SCENE)],
@@ -1073,15 +1188,21 @@ func _finish(win: bool) -> void:
 		if float(rules.dmg_by[k]) > float(Save.get_value(dk, 0, "survivor")):
 			Save.set_value(dk, int(rules.dmg_by[k]), "survivor")
 	var entry := {"time": rules.time, "level": rules.level, "kills": rules.kills, "cleared": win,
-		"name": Save.nickname(), "country": Save.country(), "hero": rules.hero_id, "stage": rules.stage,
+		"name": Save.nickname(), "country": Save.country(), "hero": rules.hero_id, "stage": rules.stage, "hard": rules.hard,
 		"date": Time.get_date_string_from_system()}
 	Save.add_survivor_rank(entry)
-	Leaderboard.submit(rules.stage, rules.time, rules.hero_id, Save.country())    # 세계 순위표 ([제안], 구글 연동 때만)
+	Leaderboard.submit(rules.stage, rules.time, rules.hero_id, Save.country(), rules.hard)    # 세계 순위표 ([제안], 구글 연동 때만)
 	var place: int = Save.board_place(entry)
 	Sound.jingle(win or place == 1)
 	if view3d:
 		view3d.sync(rules, 0.0)
 	_result = {"win": win, "earned": earned, "best": best, "place": place}
+	if Gags.on() and view3d:
+		# 영웅마다 우스운 쓰러짐을 잠깐 보여 주고 결과 창을 띄워요
+		view3d.gag_lose()
+		await get_tree().create_timer(1.5).timeout
+		if phase != Phase.RESULT or not is_inside_tree():
+			return
 	_show_result()
 
 
@@ -1100,9 +1221,15 @@ func _show_result() -> void:
 			rn.append("%s(%s)" % [Runes.name_of(String(rid)), Runes.grade_name(String(rid))])
 		lines += "\n주운 룬: " + ", ".join(rn)
 	lines += "\n\n" + damage_text(rules.damage_report())
-	lines += "\n\n" + rank_text(place, rules.stage, 3)
+	lines += "\n\n" + rank_text(place, rules.stage, 3, rules.hard)
+	if rules.hard:
+		lines = "[어려움 난이도]\n" + lines
 	var title := "무한 모드에서 쓰러졌어요!" if win else "쓰러졌어요!"
 	lines = LOSE_GAGS.pick_random() + "\n" + lines
+	if Gags.on():
+		var ts: Array = Gags.titles({"farts": _fart_n, "kills": rules.kills, "taken": _taken, "time": rules.time,
+			"level": rules.level, "cleared": rules.boss_defeated})
+		lines = "칭호: " + " / ".join(ts) + "\n" + lines
 	if not win:
 		lines += "\n팁: 멈추지 말고 빙글빙글 돌면서 구슬을 모아요"
 	var buttons: Array = []
@@ -1154,9 +1281,9 @@ static func big_num(v: float) -> String:
 
 
 ## 이 무대 순위표 (5위까지, 캐릭터마다 한 줄, 이번 판은 ▶ 표시)
-static func rank_text(place: int, stage := 0, top := 5) -> String:
-	var out: Array = ["%s 순위표" % String(Rules.STAGES[stage].name)]
-	var ranks: Array = Save.survivor_board(stage)
+static func rank_text(place: int, stage := 0, top := 5, hard := false) -> String:
+	var out: Array = ["%s%s 순위표" % [String(Rules.STAGES[stage].name), " (어려움)" if hard else ""]]
+	var ranks: Array = Save.survivor_board(stage, hard)
 	for i in mini(ranks.size(), top):
 		var r: Dictionary = ranks[i]
 		out.append("%s%d위  %s  %s  %s%s" % ["▶ " if i + 1 == place else "", i + 1, String(Rules.HEROES[String(r.hero)].name), time_text(float(r.time)), String(r.get("name", Save.nickname())), "  ★" if r.get("cleared", false) else ""])
@@ -1234,6 +1361,15 @@ class Joystick extends Control:
 		draw_circle(origin, 90.0, Color(1, 1, 1, 0.14))
 		draw_arc(origin, 90.0, 0, TAU, 48, Color(1, 1, 1, 0.5), 4.0)
 		draw_circle(finger, 38.0, Color(1, 0.85, 0.4, 0.55))
+
+
+## 보스가 옷을 떨어뜨렸어요: 바로 옷장에 들어가요
+func _on_outfit(id: String) -> void:
+	if not Save.grant_equip(id):
+		return
+	var text := "새 옷 획득! %s" % String(Rules.EQUIP[id].name)
+	Sound.play("win", 1.0, -2.0)
+	impact(CENTER + Vector2(0, -200), text, Color(1.0, 0.8, 0.3), 1.6)
 
 
 ## 룬을 주웠어요: 주머니에 바로 넣고, 등급이 높을수록 크게 (전설은 황금빛 기둥 + 큰 소리)

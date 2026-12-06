@@ -16,7 +16,7 @@ Godot 4.7 / GDScript. 규칙 숫자는 `*_rules.gd`에 모여 있어요. 게임 
 | `scripts/battle/` | 옛 5~7장 싸움 공통 |
 | `config/` | remote_config.json(원격 설정) + README.md(키 설명) |
 | `android-plugin/` | 직접 만든 플러그인: ddong-admob · ddong-pgs(플레이 게임즈 저장) · ddong-update(인앱 업데이트). 빌드 `tools/build_*_plugin.sh`, 결과는 `addons/ddong_*` |
-| `tools/` | build_android.sh · build_play_aab.sh · make_icon · music/compose.py(오케스트라 곡 합성) |
+| `tools/` | build_android.sh · build_play_aab.sh · make_icon · music/compose.py(오케스트라 곡 합성, TENSION 표로 서바이버 곡만 템포↑·낮은 현 반복·4마디 고조 얹음 — 2026-12-06 긴장감) |
 | `tests/` | 자동 확인(`*_test.gd`)과 캡처 도우미(`*_shots.gd`) |
 | `docs/` | 이 문서들 + skill-attack-types · rune-system · play-in-app-update · play-games-setup · admob-setup · privacy-policy |
 
@@ -33,14 +33,15 @@ Godot 4.7 / GDScript. 규칙 숫자는 `*_rules.gd`에 모여 있어요. 게임 
 | 한 틱 | `tick(delta, move)` → `_spawn`, `_move_enemies`, `_weapons`, 이벤트 배열(ev) 반환 |
 | 적 | `spawn_enemy()`, `damage()`, `_on_kill()`, `power_mult()`(무한 모드), `overtime()` |
 | 보스 | `boss()`, `BOSS_CATCHUP_DIST`(먼 보스 따라오기) |
-| 각성 | `awaken()`, `_god_burst()`, `GOD_*` |
+| 각성 | `awaken()`, `god_need()`(각성 횟수별 필요 처치 수), `_god_burst()`, `GOD_*` |
 | 부활 | `can_revive()`, `revive()` (원격 설정 revive_*) |
-| 성장 | `HERO_LV_MAX=50`, `HERO_GROWTH`, `SKILL_LV_MAX=20`, `SKILL_DMG_PER=0.05`, `skill_lv_cost()`, `apply_skill_levels()`, `apply_hero_level()` |
-| 대장간·옷장 | `FORGE`, `forge_cost()`, `EQUIP`(영웅당 6벌, retired=옛 공용, 모양은 hero_models `_equip_models`, 모자는 영웅 `_top`에 맞춰 1.3배), `EQUIP_SLOTS`, `retired_equip()`, 환불 `Save.migrate_equip_split` |
+| 성장 | `HERO_LV_MAX=50`, `HERO_GROWTH`, `SKILL_LV_MAX=30`, `SKILL_DMG_PER=0.05`, `skill_lv_cost()`, `apply_skill_levels()`, `apply_hero_level()` |
+| 대장간·옷장 | `FORGE`, `forge_cost()`, `EQUIP`(영웅당 9벌, retired=옛 공용, 모양은 hero_models `_equip_models`, 모자는 영웅 `_top`에 맞춰 1.3배), `EQUIP_SLOTS`, `retired_equip()`, 환불 `Save.migrate_equip_split`, 옷 드랍 `_outfit_drop()`·`outfit_source()`(옷값→나오는 곳)·땅 아이템 kind `outfit`·`Save.grant_equip()`(구매 `buy_equip`은 없앰), 확률 원격 `outfit_p_mid/final/high`, 옷 강화 `outfit_max_lv()`·`outfit_up_cost()`·`outfit_mult()`·`outfit_desc()`·`apply_equip(ids, levels)`, 저장 `Save.equip_level/buy_equip_up`(키 `eq_lv_<id>`), 원격 `outfit_up_gain/cost`, 화면 wardrobe.gd `_up()`, 메뉴 영웅 옷 입히기 `HeroModels.worn_ids(hid)`·`make_dressed(hid)`(hero_select·chapter_select·ranking), 확인 tests/menu_dressed_shots.gd |
 | 설사·냄새 상태 | `_soak()`, `_stink()`, `DOT_*`, `SOAK_*` |
 | 균형 | survivor_rules.gd `HERO_INNATE`(통특성)·`HERO_POWER`(영웅별 기본 피해 보정)·`STAGES[].coin`(무대 똥전 배수), 점검 tests/balance_sim.gd(봇 시뮬)·tests/balance_test.gd(표 확인), 표·규칙 docs/BALANCE.md |
-| 똥 폭풍 3단계 | survivor_rules.gd `storm_time()`(1단계 시작)·`storm_stage_at(t)`·`storm_rate_at(t)`(단계별 피해, 3단계는 분마다 +25%), `storm_stage` 변수, tick의 "storm" 이벤트(stage). 화면 survivor.gd `storm_label`(시간 카드 아래, 최고 기록 글자 자리 대신 "똥폭풍 N단계"). 원격 설정 storm_start_min·storm_step_min·storm_dmg1~3. 시험 survivor_rules_test, 캡처 tests/storm_shots.gd |
-| 레이드 | 보스 표 `RAID_BOSSES`(kind→원격 설정 칸·동그라미 수·반지름), `raid_pick`(창에서 고른 보스)·`start_raid(kind)`·`raid_rings`(동시 예고), 두 번째 보스 "octo" 모델 `scripts/view3d/octo_3d.gd`, 고르기 `raid_select.gd` ORDER, 처음 화면 단추 `title_screen.gd` RaidButton, 새 보스는 이 표+BOSS_NAMES+모델+raid_select ORDER에 더하기. survivor_rules.gd `raid_mode`(창이 켜는 한 번짜리 깃발)·`start_raid()`·`_raid_tick`·`_raid_slam`·"mutant" 적(체력은 Remote raid_boss_hp, 배수 안 곱함)·`outcome()` WIN/LOSE. 화면 survivor.gd `_finish_raid`·`toggle_pause`(포기하기)·`raid_warn` 이벤트, 보스 모델 `scripts/view3d/mutant_3d.gd`(전투 view3d `_make_mutant`와 레이드 창 그림이 같은 모델을 씀)·예고 동그라미 view3d `raid_warn`. 창 `scenes/survivor/raid_select.gd`, 저장 Save `raid_begin/raid_end/raid_tries_today`(무료 1번 뒤엔 Ads place "raid" 광고, 클리어하면 Runes.add 고급 룬), 곡 raid(compose.py t_raid), 체력 계산 tests/raid_sim.gd |
+| 똥 폭풍 3단계 | survivor_rules.gd `storm_time()`(1단계 시작)·`storm_stage_at(t)`·`storm_rate_at(t)`(단계별 피해, 3단계는 분마다 +25%), `storm_stage` 변수, tick의 "storm" 이벤트(stage). 화면 survivor.gd `storm_label`(시간 카드 아래, 최고 기록 글자 자리 대신 "똥폭풍 N단계"). 원격 설정 storm_start_min·storm_step_min·storm_dmg1~3. 가장자리 연출: scripts/art/storm_edge.gdshader(uniform level 0~3) + survivor.gd `_show_storm_tint(stage)`가 hud_root 맨 뒤 ColorRect에 얹고 level을 1.5초 트윈. 폭풍 카메라 멀어짐: view3d_survivor.gd `_storm_zoom`(_place_camera). 시험 survivor_rules_test, 캡처 tests/storm_shots.gd·tests/storm_edge_shots.gd |
+| 보스 스킬 | survivor_rules.gd `BOSS_SKILLS`·`boss_skill_zones`(모양 circle/donut/lane)·`_boss_skill_tick`(이벤트 bskill_warn/bskill_fire), 그림 view3d_survivor.gd `bskill_warn/fire/clear`(+ `_sync_boss` 떨림), 이벤트 처리 survivor.gd, 원격 설정 boss_skill_dmg·boss_skill_cd·switches.boss_skill, 표 docs/boss-skills.md, 확인 tests/boss_skill_test.gd |
+| 레이드 | 보스 표 `RAID_BOSSES`(kind→원격 설정 칸·동그라미 수·반지름), `raid_pick`(창에서 고른 보스)·`start_raid(kind)`·`raid_rings`(동시 예고), 두 번째 보스 "octo" 모델 `scripts/view3d/octo_3d.gd`, 고르기 `raid_select.gd` ORDER, 처음 화면 단추 `title_screen.gd` RaidButton, 새 보스는 이 표+BOSS_NAMES+모델+raid_select ORDER에 더하기. survivor_rules.gd `raid_mode`(창이 켜는 한 번짜리 깃발)·`start_raid()`·`_raid_tick`·`_raid_slam`·"mutant" 적(체력은 Remote raid_boss_hp, 배수 안 곱함)·`outcome()` WIN/LOSE. 화면 survivor.gd `_finish_raid`·`toggle_pause`(포기하기)·`raid_warn` 이벤트, 보스 모델 `scripts/view3d/mutant_3d.gd`(전투 view3d `_make_mutant`와 레이드 창 그림이 같은 모델을 씀)·예고 동그라미 view3d `raid_warn`. 창 `scenes/survivor/raid_select.gd`, 저장 Save `raid_begin(kind)/raid_end/raid_tries_today(kind)`(횟수는 보스마다 따로, 돌연변이는 옛 키 date·tries 그대로)(무료 1번 뒤엔 Ads place "raid" 광고, 클리어하면 Runes.add 고급 룬), 곡 raid(compose.py t_raid), 체력 계산 tests/raid_sim.gd |
 | 룬 | `scenes/survivor/runes.gd`: `GRADES`, `KINDS`, `LEGENDS`, `odds(stage)`, `plan_run()`, `pick_up()`, `merge()`, `fx_of()` / UI는 `rune_ui.gd` |
 - 새 스킬 추가 순서: WEAPONS(barbell 아령 던지기=원거리 시작 무기, 또는 _unique_weapons 분기) → HERO_KITS → weapon_desc/DMG_LINE → view3d_survivor(모양, LOOK_SIZE) → icon3d(아이콘) → docs/skill-attack-types.md.
 - 새 무대 추가: STAGES에 항목 + view3d_survivor props 장식 + sound.gd 곡 + (final이면 보스 분기).
@@ -57,7 +58,7 @@ Godot 4.7 / GDScript. 규칙 숫자는 `*_rules.gd`에 모여 있어요. 게임 
 | `scripts/play_update.gd` (오토로드 PlayUpdate) | 인앱 즉시 업데이트, 플러그인 `DdongUpdate` |
 | `scripts/ads.gd` + `ad_config.gd` | 보상형 광고 `show_rewarded(parent, place, done)`, places: revive·double_coins·reroll. `USE_TEST_ADS=true`. 광고 호출은 ads.gd 한 곳 |
 | `scripts/attendance.gd` | 30일 출석 `claim()`, `sync_season()` |
-| `scripts/app_version.gd` | `VERSION_CODE`(export_presets.cfg와 같아야 함) |
+| `scripts/app_version.gd` | `VERSION_CODE`·`VERSION_NAME`(export_presets.cfg와 같아야 함, 빌드 스크립트가 자동으로 맞춤). 처음 화면 오른쪽 아래 `VersionLabel`이 "v0.25.19 (137)"로 보여 줌 |
 
 ## 4. 꼭 지킬 규칙
 | 규칙 | 방법 |
@@ -79,20 +80,21 @@ godot --headless --path . -s tests/<이름>_test.gd     # 끝에 "모든 확인 
 godot --headless --path . --import                    # 처음 한 번
 ```
 - 공통 `tests/test_base.gd`(TestBase: `_run()`을 채움, 실패 수 집계). SCRIPT ERROR가 떠도 "통과"가 찍힐 수 있으니 `| grep -i "error"`로 함께 확인.
-- 주요 테스트: survivor_test, survivor_rules_test, rune_test, story_test, story_touch_test, touch_scroll_test, remote_config_test, cloud_save_test, leaderboard_test, play_update_test, ads_test, attendance_test, tester_gift_test, stage1~8_test, battle_test, smoke_test, sound_test.
+- 창 오터치 방지: `Cute.input_shield(창)`(투명 방패, 원격 설정 ui_input_lock)·`Cute.input_locked`. show_panel·레벨업 카드·룬·레이드 창에 적용, 카드 뒤 손가락 이어짐은 survivor.gd `_held_idx`
+- 주요 테스트: input_lock_test, survivor_test, survivor_rules_test, rune_test, story_test, story_touch_test, touch_scroll_test, remote_config_test, cloud_save_test, leaderboard_test, play_update_test, ads_test, attendance_test, tester_gift_test, stage1~8_test, battle_test, smoke_test, sound_test.
 - 긴 실행(전체 테스트·빌드)은 클라우드에서 바로(주인님 결정).
 
 ## 6. 캡처 도우미 (창 모드, xvfb)
 ```
 xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저장 폴더>
 ```
-- 종류: screenshots(전체) · font_shots · title_bright_shots · attendance_shots · rune_shots · stage67_shots · story_shots · evo_shots(진화) · gag_shots(몸짓) · wardrobe_shots · kid_awaken_shots · overlap_shots · loading_shots · update_shots · skill_gallery.
+- 종류: screenshots(전체) · font_shots · title_bright_shots · attendance_shots · rune_shots · stage67_shots · story_shots · evo_shots(진화) · gag_shots(몸짓) · gags_shots(개그 7가지) · wardrobe_shots · kid_awaken_shots · overlap_shots · loading_shots · update_shots · skill_gallery.
 - 결과는 프로젝트 파일 `ddong-empire-game/screens/…`에 올려 주인님께 보여 줌.
 
 ## 7. 빌드·출시 (AAB만, 폰 시험용 APK는 안 만듦)
 | 단계 | 방법 |
 |---|---|
-| 버전 올리기 | `export_presets.cfg` version/code·name + `scripts/app_version.gd VERSION_CODE`(PR로 머지). 지금 124, 다음 125 이상. 폰에 실제로 보인 뒤에만 원격 latest_version_code 올리기 |
+| 버전 올리기 | `export_presets.cfg` version/code·name + `scripts/app_version.gd VERSION_CODE·VERSION_NAME`(PR로 머지). 지금 124, 다음 125 이상. 폰에 실제로 보인 뒤에만 원격 latest_version_code 올리기 |
 | 빌드 | `GODOT=<godot4.7> UPLOAD_KS=<p12> UPLOAD_KS_PASS=<비번> tools/build_play_aab.sh <출력폴더 미리 만들기>/ddong-empire-vX-play.aab` (그래들, CHEAT_COINS 자동 끔) |
 | 준비물 | Godot 4.7 + 내보내기 템플릿(GitHub 릴리스), JDK 17, Android SDK(sdkmanager: platforms;android-36 · build-tools;36.1.0 · ndk;29.0.14206865), gradle 8.14.3(`GRADLE_DIST_URL=file://`) |
 | 흔한 실패 | 처음 내보내기가 import 직후 한 번 실패 → 다시 실행. maven 429 → 재시도 |
@@ -130,3 +132,16 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 | 확인 | tests/survivor_rules_test.gd(똥연 3개), 캡처 tests/ddongyeon_shots.gd(models·icons·skills·game·idle) |
 
 - 각성 보스 상한: survivor_rules.gd `_boss_awaken_limit` (damage()에서 보스에게만 호출), `awaken_n`, 원격 설정 awaken_boss_cap·awaken_boss_dmg, 시뮬 tests/awaken_boss_sim.gd
+
+| 영웅 해금 무대 조건 | survivor_rules.gd `HEROES[].stage`·`hero_need_stage`·`hero_stage_ok`; remote_config.gd `hero_stage`·switch `hero_stage_lock`; hero_select.gd `_stage_ok`·`_pick`; 확인 tests/hero_stage_lock_test.gd |
+
+| 개그 연출 7가지 | scripts/gags.gd(대사·칭호·`on()`), hero_models.gd Gag `lose`·`cheer`·`surprise`·`_lose_anim`·`_alt`(대기 둘째 판), survivor_rules.gd `fart_blast`(spin_t·hat_off)·`SPIN_TIME`·`outfit_drop_fx`, view3d_survivor.gd `_sync_enemies`(뱅글)·`_hat_fly`·`on_outfit_drop`·`gag_lose/cheer/surprise`, survivor.gd `_boss_quip`·`_add_hero_bubble`·`_finish`(쓰러짐 1.5초)·`_fart_n`·`_taken`(칭호), 원격 설정 switches.gags; 확인 tests/gags_test.gd, 캡처 tests/gags_shots.gd |
+- scripts/art/menu_backdrop.gd: 메뉴 공통 움직이는 배경 (add_child(MenuBackdrop.new())). Cute.glass(): 유리 카드 스타일, Cute._press_anim(): 단추 눌림 애니메이션(style_button이 자동으로 달아요). 처음 화면 꾸밈은 title_screen.gd _soften_title().
+
+## 어려움 난이도 (2026-12-06)
+- 저장: `Save.survivor_hard_open()`(10번 무대 클리어, `clear_survivor_stage`가 마지막 무대도 저장), `survivor_hard()`/`set_survivor_hard()`, 순위 `survivor_board(stage, hard)`(기록 칸 `hard: true`)
+- 규칙: `SurvivorRules.hard`/`set_hard()`/`hard_mult(key)` → 체력·공격력·스폰·똥전·경험치·옷 드랍에 곱함. 룬 드랍은 `Runes.plan_run(..., drop_mult)`
+- 화면: `scenes/title/chapter_select.gd` 난이도 단추, `ranking.gd` 난이도 전환, 결과 창 `survivor.gd`
+- 순위표: `Leaderboard.board_id/available/submit/load_board(stage, hard)`, ID는 `CloudConfig.BOARD_IDS_HARD`(비면 구글 건너뜀)
+- 원격: 숫자 `hard_hp_mult hard_dmg_mult hard_spawn_mult hard_coin_mult hard_xp_mult hard_drop_mult`, 스위치 `hard_mode`
+- 테스트: `tests/hard_mode_test.gd`, 시뮬 `tests/balance_sim.gd -- hard=1`

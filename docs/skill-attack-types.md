@@ -1,6 +1,7 @@
 # 캐릭터 스킬: 단일 공격? 범위 공격?
 
 서바이버 모드에서 캐릭터 6명이 쓰는 스킬 36개를 코드(`scenes/survivor/survivor_rules.gd`)에서 직접 읽고 정리했어요.
+영웅 8명을 한 장으로 비교한 표(Lv1/3/5 피해·범위·쿨타임·초당)는 [character-damage-range.md](character-damage-range.md)에 있어요. 이 문서가 바뀌면 그 문서도 같이 고쳐요.
 (2026-12-01 기준, main `2b1c4cb`)
 
 ## 먼저 읽어 주세요

@@ -17,6 +17,7 @@ const MEDALS := [Color(1, 0.8, 0.2), Color(0.78, 0.8, 0.85), Color(0.85, 0.55, 0
 
 var stage := 0
 var stage_label: Label
+var hard := false    # 어려움 순위표를 보는 중 (난이도마다 따로)
 var list: VBoxContainer
 var head: Label
 var scroll: ScrollContainer
@@ -33,6 +34,7 @@ func _ready() -> void:
 	ScreenMode.fit(self)    # 긴 폰·태블릿: 가운데 맞춤, 바탕은 화면 끝까지
 	Sound.ensure()
 	stage = Save.survivor_stage()
+	hard = Save.survivor_hard()
 	var bg := ColorRect.new()
 	bg.color = Cute.CREAM
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -63,6 +65,16 @@ func _ready() -> void:
 	stage_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	Cute.style_label(stage_label, 38, Cute.COCOA)
 	add_child(stage_label)
+	if Save.survivor_hard_open() and Remote.on("hard_mode"):
+		var tog := Cute.button("난이도: 일반", Vector2(210, 44), 22, Cute.MINT)
+		tog.name = "Btn_난이도"
+		tog.position = Vector2(480, 52)
+		tog.pressed.connect(func() -> void:
+			hard = not hard
+			tog.text = "난이도: 어려움" if hard else "난이도: 일반"
+			_fill())
+		tog.text = "난이도: 어려움" if hard else "난이도: 일반"
+		add_child(tog)
 	head = Label.new()
 	head.position = Vector2(0, 228)
 	head.size = Vector2(720, 40)
@@ -125,7 +137,7 @@ func _refresh_debug() -> void:
 	var signed := "?"
 	if get_tree().root.has_node("CloudSave"):
 		signed = "로그인됨" if get_node("/root/CloudSave").signed_in else "로그인 안 됨"
-	var avail := "" if Leaderboard.available(stage) else "순위표 꺼짐(플러그인·ID 없음) · "
+	var avail := "" if Leaderboard.available(stage, hard) else "순위표 꺼짐(플러그인·ID 없음) · "
 	debug_line.text = "%s구글 %s · %s · %s" % [avail, signed, Leaderboard.last_submit if Leaderboard.last_submit != "" else "올린 적 없음", _loaded_note]
 
 
@@ -138,14 +150,14 @@ func _shift(d: int) -> void:
 ## 구글 연동이 되면 세계 순위 목록에 내 줄을 파란 테두리로 강조하고,
 ## 연동이 안 되거나 못 불러오면 이 기기 기록을 같은 화면에 보여 줘요.
 func _fill() -> void:
-	stage_label.text = String(Rules.STAGES[stage].name)
+	stage_label.text = ("[어려움] " if hard else "") + String(Rules.STAGES[stage].name)
 	for c in list.get_children():
 		c.queue_free()
-	if Leaderboard.available(stage):
+	if Leaderboard.available(stage, hard):
 		world = true
 		head.text = "전 세계에서 가장 오래 버틴 기록"
 		_message("불러오는 중...")
-		Leaderboard.load_board(stage)
+		Leaderboard.load_board(stage, hard)
 		return
 	world = false
 	_show_local("구글 연동을 하면 세계 순위도 함께 보여요")
@@ -156,7 +168,7 @@ func _show_local(note: String) -> void:
 	head.text = note if note != "" else "캐릭터마다 가장 오래 버틴 기록"
 	for c in list.get_children():
 		c.queue_free()
-	var board: Array = Save.survivor_board(stage)
+	var board: Array = Save.survivor_board(stage, hard)
 	if board.is_empty():
 		var empty := Label.new()
 		empty.text = "아직 기록이 없어요.\n서바이버 모드에서 버텨 봐요!"
@@ -188,18 +200,18 @@ func _message(text: String) -> void:
 
 ## 세계 순위를 받았어요 (지금 보는 무대 것일 때만 그려요)
 func _on_board_loaded(id: String, json: String) -> void:
-	if not world or id != Leaderboard.board_id(stage):
+	if not world or id != Leaderboard.board_id(stage, hard):
 		return
 	var parsed := Leaderboard.parse(json)
 	_loaded_note = "불러옴 %d명%s" % [parsed.top.size(), (", 내 순위 %d" % int(parsed.me.rank)) if not parsed.me.is_empty() else ", 내 기록 없음"]
 	_refresh_debug()
-	if parsed.top.is_empty() and parsed.me.is_empty() and not _retried.has(stage) and not Save.survivor_board(stage).is_empty():
+	if parsed.top.is_empty() and parsed.me.is_empty() and not _retried.has(stage) and not Save.survivor_board(stage, hard).is_empty():
 		_retried[stage] = true
 		_message("불러오는 중...")
 		var st := stage
 		get_tree().create_timer(3.0).timeout.connect(func() -> void:
 			if world and stage == st and is_inside_tree():
-				Leaderboard.load_board(st))
+				Leaderboard.load_board(st, hard))
 		return
 	show_world(parsed)
 
@@ -207,7 +219,7 @@ func _on_board_loaded(id: String, json: String) -> void:
 func _on_board_failed(id: String, why: String) -> void:
 	_loaded_note = "불러오기 실패 (%s)" % why
 	_refresh_debug()
-	if world and id == Leaderboard.board_id(stage):
+	if world and id == Leaderboard.board_id(stage, hard):
 		_show_local("세계 순위를 못 불러와서 이 기기 기록이에요")
 
 
@@ -334,7 +346,7 @@ func _hero_view(id: String, size: Vector2) -> Control:
 	cam.fov = 32.0
 	vp.add_child(cam)
 	cam.look_at_from_position(Vector3(0, 1.5, 4.0), Vector3(0, 0.8, 0), Vector3.UP)
-	var hero := HeroModels.make(id)
+	var hero := HeroModels.make_dressed(id)
 	vp.add_child(hero)
 	var tw := hero.create_tween().set_loops()
 	tw.tween_property(hero, "rotation:y", 0.5, 1.4).set_trans(Tween.TRANS_SINE)

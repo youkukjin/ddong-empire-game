@@ -3,7 +3,9 @@ extends RefCounted
 ## 똥 왕자는 장에서 쓰던 Prince3D 그대로, 나머지는 크기·색·소품이 다른 똥들.
 ## 모두 pose, blink, god, turn_deg 를 가져서 서바이버 화면이 똑같이 다룰 수 있어요.
 
+const Save := preload("res://scripts/save_data.gd")
 const Kit := preload("res://scripts/view3d/kit3d.gd")
+const Gags := preload("res://scripts/gags.gd")
 const Prince3D := preload("res://scripts/view3d/prince_3d.gd")
 
 
@@ -28,6 +30,24 @@ static func make(id: String) -> Node3D:
 ## 캐릭터의 몸짓 담당 (없으면 null)
 static func gag_of(hero: Node3D) -> Gag:
 	return hero.get_node_or_null("Gag") as Gag if hero else null
+
+
+## 옷장에서 이 영웅에게 입힌 옷 (대기 화면·영웅 고르기 등 메뉴 영웅에 쓰기)
+static func worn_ids(hid: String) -> Array:
+	var R = load("res://scenes/survivor/survivor_rules.gd")
+	var out: Array = []
+	for slot in R.EQUIP_SLOTS:
+		var eid: String = Save.equipped(slot, hid)
+		if eid != "" and Save.equip_owned(eid) and R.equip_fits(eid, hid):
+			out.append(eid)
+	return out
+
+
+## 메뉴용: 영웅을 만들고 입은 옷을 입혀요
+static func make_dressed(hid: String) -> Node3D:
+	var h := make(hid)
+	apply_gear(h, {"equip": worn_ids(hid)})
+	return h
 
 
 ## 고른 장비가 몸에 보여요 (2026-11-28 사용자: "갑옷 착용하면 이미지도 갑옷 입은 이미지로").
@@ -354,12 +374,144 @@ static func _equip_models(root_g: Node3D, ids: Array, h: float, w: float, is_pri
 				Kit.box(g, Vector3(0.16, 0.2, 0.34), Color(0.95, 0.95, 1.0), Vector3(w * 0.95, h * 0.3, 0.2))
 				Kit.cylinder(g, 0.05, 0.05, 0.3, Color(1, 0.45, 0.75), Vector3(w * 0.95, h * 0.33, 0.45)).rotation.x = PI / 2
 				Kit.sphere(g, 0.07, Color(0.4, 1.0, 0.9), Vector3(w * 0.95, h * 0.33, 0.62), Vector3.ONE, 0.9)
+			"hat_graduate":
+				Kit.box(g, Vector3(0.7, 0.05, 0.7), Color(0.12, 0.12, 0.2), Vector3(0, top + 0.12, 0)).rotation.y = PI / 4
+				Kit.cylinder(g, 0.26, 0.28, 0.16, Color(0.12, 0.12, 0.2), Vector3(0, top + 0.02, 0))
+				Kit.cylinder(g, 0.015, 0.015, 0.3, Color(0.95, 0.75, 0.2), Vector3(0.28, top + 0.0, 0.0))
+				Kit.sphere(g, 0.07, Color(0.95, 0.75, 0.2), Vector3(0.28, top - 0.18, 0.0))
+			"shoe_growth":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.17, Color(0.4, 0.75, 0.3), Vector3(sx * w * 0.5, 0.16, w * 0.45), Vector3(1, 0.6, 1.5))
+					Kit.box(g, Vector3(0.28, 0.12, 0.4), Color(1, 1, 1), Vector3(sx * w * 0.5, 0.05, w * 0.45))
+					Kit.spike(g, 0.05, 0.16, Color(1, 0.8, 0.2), Vector3(sx * w * 0.5, 0.0, w * 0.45), Vector3.DOWN)
+			"acc_backpack":
+				Kit.box(g, Vector3(0.5, 0.55, 0.28), Color(0.95, 0.4, 0.3), Vector3(0, h * 0.4, -w * 0.78))
+				Kit.box(g, Vector3(0.36, 0.2, 0.06), Color(1, 0.8, 0.25), Vector3(0, h * 0.34, -w * 0.78 - 0.16))
+				Kit.torus(g, w * 0.55, w * 0.72, Color(0.75, 0.25, 0.2), Vector3(0, h * 0.62, 0))
+			"hat_shower":
+				Kit.sphere(g, 0.4, Color(0.65, 0.88, 1.0), Vector3(0, top, 0), Vector3(1, 0.6, 1.05))
+				Kit.torus(g, 0.34, 0.42, Color(1, 1, 1), Vector3(0, top - 0.1, 0))
+				for k in 3:
+					Kit.sphere(g, 0.07, Color(0.95, 0.97, 1.0), Vector3(-0.15 + k * 0.15, top + 0.18, 0.1), Vector3(1, 1, 0.6))
+			"shoe_surf":
+				for sx in [-1.0, 1.0]:
+					Kit.box(g, Vector3(0.3, 0.05, 0.75), Color(0.2, 0.7, 0.95), Vector3(sx * w * 0.5, 0.03, w * 0.5))
+					Kit.box(g, Vector3(0.08, 0.06, 0.6), Color(1, 1, 1), Vector3(sx * w * 0.5, 0.07, w * 0.5), 0.0, false)
+			"acc_watergun":
+				Kit.box(g, Vector3(0.18, 0.26, 0.4), Color(0.2, 0.65, 0.95), Vector3(w * 0.95, h * 0.3, 0.2))
+				Kit.cylinder(g, 0.06, 0.06, 0.34, Color(1, 0.85, 0.2), Vector3(w * 0.95, h * 0.38, 0.5)).rotation.x = PI / 2
+				Kit.sphere(g, 0.13, Color(0.6, 0.88, 1.0), Vector3(w * 0.95, h * 0.5, 0.12), Vector3.ONE, 0.4)
+			"hat_stinkfly":
+				Kit.sphere(g, 0.38, Color(0.45, 0.55, 0.25), Vector3(0, top, 0), Vector3(1, 0.55, 1))
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.12, Color(0.85, 0.95, 0.6), Vector3(sx * 0.2, top + 0.14, 0.2), Vector3.ONE, 0.4)
+					Kit.sphere(g, 0.2, Color(0.8, 0.9, 1.0), Vector3(sx * 0.3, top + 0.18, -0.12), Vector3(1.6, 0.2, 1), 0.3)
+				Kit.sphere(g, 0.1, Color(0.25, 0.3, 0.15), Vector3(0, top + 0.08, 0.3))
+			"shoe_bubble":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.17, Color(0.5, 0.65, 0.3), Vector3(sx * w * 0.5, 0.08, w * 0.45), Vector3(1, 0.55, 1.5))
+					Kit.sphere(g, 0.2, Color(0.8, 0.95, 0.85), Vector3(sx * w * 0.5, 0.34, w * 0.3), Vector3.ONE, 0.35)
+					Kit.sphere(g, 0.1, Color(0.9, 1, 0.9), Vector3(sx * w * 0.5 + 0.18, 0.56, w * 0.25), Vector3.ONE, 0.35)
+			"acc_trumpet":
+				Kit.cylinder(g, 0.05, 0.05, 0.55, Color(0.95, 0.75, 0.2), Vector3(w * 0.95, h * 0.4, 0.1)).material_override = Kit.metal(Color(0.95, 0.75, 0.2))
+				Kit.cylinder(g, 0.05, 0.22, 0.2, Color(0.95, 0.75, 0.2), Vector3(w * 0.95, h * 0.72, 0.1)).material_override = Kit.metal(Color(0.95, 0.75, 0.2))
+				Kit.sphere(g, 0.1, Color(0.6, 0.8, 0.35), Vector3(w * 0.95 + 0.12, h * 0.95, 0.1), Vector3.ONE, 0.3)
+			"hat_icecrown":
+				Kit.torus(g, 0.24, 0.32, Color(0.7, 0.9, 1.0), Vector3(0, top + 0.02, 0), 0.3)
+				for k in 5:
+					var a := TAU * k / 5.0
+					Kit.spike(g, 0.07, 0.4 + (k % 2) * 0.15, Color(0.82, 0.96, 1.0), Vector3(cos(a) * 0.28, top + 0.04, sin(a) * 0.28), Vector3.UP).material_override = Kit.mat(Color(0.82, 0.96, 1.0), 0.8)
+				Kit.sphere(g, 0.07, Color(0.3, 0.6, 1.0), Vector3(0, top + 0.05, 0.32), Vector3.ONE, 0.7)
+			"shoe_iceblock":
+				for sx in [-1.0, 1.0]:
+					Kit.box(g, Vector3(0.3, 0.26, 0.42), Color(0.75, 0.93, 1.0), Vector3(sx * w * 0.5, 0.13, w * 0.45), 0.4).material_override = Kit.mat(Color(0.75, 0.93, 1.0), 0.8)
+					Kit.spike(g, 0.06, 0.2, Color(1, 1, 1), Vector3(sx * w * 0.5, 0.26, w * 0.45), Vector3.UP)
+			"acc_snowglobe":
+				Kit.sphere(g, 0.26, Color(0.8, 0.93, 1.0), Vector3(w * 0.95, h * 0.45, 0.1), Vector3.ONE, 0.5).material_override = Kit.mat(Color(0.8, 0.93, 1.0), 0.6)
+				Kit.cylinder(g, 0.2, 0.24, 0.1, Color(0.5, 0.35, 0.2), Vector3(w * 0.95, h * 0.45 - 0.26, 0.1))
+				for k in 3:
+					Kit.sphere(g, 0.04, Color(1, 1, 1), Vector3(w * 0.95 - 0.08 + k * 0.08, h * 0.45 + (k % 2) * 0.1, 0.1), Vector3.ONE, 0.8)
+			"hat_crystal":
+				Kit.sphere(g, 0.4, Color(0.5, 0.5, 0.55), Vector3(0, top, 0), Vector3(1, 0.6, 1))
+				for k in 3:
+					Kit.spike(g, 0.1, 0.45 - k * 0.07, Color(0.7, 0.45, 0.95), Vector3(-0.18 + k * 0.18, top + 0.1, 0.0), Vector3(-0.3 + k * 0.3, 1, 0)).material_override = Kit.mat(Color(0.7, 0.45, 0.95), 0.6)
+			"shoe_moss":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.22, Color(0.48, 0.48, 0.52), Vector3(sx * w * 0.5, 0.12, w * 0.4), Vector3(1.1, 0.7, 1.3))
+					Kit.sphere(g, 0.2, Color(0.35, 0.6, 0.28), Vector3(sx * w * 0.5, 0.24, w * 0.38), Vector3(1.1, 0.35, 1.2))
+					Kit.sphere(g, 0.05, Color(1, 0.8, 0.9), Vector3(sx * w * 0.5 + 0.08, 0.32, w * 0.4))
+			"acc_hammer":
+				Kit.cylinder(g, 0.04, 0.04, 0.8, Color(0.6, 0.4, 0.2), Vector3(-w * 0.95, h * 0.45, 0))
+				Kit.box(g, Vector3(0.46, 0.3, 0.3), Color(0.52, 0.52, 0.56), Vector3(-w * 0.95, h * 0.88, 0))
+				Kit.sphere(g, 0.08, Color(0.4, 0.62, 0.32), Vector3(-w * 0.95 + 0.15, h * 0.88 + 0.18, 0), Vector3(1.4, 0.5, 1))
+			"hat_royalcrown":
+				Kit.cylinder(g, 0.3, 0.26, 0.22, Color(0.95, 0.75, 0.2), Vector3(0, top + 0.08, 0), 0.2)
+				for k in 5:
+					var a := TAU * k / 5.0
+					Kit.spike(g, 0.08, 0.3, Color(0.95, 0.75, 0.2), Vector3(cos(a) * 0.27, top + 0.18, sin(a) * 0.27), Vector3.UP)
+					Kit.sphere(g, 0.05, [Color(0.9, 0.15, 0.3), Color(0.2, 0.5, 0.95)][k % 2], Vector3(cos(a) * 0.27, top + 0.5, sin(a) * 0.27), Vector3.ONE, 0.6)
+			"shoe_gemboot":
+				for sx in [-1.0, 1.0]:
+					Kit.cylinder(g, 0.14, 0.16, 0.34, Color(0.25, 0.2, 0.55), Vector3(sx * w * 0.5, 0.17, w * 0.4))
+					Kit.sphere(g, 0.16, Color(0.25, 0.2, 0.55), Vector3(sx * w * 0.5, 0.06, w * 0.52), Vector3(1, 0.55, 1.4))
+					Kit.sphere(g, 0.07, Color(0.4, 0.95, 0.9), Vector3(sx * w * 0.5, 0.26, w * 0.56), Vector3.ONE, 0.8)
+					Kit.torus(g, 0.14, 0.18, Color(0.95, 0.75, 0.2), Vector3(sx * w * 0.5, 0.34, w * 0.4))
+			"acc_cape":
+				Kit.box(g, Vector3(0.12, 0.12, 0.04), Color(0.95, 0.75, 0.2), Vector3(w * 0.5, h * 0.6, w * 0.72), 0.2).rotation.z = PI / 4
+				Kit.sphere(g, 0.08, Color(0.9, 0.15, 0.3), Vector3(w * 0.5, h * 0.6, w * 0.76), Vector3.ONE, 0.7)
+				Kit.box(g, Vector3(0.16, 0.4, 0.04), Color(0.8, 0.12, 0.2), Vector3(w * 0.5, h * 0.4, w * 0.7))
+			"hat_towel":
+				Kit.torus(g, 0.36, 0.44, Color(1, 1, 1), Vector3(0, top - 0.1, 0))
+				Kit.box(g, Vector3(0.14, 0.35, 0.04), Color(1, 1, 1), Vector3(0.42, top - 0.3, 0.0))
+				Kit.sphere(g, 0.06, Color(0.6, 0.88, 1.0), Vector3(-0.3, top - 0.25, 0.3), Vector3(0.8, 1.35, 0.8), 0.4)
+			"shoe_rope":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.19, Color(0.95, 0.35, 0.3), Vector3(sx * w * 0.5, 0.1, w * 0.45), Vector3(1, 0.6, 1.5))
+					Kit.torus(g, 0.17, 0.2, Color(1, 0.95, 0.3), Vector3(sx * w * 0.5, 0.18, w * 0.35), 0.0).rotation.x = PI / 2
+					Kit.box(g, Vector3(0.3, 0.05, 0.05), Color(1, 1, 1), Vector3(sx * w * 0.5, 0.18, w * 0.6), 0.0, false)
+			"acc_belt":
+				Kit.torus(g, w * 0.7, w * 0.88, Color(0.2, 0.15, 0.1), Vector3(0, h * 0.3, 0))
+				Kit.box(g, Vector3(0.36, 0.26, 0.06), Color(0.95, 0.75, 0.2), Vector3(0, h * 0.3, w * 0.86), 0.3)
+				Kit.sphere(g, 0.07, Color(0.9, 0.15, 0.3), Vector3(0, h * 0.3, w * 0.9), Vector3.ONE, 0.6)
+			"hat_spacehelm":
+				Kit.sphere(g, 0.46, Color(0.75, 0.85, 1.0), Vector3(0, top - 0.02, 0), Vector3(1, 0.8, 1), 0.3).material_override = Kit.mat(Color(0.75, 0.85, 1.0), 0.45)
+				Kit.torus(g, 0.4, 0.5, Color(0.85, 0.88, 0.95), Vector3(0, top - 0.2, 0))
+				Kit.sphere(g, 0.07, Color(1, 0.4, 0.5), Vector3(0.3, top + 0.2, 0.0), Vector3.ONE, 0.8)
+			"shoe_float":
+				for sx in [-1.0, 1.0]:
+					Kit.sphere(g, 0.22, Color(0.6, 0.45, 0.95), Vector3(sx * w * 0.5, 0.2, w * 0.4), Vector3(1, 0.3, 1), 0.7)
+					Kit.torus(g, 0.16, 0.26, Color(0.5, 0.95, 1.0), Vector3(sx * w * 0.5, 0.06, w * 0.4), 0.9)
+			"acc_drone":
+				Kit.sphere(g, 0.16, Color(0.8, 0.85, 0.95), Vector3(w * 0.95, h * 0.85, 0.1), Vector3(1.2, 0.5, 1.2), 0.5)
+				Kit.sphere(g, 0.08, Color(0.5, 1.0, 0.7), Vector3(w * 0.95, h * 0.9, 0.1), Vector3.ONE, 0.9)
+				Kit.cylinder(g, 0.0, 0.1, 0.25, Color(1, 1, 0.6), Vector3(w * 0.95, h * 0.72, 0.1), 0.5, false)
+		if String(id).begins_with("glove_") or String(id).begins_with("armor_"):
+			_generic_gear(g, String(id), h, w)
 		if feet_x >= 0.0 and String(id).begins_with("shoe_"):    # 신발을 실제 발 위치로 (좌우 ±feet_x, 앞 feet_z)
 			for ci in range(n0, g.get_child_count()):
 				var m := g.get_child(ci) as Node3D
 				var sg := signf(m.position.x)
 				m.position.x += sg * (feet_x - w * 0.5)
 				m.position.z += feet_z - w * 0.4
+
+
+## 장갑·갑옷 공통 모양: 옷마다 정한 색(col)으로 양손 장갑 / 몸 앞 흉갑 (b 옷은 더 크고 금테·반짝)
+static func _generic_gear(g: Node3D, id: String, h: float, w: float) -> void:
+	var Rules2 := preload("res://scenes/survivor/survivor_rules.gd")
+	var col: Color = Rules2.EQUIP[id].get("col", Color(0.8, 0.8, 0.8))
+	var big := id.ends_with("_b")
+	if id.begins_with("glove_"):
+		var r := 0.2 if big else 0.16
+		for sx in [-1.0, 1.0]:
+			Kit.sphere(g, r, col, Vector3(sx * w * 0.98, h * 0.36, 0.08), Vector3.ONE, 0.5)
+			Kit.torus(g, r * 0.8, r * 1.05, Color(1, 0.9, 0.4) if big else col.lightened(0.3), Vector3(sx * w * 0.98, h * 0.36 + r * 0.7, 0.08)).rotation.z = PI / 2
+		return
+	Kit.sphere(g, w * 0.62, col, Vector3(0, h * 0.4, w * 0.3), Vector3(1.0, 0.8, 0.45), 0.5)
+	Kit.torus(g, w * 0.5, w * 0.62, Color(1, 0.88, 0.35) if big else col.lightened(0.35), Vector3(0, h * 0.62, w * 0.1))
+	if big:
+		Kit.sphere(g, 0.1, Color(1, 1, 1), Vector3(0, h * 0.45, w * 0.7), Vector3.ONE, 0.9)
+		for sx in [-1.0, 1.0]:
+			Kit.sphere(g, w * 0.25, col.lightened(0.15), Vector3(sx * w * 0.7, h * 0.66, 0.0), Vector3(1.0, 0.7, 1.0), 0.5)
 
 
 ## 약한 똥 캐릭터 (몸통 세 겹 + 얼굴 + 캐릭터마다 다른 소품)
@@ -951,6 +1103,7 @@ class Gag extends Node3D:
 	var _bowl: Node3D
 	var _cape: Node3D
 	var _halo: MeshInstance3D
+	var _alt := false            # 대기 몸짓 둘째 판 (방귀 똥·얼음 똥)
 	var _crown_y := 1.78
 	var _arm_y := 1.0
 
@@ -971,7 +1124,7 @@ class Gag extends Node3D:
 	# --------------------------------------------------------------- 밖에서 부르는 곳
 
 	func hurt() -> void:
-		if _hurt_cd > 0.0 or body == null:
+		if _hurt_cd > 0.0 or body == null or _act == "lose":
 			return
 		_hurt_cd = 1.2
 		_start("hurt", 0.6)
@@ -991,8 +1144,40 @@ class Gag extends Node3D:
 			"prince":
 				pass
 
+	## 쓰러질 때 (영웅마다 우스운 쓰러짐 + 한마디). 결과 창이 뜨기 전 잠깐 보여요
+	func lose() -> void:
+		if body == null or not Gags.on():
+			return
+		_start("lose", 99.0)
+		_say(Gags.death_line(id), Color(1, 0.85, 0.6), true)
+		_sfx("hurt", 0.8, -6.0)
+		if id == "gassy":
+			_sfx("fart", 0.8, -6.0)
+		if id == "icy":
+			_show_bowl(true)
+			for i in 10:
+				_blob(Vector3(0, 0.6, 0), Color(0.92, 0.98, 1.0), Vector3(randf_range(-2.5, 2.5), randf_range(1.5, 3.5), randf_range(-2.5, 2.5)), 0.08, 0.6)
+		if id == "ddongyeon":
+			_sfx("laser", 0.7, -8.0)
+
+	## 레벨업 카드 고를 때 한마디 (작게 폴짝)
+	func cheer() -> void:
+		if body == null or not Gags.on() or _act == "lose":
+			return
+		_say(Gags.level_line(id), Color(1, 0.95, 0.55), false)
+		_sfx("power", 1.5, -14.0)
+		_start("hop", 0.5)
+
+	## 전설 옷 상자가 터져서 깜짝!
+	func surprise() -> void:
+		if body == null or not Gags.on() or _act == "lose":
+			return
+		_say(Gags.pick(Gags.SURPRISE_LINES), Color(1, 0.9, 0.4), true)
+		_sfx("jump", 1.7, -10.0)
+		_start("hop", 0.6)
+
 	func awaken() -> void:
-		if body == null:
+		if body == null or _act == "lose":
 			return
 		_start("awaken", 1.2)
 		match id:
@@ -1037,10 +1222,11 @@ class Gag extends Node3D:
 				_start("roll", 0.6)
 				_say("데굴!", Color(0.85, 0.8, 0.75), false)
 			_move_t = 0.0
-			if _act == "" and not _is_god():
+			if _act == "" and not _is_god() and Gags.on():
 				_next -= delta
 				if _next <= 0.0:
 					_next = randf_range(3.5, 6.0)
+					_alt = (id == "gassy" or id == "icy") and randf() < 0.5    # 방귀 똥은 방귀로 붕, 얼음 똥은 미끄덩 (다른 대기 몸짓)
 					_start("idle", IDLE_LEN.get(id, 2.0))
 		if _act != "":
 			_act_t += delta
@@ -1053,6 +1239,11 @@ class Gag extends Node3D:
 						_idle(k, delta)
 					"hurt":
 						_hurt_anim(k)
+					"lose":
+						_lose_anim(_act_t)
+					"hop":
+						body.position.y = sin(k * PI) * 0.45
+						body.scale = Vector3(1.0 - sin(k * PI) * 0.08, 1.0 + sin(k * PI) * 0.12, 1.0 - sin(k * PI) * 0.08)
 					"awaken":
 						_awaken_anim(k)
 					"roll":
@@ -1115,6 +1306,38 @@ class Gag extends Node3D:
 	# --------------------------------------------------------------- 가만히 있을 때 몸짓
 
 	func _idle(k: float, delta: float) -> void:
+		if _alt and id == "gassy":
+			# 엉덩이에서 뿌웅~ 로켓처럼 붕 떠올랐다가 → 살랑살랑 내려와 → 사뿐
+			var up := sin(clampf(k / 0.8, 0.0, 1.0) * PI)
+			body.position.y = up * 0.85
+			body.rotation.z = sin(_t * 9.0) * 0.12 * up
+			body.scale = Vector3(1.0, 1.0 + 0.08 * up, 1.0)
+			if _at("go", k, 0.02):
+				_say("뿌우웅~ 붕!", Color(0.7, 1.0, 0.4), true)
+				_sfx("fart", 0.9, -6.0)
+			if k < 0.5:
+				_trail_t -= delta
+				if _trail_t <= 0.0:
+					_trail_t = 0.1
+					_puff(Vector3(0, 0.2, -0.55), 1)
+			if _at("fall", k, 0.82):
+				_say("어? 내려간다~", Color(0.85, 1.0, 0.7), false)
+			return
+		if _alt and id == "icy":
+			# 얼음 바닥을 만난 듯 쭈욱 미끄러졌다가 → 벌러덩 → 벌떡
+			var sl := sin(clampf(k / 0.7, 0.0, 1.0) * PI)
+			body.position.x = (smoothstep(0.0, 0.6, k) - smoothstep(0.7, 1.0, k)) * 0.9
+			body.rotation.z = -sl * 0.45
+			body.rotation.x = -sl * 0.25
+			if _at("go", k, 0.02):
+				_say("어어어? 미끄덩~", Color(0.75, 0.95, 1.0), false)
+				_sfx("jump", 1.6, -12.0)
+			if _at("flop", k, 0.62):
+				_say("쿠당!", Color(0.85, 0.97, 1.0), true)
+				_sfx("hit", 0.9, -8.0)
+				for i in 5:
+					_blob(Vector3(0, 0.2, 0), Color(0.92, 0.98, 1.0), Vector3(randf_range(-1.5, 1.5), randf_range(1, 2), randf_range(-1, 1)), 0.07, 0.4)
+			return
 		match id:
 			"kid":
 				# 새싹이 프로펠러처럼 빙글빙글 → 붕 떴다가 → 쿵 엉덩방아
@@ -1342,6 +1565,44 @@ class Gag extends Node3D:
 					crown.rotation.z = sin(k * PI * 2.0) * 0.4
 			_:
 				body.scale = Vector3(1.0 + sin(k * PI) * 0.15, 1.0 - sin(k * PI) * 0.15, 1.0 + sin(k * PI) * 0.15)
+
+	## 쓰러지는 몸짓: 영웅마다 달라요. 끝 모습 그대로 누워 있어요
+	func _lose_anim(t: float) -> void:
+		var p := clampf(t / 0.9, 0.0, 1.0)
+		var e := p * p * (3.0 - 2.0 * p)
+		match id:
+			"kid":
+				body.rotation.x = e * 1.45    # 앞으로 엎어져 엉엉
+				body.position.y = -e * 0.1
+				body.position.x = sin(_t * 40.0) * 0.03 * p
+			"runny":
+				body.rotation.y = e * TAU * 3.0    # 핑그르르 돌며 미끄러져요
+				body.rotation.x = -e * 1.2
+				body.position.z = -e * 1.1
+			"gassy":
+				body.position.y = sin(p * PI) * 1.3    # 방귀 힘으로 붕 떴다가 풀썩
+				body.rotation.x = e * TAU
+				body.rotation.z = e * 1.4
+			"icy":
+				body.scale = Vector3(1.0 + 0.5 * e, 1.0 - 0.7 * e, 1.0 + 0.5 * e)    # 팥빙수처럼 납작
+				body.position.y = e * 0.2
+			"rock":
+				var f := p * p * p    # 뻣뻣하게 쿠웅
+				body.rotation.x = -f * 1.5
+				body.position.y = f * 0.2
+			"prince":
+				body.rotation.x = -e * 1.5    # 벌러덩, 왕관은 데구르르
+				var crown: Node3D = host.get("_crown")
+				if crown:
+					crown.position = Vector3(e * 1.1, lerpf(_crown_y, 0.15, e), e * 0.4)
+					crown.rotation.z = e * 5.0
+			"ddonggun":
+				body.rotation.x = e * 1.5 + sin(_t * 30.0) * 0.05 * (1.0 - p)    # 팔굽혀펴기 실패
+				body.position.y = -e * 0.15
+			"ddongyeon":
+				body.position.y = e * 3.0    # UFO가 데려가요
+				body.rotation.y = e * TAU * 4.0
+				body.scale = Vector3.ONE * (1.0 - 0.6 * e)
 
 	func _awaken_anim(k: float) -> void:
 		match id:

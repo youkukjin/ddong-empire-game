@@ -46,6 +46,7 @@ func _ready() -> void:
 	PlayUpdate.check(not PlayUpdate.declined)
 	ScreenMode.portrait(get_tree())
 	ScreenMode.fit(self)    # 긴 폰·태블릿: 가운데 맞춤, 바탕은 화면 끝까지
+	_add_version_label()
 	Sound.ensure()
 	if StageView.can_show():
 		$Background.visible = false
@@ -91,6 +92,7 @@ func _ready() -> void:
 	select_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(SHOP_SCENE))
 	select_button.visible = false    # 상점은 일단 뺐어요 (2026-11-29 사용자: "상점은 일단 빼두자")
 	_play_title_bounce()
+	_soften_title()
 	_add_attendance_button()
 	_add_coupon_button()
 	if tester_gift > 0:
@@ -346,9 +348,14 @@ func _add_mode_buttons() -> void:
 	# 자리 바꿈 (2026-11-29 사용자: "서바이버 모드와 스토리모드 자리 바꿔줘"): 서바이버가 위, 스토리가 아래
 	parent.move_child(survivor_button, story_button.get_index())
 	# 혼자 하는 레이드 (2026-12-06 주인님 "첫화면에 레이드"): 서바이버 아래, 스토리 위. 오늘 남은 횟수를 보여 줘요.
-	var left := maxi(int(Remote.num("raid_daily_limit")) - Save.raid_tries_today(), 0)
-	var free := Save.raid_tries_today() < int(Remote.num("raid_free")) and left > 0
-	var sub_r := "무료 도전 1번 남음!" if free else ("오늘 남은 도전 %d번" % left if left > 0 else "오늘 도전 끝, 내일 또!")
+	var left := 0
+	var free_bosses := 0
+	for k in ["mutant", "octo"]:
+		var l := maxi(int(Remote.num("raid_daily_limit")) - Save.raid_tries_today(k), 0)
+		left += l
+		if l > 0 and Save.raid_tries_today(k) < int(Remote.num("raid_free")):
+			free_bosses += 1
+	var sub_r := "무료 도전 %d번 남음!" % free_bosses if free_bosses > 0 else ("오늘 남은 도전 %d번" % left if left > 0 else "오늘 도전 끝, 내일 또!")
 	raid_button = Cute.button("혼자 하는 레이드\n" + sub_r, Vector2(460, 112), 32, Color(0.62, 0.4, 0.9))
 	raid_button.name = "RaidButton"
 	raid_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -754,3 +761,70 @@ func _comma(n: int) -> String:
 		if cnt % 3 == 0 and i > 0:
 			out = "," + out
 	return out
+
+
+## 처음 화면 부드럽게 (2026-12-06 주인님 "첫화면 ui 부드럽게"):
+## 아래쪽에 포근한 어둠 띠를 깔아 단추 글씨가 또렷하게, 단추는 위로 떠오르며 차례로 나타나고,
+## 반짝이 먼지가 천천히 떠올라요. 기능·위치는 그대로예요.
+func _soften_title() -> void:
+	var shade := Control.new()
+	shade.name = "BottomShade"
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.position = Vector2(0, 640)
+	shade.size = Vector2(720, 640)
+	shade.draw.connect(func() -> void:
+		var top := Color(0.25, 0.12, 0.2, 0.0)
+		var bot := Color(0.25, 0.12, 0.2, 0.42)
+		shade.draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(720, 0), Vector2(720, 640), Vector2(0, 640)]), PackedColorArray([top, top, bot, bot])))
+	add_child(shade)
+	move_child(shade, 1)    # 3D 배경 바로 위, 단추 아래
+	var i := 0
+	for b in [raid_button, survivor_button, story_button]:
+		if b == null:
+			continue
+		b.modulate.a = 0.0
+		var tw := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_interval(0.12 * i)
+		tw.tween_property(b, "modulate:a", 1.0, 0.45)
+		i += 1
+	var dust := Control.new()
+	dust.name = "Dust"
+	dust.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dust.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var st := {"t": 0.0, "acc": 0.0}
+	dust.draw.connect(func() -> void:
+		for k in 14:
+			var ph := float(k) * 1.7
+			var x := fposmod(60.0 + k * 53.0 + sin(st.t * 0.4 + ph) * 30.0, 720.0)
+			var y := fposmod(1180.0 - fposmod(st.t * (14.0 + k % 4 * 5.0) + k * 97.0, 1000.0), 1280.0)
+			var a := 0.55 * sin(st.t * 1.5 + ph) * sin(st.t * 1.5 + ph)
+			dust.draw_circle(Vector2(x, y), 3.0 + k % 3, Color(1, 0.97, 0.75, a)))
+	dust.set_process(true)
+	add_child(dust)
+	var timer := Timer.new()
+	timer.wait_time = 1.0 / 30.0
+	timer.timeout.connect(func() -> void:
+		st.t += 1.0 / 30.0
+		dust.queue_redraw())
+	add_child(timer)
+	timer.start()
+
+
+## 맨 아래 오른쪽 구석에 작게 버전을 보여 줘요 ("v0.25.19 (137)"). 긴 폰·제스처 막대 안쪽에 와요.
+func _add_version_label() -> void:
+	var lb := Label.new()
+	lb.name = "VersionLabel"
+	lb.text = "v%s (%d)" % [AppVersion.VERSION_NAME, AppVersion.VERSION_CODE]
+	lb.add_theme_font_size_override("font_size", 22)
+	lb.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
+	lb.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.02))
+	lb.add_theme_constant_override("outline_size", 6)
+	lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	lb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lb.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	lb.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	lb.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var safe := ScreenMode.safe_insets(get_tree())
+	lb.offset_right = -16
+	lb.offset_bottom = -(10.0 + safe.y)
+	add_child(lb)

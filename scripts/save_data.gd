@@ -87,7 +87,7 @@ static func progress_score_of(cfg: ConfigFile) -> int:
 			var v: Variant = cfg.get_value(section, key)
 			if key == "coins":
 				score += int(v) / 1000
-			elif key in ["hero", "stage", "best_time", "last_chapter"]:
+			elif key in ["hero", "stage", "best_time", "last_chapter", "hard"]:
 				continue
 			elif v is bool:
 				score += 10 if v else 0
@@ -213,12 +213,17 @@ static func survivor_coins() -> int:
 
 
 # ------------------------------------------------------------------ 혼자 하는 레이드 (제안)
-## 하루 도전 횟수는 기기의 오늘 날짜로 세요 (날짜가 바뀌면 0). 하루 첫 도전(raid_free)은 무료, 나머지는 광고를 보고 시작해요.
+## 하루 도전 횟수는 보스마다 기기의 오늘 날짜로 세요 (날짜가 바뀌면 0). 보스마다 하루 첫 도전(raid_free)은 무료, 나머지는 광고를 보고 시작해요.
 
-static func raid_tries_today() -> int:
-	if String(get_value("date", "", "raid")) != Time.get_date_string_from_system():
+## 횟수는 보스마다 따로 세요 (2026-12-06 주인님 "보스마다로"). 돌연변이는 옛 저장 키(date·tries)를 그대로 써서 옛 기록이 안 깨져요.
+static func _raid_key(kind: String, base: String) -> String:
+	return base if kind == "mutant" else base + "_" + kind
+
+
+static func raid_tries_today(kind := "mutant") -> int:
+	if String(get_value(_raid_key(kind, "date"), "", "raid")) != Time.get_date_string_from_system():
 		return 0
-	return int(get_value("tries", 0, "raid"))
+	return int(get_value(_raid_key(kind, "tries"), 0, "raid"))
 
 
 static func raid_clears() -> int:
@@ -231,11 +236,11 @@ static func raid_best(kind := "mutant") -> float:
 
 
 ## 도전 시작: 오늘 횟수를 하나 올려요.
-static func raid_begin() -> void:
-	var n := raid_tries_today() + 1
+static func raid_begin(kind := "mutant") -> void:
+	var n := raid_tries_today(kind) + 1
 	var cfg := _load()
-	cfg.set_value("raid", "date", Time.get_date_string_from_system())
-	cfg.set_value("raid", "tries", n)
+	cfg.set_value("raid", _raid_key(kind, "date"), Time.get_date_string_from_system())
+	cfg.set_value("raid", _raid_key(kind, "tries"), n)
 	_store(cfg)
 
 
@@ -277,10 +282,27 @@ static func survivor_stages_open() -> int:
 
 ## 이 무대에서 대마왕을 물리쳤으면 다음 무대를 열어요. 새로 열렸으면 true.
 static func clear_survivor_stage(i: int, count: int) -> bool:
-	if i + 2 > survivor_stages_open() and i + 1 < count:
+	if i + 1 >= count:    # 마지막(10번) 무대를 깼어요 → 어려움 난이도가 열려요 (예전엔 저장하지 않았어요)
+		set_value("normal_all_clear", true, "survivor")
+		return false
+	if i + 2 > survivor_stages_open():
 		set_value("stages_open", i + 2, "survivor")
 		return true
 	return false
+
+
+## 일반 난이도 전 무대(1~10번)를 클리어했는지 → 어려움 난이도 열림
+static func survivor_hard_open() -> bool:
+	return bool(get_value("normal_all_clear", false, "survivor"))
+
+
+## 지금 고른 난이도가 어려움인지 (잠겨 있으면 항상 일반)
+static func survivor_hard() -> bool:
+	return survivor_hard_open() and bool(get_value("hard", false, "survivor")) and preload("res://scripts/remote_config.gd").on("hard_mode")
+
+
+static func set_survivor_hard(on: bool) -> void:
+	set_value("hard", on and survivor_hard_open(), "survivor")
 
 
 ## 내 이름(닉네임)과 나라 (순위표에 보여요)
@@ -388,11 +410,25 @@ static func equip_owned(id: String) -> bool:
 	return bool(get_value("eq_own_" + id, false, "survivor"))
 
 
-static func buy_equip(id: String, cost: int) -> bool:
-	if equip_owned(id) or survivor_coins() < cost:
+## 옷을 얻었어요 (보스 드랍). 이미 있으면 false
+static func grant_equip(id: String) -> bool:
+	if equip_owned(id):
+		return false
+	set_value("eq_own_" + id, true, "survivor")
+	return true
+
+
+## 옷 강화 단계 (0부터, 2026-12-06 주인님 "옷도 강화 가능하게"). 옛 저장엔 없으니 0.
+static func equip_level(id: String) -> int:
+	return int(get_value("eq_lv_" + id, 0, "survivor"))
+
+
+## 똥전이 충분하고 옷이 있으면 빼고 한 단계 올려요. 올렸으면 true.
+static func buy_equip_up(id: String, cost: int) -> bool:
+	if not equip_owned(id) or survivor_coins() < cost:
 		return false
 	set_value("coins", survivor_coins() - cost, "survivor")
-	set_value("eq_own_" + id, true, "survivor")
+	set_value("eq_lv_" + id, equip_level(id) + 1, "survivor")
 	return true
 
 
@@ -463,7 +499,7 @@ static func _add_board(entry: Dictionary) -> bool:
 	if not entry.has("hero"):
 		return false
 	var best: Dictionary = get_value("board", {}, "survivor")
-	var key := "%d|%s" % [int(entry.get("stage", 0)), String(entry.hero)]
+	var key := "%s%d|%s" % ["h" if entry.get("hard", false) else "", int(entry.get("stage", 0)), String(entry.hero)]
 	if best.has(key) and float(best[key].time) >= float(entry.time):
 		return false
 	best[key] = entry
@@ -487,12 +523,12 @@ static func sync_board_season() -> bool:
 
 
 ## 한 무대의 순위 (오래 버틴 순, 캐릭터마다 한 줄)
-static func survivor_board(stage: int) -> Array:
+static func survivor_board(stage: int, hard := false) -> Array:
 	sync_board_season()
 	var best: Dictionary = get_value("board", {}, "survivor")
 	var out: Array = []
 	for k in best:
-		if int(best[k].get("stage", 0)) == stage:
+		if int(best[k].get("stage", 0)) == stage and bool(best[k].get("hard", false)) == hard:
 			out.append(best[k])
 	out.sort_custom(func(a, b): return float(a.time) > float(b.time))
 	return out
@@ -500,7 +536,7 @@ static func survivor_board(stage: int) -> Array:
 
 ## 이번 판이 무대 순위에서 몇 위인지 (이 캐릭터 최고 기록일 때만, 아니면 0)
 static func board_place(entry: Dictionary) -> int:
-	var board := survivor_board(int(entry.get("stage", 0)))
+	var board := survivor_board(int(entry.get("stage", 0)), bool(entry.get("hard", false)))
 	for i in board.size():
 		var e: Dictionary = board[i]
 		if String(e.get("hero", "")) == String(entry.get("hero", "")) and is_equal_approx(float(e.time), float(entry.time)):

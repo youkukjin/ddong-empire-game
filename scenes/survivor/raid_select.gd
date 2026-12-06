@@ -98,14 +98,14 @@ func _row_text() -> Array:
 		["무료 도전", "하루 %d번" % int(Remote.num("raid_free"))],
 		["그다음 도전", "광고 보고 도전"],
 		["클리어 보상", "랜덤 %s 룬 1개" % Runes.GRADES[int(Remote.num(_spec().grade))].name],
-		["오늘 남은 횟수", "%d / %d" % [_left_today(), int(Remote.num("raid_daily_limit"))]],
+		["오늘 남은 횟수", "%d / %d (이 보스)" % [_left_today(), int(Remote.num("raid_daily_limit"))]],
 		["나갈 똥", hero_name],
 		["내 최고 기록", ("체력 %d%% 깎음" % int(best * 100.0)) if best > 0.0 else "아직 없어요"],
 	]
 
 
 func _left_today() -> int:
-	return maxi(int(Remote.num("raid_daily_limit")) - Save.raid_tries_today(), 0)
+	return maxi(int(Remote.num("raid_daily_limit")) - Save.raid_tries_today(_kind), 0)
 
 
 func _info_card() -> void:
@@ -180,7 +180,7 @@ func block_reason() -> String:
 
 ## 이번 도전은 광고를 봐야 하는지 (오늘 무료 횟수를 다 썼으면)
 func _needs_ad() -> bool:
-	return Save.raid_tries_today() >= int(Remote.num("raid_free"))
+	return Save.raid_tries_today(_kind) >= int(Remote.num("raid_free"))
 
 
 func _refresh() -> void:
@@ -199,6 +199,7 @@ func _ask() -> void:
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(dim)
+	Cute.input_shield.call_deferred(dim)
 	var box := Panel.new()
 	box.add_theme_stylebox_override("panel", Cute.panel_style())
 	box.position = Vector2(60, 400)
@@ -252,7 +253,7 @@ var _busy := false
 
 func _go_fight() -> void:
 	Rules.raid_pick = _kind
-	Save.raid_begin()
+	Save.raid_begin(_kind)
 	Rules.raid_mode = true
 	get_tree().change_scene_to_file(SURVIVOR_SCENE)
 

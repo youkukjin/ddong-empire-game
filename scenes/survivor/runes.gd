@@ -3,7 +3,7 @@ extends RefCounted
 ##  - 등급 5개: 일반·고급·희귀·영웅·전설. 확률은 원격 설정(config/remote_config.json)에서 바꿔요.
 ##  - 룬은 서바이버 판에서 적이 떨어뜨린 것을 주워야만 얻어요. 돈이나 광고로는 절대 팔지 않아요.
 ##  - 같은 룬, 같은 등급 3개 → 한 등급 위 1개 (영웅까지만). 전설은 합쳐서 못 만들어요.
-##  - 스킬마다 룬 칸 1개, 그 스킬 강화 Lv10이면 칸이 하나 더 열려요.
+##  - 스킬마다 룬 칸 3개, 그 스킬 강화 Lv10·20·30에 하나씩 열려요.
 ##
 ## 룬 이름(rid): 일반~영웅은 "종류:등급" (예: "split:2" = 희귀 갈래 룬), 전설은 "L:스킬:번호" (예: "L:plane:0")
 ## 저장: survivor 칸에 rune_<종류>_<등급> = 가진 개수, 전설은 rune_L_<스킬>_<번호>,
@@ -22,7 +22,9 @@ const GRADES := [
 ]
 ## 원격 설정 칸 이름 (등급 순서)
 const ODDS_KEYS := ["rune_p_common", "rune_p_uncommon", "rune_p_rare", "rune_p_epic", "rune_p_legend"]
-const SLOT2_LV := 10    # 두 번째 룬 칸이 열리는 스킬 강화 Lv (스킬 강화 최고가 Lv20이라 Lv3 대신 Lv10)
+## 2026-12-06 주인님 "10렙에 하나, 20렙에 하나", "30렙까지, 룬 3번째도": 룬 칸은 강화 Lv 10·20·30에 하나씩, 총 3칸
+const SLOT_LVS := [10, 20, 30]
+const SLOT_COUNT := 3
 const POWER_PCT := [5, 10, 15, 25, 50]    # 끼운 룬이 그 스킬 전투력에 더하는 % (등급마다)
 
 ## 일반~영웅 룬 8가지. 값은 등급 순서 [일반, 고급, 희귀, 영웅]
@@ -309,13 +311,13 @@ static func pct_text(p: float) -> String:
 ## 판을 시작할 때 이번 판 룬을 미리 정해요.
 ## 등급마다 따로 확률을 굴리고, 높은 등급부터 많아야 rune_max 개(전설은 1개)만 남겨요.
 ## carrier: 누가 들고 있나 — "enemy"(보통 적, at_kills 번째 처치), "mid"(중간 보스), "demon"(똥 대마왕)
-static func plan_run(rng: RandomNumberGenerator, kit: Array, stage := 0) -> Array:
+static func plan_run(rng: RandomNumberGenerator, kit: Array, stage := 0, drop_mult := 1.0) -> Array:
 	if not enabled():
 		return []
 	var p := odds(stage)
 	var grades: Array = []
 	for g in range(LEGEND, -1, -1):
-		if rng.randf() < float(p[g]):
+		if rng.randf() < minf(float(p[g]) * drop_mult, 1.0):
 			grades.append(g)
 	grades = grades.slice(0, max_per_run())
 	var out: Array = []
@@ -383,8 +385,19 @@ static func merge(rid: String) -> bool:
 	return true
 
 
+## 열린 칸 수. 옛 저장(칸 0이 처음부터 열려 있던 때)에 이미 끼운 룬은 Lv가 모자라도 그대로 열어 둬요.
+static func is_open(hid: String, sid: String, slot: int) -> bool:
+	if slot < 0 or slot >= SLOT_COUNT:
+		return false
+	return Save.skill_level(hid, sid) >= int(SLOT_LVS[slot]) or equipped(hid, sid, slot) != ""
+
+
 static func slots(hid: String, sid: String) -> int:
-	return 2 if Save.skill_level(hid, sid) >= SLOT2_LV else 1
+	var n := 0
+	for k in SLOT_COUNT:
+		if is_open(hid, sid, k):
+			n += 1
+	return n
 
 
 static func equipped(hid: String, sid: String, slot: int) -> String:
@@ -399,19 +412,23 @@ static func _set_equipped(hid: String, sid: String, slot: int, rid: String) -> v
 static func block_reason(hid: String, sid: String, slot: int, rid: String) -> String:
 	if count(rid) <= 0:
 		return "그 룬이 없어요"
-	if slot >= slots(hid, sid):
-		return "강화 Lv%d에 열려요" % SLOT2_LV
+	if not is_open(hid, sid, slot):
+		return "강화 Lv%d에 열려요" % int(SLOT_LVS[slot])
 	if rid.begins_with("L:"):
 		if legend_skill(rid) != sid:
 			return "이 스킬 전용 전설 룬이 아니에요"
 		for s in _hero_skills(hid):
-			for k in 2:
+			for k in SLOT_COUNT:
 				var on := equipped(hid, String(s), k)
 				if on.begins_with("L:") and not (String(s) == sid and k == slot):
 					return "전설 룬은 한 캐릭터에 하나만 끼워요"
 	else:
-		var other := equipped(hid, sid, 1 - slot)
-		if other != "" and not other.begins_with("L:") and kind_of(other) == kind_of(rid):
+		var dup := false
+		for k in SLOT_COUNT:
+			var other := equipped(hid, sid, k)
+			if k != slot and other != "" and not other.begins_with("L:") and kind_of(other) == kind_of(rid):
+				dup = true
+		if dup:
 			return "같은 룬을 한 스킬에 두 개 끼울 수 없어요"
 	return ""
 
@@ -471,7 +488,9 @@ static func fx_for_hero(hid: String) -> Dictionary:
 	var out := {}
 	for sid in _hero_skills(hid):
 		var list: Array = []
-		for k in slots(hid, String(sid)):
+		for k in SLOT_COUNT:
+			if not is_open(hid, String(sid), k):
+				continue
 			var rid := equipped(hid, String(sid), k)
 			if rid != "":
 				list.append(fx_of(rid))
@@ -483,7 +502,9 @@ static func fx_for_hero(hid: String) -> Dictionary:
 ## 끼운 룬이 전투력에 더하는 % (열린 칸만)
 static func power_pct(hid: String, sid: String) -> int:
 	var pct := 0
-	for k in slots(hid, sid):
+	for k in SLOT_COUNT:
+		if not is_open(hid, sid, k):
+			continue
 		var rid := equipped(hid, sid, k)
 		if rid != "":
 			pct += int(POWER_PCT[grade_of(rid)])
