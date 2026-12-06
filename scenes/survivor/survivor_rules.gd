@@ -1486,6 +1486,7 @@ func damage(e: Dictionary, amount: float, ev: Array, knock := 0.0) -> void:
 	var key := _src if _src != "" else "etc"
 	dmg *= 1.0 + SKILL_DMG_PER * int(skill_up.get(key, 0))    # 스킬 강화
 	dmg *= 1.0 + _rune(key, "dmg")    # 전설 룬 피해
+	dmg *= Remote.num("hero_dmg_mult")    # 영웅 전체 피해 배수(원격)
 	if e.boss:
 		dmg = _boss_awaken_limit(e, dmg, key)
 	dmg_by[key] = float(dmg_by.get(key, 0.0)) + minf(dmg, float(e.hp))
