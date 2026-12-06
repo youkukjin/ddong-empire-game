@@ -22,9 +22,23 @@ func _snap(name: String) -> void:
 	root.get_texture().get_image().save_png("%s/%s.png" % [out, name])
 
 
-func _main() -> void:
+func _screen(name: String) -> void:
 	change_scene_to_file("res://scenes/survivor/raid_select.tscn")
-	await _snap("1-raid-window")
+	await _snap(name)
+
+
+func _main() -> void:
+	await _screen("1-raid-window")
+	Save.raid_begin("mutant")
+	await _screen("1c-free-used-ad-button")
+	Save.raid_begin("mutant")
+	Save.raid_begin("mutant")
+	await _screen("1d-daily-exhausted")
+	Save.raid_end(true, 1.0)
+	await _screen("1e-cleared")
+	root.size = Vector2i(720, 1560)
+	await _screen("1f-long-phone")
+	root.size = Vector2i(720, 1280)
 	Rules.raid_pick = "octo"
 	change_scene_to_file("res://scenes/survivor/raid_select.tscn")
 	await _snap("1b-raid-window-octo")
