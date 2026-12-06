@@ -36,6 +36,7 @@
   "rune_p_legend": 0.01,
   "rune_p_legend_step": 0.005,
   "outfit_up_gain": 0.12,
+  "upgrade_cost_mult": 1.2,
   "outfit_up_cost": 1.0,
   "outfit_p_mid": 0.15,
   "outfit_p_final": 0.30,

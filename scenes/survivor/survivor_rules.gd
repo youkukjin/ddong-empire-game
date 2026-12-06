@@ -2596,7 +2596,7 @@ const GROWTH_NAMES := {"hp": "체력", "dmg": "공격력", "xp": "경험치", "s
 
 ## Lv을 lv에서 lv+1로 올리는 값
 static func hero_lv_cost(lv: int) -> int:
-	return 40 + 40 * lv
+	return roundi(float(40 + 40 * lv) * Remote.num("upgrade_cost_mult"))    # 2026-12-06 주인님 "강화 똥전 1.2배"
 
 
 ## "체력 +4, 공격력 +3%" 처럼 한 Lv에 오르는 것
@@ -2621,7 +2621,7 @@ var skill_up: Dictionary = {}    # {스킬 id: 강화 Lv}
 
 
 static func skill_lv_cost(lv: int) -> int:
-	return 40 + 40 * lv    # 2026-11-29 사용자 "스킬강화 똥전 소모 더": 20+20lv → 40+40lv (Lv10까지 한 스킬 2,200)
+	return roundi(float(40 + 40 * lv) * Remote.num("upgrade_cost_mult"))    # 2026-12-06 강화 똥전 ×1.2 (원격). 이전 2026-11-29 사용자 "스킬강화 똥전 소모 더": 20+20lv → 40+40lv (Lv10까지 한 스킬 2,200)
 
 
 ## 캐릭터마다 무기 수는 같고(6개) 스타일만 달라요. 강화 비용도 같아요.
@@ -3379,7 +3379,7 @@ static func outfit_max_lv(id: String) -> int:
 static func outfit_up_cost(id: String, lv: int) -> int:
 	if lv >= outfit_max_lv(id):
 		return 0
-	return roundi(float(OUTFIT_UP_BASE[outfit_grade(id)]) * float(lv + 1) * Remote.num("outfit_up_cost"))
+	return roundi(float(OUTFIT_UP_BASE[outfit_grade(id)]) * float(lv + 1) * Remote.num("outfit_up_cost") * Remote.num("upgrade_cost_mult"))
 
 
 ## 강화 단계가 lv일 때 능력치에 곱하는 수 (0단계 = 1.0)
