@@ -7,12 +7,14 @@ const Prince3D := preload("res://scripts/view3d/prince_3d.gd")
 const Kit := preload("res://scripts/view3d/kit3d.gd")
 
 var out := "user://icon_prince.png"
+var tense := false    ## 2번째 인자 "tense" 면 결연한 표정 + 아래서 올려다본 구도 (2026-12-06 긴박감)
 
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
 		out = args[0]
+	tense = args.size() > 1 and args[1] == "tense"
 	_main.call_deferred()
 
 
@@ -55,8 +57,12 @@ func _main() -> void:
 	var cam := Camera3D.new()
 	cam.fov = 30.0
 	cam.position = Vector3(0.05, 1.25, 7.0)
+	var aim := Vector3(0.05, 1.15, 0)
+	if tense:
+		cam.position = Vector3(0.3, 0.45, 6.6)    # 아래서 올려다봐서 우뚝 서 보이게
+		aim = Vector3(0.0, 1.4, 0)
 	world.add_child(cam)
-	cam.look_at(Vector3(0.05, 1.15, 0))
+	cam.look_at(aim)
 	cam.current = true
 
 	for i in 6:
@@ -81,8 +87,16 @@ func _cute_face(p: Node3D) -> void:
 		elif c is MeshInstance3D and absf(y - 1.24) < 0.01:
 			c.rotation.z = -signf(c.position.x) * 0.18   # 눈썹은 살짝 올려 씩씩하게
 			c.position.y = 1.33
+			if tense:
+				c.rotation.z = signf(c.position.x) * 0.42    # 안쪽이 내려간 결연한 눈썹
+				c.position.y = 1.27
+				c.scale = Vector3(1.25, 1.7, 1.0)
 		elif c is MeshInstance3D and absf(y - 0.84) < 0.01 and c.position.z > 0.6:
 			c.visible = false                # 꽉 다문 입은 숨겨요
+	if tense:
+		body.add_child(_half_disc(0.2, 0.19, Color(0.25, 0.06, 0.05), Vector3(0, 0.9, 0.64)))   # 으아앗! 외치는 입
+		body.add_child(_half_disc(0.11, 0.07, Color(0.95, 0.38, 0.42), Vector3(0, 0.77, 0.645), true))
+		return
 	Kit.blush(body, Vector3(-0.42, 0.86, 0.5), 0.1)
 	Kit.blush(body, Vector3(0.42, 0.86, 0.5), 0.1)
 	# 활짝 웃는 입: 아래로 둥근 반달 (진한 입 안 + 빨간 혀)
