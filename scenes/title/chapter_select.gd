@@ -60,17 +60,23 @@ func _ready() -> void:
 	# 서바이버 모드: 처음부터 열려 있어요
 	var coins := Save.survivor_coins()
 	var best := Save.survivor_best()
-	var stage := mini(Save.survivor_stage(), Save.survivor_stages_open() - 1)
-	var st: Dictionary = SurvivorRules.STAGES[stage]
 	var hard := Save.survivor_hard()
+	# 어려움은 무대를 순서대로 열어요: 잠긴 무대도 볼 수는 있지만 시작은 못 해요
+	var open_n := Save.hard_stages_open() if hard else Save.survivor_stages_open()
+	var stage := clampi(Save.survivor_stage(), 0, SurvivorRules.STAGES.size() - 1) if hard else mini(Save.survivor_stage(), open_n - 1)
+	var locked := stage >= open_n
+	var st: Dictionary = SurvivorRules.STAGES[stage]
 	var label := ("[어려움] " if hard else "") + "똥제국 서바이버!\n무대 %d: %s\n%s\n똥전 ×%.1f · 적 세기 ×%.2f" % [stage + 1, st.name, st.get("tip", ""), float(st.get("coin", 1.0)), float(st.mult)]
 	if coins > 0 or best > 0.0:
 		label += "\n(최고 %d:%02d, 똥전 %d)" % [int(best) / 60, int(best) % 60, coins]
 	if hard:
 		label += "\n적 체력 ×%.1f · 똥전 ×%.1f · 룬·옷 더 잘 나와요" % [Remote.num("hard_hp_mult"), Remote.num("hard_coin_mult")]
+	if locked:
+		label = "[어려움] 무대 %d: %s\n[잠김]\n앞 무대를 클리어하세요" % [stage + 1, st.name]
 	var surv := Cute.button(label, Vector2(500, 230), 30, Color(0.86, 0.22, 0.2) if hard else Color(1, 0.72, 0.25))
 	surv.name = "Btn_서바이버"
 	surv.position = Vector2(110, 480)
+	surv.disabled = locked
 	surv.pressed.connect(func() -> void: get_tree().change_scene_to_file(SURVIVOR_SCENE))
 	add_child(surv)
 	# 난이도 고르기: 일반 / 어려움 (일반 전 무대를 클리어하면 어려움이 열려요, 2026-12-06 주인님)
@@ -102,7 +108,7 @@ func _ready() -> void:
 		arrow.name = "Btn_무대" + ("앞" if side < 0 else "뒤")
 		arrow.position = Vector2(30 if side < 0 else 620, 480)
 		var target: int = stage + int(side)
-		arrow.disabled = target < 0 or target >= (SurvivorRules.STAGES.size() if hard else Save.survivor_stages_open())
+		arrow.disabled = target < 0 or target >= (SurvivorRules.STAGES.size() if hard else open_n)
 		arrow.pressed.connect(func() -> void:
 			Save.set_survivor_stage(target)
 			get_tree().reload_current_scene())

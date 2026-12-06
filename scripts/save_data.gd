@@ -291,6 +291,27 @@ static func clear_survivor_stage(i: int, count: int) -> bool:
 	return false
 
 
+## 어려움 난이도에서 열린 무대 수 (어려움 1장은 처음부터 열려 있고, 어려움에서 N번을 깨야 N+1번이 열려요, 2026-12-06 주인님).
+## 예전에 어려움을 이미 깬 기록(무대별 순위표)이 있으면 그 무대 다음까지는 열린 것으로 쳐요.
+static func hard_stages_open() -> int:
+	var n := int(get_value("hard_stages_open", 1, "survivor"))
+	var best: Dictionary = get_value("board", {}, "survivor")
+	for k in best:
+		var e: Dictionary = best[k]
+		if bool(e.get("hard", false)) and bool(e.get("cleared", false)):
+			n = maxi(n, int(e.get("stage", 0)) + 2)
+	return mini(n, 10)
+
+
+## 어려움에서 이 무대를 깼을 때 다음 무대를 열어요. 새로 열렸으면 true. (count = 전체 무대 수)
+static func clear_hard_stage(i: int, count: int) -> bool:
+	var open := mini(hard_stages_open(), count)
+	if i + 2 > open and i + 1 < count:
+		set_value("hard_stages_open", i + 2, "survivor")
+		return true
+	return false
+
+
 ## 일반 난이도 전 무대(1~10번)를 클리어했는지 → 어려움 난이도 열림
 static func survivor_hard_open() -> bool:
 	return bool(get_value("normal_all_clear", false, "survivor"))

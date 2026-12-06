@@ -142,11 +142,11 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 - scripts/art/menu_backdrop.gd: 메뉴 공통 움직이는 배경 (add_child(MenuBackdrop.new())). Cute.glass(): 유리 카드 스타일, Cute._press_anim(): 단추 눌림 애니메이션(style_button이 자동으로 달아요). 처음 화면 꾸밈은 title_screen.gd _soften_title().
 
 ## 어려움 난이도 (2026-12-06)
-- 저장: `Save.survivor_hard_open()`(10번 무대 클리어, `clear_survivor_stage`가 마지막 무대도 저장), `survivor_hard()`/`set_survivor_hard()`, 순위 `survivor_board(stage, hard)`(기록 칸 `hard: true`)
+- 저장: `Save.survivor_hard_open()`(10번 무대 클리어, `clear_survivor_stage`가 마지막 무대도 저장), `survivor_hard()`/`set_survivor_hard()`, 어려움 무대 순서 해금 `hard_stages_open()`(저장 키 hard_stages_open, 순위표의 어려움 클리어 기록으로 보정)·`clear_hard_stage(i, count)`(survivor.gd "endless" 이벤트에서 호출), 순위 `survivor_board(stage, hard)`(기록 칸 `hard: true`)
 - 규칙: `SurvivorRules.hard`/`set_hard()`/`hard_mult(key)` → 체력·공격력·스폰·똥전·경험치·옷 드랍에 곱함. 룬 드랍은 `Runes.plan_run(..., drop_mult)`
 - 화면: `scenes/title/chapter_select.gd` 난이도 단추, `ranking.gd` 난이도 전환, 결과 창 `survivor.gd`
 - 순위표: `Leaderboard.board_id/available/submit/load_board(stage, hard)`, ID는 `CloudConfig.BOARD_IDS_HARD`(비면 구글 건너뜀)
 - 원격: 숫자 `hard_hp_mult hard_dmg_mult hard_spawn_mult hard_coin_mult hard_xp_mult hard_drop_mult`, 스위치 `hard_mode`
-- 테스트: `tests/hard_mode_test.gd`, 시뮬 `tests/balance_sim.gd -- hard=1`
+- 테스트: `tests/hard_mode_test.gd`, 화면 캡처 `tests/hard_stage_shots.gd`, 시뮬 `tests/balance_sim.gd -- hard=1`
 
 - 장갑·갑옷 위치(2026-12-06): `hero_models.gd` 의 `_hand_spots(hero)`(영웅별 손 자리, 장갑은 팔 노드에 매닮, hero meta glove_nodes 로 정리)·`_glove_on_hands`·`_armor_spot(hero)`. 새 영웅을 넣으면 `_hand_spots`·`_armor_spot` 에 한 줄 추가. 확인 도우미 tests/glove_shots.gd (인자: 폴더 [h|armor|acc0~2]).
