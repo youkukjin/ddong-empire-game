@@ -142,7 +142,7 @@ func boss_color(kind: String) -> Color:
 
 const ENDLESS_EVERY := 45.0           # 무한 모드에서 중간 보스가 다시 오는 간격
 const SPIN_TIME := 0.8                # 방귀 맞은 졸개가 뱅글 도는 시간 (그림만)
-const GOD_TIME := 7.0                # 각성은 짧게 (2026-11-29 사용자: "각성하니까 너무 세지고 렙업도 많이 해")
+const GOD_TIME := 5.0                # 각성은 짧게 (2026-11-29 사용자: "각성하니까 너무 세지고 렙업도 많이 해")
 const GOD_KILLS := 400                # 각성 게이지가 차는 처치 수
 const MAX_WEAPONS := 6
 const MAX_LEVEL := 5
@@ -564,7 +564,7 @@ func damage_mult() -> float:
 const HERO_POWER := {"kid": 1.0, "runny": 1.7, "gassy": 1.2, "icy": 1.7, "rock": 1.0, "prince": 1.15, "ddonggun": 1.4, "ddongyeon": 1.9}
 
 
-## 캐릭터마다 각성이 달라요 (2026-11-28 사용자: "각성효과도 다 다르게"). 모두 7초 동안 안 아파요.
+## 캐릭터마다 각성이 달라요 (2026-11-28 사용자: "각성효과도 다 다르게"). 모두 5초 동안 안 아파요.
 const GOD_INFO := {
 	"kid": {"name": "왕똥 변신!", "short": "왕똥", "desc": "몸이 커져요, 구슬이 날아와요"},
 	"runny": {"name": "설사 폭주!", "short": "폭주", "desc": "엄청 빨라지고, 지나간 자리에 웅덩이"},
@@ -693,7 +693,7 @@ func awaken() -> bool:
 	if god_gauge < 1.0 or god_left > 0.0:
 		return false
 	god_gauge = 0.0
-	god_left = GOD_TIME
+	god_left = Remote.num("awaken_sec")
 	awaken_n += 1
 	vacuum = 2.5
 	_god_wave = true
