@@ -15,6 +15,7 @@ const Remote := preload("res://scripts/remote_config.gd")
 const CharmUI := preload("res://scenes/survivor/charm_ui.gd")
 ## 캐릭터 칸에 보이는 짧은 무기 이름
 const SHORT := {"sword": "검", "chain": "철퇴", "fist": "주먹", "bomb": "폭탄", "flies": "파리", "beam": "광선", "boomerang": "부메랑", "cloud": "방귀", "lightning": "번개", "thorns": "가시", "puddle": "웅덩이", "ice": "얼음", "headbutt": "박치기"}
+const Stamina := preload("res://scripts/stamina.gd")
 const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const WARDROBE_SCENE := "res://scenes/survivor/wardrobe.tscn"
@@ -101,7 +102,7 @@ func _ready() -> void:
 	play.name = "Btn_시작"
 	play.position = Vector2(16, 1110 + 60)
 	play.position.y = 1110 + 50
-	play.pressed.connect(func() -> void: get_tree().change_scene_to_file(SURVIVOR_SCENE))
+	play.pressed.connect(func() -> void: Stamina.gate(self, func() -> void: get_tree().change_scene_to_file(SURVIVOR_SCENE)))
 	add_child(play)
 	var back := Cute.button("뒤로", Vector2(270, 90), 32, Cute.CARAMEL)
 	back.name = "Btn_뒤로"
