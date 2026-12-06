@@ -39,7 +39,7 @@ func _ready() -> void:
 	add_child(story)
 	story.add_child(_story_hero_view(clampi(Save.survivor_stage(), 0, SurvivorRules.STAGES.size() - 1)))
 	# 혼자 하는 레이드 (2026-12-01 아드님 제안): 돌연변이 똥드래곤
-	var raid := Cute.button("혼자 하는 레이드 · 돌연변이 똥드래곤", Vector2(660, 80), 29, Color(0.62, 0.4, 0.9))
+	var raid := Cute.button("혼자 하는 레이드 · 보스 2마리", Vector2(660, 80), 29, Color(0.62, 0.4, 0.9))
 	raid.name = "Btn_레이드"
 	raid.position = Vector2(30, 1074)
 	raid.pressed.connect(func() -> void: get_tree().change_scene_to_file(RAID_SCENE))

@@ -25,6 +25,14 @@ func _snap(name: String) -> void:
 func _main() -> void:
 	change_scene_to_file("res://scenes/survivor/raid_select.tscn")
 	await _snap("1-raid-window")
+	Rules.raid_pick = "octo"
+	change_scene_to_file("res://scenes/survivor/raid_select.tscn")
+	await _snap("1b-raid-window-octo")
+	change_scene_to_file("res://scenes/title/title_screen.tscn")
+	for i in 30:
+		await process_frame
+	await _snap("0-title-raid-button")
+	Rules.raid_pick = "octo" if OS.get_cmdline_user_args().size() > 1 else "mutant"
 	Rules.raid_mode = true
 	change_scene_to_file("res://scenes/survivor/survivor.tscn")
 	for i in 10:

@@ -50,6 +50,11 @@ const NUMBERS := {
 	"raid_boss_hp": [RAID_HP_DEFAULT, 1000.0, 100000000.0],  # 보스 체력 (가장 강하게 키운 똥이 약 4분에 잡는 양)
 	"raid_boss_dmg": [100.0, 1.0, 1000.0],  # 내려찍기 한 번의 피해 (갑옷이 있으면 조금 줄어요)
 	"raid_attack_interval": [60.0, 10.0, 300.0],  # 큰 내려찍기 간격 (초)
+	# 두 번째 레이드 보스: 먹물 똥문어 (3D 먹물 방울 5개 동시 예고)
+	"raid2_boss_hp": [34000.0, 1000.0, 100000000.0],
+	"raid2_boss_dmg": [70.0, 1.0, 1000.0],  # 먹물 방울 맞을 때 (한 번에 여러 개 맞아도 한 번만)
+	"raid2_attack_interval": [20.0, 5.0, 300.0],  # 먹물 비 간격 (초)
+	"raid2_reward_grade": [2.0, 0.0, 3.0],  # 클리어 룬 등급 (기본 희귀)
 	"raid_free": [1.0, 0.0, 50.0],          # 하루 도전 중 무료 횟수 (나머지는 광고를 보고 도전)
 	"raid_reward_grade": [1.0, 0.0, 3.0],   # 클리어하면 받는 룬 등급 (0 일반, 1 고급, 2 희귀, 3 영웅)
 	"raid_time": [300.0, 60.0, 900.0],      # 제한 시간 (초)
@@ -120,6 +125,14 @@ static func update_available(current_code: int) -> bool:
 static func attend_rewards() -> Array:
 	_ensure_cache()
 	return _data.get("attend_rewards", [])
+
+
+## 레이드 보스 이름 (원격 설정 raid_names 에 있으면 그것, 없으면 기본 이름)
+static func raid_name(kind: String, fallback: String) -> String:
+	_ensure_cache()
+	var n: Dictionary = _data.get("raid_names", {})
+	var s := String(n.get(kind, ""))
+	return s if s != "" else fallback
 
 
 ## 처음 화면에 띄울 알림 (없으면 빈 글자)
@@ -244,6 +257,15 @@ static func parse(text: String) -> Variant:
 				return null
 			rw.append(clampi(int(v), 0, ATTEND_MAX))
 		out["attend_rewards"] = rw
+	if raw.has("raid_names"):    # 레이드 보스 이름 {"mutant": "...", "octo": "..."}
+		if typeof(raw.raid_names) != TYPE_DICTIONARY:
+			return null
+		var rn := {}
+		for k in raw.raid_names:
+			if typeof(raw.raid_names[k]) != TYPE_STRING:
+				return null
+			rn[String(k)] = String(raw.raid_names[k]).strip_edges().left(16)
+		out["raid_names"] = rn
 	if raw.has("notice"):
 		if typeof(raw.notice) != TYPE_STRING:
 			return null
