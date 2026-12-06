@@ -140,7 +140,7 @@ button.small{width:auto;padding:6px 12px;font-size:14px;background:#f1e4cf;color
 <div class="card" id="list">...</div>
 </div>
 </main>
-<script>
+${"<scr"+"ipt>"}
 var pw="",preset="coins1000",PN={coins1000:"똥전 1,000",coins5000:"똥전 5,000",rune:"룬 하나"};
 function $(i){return document.getElementById(i)}
 function pretty(c){return c.replace(/(.{4})(?=.)/g,"$1-")}
@@ -176,4 +176,4 @@ $("make").onclick=function(){
   });
 };
 $("list").onclick=function(e){var c=e.target.dataset&&e.target.dataset.c;if(c)call("toggle",{code:c},function(r){if(r.ok)render(r.list)})};
-</script></body></html>`;
+${"</scr"+"ipt>"}</body></html>`;
