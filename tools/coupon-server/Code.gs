@@ -71,6 +71,12 @@ function admin(pw, op, arg) {
   if (op === "list" || op === "ping") return { ok: true, list: list_(props) };
   if (op === "make") {
     var pr = PRESETS[arg.preset];
+    if (arg.preset === "custom") {
+      var cc = Math.floor(Number(arg.coins) || 0);
+      if (cc < 1) return { ok: false, msg: "똥전을 1 이상으로 적어 주세요" };
+      cc = Math.min(cc, MAX_COINS);
+      pr = { coins: cc, rn: 0, rg: 0, name: "똥전 " + String(cc).replace(/\B(?=(\d{3})+(?!\d))/g, ",") };
+    }
     if (!pr) return { ok: false, msg: "종류를 골라 주세요" };
     var people = Math.max(0, Math.min(MAX_PEOPLE, Number(arg.people) || 0));
     var code;
@@ -131,6 +137,8 @@ button.small{width:auto;padding:6px 12px;font-size:14px;background:#f1e4cf;color
 <button class="opt sel" data-p="coins1000">똥전 1,000</button>
 <button class="opt" data-p="coins5000">똥전 5,000</button>
 <button class="opt" data-p="rune">룬 하나</button>
+<button class="opt" data-p="custom">똥전 직접 정하기</button>
+<input id="coins" type="number" min="1" max="20000" value="2000" placeholder="똥전 개수 (최대 20,000)" class="hidden">
 <h2>2. 몇 명까지 받을 수 있나요?</h2>
 <select id="people"><option value="1">1명</option><option value="10">10명</option><option value="100" selected>100명</option><option value="0">제한 없음</option></select>
 <button class="big" id="make">쿠폰 만들기</button>
@@ -160,14 +168,14 @@ $("go").onclick=function(){
   }).admin(pw,"ping",{});
 };
 document.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){
-  preset=b.dataset.p;document.querySelectorAll(".opt").forEach(function(x){x.className="opt"});b.className="opt sel"}});
+  preset=b.dataset.p;document.querySelectorAll(".opt").forEach(function(x){x.className="opt"});b.className="opt sel";$("coins").className=preset==="custom"?"":"hidden"}});
 $("make").onclick=function(){
   $("make").disabled=true;$("mmsg").textContent="";
-  call("make",{preset:preset,people:$("people").value},function(r){
+  call("make",{preset:preset,coins:$("coins").value,people:$("people").value},function(r){
     $("make").disabled=false;
     if(!r.ok){$("mmsg").textContent=r.msg;return}
     var text="똥제국의 위기 쿠폰 코드예요! 게임 첫 화면 '쿠폰'에서 넣어 주세요 → "+pretty(r.code);
-    $("newbox").innerHTML='<div class="new">'+PN[preset]+'<b>'+pretty(r.code)+'</b><button id="cp">복사하기</button></div>';
+    $("newbox").innerHTML='<div class="new">'+(preset==="custom"?"똥전 "+Number($("coins").value).toLocaleString():PN[preset])+'<b>'+pretty(r.code)+'</b><button id="cp">복사하기</button></div>';
     $("cp").onclick=function(){
       var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();
       try{document.execCommand("copy");$("cp").textContent="복사했어요! 카톡에 붙여 넣으세요"}catch(e){$("cp").textContent="길게 눌러 직접 복사해 주세요"}
