@@ -76,7 +76,7 @@ func _run() -> void:
 	check(hh > 0 and hcount[2] > hcount[3] and float(hh) / 4000.0 < Remote.num("rune_p_rare"), "어려움 전용 룬은 일반 희귀 룬보다 훨씬 드물어요")
 	check(not over, "어려움에서도 한 판 3개를 안 넘어요")
 	check(Runes.is_hard("split:3!") and Runes.grade_of("split:3!") == 3 and Runes.kind_of("split:3!") == "split" and Runes.name_of("split:3!") == "지옥 갈래 룬" and not Runes.can_merge("split:3!"), "어려움 룬 이름·등급·합치기 불가")
-	check(float(Runes.fx_of("split:3!").split) == 6.0 and float(Runes.fx_of("split:2!").split) > float(Runes.fx_of("split:2").split), "어려움 룬은 같은 등급 일반 룬보다 세요")
+	check(float(Runes.fx_of("split:3!").split) == float(Runes.scaled("split", 6)) and float(Runes.fx_of("split:2!").split) > float(Runes.fx_of("split:2").split), "어려움 룬은 같은 등급 일반 룬보다 세요")
 	Save.set_value("rune_split_3h", 2, "survivor")
 	check(Runes.count("split:3!") == 2 and Runes.owned()[0][0] == "split:3!", "어려움 룬도 주머니에 저장돼요")
 	Save.set_value("rune_split_3h", 0, "survivor")
@@ -115,7 +115,7 @@ func _run() -> void:
 	Runes.unequip("kid", "plane", 0)
 	check(Runes.count("pierce:2") == 2 and Runes.equipped("kid", "plane", 0) == "", "빼면 주머니로 돌아와요")
 	var fx := Runes.fx_for_hero("kid")
-	check(fx.has("plane") and float(fx.plane.dmg) >= 0.3, "판에서 쓰는 효과에 전설 룬이 들어가요")
+	check(fx.has("plane") and float(fx.plane.dmg) >= 0.3 * Remote.num("rune_power_mult") - 0.001, "판에서 쓰는 효과에 전설 룬이 들어가요")
 	check(Runes.power_pct("kid", "plane") == 50, "끼운 전설 룬이 전투력 +50%%")
 	for rid in ["split:0", "pierce:3", "sticky:1", "echo:2", "giant:3", "chain:0", "magnet:2", "frost:3", "L:meteor:2"]:
 		check(Runes.desc_of(rid) != "" and not Runes.fx_of(rid).is_empty(), "%s: %s" % [Runes.name_of(rid), Runes.desc_of(rid)])

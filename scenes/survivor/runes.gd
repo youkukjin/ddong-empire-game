@@ -184,7 +184,7 @@ static func desc_of(rid: String) -> String:
 
 
 static func value_text(kind: String, g: int) -> String:
-	var v = VALUES[kind][g]
+	var v = scaled(kind, VALUES[kind][g])
 	match kind:
 		"split":
 			return "%d갈래, 한 갈래 피해 %d%%" % [v, roundi(SPLIT_HIT * 100)]
@@ -213,7 +213,7 @@ static func _sec(v: float) -> String:
 static func fx_of(rid: String) -> Dictionary:
 	var fx := {}
 	if rid.begins_with("L:"):
-		fx.dmg = LEGEND_DMG
+		fx.dmg = LEGEND_DMG * Remote.num("rune_power_mult")
 		for tok in String(_legend(rid)[2]).split(" ", false):
 			var k := ""
 			var i := 0
@@ -223,19 +223,22 @@ static func fx_of(rid: String) -> Dictionary:
 			var n := float(tok.substr(i))
 			match k:
 				"sticky":
-					fx.slow = n
+					fx.slow = float(scaled("sticky", [n, 0.0])[0])
 					fx.slow_t = 2.5
 				"frost":
-					fx.freeze = n
+					fx.freeze = float(scaled("frost", [n, 0.0])[0])
 					fx.freeze_t = 1.2
 				"dmg":
-					fx.dmg = float(fx.dmg) + n
+					fx.dmg = float(fx.dmg) + n * Remote.num("rune_power_mult")
+				"cool":
+					fx[k] = n * Remote.num("rune_power_mult") if n > 0.0 else n    # 느려지는 대가는 그대로
 				_:
-					fx[k] = n
+					fx[k] = float(scaled(k, n))
 		return fx
 	var kind := kind_of(rid)
 	var g := grade_of(rid)
 	var v = HARD_VALUES[kind][g - 2] if is_hard(rid) else VALUES[kind][g]
+	v = scaled(kind, v)
 	match kind:
 		"sticky":
 			fx.slow = v[0]
@@ -246,6 +249,22 @@ static func fx_of(rid: String) -> Dictionary:
 		_:
 			fx[kind] = float(v)
 	return fx
+
+
+## 룬 능력치 배수 (원격 rune_power_mult, 기본 0.9). 지속 시간은 그대로, 세기만 줄여요. 갈래·뚫기·튀기는 정수로 반올림(최소 split 2, 나머지 1)
+static func scaled(kind: String, v):
+	var m := Remote.num("rune_power_mult")
+	match kind:
+		"split":
+			return maxi(roundi(float(v) * m), 2)
+		"pierce", "chain":
+			return maxi(roundi(float(v) * m), 1)
+		"giant":
+			return 1.0 + (float(v) - 1.0) * m
+		"sticky", "frost":
+			return [float(v[0]) * m, v[1]]
+		_:
+			return float(v) * m
 
 
 static func _fx_text(fx: Dictionary) -> String:
