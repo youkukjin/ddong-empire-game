@@ -40,6 +40,7 @@ func _ready() -> void:
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(dim)
+	Cute.input_shield.call_deferred(self)
 	_box = Panel.new()
 	# 2026-11-30 주인님 "글씨가 너무 작다": 창을 키우고 글 칸도 넓혔어요
 	_box.position = Vector2(24, 40)

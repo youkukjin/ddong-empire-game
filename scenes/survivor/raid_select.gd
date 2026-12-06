@@ -199,6 +199,7 @@ func _ask() -> void:
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(dim)
+	Cute.input_shield.call_deferred(dim)
 	var box := Panel.new()
 	box.add_theme_stylebox_override("panel", Cute.panel_style())
 	box.position = Vector2(60, 400)

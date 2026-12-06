@@ -129,6 +129,7 @@
 | boss_stage_mult / boss_dmg_mult | 1.0 / 1.0 | 무대별 보스 체력표·보스 공격 배수 (STAGE_BOSS_HP/DMG, BALANCE.md §7) |
 | latest_version_code | 0 | 옛 폰(121 이하)용 업데이트 안내 백업. 새 버전이 플레이에 실제로 보인 뒤에만 올리기 |
 | reroll_free / reroll_ads | 1 / 2 | 카드 다시 뽑기 |
+| ui_input_lock | 0.5 | 카드·결과·부활·레이드·룬 창이 뜬 뒤 이 초 동안 터치·키 확정 무시 (0이면 끔). 창 뜰 때 누르고 있던 손가락은 창 뒤에도 조이스틱으로 이어짐 |
 | revive_hp/invuln/clear_r/calm/dmg_bonus | 1.0/6/900/10/0.3 | 광고 부활 |
 | rune_p_* , rune_max | 룬 확률, 3 | 등급별 확률 |
 | boss_hp_mult, mid_boss_off | 1.0, [] | 보스 체력 배수, 끌 중간 보스 |

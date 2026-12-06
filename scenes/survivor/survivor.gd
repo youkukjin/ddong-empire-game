@@ -807,12 +807,23 @@ func _fit_storm_edge() -> void:
 		(_storm_edge.material as ShaderMaterial).set_shader_parameter("aspect", _storm_edge.size.x / _storm_edge.size.y)
 
 
+var _touch_idx := 0
+var _held_idx := -1             # 카드 창이 뜬 채로 계속 누르고 있는 손가락 (닫히면 조이스틱이 이어져요)
+var _held_pos := Vector2.ZERO
+
+
 func _play_input(event: InputEvent) -> void:
 	if not rules.choices.is_empty():
+		if event is InputEventScreenTouch:
+			_held_idx = event.index if event.pressed else -1
+			_held_pos = event.position
+		elif event is InputEventScreenDrag and event.index == _held_idx:
+			_held_pos = event.position
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			_touching = true
+			_touch_idx = event.index
 			_origin = event.position
 			_finger = event.position
 			move = Vector2.ZERO
@@ -853,6 +864,9 @@ func _on_awaken() -> void:
 # ------------------------------------------------------------------ 레벨업 카드
 
 func _show_cards() -> void:
+	if _touching:
+		_held_idx = _touch_idx
+		_held_pos = _finger
 	_touching = false
 	move = Vector2.ZERO
 	_refresh_pause_button()
@@ -895,6 +909,7 @@ func _show_cards() -> void:
 		tw.tween_interval(0.08 * i)
 		tw.tween_property(b, "modulate:a", 1.0, 0.15)
 	_add_reroll_button(dim)
+	Cute.input_shield.call_deferred(dim)    # 움직이던 손가락이 바로 카드를 누르지 않게 0.5초 막아요
 	if Gags.on():
 		_add_hero_bubble(dim)
 
@@ -967,6 +982,8 @@ var _card_sel := 0
 func _input(event: InputEvent) -> void:
 	if rules == null or rules.choices.is_empty() or _card_nodes.is_empty():
 		return
+	if Cute.input_locked(overlay_root.get_node_or_null("Cards")):
+		return
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	var k: int = event.keycode
@@ -1012,6 +1029,12 @@ func choose_card(i: int) -> void:
 	_refresh_pause_button()
 	if not rules.choices.is_empty():
 		_show_cards()
+	elif _held_idx >= 0:
+		# 손가락을 안 뗐으면 그 자리에서 조이스틱이 이어져요
+		_touching = true
+		_origin = _held_pos
+		_finger = _held_pos
+		move = Vector2.ZERO
 
 
 # ------------------------------------------------------------------ 끝
