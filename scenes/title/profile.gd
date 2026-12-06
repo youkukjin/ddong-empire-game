@@ -7,9 +7,11 @@ const Save := preload("res://scripts/save_data.gd")
 const Cute := preload("res://scripts/art/cute.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const FlagIcon := preload("res://scripts/art/flag_icon.gd")
+const NameFilter := preload("res://scripts/name_filter.gd")
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 
 var name_edit: LineEdit
+var warn_label: Label
 var flag_buttons := {}
 var preview: FlagIcon
 var chosen := "KR"
@@ -89,6 +91,22 @@ func _ready() -> void:
 	_refresh()
 
 
+## 안내 글씨 (잠깐 보였다가 사라져요)
+func _warn(text: String) -> void:
+	if warn_label == null:
+		warn_label = Label.new()
+		warn_label.name = "Warn"
+		warn_label.position = Vector2(10, 410)
+		warn_label.size = Vector2(700, 44)
+		warn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		warn_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		Cute.style_label(warn_label, 28, Color(0.85, 0.2, 0.2), Color.WHITE, 8)
+		add_child(warn_label)
+	warn_label.text = text
+	Sound.play("hurt", 1.0, -8.0)
+	name_edit.grab_focus()
+
+
 func _pick(c: String) -> void:
 	chosen = c
 	Sound.play("power", 1.3, -6.0)
@@ -102,6 +120,9 @@ func _refresh() -> void:
 
 
 func _save() -> void:
+	if NameFilter.is_bad(name_edit.text):
+		_warn(NameFilter.MESSAGE)
+		return
 	Save.set_nickname(name_edit.text)
 	Save.set_country(chosen)
 	get_tree().change_scene_to_file(SELECT_SCENE)

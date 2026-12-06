@@ -3,6 +3,8 @@ extends RefCounted
 ## 키 이름: chapterN_best_stars, chapterN_unlocked (1장은 처음부터 열려 있어요),
 ## last_chapter (이어하기로 갈 장), [session] 중간 저장 (앱을 껐다 켜도 남아요)
 
+const NameFilter := preload("res://scripts/name_filter.gd")
+
 static var path := "user://save.cfg"
 
 
@@ -283,12 +285,15 @@ static func clear_survivor_stage(i: int, count: int) -> bool:
 
 ## 내 이름(닉네임)과 나라 (순위표에 보여요)
 static func nickname() -> String:
-	return String(get_value("nickname", "똥 용사", "profile"))
+	var n := String(get_value("nickname", "똥 용사", "profile"))
+	return "똥 용사" if NameFilter.is_bad(n) else n
 
 
 static func set_nickname(n: String) -> void:
 	n = n.strip_edges().left(8)
-	set_value("nickname", n if n != "" else "똥 용사", "profile")
+	if n == "" or NameFilter.is_bad(n):    # 비속어는 저장하지 않아요 (2026-12-06)
+		n = "똥 용사"
+	set_value("nickname", n, "profile")
 
 
 static func country() -> String:
