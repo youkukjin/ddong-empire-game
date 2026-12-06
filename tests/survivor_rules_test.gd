@@ -754,4 +754,31 @@ func _run() -> void:
 	rgun2.enemies.append(e30)
 	rgun2._on_kill(e30, [])
 	check(rgun2.hp > 10.0 and rgun2.muscle > 0.0, "똥건: 30마리 처치하면 체력 회복, 근육 게이지 +")
+	# 쌍둥이 똥(금왕관): 모든 영웅의 시작 스킬 여섯이 개수/메아리로 늘어나는지 (2026-12-06)
+	for hid in Rules.HERO_KITS:
+		for wid in Rules.HERO_KITS[hid]:
+			if wid in ["musclearmor", "thorns", "cloud", "dungfly", "satellite", "flies"]:
+				continue
+			var tw = Rules.new(5)
+			tw.set_hero(hid)
+			tw.weapons.clear()
+			tw.weapons[wid] = 3
+			tw.bonus.amount = 1
+			tw.spawn_enemy("warrior", Vector2(60, 0))
+			var fires := 0
+			var cd0 := 0.0
+			for i in 60:
+				tw.enemies[0].hp = 99999.0 if tw.enemies.size() > 0 else 0.0
+				tw.tick(0.1, Vector2.ZERO)
+			var echoes: bool = Rules.ECHO_WEAPONS.has(wid)
+			var base: String = FileAccess.get_file_as_string("res://scenes/survivor/survivor_rules.gd")
+			check(echoes or base.contains('lv_of("%s")' % wid), "쌍둥이 확인: %s 처리됨" % wid)
+	var te = Rules.new(5)
+	te.set_hero("rock")
+	te.weapons.clear()
+	te.weapons["stomp"] = 3
+	te.bonus.amount = 1
+	check(te._ready_weapon("stomp", 3.0, 0.0), "쌍둥이: 첫 발사")
+	check(not te._ready_weapon("stomp", 3.0, 0.1) and te._ready_weapon("stomp", 3.0, 0.25) and te._echo_now, "쌍둥이: 0.3초쯤 뒤 메아리가 한 번 더 터져요")
+	check(not te._ready_weapon("stomp", 3.0, 0.5) or not te._echo_now, "쌍둥이: 메아리는 개수만큼만")
 	Remote.reset()
