@@ -20,6 +20,7 @@ const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
 const ROW_H := 198.0
 
 const BG := Color(1.0, 0.969, 0.91)    # 2026-11-29 사용자 "UI 귀엽고 깔끔하게": 밝은 크림 바탕 (메뉴와 같게)
+const MenuBackdrop := preload("res://scripts/art/menu_backdrop.gd")
 const SHELF := Color(1, 1, 1)
 const CREAM := Color(0.43, 0.26, 0.17)    # 글자 (코코아색)
 const GOLD := Color(1.0, 0.72, 0.3)
@@ -48,7 +49,7 @@ func _ready() -> void:
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	bg.queue_free()
-	Cute.paper(self)
+	add_child(MenuBackdrop.new())
 	var title := Label.new()
 	title.text = "캐릭터 고르기"
 	title.position = Vector2(0, 20)
@@ -188,7 +189,7 @@ func _hero_view(id: String, size: Vector2) -> SubViewportContainer:
 	cam.fov = 25.0
 	vp.add_child(cam)
 	cam.look_at_from_position(Vector3(0, 1.6, 5.6), Vector3(0, 0.98, 0), Vector3.UP)
-	var hero := HeroModels.make(id)
+	var hero := HeroModels.make_dressed(id)
 	hero.set_meta("spin", true)
 	vp.add_child(hero)
 	var tw := hero.create_tween().set_loops()
@@ -217,6 +218,10 @@ func _on_coin_tap(ev: InputEvent) -> void:
 		_refresh()
 
 
+func _stage_ok(id: String) -> bool:
+	return Rules.hero_stage_ok(id, Save.survivor_stages_open(), Save.hero_unlocked(id, _cost(id)))
+
+
 func _cost(id: String) -> int:
 	return int(Rules.HEROES[id].cost)
 
@@ -243,8 +248,12 @@ func _refresh() -> void:
 		row.chosen = id == cur
 		row.queue_redraw()
 		if not open:
-			b.text = "%d 똥전" % _cost(id)
-			b.disabled = Save.survivor_coins() < _cost(id)
+			if _stage_ok(id):
+				b.text = "%d 똥전" % _cost(id)
+				b.disabled = Save.survivor_coins() < _cost(id)
+			else:
+				b.text = "무대 %d 클리어\n+ %d 똥전" % [Rules.hero_need_stage(id), _cost(id)]
+				b.disabled = true
 		elif id == cur:
 			b.text = "골랐어요"
 			b.disabled = true
@@ -328,12 +337,12 @@ func _open_skills(id: String) -> void:
 		nm.add_theme_constant_override("line_spacing", -2)
 		Cute.style_label(nm, 18 if rh > 120 else 14, CREAM, Color(1, 1, 1), 5)
 		box.add_child(nm)
-		# 룬 칸 (2026-11-30): 칸 1개, 강화 Lv10이면 하나 더
-		var sh := (rh - 16.0) / 2.0
-		for k in 2:
+		# 룬 칸 (2026-12-06): 강화 Lv10·20·30에 하나씩, 총 3칸
+		var sh := (rh - 20.0) / 3.0
+		for k in Runes.SLOT_COUNT:
 			var rb := Cute.button("", Vector2(126, sh), 15, Color(0.75, 0.75, 0.8))
 			rb.name = "Rune_%s_%d" % [sid, k]
-			rb.position = Vector2(402, y + 2 + k * (sh + 4.0))
+			rb.position = Vector2(402, y + 2 + k * (sh + 3.0))
 			rb.size = Vector2(126, sh)
 			rb.clip_text = true
 			rb.pressed.connect(_open_rune_slot.bind(sid, k))
@@ -389,11 +398,11 @@ func _refresh_skills() -> void:
 		var best_t := "한 방 피해 %d (+%d%%)" % [Rules.skill_hit(String(sid), lv), roundi(lv * Rules.SKILL_DMG_PER * 100.0)]
 		if rp > 0:
 			best_t += "\n룬 전투력 +%d%%" % rp
-		for k in 2:
+		for k in Runes.SLOT_COUNT:
 			var rb: Button = box.get_node("Rune_%s_%d" % [String(sid), k])
 			var rid := Runes.equipped(_panel_hero, String(sid), k)
-			if k >= Runes.slots(_panel_hero, String(sid)):
-				rb.text = "Lv%d 열림" % Runes.SLOT2_LV
+			if not Runes.is_open(_panel_hero, String(sid), k):
+				rb.text = "Lv%d 열림" % int(Runes.SLOT_LVS[k])
 				Cute.style_button(rb, Cute.LOCKED, 17)
 			elif rid == "":
 				rb.text = "룬 +"
@@ -415,9 +424,9 @@ func _refresh_skills() -> void:
 
 ## 룬 칸을 누르면: 끼울 룬 고르기 (잠긴 칸이면 알려 줘요)
 func _open_rune_slot(sid: String, k: int) -> void:
-	if k >= Runes.slots(_panel_hero, sid):
+	if not Runes.is_open(_panel_hero, sid, k):
 		Sound.play("hurt", 1.3, -6.0)
-		_note.text = "두 번째 룬 칸은 그 스킬 강화 Lv%d에 열려요" % Runes.SLOT2_LV
+		_note.text = "%d번째 룬 칸은 그 스킬 강화 Lv%d에 열려요" % [k + 1, int(Runes.SLOT_LVS[k])]
 		return
 	Sound.play("click", 1.1, -6.0)
 	RuneUI.open(self, "pick", _panel_hero, sid, k).closed.connect(_refresh_skills)
@@ -464,6 +473,10 @@ func _skill_up(sid: String) -> void:
 
 func _pick(id: String) -> void:
 	if not Save.hero_unlocked(id, _cost(id)):
+		if not _stage_ok(id):
+			_note.text = "무대 %d의 대마왕을 물리쳐야 열려요!" % Rules.hero_need_stage(id)
+			Sound.play("hurt", 1.3, -6.0)
+			return
 		if not Save.unlock_hero(id, _cost(id)):
 			Sound.play("hurt", 1.3, -6.0)
 			return
@@ -480,14 +493,10 @@ class HeroRow extends Control:
 	var level := 1
 
 	func _draw() -> void:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = SHELF if not chosen else SHELF.lerp(GOLD, 0.25)
-		sb.set_corner_radius_all(16)
-		sb.border_color = GOLD if chosen else Color(0.93, 0.85, 0.8)
-		sb.set_border_width_all(4 if chosen else 3)
-		sb.shadow_color = Color(0.4, 0.2, 0.2, 0.15)
-		sb.shadow_size = 6
-		sb.shadow_offset = Vector2(0, 4)
+		var sb := Cute.glass(28, SHELF if not chosen else SHELF.lerp(GOLD, 0.3), 0.92)
+		if chosen:
+			sb.border_color = GOLD
+			sb.set_border_width_all(4)
 		draw_style_box(sb, Rect2(Vector2.ZERO, size))
 		var h: Dictionary = Rules.HEROES[id]
 		var x := 158.0
@@ -513,7 +522,12 @@ class HeroRow extends Control:
 		var wl := "무기: %s · 각성: %s" % [wname, Rules.GOD_INFO[id].name]
 		draw_string(FONT, Vector2(x, 108), wl, HORIZONTAL_ALIGNMENT_LEFT, -1, Cute.fit_size(FONT, wl, 25, tw, 21), Color(0.85, 0.45, 0.1))
 		var lines := Cute.wrap_lines(FONT, String(h.skill), 24, tw)
-		for li in mini(lines.size(), 2):
-			draw_string(FONT, Vector2(x, 140 + li * 30), lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(0.2, 0.55, 0.5))
+		if lines.size() > 2:    # 특성이 길면(똥건 근육 게이지) 조금 작게 세 줄로
+			lines = Cute.wrap_lines(FONT, String(h.skill), 21, tw)
+			for li in mini(lines.size(), 3):
+				draw_string(FONT, Vector2(x, 134 + li * 25), lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color(0.2, 0.55, 0.5))
+		else:
+			for li in mini(lines.size(), 2):
+				draw_string(FONT, Vector2(x, 140 + li * 30), lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(0.2, 0.55, 0.5))
 		if locked:
 			draw_string(FONT, Vector2(516, 56), "잠겨 있어요", HORIZONTAL_ALIGNMENT_CENTER, 166, 27, Color(0.88, 0.32, 0.32))

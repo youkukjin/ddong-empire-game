@@ -35,6 +35,31 @@ const CHAPTER_COLORS := [PEACH, PINK, CARAMEL, SKY, LILAC, MINT, LEMON, PINK]
 ## 통통한 젤리 버튼이에요. 아래쪽 두꺼운 테두리가 그림자처럼 보이고, 누르면 쏙 들어가요.
 ## 폰에서 손가락으로 끌어 목록을 밀 수 있게: 목록 안 칸·단추가 터치를 붙잡지 않고 ScrollContainer까지 넘겨요.
 ## (Panel·Control·Button 기본값 STOP 이면 그 위에서 끌어도 안 움직여요) 2026-12-01 주인님 "팝업이 아래로 스크롤이 안되는것같아"
+## 창이 막 떴을 때 잠깐(원격 설정 ui_input_lock, 기본 0.5초) 투명 방패로 터치를 막아요.
+## 방패 위에서 시작한 누름은 방패가 사라진 뒤 손가락을 떼도 단추를 안 눌러요(단추는 '그 위에서 눌렀다 뗄 때'만 눌림).
+## 2026-12-06 주인님 "레벨업 할때 바로 엉뚱한게 눌려". 방패는 창(dim) 맨 위 자식이에요.
+static func input_shield(window: Control, secs := -1.0) -> void:
+	if secs < 0.0:
+		secs = preload("res://scripts/remote_config.gd").num("ui_input_lock")
+	if secs <= 0.0 or not is_instance_valid(window):
+		return
+	var sh := ColorRect.new()
+	sh.name = "InputShield"
+	sh.color = Color(0, 0, 0, 0)
+	sh.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sh.mouse_filter = Control.MOUSE_FILTER_STOP
+	window.add_child(sh)
+	window.set_meta("lock_until", Time.get_ticks_msec() + int(secs * 1000.0))
+	var tw := sh.create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_interval(secs)
+	tw.tween_callback(sh.queue_free)
+
+
+static func input_locked(window: Node) -> bool:
+	return is_instance_valid(window) and window.has_meta("lock_until") and Time.get_ticks_msec() < int(window.get_meta("lock_until"))
+
+
 static func touch_scroll(root: Node) -> void:
 	for c in root.get_children():
 		if c is Control and (c as Control).mouse_filter == Control.MOUSE_FILTER_STOP:
@@ -104,17 +129,47 @@ static func style_button(btn: Button, color: Color, font_size := 0) -> void:
 	btn.add_theme_stylebox_override("pressed", _jelly(color.darkened(0.08), r, true))
 	var off := _jelly(LOCKED, r, false)
 	btn.add_theme_stylebox_override("disabled", off)
+	_press_anim(btn)
+
+
+## 누르면 쏙 작아지고, 떼면 말랑하게 튀어 올라와요 (2026-12-06 주인님 "부드럽게"). 단추마다 한 번만 달아요.
+static func _press_anim(btn: Button) -> void:
+	if btn.has_meta("press_anim"):
+		return
+	btn.set_meta("press_anim", true)
+	btn.resized.connect(func() -> void: btn.pivot_offset = btn.size * 0.5)
+	btn.button_down.connect(func() -> void:
+		if btn.disabled:
+			return
+		btn.create_tween().tween_property(btn, "scale", Vector2(0.96, 0.96), 0.07))
+	btn.button_up.connect(func() -> void:
+		var tw := btn.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(btn, "scale", Vector2.ONE, 0.22))
+
+
+## 반투명 흰 유리 카드: 배경 풍경이 살짝 비치는 둥근 칸 (메뉴 목록 칸에 써요)
+static func glass(radius := 30, tint := Color(1, 1, 1), alpha := 0.88) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(tint, alpha)
+	s.set_corner_radius_all(radius)
+	s.border_color = Color(1, 1, 1, 0.95)
+	s.set_border_width_all(3)
+	s.shadow_color = Color(0.15, 0.25, 0.4, 0.2)
+	s.shadow_size = 14
+	s.shadow_offset = Vector2(0, 6)
+	s.anti_aliasing = true
+	return s
 
 
 static func _jelly(color: Color, radius: int, pressed: bool) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = color
 	s.set_corner_radius_all(radius)
-	s.border_color = color.darkened(0.3)
-	s.set_border_width_all(3)    # 둥근 테두리로 또렷하게
-	s.border_width_bottom = 4 if pressed else 9
-	s.shadow_color = Color(0.2, 0.1, 0.15, 0.18 if pressed else 0.28)
-	s.shadow_size = 4 if pressed else 10
+	s.border_color = color.darkened(0.22)
+	s.set_border_width_all(2)    # 얇고 부드러운 테두리 (2026-12-06 주인님 "세련되게")
+	s.border_width_bottom = 4 if pressed else 7
+	s.shadow_color = Color(0.2, 0.1, 0.15, 0.14 if pressed else 0.22)
+	s.shadow_size = 4 if pressed else 14
 	s.shadow_offset = Vector2(0, 3 if pressed else 8)
 	s.content_margin_left = 14
 	s.content_margin_right = 14

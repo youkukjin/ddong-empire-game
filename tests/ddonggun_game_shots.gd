@@ -18,6 +18,9 @@ func _main() -> void:
 	for i in 10:
 		await process_frame
 	await create_timer(0.8).timeout
+	var hl = current_scene.get_node("HeroList")
+	hl.scroll_vertical = 1300
+	await create_timer(0.4).timeout
 	await _save("hero-select")
 	change_scene_to_file("res://scenes/survivor/survivor.tscn")
 	for i in 5:
@@ -31,7 +34,12 @@ func _main() -> void:
 	for i in 30:
 		sv.rules.spawn_enemy("warrior", sv.rules.hero + Vector2.from_angle(i * 0.6) * (180.0 + (i % 4) * 40.0))
 	await create_timer(1.8).timeout
+	if sv.overlay_root.has_node("Cards"):
+		sv.overlay_root.get_node("Cards").visible = false
 	await _save("in-game")
+	sv.rules.muscle = 0.18
+	await create_timer(0.3).timeout
+	await _save("in-game-muscle")
 	sv.rules.god_left = 30.0
 	await create_timer(1.2).timeout
 	await _save("in-game-awaken")
@@ -39,6 +47,14 @@ func _main() -> void:
 	quit(0)
 
 func _save(n: String) -> void:
+	if n != "hero-select":
+		var sv = current_scene
+		sv.rules.choices.clear()
+		if sv.overlay_root.has_node("Cards"):
+			sv.overlay_root.get_node("Cards").free()
+		sv.paused = false
+		for i in 3:
+			await process_frame
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(out.path_join(n + ".png"))
 	print("saved ", n)

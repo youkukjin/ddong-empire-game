@@ -22,8 +22,6 @@ var head: Label
 var scroll: ScrollContainer
 ## 보는 순위표: false = 이 기기 기록, true = 세계 순위 (구글 연동 때, [제안])
 var world := false
-var tab_mine: Button
-var tab_world: Button
 var _plugin: Object = null
 var debug_line: Label
 var _loaded_note := ""
@@ -65,26 +63,16 @@ func _ready() -> void:
 	stage_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	Cute.style_label(stage_label, 38, Cute.COCOA)
 	add_child(stage_label)
-	tab_mine = Cute.button("내 기록", Vector2(250, 64), 30, Cute.CARAMEL)
-	tab_mine.name = "Btn_내기록"
-	tab_mine.position = Vector2(100, 224)
-	tab_mine.pressed.connect(_set_world.bind(false))
-	add_child(tab_mine)
-	tab_world = Cute.button("세계 순위", Vector2(250, 64), 30, Cute.CARAMEL)
-	tab_world.name = "Btn_세계순위"
-	tab_world.position = Vector2(370, 224)
-	tab_world.pressed.connect(_set_world.bind(true))
-	add_child(tab_world)
 	head = Label.new()
-	head.position = Vector2(0, 296)
+	head.position = Vector2(0, 228)
 	head.size = Vector2(720, 40)
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(head, 26, Color(0.55, 0.42, 0.32))
 	add_child(head)
 	scroll = ScrollContainer.new()
 	scroll.name = "Scroll"
-	scroll.position = Vector2(40, 346)
-	scroll.size = Vector2(640, 770)
+	scroll.position = Vector2(40, 276)
+	scroll.size = Vector2(640, 840)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
 	list = VBoxContainer.new()
@@ -141,31 +129,33 @@ func _refresh_debug() -> void:
 	debug_line.text = "%s구글 %s · %s · %s" % [avail, signed, Leaderboard.last_submit if Leaderboard.last_submit != "" else "올린 적 없음", _loaded_note]
 
 
-func _set_world(on: bool) -> void:
-	world = on
-	_fill()
-
-
 func _shift(d: int) -> void:
 	stage = posmod(stage + d, Rules.STAGES.size())
 	_fill()
 
 
+## 한 화면에 합쳐 보여 줘요 (2026-12-06 주인님: "내 순위, 세계 순위 따로 넣지 말고 합쳐서").
+## 구글 연동이 되면 세계 순위 목록에 내 줄을 파란 테두리로 강조하고,
+## 연동이 안 되거나 못 불러오면 이 기기 기록을 같은 화면에 보여 줘요.
 func _fill() -> void:
 	stage_label.text = String(Rules.STAGES[stage].name)
-	tab_mine.modulate = Color.WHITE if not world else Color(1, 1, 1, 0.55)
-	tab_world.modulate = Color.WHITE if world else Color(1, 1, 1, 0.55)
 	for c in list.get_children():
 		c.queue_free()
-	if world:
+	if Leaderboard.available(stage):
+		world = true
 		head.text = "전 세계에서 가장 오래 버틴 기록"
-		if Leaderboard.available(stage):
-			_message("불러오는 중...")
-			Leaderboard.load_board(stage)
-		else:
-			_message("구글 연동을 하면\n전 세계 순위를 볼 수 있어요!")
+		_message("불러오는 중...")
+		Leaderboard.load_board(stage)
 		return
-	head.text = "캐릭터마다 가장 오래 버틴 기록"
+	world = false
+	_show_local("구글 연동을 하면 세계 순위도 함께 보여요")
+
+
+## 이 기기 기록 (세계 순위를 못 쓸 때)
+func _show_local(note: String) -> void:
+	head.text = note if note != "" else "캐릭터마다 가장 오래 버틴 기록"
+	for c in list.get_children():
+		c.queue_free()
 	var board: Array = Save.survivor_board(stage)
 	if board.is_empty():
 		var empty := Label.new()
@@ -177,7 +167,9 @@ func _fill() -> void:
 		list.add_child(empty)
 		return
 	for i in board.size():
-		list.add_child(_row(i + 1, board[i]))
+		var r: Dictionary = board[i].duplicate()
+		r["mine"] = true
+		list.add_child(_row(i + 1, r))
 	Cute.touch_scroll(list)
 
 
@@ -216,7 +208,7 @@ func _on_board_failed(id: String, why: String) -> void:
 	_loaded_note = "불러오기 실패 (%s)" % why
 	_refresh_debug()
 	if world and id == Leaderboard.board_id(stage):
-		_message("세계 순위를 못 불러왔어요.\n구글 연동과 인터넷을 확인해 봐요.")
+		_show_local("세계 순위를 못 불러와서 이 기기 기록이에요")
 
 
 ## 세계 순위 그리기: parsed = Leaderboard.parse 결과
@@ -234,9 +226,12 @@ func show_world(parsed: Dictionary) -> void:
 	if top.is_empty():
 		_message("아직 아무도 기록이 없어요.\n첫 번째가 되어 봐요!")
 		return
-	for e in top:
-		list.add_child(_row(int(e.rank), e))
 	var me: Dictionary = parsed.me
+	for e in top:
+		var line: Dictionary = e.duplicate()
+		if not me.is_empty() and int(e.rank) == int(me.rank):
+			line["mine"] = true    # 세계 순위 안의 내 줄 강조
+		list.add_child(_row(int(e.rank), line))
 	if not me.is_empty() and int(me.rank) > int(top[top.size() - 1].rank):
 		var mine := me.duplicate()
 		mine["mine"] = true
@@ -339,7 +334,7 @@ func _hero_view(id: String, size: Vector2) -> Control:
 	cam.fov = 32.0
 	vp.add_child(cam)
 	cam.look_at_from_position(Vector3(0, 1.5, 4.0), Vector3(0, 0.8, 0), Vector3.UP)
-	var hero := HeroModels.make(id)
+	var hero := HeroModels.make_dressed(id)
 	vp.add_child(hero)
 	var tw := hero.create_tween().set_loops()
 	tw.tween_property(hero, "rotation:y", 0.5, 1.4).set_trans(Tween.TRANS_SINE)

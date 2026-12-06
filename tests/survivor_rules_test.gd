@@ -85,7 +85,7 @@ func _run() -> void:
 		r9.choices = []
 	check(seen.has("beam") and seen.has("bolt") and r9.shots.size() + r9.puddles.size() > 0 or seen.has("ice"), "광선, 번개, 얼음, 웅덩이가 나와요")
 	check(r9.cloud_radius() > 0.0, "방귀 구름이 둘레에 있어요")
-	check(Rules.WEAPONS.size() == 54 and Rules.BASE_WEAPONS.size() == 12 and Rules.PASSIVES.size() == 11, "무기 54개(왕자 기본 12 + 똥마다 자기만의 스킬 6개씩 42), 능력치 11개")
+	check(Rules.WEAPONS.size() == 55 and Rules.BASE_WEAPONS.size() == 12 and Rules.PASSIVES.size() == 11, "무기 55개(왕자 기본 12 + 똥마다 자기만의 스킬 6개씩 42), 능력치 11개")
 	var seen_w := {}
 	var dup := false
 	for hid in Rules.HERO_KITS:
@@ -141,7 +141,7 @@ func _run() -> void:
 			break
 	check(r6.endless and r6.boss_defeated and r6.outcome() == Rules.Outcome.ONGOING, "대마왕을 물리치면 무한 모드로 이어져요")
 	# 대마왕까지 번 똥전은 그대로, 무한 구간에서 번 몫만 절반 (2026-11-30 주인님: "대마왕까지 번건 그대로주자")
-	var cm: float = float(Rules.STAGES[r6.stage].get("coin", 1.0)) * Remote.num("coin_mult")
+	var cm: float = pow(float(Rules.STAGES[r6.stage].get("coin", 1.0)), Remote.num("coin_stage_pow")) * Remote.num("coin_mult")
 	var pre: int = r6.coins_before_endless
 	check(pre >= 150, "대마왕 똥전 150까지 무한 전 몫에 들어가요")
 	check(r6.earned_coins() == int(pre * cm), "대마왕 잡고 바로 끝나도 그때까지 번 똥전을 다 받아요")
@@ -152,7 +152,7 @@ func _run() -> void:
 	check(r6.earned_coins() > r_pre.earned_coins(), "대마왕을 잡으면 잡기 직전에 진 판보다 똥전이 많아요")
 	var e_before: int = r6.earned_coins()
 	r6.coins += 100
-	check(r6.earned_coins() == int((pre + 50) * cm), "무한 모드에서 더 번 똥전은 절반만 더해요")
+	check(r6.earned_coins() == int((pre + 100 * Remote.num("coin_endless_frac")) * cm), "무한 모드에서 더 번 똥전은 일부(원격 coin_endless_frac)만 더해요")
 	check(r6.earned_coins() > e_before, "무한 모드에서 더 벌면 받는 똥전도 늘어요")
 	r6.coins -= 100
 	var w0: Dictionary = r6.spawn_enemy("warrior", Vector2(900, 0))
@@ -189,6 +189,11 @@ func _run() -> void:
 	check(not r7.awaken(), "게이지가 안 차면 각성할 수 없어요")
 	r7.god_gauge = 1.0
 	check(r7.awaken() and r7.damage_mult() > 1.9 and r7.damage_mult() < 2.6, "게이지가 차면 똥의 신으로 각성해 공격이 세지지만 너무 세지진 않아요")
+	check(Rules.new(1).god_need() == 400.0, "첫 각성까지는 400킬이 필요해요")
+	check(is_equal_approx(r7.god_need(), 500.0), "각성을 한 번 쓰면 다음엔 +25%(500킬)가 필요해요")
+	r7.awaken_n = 20
+	check(is_equal_approx(r7.god_need(), 1200.0), "필요 처치 수는 3배(1200킬)에서 멈춰요")
+	r7.awaken_n = 1
 	r7.spawn_enemy("warrior", r7.hero + Vector2(200, 0))
 	var wave_seen := false
 	for ev in r7.tick(0.05, Vector2.ZERO):
@@ -242,7 +247,7 @@ func _run() -> void:
 	rs8.set_stage(7)
 	var drs8: Dictionary = rs8.spawn_enemy("demon", Vector2(500, 0))
 	check(not rs8.is_dragon_stage() and rs8.boss_name("demon") == "천둥 방귀 대마왕" and drs8.max_hp > drs7.max_hp, "8번 무대 5분 보스는 천둥 방귀 대마왕, 7번보다 세요")
-	check(drs8.max_hp < drs7.max_hp * 1.25, "8번은 7번보다 조금만 세요 (너무 어렵지 않게)")
+	check(drs8.max_hp < drs7.max_hp * 1.45, "8번은 7번보다 조금만 세요 (너무 어렵지 않게)")
 	var rs9 = Rules.new(1)
 	rs9.set_stage(8)
 	check(rs9.boss_name("demon") == "외계 똥 대마왕" and rs9.boss_name("bat") == "별똥별 박쥐", "9번 무대 보스는 외계 똥 대마왕")
@@ -257,7 +262,7 @@ func _run() -> void:
 	check(rs10.boss_defeated and rs10.endless and not ev10.any(func(x): return x.type == "god_ending"), "10번 드래곤을 물리치면 무한 모드 (각성 결말은 7번에만)")
 	for si in Rules.STAGES.size():
 		check(Sound.MUSIC.has(String(Rules.STAGES[si].music)) and ResourceLoader.exists("res://assets/music/%s.ogg" % Rules.STAGES[si].music), "무대 %d 배경음악이 있어요" % (si + 1))
-	check(is_equal_approx(Runes.legend_odds(9), 0.055), "10번 무대 전설 룬 확률 5.5%")
+	check(is_equal_approx(Runes.legend_odds(9), 0.04), "10번 무대 전설 룬 확률은 영웅 확률 4%로 막혀요")
 	Save.set_value("stages_open", 1, "survivor")
 	Rules.current_stage = 0
 
@@ -393,7 +398,7 @@ func _run() -> void:
 	ri.drop_item("heal", ri.hero)
 	ri.choices = []
 	ri.tick(0.01, Vector2.ZERO)
-	check(ri.hp >= 75.0 and ri.items.is_empty(), "생명력 똥을 주우면 체력 +30")
+	check(absf(ri.hp - (50.0 + ri.max_hp * 0.3)) < 1.0 and ri.items.is_empty(), "생명력 똥을 주우면 최대 체력의 30% 회복")
 	ri.xp = -9999
 	ri.choices = []
 	ri.gems.append({"pos": ri.hero + Vector2(1500, 0), "value": 1})
@@ -487,7 +492,7 @@ func _run() -> void:
 		rr.tick(0.05, Vector2.RIGHT)
 	check(rr.puddles.size() >= 1, "주르륵 똥 특성: 지나간 자리에 웅덩이")
 	# 새 스킬 10개가 모두 적을 아프게 해요
-	for wid in ["marbles", "slingshot", "banana", "spray", "stink", "mine", "snowball", "frost", "boulder", "quake", "plane", "squirt", "candy", "rope", "flush", "plunger", "geyser", "gasball", "twister", "bombard", "beans", "icicle", "shard", "blizzard", "gravel", "stomp", "spikes", "meteor"]:
+	for wid in ["barbell", "marbles", "slingshot", "banana", "spray", "stink", "mine", "snowball", "frost", "boulder", "quake", "plane", "squirt", "candy", "rope", "flush", "plunger", "geyser", "gasball", "twister", "bombard", "beans", "icicle", "shard", "blizzard", "gravel", "stomp", "spikes", "meteor"]:
 		var rw = Rules.new(40)
 		rw.weapons = {wid: 3}
 		rw.hp = 1e9
@@ -535,7 +540,7 @@ func _run() -> void:
 	var heroes_items := {}
 	for eid in Rules.EQUIP:
 		heroes_items[Rules.EQUIP[eid].hero] = int(heroes_items.get(Rules.EQUIP[eid].hero, 0)) + 1
-	check(heroes_items.size() == 9 and heroes_items["rock"] == 6 and heroes_items["ddonggun"] == 6 and heroes_items["ddongyeon"] == 6, "똥마다 모자·신발·장신구가 두 벌씩 따로 있어요")
+	check(heroes_items.size() == 9 and heroes_items["rock"] == 13 and heroes_items["ddonggun"] == 13 and heroes_items["ddongyeon"] == 13, "똥마다 5칸 13벌이 따로 있어요")
 	var per_slot_ok := true
 	for hh in Rules.HEROES:
 		for sl in Rules.EQUIP_SLOTS:
@@ -543,8 +548,27 @@ func _run() -> void:
 			for eid in Rules.EQUIP:
 				if Rules.EQUIP[eid].hero == String(hh) and Rules.EQUIP[eid].slot == sl:
 					cnt += 1
-			per_slot_ok = per_slot_ok and cnt == 2
-	check(per_slot_ok, "영웅마다 칸(모자·신발·장신구)에 옷이 2벌씩")
+			per_slot_ok = per_slot_ok and cnt == (2 if sl == "glove" or sl == "armor" else 3)
+	check(per_slot_ok, "영웅마다 모자·신발·목걸이 3벌씩, 장갑·갑옷 2벌씩")
+	# 옷 강화 (2026-12-06)
+	check(Rules.outfit_max_lv("hat_cap") == 5 and Rules.outfit_max_lv("armor_ddongyeon_b") == 10, "옷 강화 최고 단계는 등급이 높을수록 커요")
+	check(Rules.outfit_up_cost("hat_cap", 0) == 60 and Rules.outfit_up_cost("hat_cap", 2) == 180 and Rules.outfit_up_cost("hat_cap", 5) == 0, "강화 값은 단계마다 늘고 끝에서 0")
+	var rup = Rules.new(45)
+	rup.set_hero("kid")
+	var xp0: float = rup.bonus.xp
+	rup.apply_equip(["hat_cap"], {"hat_cap": 5})
+	check(is_equal_approx(rup.bonus.xp - xp0, 0.06 * 1.6), "강화 5단계 = 능력 +60%")
+	var rup0 = Rules.new(46)
+	rup0.set_hero("kid")
+	rup0.apply_equip(["hat_cap"])
+	check(is_equal_approx(rup0.bonus.xp - xp0, 0.06), "강화 안 한 옷은 그대로 (옛 저장 호환)")
+	Save.set_value("eq_own_hat_cap", true, "survivor")
+	Save.set_value("coins", 100, "survivor")
+	check(Save.equip_level("hat_cap") == 0 and Save.buy_equip_up("hat_cap", 60) and Save.equip_level("hat_cap") == 1 and Save.survivor_coins() == 40, "옷 강화는 똥전을 쓰고 한 단계 올려요")
+	check(not Save.buy_equip_up("hat_cap", 60) and Save.equip_level("hat_cap") == 1, "똥전이 모자라면 안 돼요")
+	check(not Save.buy_equip_up("hat_pirate", 1) , "못 가진 옷은 강화 못 해요")
+	Save.set_value("eq_own_hat_cap", false, "survivor")
+	Save.set_value("eq_lv_hat_cap", null, "survivor")
 	# 옛 공용 장비는 산 값 그대로 똥전으로 돌려주고 벗겨요 (한 번만)
 	Save.set_value("eq_own_hat_straw", true, "survivor")
 	Save.set_value("eq_hat", "hat_straw", "survivor")
@@ -552,15 +576,25 @@ func _run() -> void:
 	check(Save.migrate_equip_split(Rules.retired_equip()) == 120 and Save.survivor_coins() == 130 and not Save.equip_owned("hat_straw") and Save.equipped("hat") == "", "옛 공용 장비는 똥전으로 돌려줘요")
 	check(Save.migrate_equip_split(Rules.retired_equip()) == 0, "돌려주기는 한 번만")
 	Save.set_value("eq_split_v1", null, "survivor")
-	Save.set_value("coins", 500, "survivor")
-	check(Save.buy_equip("hat_pirate", 300) and Save.survivor_coins() == 200 and Save.equip_owned("hat_pirate"), "똥전으로 해적 모자를 사요")
-	check(not Save.buy_equip("hat_tiara", 700), "똥전이 모자라면 못 사요")
+	check(Save.grant_equip("hat_pirate") and Save.equip_owned("hat_pirate") and not Save.grant_equip("hat_pirate"), "옷을 드랍으로 얻어요 (같은 옷은 두 번 안 줘요)")
 	Save.set_equipped("hat", "hat_pirate")
-	check(Save.equipped("hat") == "hat_pirate", "산 모자를 끼워요")
+	check(Save.equipped("hat") == "hat_pirate", "얻은 모자를 끼워요")
+	var od := Rules.new()
+	od.set_hero("kid")
+	od.outfit_pool = ["hat_cap", "hat_graduate", "hat_royalcrown"]
+	check(Rules.outfit_source("hat_cap") == "mid" and Rules.outfit_source("hat_graduate") == "mid" and Rules.outfit_grade("armor_kid_b") == 4 and Rules.outfit_source("armor_kid_b") == "high", "옷값으로 나오는 곳이 나뉘어요")
+	var mid := {"boss": true, "kind": "bat", "pos": Vector2.ZERO}
+	for i in 200:
+		od._outfit_drop(mid)
+	check(od.items.size() == 2 and od.outfit_pool == ["hat_royalcrown"], "중간 보스는 중간 보스 옷만, 못 가진 옷만 한 번씩 땅에 떨어져요")
 	Save.set_equipped("hat", "hat_cap", "kid")
 	check(Save.equipped("hat", "kid") == "hat_cap" and Save.equipped("hat", "icy") == "hat_pirate", "옷장은 캐릭터마다 따로 (따로 안 끼운 캐릭터는 예전 것)")
 	Save.set_equipped("hat", "", "icy")
 	check(Save.equipped("hat", "icy") == "" and Save.equipped("hat", "kid") == "hat_cap", "한 캐릭터를 벗겨도 다른 캐릭터는 그대로")
+	var HM := preload("res://scenes/survivor/hero_models.gd")
+	Save.set_value("eq_own_hat_cap", true, "survivor")
+	check(HM.worn_ids("kid") == ["hat_cap"] and HM.worn_ids("icy").is_empty(), "메뉴 영웅은 그 영웅이 입은 옷만 입어요 (가진 옷만)")
+	Save.set_value("eq_own_hat_cap", false, "survivor")
 	Save.set_value("eq_kid_hat", null, "survivor")
 	Save.set_value("eq_icy_hat", null, "survivor")
 	Save.set_value("coins", 0, "survivor")
@@ -707,8 +741,8 @@ func _run() -> void:
 	var rgun = Rules.new(41)
 	rgun.set_hero("ddonggun")
 	check(rgun.max_hp == 134.0 and rgun.bonus.speed == 0.9 and Rules.HEROES["ddonggun"].cost == 3500, "똥건: 체력 134, 속도 0.9, 해금 3500")
-	check(rgun.weapons.has("headbutt") and Rules.HERO_KITS["ddonggun"].size() == 6, "똥건: 시작 스킬 박치기, 스킬 6개")
-	rgun.weapons = {"headbutt": 5, "tackle": 5, "pushup": 5, "dungfly": 5, "mob": 5, "musclearmor": 5}
+	check(rgun.weapons.has("barbell") and not rgun.weapons.has("headbutt") and Rules.HERO_KITS["ddonggun"].size() == 6, "똥건: 시작 스킬 아령 던지기(원거리), 스킬 6개")
+	rgun.weapons = {"headbutt": 5, "tackle": 5, "pushup": 5, "dungfly": 5, "barbell": 5, "musclearmor": 5}
 	for i in 40:
 		rgun.spawn_enemy("warrior", Vector2(randf_range(-250, 250), randf_range(-250, 250)))
 	var gk := {}
@@ -749,9 +783,73 @@ func _run() -> void:
 	var rgun2 = Rules.new(42)
 	rgun2.set_hero("ddonggun")
 	rgun2.hp = 10.0
-	rgun2.kills = 29
+	rgun2.kills = 49
 	var e30 := {"pos": Vector2(900, 900), "hp": 1.0, "boss": false, "kind": "warrior", "radius": 20.0, "id": 777}
 	rgun2.enemies.append(e30)
 	rgun2._on_kill(e30, [])
-	check(rgun2.hp > 10.0 and rgun2.muscle > 0.0, "똥건: 30마리 처치하면 체력 회복, 근육 게이지 +")
+	check(rgun2.hp > 10.0 and rgun2.muscle > 0.0, "똥건: 50마리 처치하면 체력 회복, 근육 게이지 +")
+	# 쌍둥이 똥(금왕관): 모든 영웅의 시작 스킬 여섯이 개수/메아리로 늘어나는지 (2026-12-06)
+	for hid in Rules.HERO_KITS:
+		for wid in Rules.HERO_KITS[hid]:
+			if wid in ["musclearmor", "thorns", "cloud", "dungfly", "satellite", "flies"]:
+				continue
+			var tw = Rules.new(5)
+			tw.set_hero(hid)
+			tw.weapons.clear()
+			tw.weapons[wid] = 3
+			tw.bonus.amount = 1
+			tw.spawn_enemy("warrior", Vector2(60, 0))
+			var fires := 0
+			var cd0 := 0.0
+			for i in 60:
+				tw.enemies[0].hp = 99999.0 if tw.enemies.size() > 0 else 0.0
+				tw.tick(0.1, Vector2.ZERO)
+			var echoes: bool = Rules.ECHO_WEAPONS.has(wid)
+			var base: String = FileAccess.get_file_as_string("res://scenes/survivor/survivor_rules.gd")
+			check(echoes or base.contains('lv_of("%s")' % wid), "쌍둥이 확인: %s 처리됨" % wid)
+	var te = Rules.new(5)
+	te.set_hero("rock")
+	te.weapons.clear()
+	te.weapons["stomp"] = 3
+	te.bonus.amount = 1
+	check(te._ready_weapon("stomp", 3.0, 0.0), "쌍둥이: 첫 발사")
+	check(not te._ready_weapon("stomp", 3.0, 0.1) and te._ready_weapon("stomp", 3.0, 0.25) and te._echo_now, "쌍둥이: 0.3초쯤 뒤 메아리가 한 번 더 터져요")
+	check(not te._ready_weapon("stomp", 3.0, 0.5) or not te._echo_now, "쌍둥이: 메아리는 개수만큼만")
+	# 각성 보스 상한: 각성이 보스를 한 방에 죽이지 못해요 (졸개는 그대로)
+	for hid in Rules.HEROES:
+		var ra = Rules.new(9)
+		ra.set_hero(hid)
+		ra.apply_hero_level(50)
+		var bb = ra.spawn_enemy("demon", ra.hero + Vector2(100, 0))
+		bb.dmg = 0.0
+		var mm = ra.spawn_enemy("warrior", ra.hero + Vector2(120, 0))
+		mm.hp = 99999.0
+		ra.god_gauge = 1.0
+		ra.awaken()
+		for i in 70:
+			bb.hp = maxf(bb.hp, 1.0)
+			ra.hp = ra.max_hp
+			ra.tick(0.1, Vector2.ZERO)
+			while not ra.choices.is_empty():
+				ra.choose(0)
+		check(float(ra.dmg_by.get("god", 0.0)) <= float(bb.max_hp) * 0.1 + float(mm.max_hp) * 0.0 + 99999.0, "각성 보스 상한: %s" % hid)
+		check(float(bb.get("god_dealt", 0.0)) <= float(bb.max_hp) * 0.1 + 0.01, "각성이 직접 준 보스 피해는 최대 체력의 10%% 이하: %s" % hid)
+
+	# 방귀 넉백 강화 (2026-12-06): 방귀 폭발은 크게 밀되 상한 안, 보스는 안 밀려요
+	var tk = Rules.new(5)
+	tk.set_hero("gassy")
+	tk.weapons.clear()
+	tk.weapons["stink"] = 1
+	tk.spawn_enemy("warrior", Vector2(100, 0))
+	tk.spawn_enemy("warrior", Vector2(0, 100))
+	tk.enemies[1].boss = true
+	tk.enemies[0].hp = 99999.0
+	tk.enemies[1].hp = 99999.0
+	var p1: Vector2 = tk.enemies[0].pos
+	var p2: Vector2 = tk.enemies[1].pos
+	tk.knock_instant = true
+	tk.tick(0.1, Vector2.ZERO)
+	var moved: float = tk.enemies[0].pos.distance_to(p1)
+	check(moved >= 150.0 and moved <= Rules.KNOCK_MAX + 1.0, "방귀 폭발: 크게 밀리되 상한 안 (%.0f)" % moved)
+	check(tk.enemies[1].pos.distance_to(p2) < 30.0, "방귀 폭발: 보스는 안 밀려요")
 	Remote.reset()

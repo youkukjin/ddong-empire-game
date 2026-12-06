@@ -26,9 +26,10 @@ func _main() -> void:
 	# 몇 개는 산 것·끼운 것으로
 	for id in Rules.EQUIP:
 		Save.set_value("eq_own_" + String(id), true, "survivor")
+		Save.set_value("eq_lv_" + String(id), 2, "survivor")
 	# 따로 여는 옷장 화면 (메뉴의 똥 옷장)
-	# 칸마다 옷이 2벌씩: 첫 벌(A)과 둘째 벌(B)을 각각 입은 모습
-	for pass_i in 2:
+	# 칸마다 옷이 3벌씩: 첫 벌(A)과 둘째 벌(B)을 각각 입은 모습
+	for pass_i in 3:
 		for h in Rules.HEROES:
 			for sl in Rules.EQUIP_SLOTS:
 				var mine: Array = []
@@ -40,7 +41,7 @@ func _main() -> void:
 			Save.set_survivor_hero(h)
 			change_scene_to_file("res://scenes/survivor/wardrobe.tscn")
 			await _frames(30)
-			await _save("옷장-%s-%s" % [h, "AB"[pass_i]])
+			await _save("옷장-%s-%s" % [h, "ABC"[pass_i]])
 	# 캐릭터 고르기 창 위에 띄운 옷장
 	change_scene_to_file("res://scenes/survivor/hero_select.tscn")
 	await _frames(30)

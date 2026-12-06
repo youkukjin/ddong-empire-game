@@ -12,12 +12,20 @@ const Remote := preload("res://scripts/remote_config.gd")
 const Ads := preload("res://scripts/ads.gd")
 const Runes := preload("res://scenes/survivor/runes.gd")
 const Mutant3D := preload("res://scripts/view3d/mutant_3d.gd")
+const Octo3D := preload("res://scripts/view3d/octo_3d.gd")
+const ORDER := ["mutant", "octo"]    # 보스 고르기 순서 (새 보스는 Rules.RAID_BOSSES 와 여기에 더해요)
+const HINT := {"mutant": "큰 동그라미 1개", "octo": "먹물 동그라미 5개"}
 const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const HERO_SCENE := "res://scenes/survivor/hero_select.tscn"
 
 var _go: Button
 var _note: Label
+var _kind := "mutant"
+
+
+func _spec() -> Dictionary:
+	return Rules.RAID_BOSSES[_kind]
 
 
 static func big_num(v: float) -> String:
@@ -41,42 +49,70 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(title, 58, Cute.LILAC.darkened(0.25), Color.WHITE, 12)
 	add_child(title)
+	_kind = Rules.raid_pick if ORDER.has(Rules.raid_pick) else "mutant"
 	var art := BossArt.new()
+	art.kind = _kind
 	art.position = Vector2(30, 104)
 	art.size = Vector2(660, 270)
 	add_child(art)
+	_pick_buttons()
 	_info_card()
 	_buttons()
+
+
+static func boss_name(kind: String) -> String:
+	return Remote.raid_name(kind, String(Rules.BOSS_NAMES[kind]))
+
+
+## 보스 고르기: 그림 양옆 < > 단추와 아래 점 (보스가 둘 이상일 때)
+func _pick_buttons() -> void:
+	var idx := ORDER.find(_kind)
+	for side in [-1, 1]:
+		var b := Cute.button("<" if side < 0 else ">", Vector2(76, 96), 48, Color(0.62, 0.4, 0.9))
+		b.name = "Btn_이전보스" if side < 0 else "Btn_다음보스"
+		b.position = Vector2(40, 190) if side < 0 else Vector2(604, 190)
+		b.pressed.connect(func() -> void:
+			Rules.raid_pick = ORDER[(idx + side + ORDER.size()) % ORDER.size()]
+			get_tree().reload_current_scene())
+		add_child(b)
+	var dots := Label.new()
+	dots.text = "%d / %d  %s" % [idx + 1, ORDER.size(), boss_name(_kind)]
+	dots.position = Vector2(30, 340)
+	dots.size = Vector2(660, 34)
+	dots.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(dots, 26, Cute.LILAC.darkened(0.3), Color.WHITE, 6)
+	add_child(dots)
 
 
 func _row_text() -> Array:
 	var hero_id := Save.survivor_hero()
 	var hero_name := String(Rules.HEROES.get(hero_id, Rules.HEROES["kid"]).name)
 	var secs := int(Remote.num("raid_time"))
-	var best := Save.raid_best()
+	var best := Save.raid_best(_kind)
 	return [
-		["보스", "돌연변이 똥드래곤"],
-		["보스 체력", big_num(Remote.num("raid_boss_hp"))],
-		["큰 공격", "%d초마다 쾅! 피해 %d" % [int(Remote.num("raid_attack_interval")), int(Remote.num("raid_boss_dmg"))]],
+		["보스", boss_name(_kind)],
+		["보스 체력", big_num(Remote.num(_spec().hp))],
+		["큰 공격", "%d초마다 피해 %d" % [int(Remote.num(_spec().interval)), int(Remote.num(_spec().dmg))]],
+		["공격 모양", HINT[_kind]],
 		["제한 시간", "%d분 %02d초" % [secs / 60, secs % 60]],
 		["무료 도전", "하루 %d번" % int(Remote.num("raid_free"))],
 		["그다음 도전", "광고 보고 도전"],
-		["클리어 보상", "랜덤 %s 룬 1개" % Runes.GRADES[int(Remote.num("raid_reward_grade"))].name],
-		["오늘 남은 횟수", "%d / %d" % [_left_today(), int(Remote.num("raid_daily_limit"))]],
+		["클리어 보상", "랜덤 %s 룬 1개" % Runes.GRADES[int(Remote.num(_spec().grade))].name],
+		["오늘 남은 횟수", "%d / %d (이 보스)" % [_left_today(), int(Remote.num("raid_daily_limit"))]],
 		["나갈 똥", hero_name],
 		["내 최고 기록", ("체력 %d%% 깎음" % int(best * 100.0)) if best > 0.0 else "아직 없어요"],
 	]
 
 
 func _left_today() -> int:
-	return maxi(int(Remote.num("raid_daily_limit")) - Save.raid_tries_today(), 0)
+	return maxi(int(Remote.num("raid_daily_limit")) - Save.raid_tries_today(_kind), 0)
 
 
 func _info_card() -> void:
 	var card := Panel.new()
 	card.add_theme_stylebox_override("panel", Cute.panel_style())
 	card.position = Vector2(30, 386)
-	card.size = Vector2(660, 590)
+	card.size = Vector2(660, 600)
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(card)
 	var y := 18.0
@@ -94,7 +130,7 @@ func _info_card() -> void:
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		Cute.style_label(v, 33, Cute.COCOA)
 		card.add_child(v)
-		y += 46.0
+		y += 44.0
 	var rule := Label.new()
 	rule.text = "룬 등급은 늘 같고 종류만 무작위예요.\n지면 그 도전 기회는 돌아오지 않아요."
 	rule.position = Vector2(26, y + 10)
@@ -144,7 +180,7 @@ func block_reason() -> String:
 
 ## 이번 도전은 광고를 봐야 하는지 (오늘 무료 횟수를 다 썼으면)
 func _needs_ad() -> bool:
-	return Save.raid_tries_today() >= int(Remote.num("raid_free"))
+	return Save.raid_tries_today(_kind) >= int(Remote.num("raid_free"))
 
 
 func _refresh() -> void:
@@ -163,6 +199,7 @@ func _ask() -> void:
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(dim)
+	Cute.input_shield.call_deferred(dim)
 	var box := Panel.new()
 	box.add_theme_stylebox_override("panel", Cute.panel_style())
 	box.position = Vector2(60, 400)
@@ -176,7 +213,7 @@ func _ask() -> void:
 	Cute.style_label(t, 42, Cute.COCOA)
 	box.add_child(t)
 	var sub := Label.new()
-	sub.text = "이기면 %s 룬을 받아요" % Runes.GRADES[int(Remote.num("raid_reward_grade"))].name
+	sub.text = "이기면 %s 룬을 받아요" % Runes.GRADES[int(Remote.num(_spec().grade))].name
 	sub.position = Vector2(20, 180)
 	sub.size = Vector2(560, 50)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -215,13 +252,16 @@ var _busy := false
 
 
 func _go_fight() -> void:
-	Save.raid_begin()
+	Rules.raid_pick = _kind
+	Save.raid_begin(_kind)
 	Rules.raid_mode = true
 	get_tree().change_scene_to_file(SURVIVOR_SCENE)
 
 
 ## 보스 그림: 전투에 나오는 것과 같은 3D 모델 (scripts/view3d/mutant_3d.gd)
 class BossArt extends Control:
+	var kind := "mutant"
+
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var back := Panel.new()
@@ -252,7 +292,10 @@ class BossArt extends Control:
 		var cam := Camera3D.new()
 		cam.fov = 30.0
 		vp.add_child(cam)
-		cam.look_at_from_position(Vector3(0, 3.7, 5.3), Vector3(0, 1.15, 0), Vector3.UP)
-		var boss := Mutant3D.new()
+		if kind == "octo":
+			cam.look_at_from_position(Vector3(0, 4.4, 7.0), Vector3(0, 1.3, 0), Vector3.UP)
+		else:
+			cam.look_at_from_position(Vector3(0, 3.7, 5.3), Vector3(0, 1.15, 0), Vector3.UP)
+		var boss: Node3D = Octo3D.new() if kind == "octo" else Mutant3D.new()
 		boss.rotation.y = 0.5
 		vp.add_child(boss)

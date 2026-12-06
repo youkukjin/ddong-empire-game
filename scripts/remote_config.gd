@@ -29,11 +29,17 @@ const NUMBERS := {
 	"storm_dmg1": [0.3, 0.0, 5.0],          # 1단계 폭풍 피해 (1초에 최대 체력의 몇 %)
 	"storm_dmg2": [0.5, 0.0, 5.0],
 	"storm_dmg3": [0.8, 0.0, 5.0],          # 3단계부터는 1분마다 이 값의 25%씩 더 늘어요    # 무한 모드 똥 폭풍 시작 (분). 무한 모드가 5분에 시작해서 5분보다 앞은 안 돼요
+	"coin_stage_pow": [0.7, 0.3, 1.0],      # 무대 똥전 배수에 거는 지수 (1.0 = 예전 그대로, 낮을수록 센 무대 보상이 덜 올라요) [제안 2026-12-06]
+	"coin_endless_frac": [0.25, 0.0, 1.0],  # 대마왕 뒤 무한 구간에서 번 똥전을 받는 비율 (예전 0.5)
+	"boss_stage_mult": [1.0, 0.3, 3.0],     # 무대별 보스 체력표(STAGE_BOSS_HP)에 곱하는 배수 (1.0 = 표 그대로)
+	"boss_dmg_mult": [1.0, 0.3, 3.0],       # 보스(중간 보스·대마왕) 공격력 배수
 	"ad_coin_mult": [2.0, 1.0, 3.0],        # 광고를 끝까지 보면 한 판 똥전에 곱하는 배수 (2.0 = 2배)
 	"latest_version_code": [0.0, 0.0, 100000.0],  # 플레이에 올라간 가장 새 버전 번호. 앱보다 크면 처음 화면에 업데이트 안내 창이 떠요 (0 = 안 봐요)
+	"ui_input_lock": [0.5, 0.0, 2.0],       # 카드·결과 창이 뜬 뒤 이 시간(초) 동안은 눌러도 안 먹어요 (움직이던 손가락이 엉뚱한 단추를 누르는 것 방지)
 	"reroll_free": [1.0, 0.0, 10.0],        # 레벨업 카드 다시 뽑기: 한 판에 무료 횟수
 	"reroll_ads": [2.0, 0.0, 10.0],         # 무료를 다 쓴 뒤 광고 보고 더 뽑는 횟수 (한 판에)
 	# 광고 보고 이어하기 (부활)
+	"item_heal_frac": [0.3, 0.05, 1.0],     # 생명력 똥 회복량 (최대 체력 비율, 0.3 = 30%)
 	"revive_hp": [1.0, 0.3, 1.0],           # 일어날 때 체력 (1.0 = 가득)
 	"revive_invuln": [6.0, 1.0, 15.0],      # 일어난 뒤 무적 (초)
 	"revive_clear_r": [900.0, 300.0, 2000.0],  # 이 거리 안 졸개는 펑, 보스는 이 거리 밖으로 밀어내요 (화면 반 너비 약 360)
@@ -46,11 +52,31 @@ const NUMBERS := {
 	"rune_p_epic": [0.04, 0.0, 1.0],
 	"rune_p_legend": [0.01, 0.0, 1.0],      # 전설: 무대 1 확률
 	"rune_p_legend_step": [0.005, 0.0, 0.1],  # 전설: 무대가 하나 오를 때마다 더하는 확률 (0.005 = 0.5%p)
-	"rune_max": [2.0, 1.0, 5.0],            # 한 판에 나오는 룬 수 최대 (전설은 늘 1개까지)
+	# 옷 드랍 (보스 한 마리를 물리칠 때 옷 하나가 나올 확률. 못 가진 옷만 나와요. 게임 안 옷장 "옷 확률" 창이 이 숫자를 보여 줘요)
+	"outfit_p_mid": [0.15, 0.0, 1.0],       # 중간 보스 한 마리 (옷값 450 이하 옷)
+	"outfit_p_final": [0.30, 0.0, 1.0],     # 마지막 보스 (대마왕·드래곤, 옷값 451~600 옷)
+	"outfit_p_high": [0.20, 0.0, 1.0],      # 무대 6번부터 마지막 보스 (옷값 601 이상 옷)
+	# 옷 강화 (똥전으로 가진 옷을 단계별로 키워요. 옷장 화면이 이 숫자를 그대로 보여 줘요)
+	"outfit_up_gain": [0.12, 0.0, 1.0],     # 한 단계마다 옷 능력치에 더하는 비율 (0.12 = 처음 능력의 +12%씩)
+	"outfit_up_cost": [1.0, 0.1, 10.0],     # 강화 똥전 배수 (1.0 = 기본, 2.0 = 두 배)
+	"rune_max": [3.0, 1.0, 5.0],            # 한 판에 나오는 룬 수 최대 (전설은 늘 1개까지)
 	# 혼자 하는 레이드: 돌연변이 똥드래곤 (게임 안 레이드 창이 이 숫자를 그대로 보여 줘요)
 	"raid_boss_hp": [RAID_HP_DEFAULT, 1000.0, 100000000.0],  # 보스 체력 (가장 강하게 키운 똥이 약 4분에 잡는 양)
 	"raid_boss_dmg": [100.0, 1.0, 1000.0],  # 내려찍기 한 번의 피해 (갑옷이 있으면 조금 줄어요)
 	"raid_attack_interval": [60.0, 10.0, 300.0],  # 큰 내려찍기 간격 (초)
+	# 두 번째 레이드 보스: 먹물 똥문어 (3D 먹물 방울 5개 동시 예고)
+	"raid2_boss_hp": [34000.0, 1000.0, 100000000.0],
+	"raid2_boss_dmg": [70.0, 1.0, 1000.0],  # 먹물 방울 맞을 때 (한 번에 여러 개 맞아도 한 번만)
+	"raid2_attack_interval": [20.0, 5.0, 300.0],  # 먹물 비 간격 (초)
+	"raid2_reward_grade": [2.0, 0.0, 3.0],  # 클리어 룬 등급 (기본 희귀)
+	# 각성이 보스에게 주는 피해 (졸개에겐 그대로)
+	"awaken_boss_cap": [0.10, 0.0, 10.0],   # 한 번의 각성이 직접 줄 수 있는 보스 피해 (보스 최대 체력의 비율, 0.10 = 10%)
+	"awaken_need_step": [0.25, 0.0, 5.0],   # 각성을 한 번 쓸 때마다 다음 각성에 필요한 처치 수가 늘어나는 비율 (0.25 = +25%)
+	"awaken_need_max": [3.0, 1.0, 20.0],    # 필요 처치 수 최대 배수 (기본 400킬 × 3 = 1200킬에서 멈춤)
+	"awaken_boss_dmg": [1.0, 0.1, 3.0],     # 각성 중 보스에게 곱하는 공격력 (1.0 = 각성 배수 없이 평소 그대로)
+	# 보스 고유 스킬 (2026-12-06 [제안]): 예고(바닥 빨간 표시) 뒤에 터지는 보스 공격
+	"boss_skill_dmg": [1.0, 0.0, 10.0],     # 보스 스킬 피해 배수 (1.0 = 보스 몸통 피해 x 스킬별 배수 그대로)
+	"boss_skill_cd": [1.0, 0.3, 5.0],       # 보스 스킬 쿨타임 배수 (2.0 = 두 배 느리게)
 	"raid_free": [1.0, 0.0, 50.0],          # 하루 도전 중 무료 횟수 (나머지는 광고를 보고 도전)
 	"raid_reward_grade": [1.0, 0.0, 3.0],   # 클리어하면 받는 룬 등급 (0 일반, 1 고급, 2 희귀, 3 영웅)
 	"raid_time": [300.0, 60.0, 900.0],      # 제한 시간 (초)
@@ -67,15 +93,20 @@ const SWITCHES := {
 	"ads": true,             # 보상형 광고 (끄면 광고 버튼이 안 나와요)
 	"tester_gift": true,     # 테스터 감사 선물
 	"runes": true,           # 룬 떨어뜨리기 (끄면 판에서 룬이 안 나와요. 가진 룬과 끼운 룬은 그대로)
+	"coupon": true,          # 쿠폰 입력 (끄면 처음 화면에 쿠폰 단추가 안 나와요)
 	"attendance": true,      # 30일 출석 똥통 (끄면 처음 화면에 출석 버튼이 안 나와요. 받은 칸은 그대로)
 	"leaderboard_debug": true,  # 순위표 화면 아래에 점수 올리기·불러오기 결과 작은 글씨 (문제 찾을 때만, 끄면 안 보여요)
+	"boss_skill": true,      # 보스 고유 스킬 (끄면 보스가 몸으로만 부딪쳐요)
 	"raid": true,            # 혼자 하는 레이드 (끄면 장 고르기에서 버튼이 흐려져요)
 	"power_save_default": false,    # 절전 모드(30fps)를 처음부터 켜 둘지. 주인님이 설정에서 한 번이라도 고르면 그 선택을 따라요
+	"gags": true,            # 개그 연출 모음 (쓰러짐·레벨업 대사·보스 한마디·졸개 뱅글·옷 상자 소동·결과 칭호). 끄면 모두 사라져요
+	"hero_stage_lock": false,    # 영웅 해금에 '무대 클리어'도 필요하게 (오픈 때 켜요. 이미 연 영웅은 그대로)
 	"force_update": true,    # 켜면 업데이트 안내 창에 "나중에"가 없어요. 2026-12-01 주인님: 새 버전이면 무조건 업데이트 → 기본 켬
 }
 ## 30일 출석 똥통: 칸마다 똥전 (꼭 30개, 하나에 0 ~ 100000). 개수가 틀리면 파일 전체를 무시해요.
 const ATTEND_DAYS := 30
 const ATTEND_MAX := 100000
+const COUPON_URL_PREFIX := "https://script.google.com/macros/s/"
 const NOTICE_MAX := 120      # 처음 화면 알림 글자 수 제한
 
 static var _data := {}           # 검사를 통과한 값만 들어 있어요
@@ -117,13 +148,33 @@ static func update_available(current_code: int) -> bool:
 	return int(num("latest_version_code")) > current_code
 
 
+## 영웅 해금에 필요한 무대 (원격 설정 hero_stage 에 없으면 기본값)
+static func hero_stage(id: String, default_stage: int) -> int:
+	_ensure_cache()
+	var h: Dictionary = _data.get("hero_stage", {})
+	return clampi(int(h.get(id, default_stage)), 0, 10)
+
+
 ## 30일 출석 똥통 칸마다 똥전 (원격 설정에 없으면 빈 배열 → 게임 기본값)
 static func attend_rewards() -> Array:
 	_ensure_cache()
 	return _data.get("attend_rewards", [])
 
 
+## 레이드 보스 이름 (원격 설정 raid_names 에 있으면 그것, 없으면 기본 이름)
+static func raid_name(kind: String, fallback: String) -> String:
+	_ensure_cache()
+	var n: Dictionary = _data.get("raid_names", {})
+	var s := String(n.get(kind, ""))
+	return s if s != "" else fallback
+
+
 ## 처음 화면에 띄울 알림 (없으면 빈 글자)
+static func coupon_url() -> String:
+	_ensure_cache()
+	return String(_data.get("coupon_url", ""))
+
+
 static func notice() -> String:
 	_ensure_cache()
 	return String(_data.get("notice", ""))
@@ -229,6 +280,16 @@ static func parse(text: String) -> Variant:
 				return null
 			b[String(kind)] = float(v)
 		out["boss_hp_mult"] = b
+	if raw.has("hero_stage"):
+		if typeof(raw.hero_stage) != TYPE_DICTIONARY:
+			return null
+		var hs := {}
+		for k in raw.hero_stage:
+			var v = raw.hero_stage[k]
+			if typeof(v) != TYPE_FLOAT and typeof(v) != TYPE_INT:
+				return null
+			hs[String(k)] = int(v)
+		out["hero_stage"] = hs
 	if raw.has("mid_boss_off"):
 		if typeof(raw.mid_boss_off) != TYPE_ARRAY:
 			return null
@@ -245,6 +306,22 @@ static func parse(text: String) -> Variant:
 				return null
 			rw.append(clampi(int(v), 0, ATTEND_MAX))
 		out["attend_rewards"] = rw
+	if raw.has("raid_names"):    # 레이드 보스 이름 {"mutant": "...", "octo": "..."}
+		if typeof(raw.raid_names) != TYPE_DICTIONARY:
+			return null
+		var rn := {}
+		for k in raw.raid_names:
+			if typeof(raw.raid_names[k]) != TYPE_STRING:
+				return null
+			rn[String(k)] = String(raw.raid_names[k]).strip_edges().left(16)
+		out["raid_names"] = rn
+	if raw.has("coupon_url"):    # 쿠폰 서버 주소 (구글 Apps Script 웹앱만, 비우면 쿠폰 단추가 안 나와요)
+		if typeof(raw.coupon_url) != TYPE_STRING:
+			return null
+		var cu := String(raw.coupon_url).strip_edges()
+		if cu != "" and not (cu.begins_with(COUPON_URL_PREFIX) and cu.length() <= 300):
+			return null
+		out["coupon_url"] = cu
 	if raw.has("notice"):
 		if typeof(raw.notice) != TYPE_STRING:
 			return null

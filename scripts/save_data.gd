@@ -3,6 +3,8 @@ extends RefCounted
 ## 키 이름: chapterN_best_stars, chapterN_unlocked (1장은 처음부터 열려 있어요),
 ## last_chapter (이어하기로 갈 장), [session] 중간 저장 (앱을 껐다 켜도 남아요)
 
+const NameFilter := preload("res://scripts/name_filter.gd")
+
 static var path := "user://save.cfg"
 
 
@@ -211,12 +213,17 @@ static func survivor_coins() -> int:
 
 
 # ------------------------------------------------------------------ 혼자 하는 레이드 (제안)
-## 하루 도전 횟수는 기기의 오늘 날짜로 세요 (날짜가 바뀌면 0). 하루 첫 도전(raid_free)은 무료, 나머지는 광고를 보고 시작해요.
+## 하루 도전 횟수는 보스마다 기기의 오늘 날짜로 세요 (날짜가 바뀌면 0). 보스마다 하루 첫 도전(raid_free)은 무료, 나머지는 광고를 보고 시작해요.
 
-static func raid_tries_today() -> int:
-	if String(get_value("date", "", "raid")) != Time.get_date_string_from_system():
+## 횟수는 보스마다 따로 세요 (2026-12-06 주인님 "보스마다로"). 돌연변이는 옛 저장 키(date·tries)를 그대로 써서 옛 기록이 안 깨져요.
+static func _raid_key(kind: String, base: String) -> String:
+	return base if kind == "mutant" else base + "_" + kind
+
+
+static func raid_tries_today(kind := "mutant") -> int:
+	if String(get_value(_raid_key(kind, "date"), "", "raid")) != Time.get_date_string_from_system():
 		return 0
-	return int(get_value("tries", 0, "raid"))
+	return int(get_value(_raid_key(kind, "tries"), 0, "raid"))
 
 
 static func raid_clears() -> int:
@@ -224,25 +231,25 @@ static func raid_clears() -> int:
 
 
 ## 보스 체력을 가장 많이 깎은 비율 (0~1)
-static func raid_best() -> float:
-	return float(get_value("best", 0.0, "raid"))
+static func raid_best(kind := "mutant") -> float:
+	return float(get_value("best" if kind == "mutant" else "best_" + kind, 0.0, "raid"))
 
 
 ## 도전 시작: 오늘 횟수를 하나 올려요.
-static func raid_begin() -> void:
-	var n := raid_tries_today() + 1
+static func raid_begin(kind := "mutant") -> void:
+	var n := raid_tries_today(kind) + 1
 	var cfg := _load()
-	cfg.set_value("raid", "date", Time.get_date_string_from_system())
-	cfg.set_value("raid", "tries", n)
+	cfg.set_value("raid", _raid_key(kind, "date"), Time.get_date_string_from_system())
+	cfg.set_value("raid", _raid_key(kind, "tries"), n)
 	_store(cfg)
 
 
 ## 도전이 끝났어요: 이긴 횟수와 깎은 비율 기록을 남겨요 (보상 룬은 화면이 줘요).
-static func raid_end(win: bool, dealt: float) -> void:
+static func raid_end(win: bool, dealt: float, kind := "mutant") -> void:
 	if win:
 		set_value("clears", raid_clears() + 1, "raid")
-	if dealt > raid_best():
-		set_value("best", dealt, "raid")
+	if dealt > raid_best(kind):
+		set_value("best" if kind == "mutant" else "best_" + kind, dealt, "raid")
 
 
 static func survivor_best() -> float:
@@ -283,12 +290,15 @@ static func clear_survivor_stage(i: int, count: int) -> bool:
 
 ## 내 이름(닉네임)과 나라 (순위표에 보여요)
 static func nickname() -> String:
-	return String(get_value("nickname", "똥 용사", "profile"))
+	var n := String(get_value("nickname", "똥 용사", "profile"))
+	return "똥 용사" if NameFilter.is_bad(n) else n
 
 
 static func set_nickname(n: String) -> void:
 	n = n.strip_edges().left(8)
-	set_value("nickname", n if n != "" else "똥 용사", "profile")
+	if n == "" or NameFilter.is_bad(n):    # 비속어는 저장하지 않아요 (2026-12-06)
+		n = "똥 용사"
+	set_value("nickname", n, "profile")
 
 
 static func country() -> String:
@@ -383,11 +393,25 @@ static func equip_owned(id: String) -> bool:
 	return bool(get_value("eq_own_" + id, false, "survivor"))
 
 
-static func buy_equip(id: String, cost: int) -> bool:
-	if equip_owned(id) or survivor_coins() < cost:
+## 옷을 얻었어요 (보스 드랍). 이미 있으면 false
+static func grant_equip(id: String) -> bool:
+	if equip_owned(id):
+		return false
+	set_value("eq_own_" + id, true, "survivor")
+	return true
+
+
+## 옷 강화 단계 (0부터, 2026-12-06 주인님 "옷도 강화 가능하게"). 옛 저장엔 없으니 0.
+static func equip_level(id: String) -> int:
+	return int(get_value("eq_lv_" + id, 0, "survivor"))
+
+
+## 똥전이 충분하고 옷이 있으면 빼고 한 단계 올려요. 올렸으면 true.
+static func buy_equip_up(id: String, cost: int) -> bool:
+	if not equip_owned(id) or survivor_coins() < cost:
 		return false
 	set_value("coins", survivor_coins() - cost, "survivor")
-	set_value("eq_own_" + id, true, "survivor")
+	set_value("eq_lv_" + id, equip_level(id) + 1, "survivor")
 	return true
 
 

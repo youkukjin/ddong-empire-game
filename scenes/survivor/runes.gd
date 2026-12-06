@@ -3,7 +3,7 @@ extends RefCounted
 ##  - 등급 5개: 일반·고급·희귀·영웅·전설. 확률은 원격 설정(config/remote_config.json)에서 바꿔요.
 ##  - 룬은 서바이버 판에서 적이 떨어뜨린 것을 주워야만 얻어요. 돈이나 광고로는 절대 팔지 않아요.
 ##  - 같은 룬, 같은 등급 3개 → 한 등급 위 1개 (영웅까지만). 전설은 합쳐서 못 만들어요.
-##  - 스킬마다 룬 칸 1개, 그 스킬 강화 Lv10이면 칸이 하나 더 열려요.
+##  - 스킬마다 룬 칸 3개, 그 스킬 강화 Lv10·20·30에 하나씩 열려요.
 ##
 ## 룬 이름(rid): 일반~영웅은 "종류:등급" (예: "split:2" = 희귀 갈래 룬), 전설은 "L:스킬:번호" (예: "L:plane:0")
 ## 저장: survivor 칸에 rune_<종류>_<등급> = 가진 개수, 전설은 rune_L_<스킬>_<번호>,
@@ -18,11 +18,13 @@ const GRADES := [
 	{"name": "고급", "color": Color(0.35, 0.78, 0.38), "from": "보통 적"},
 	{"name": "희귀", "color": Color(0.32, 0.58, 1.0), "from": "중간 보스"},
 	{"name": "영웅", "color": Color(0.7, 0.4, 0.95), "from": "중간 보스"},
-	{"name": "전설", "color": Color(1.0, 0.74, 0.15), "from": "똥 대마왕"},
+	{"name": "전설", "color": Color(1.0, 0.74, 0.15), "from": "마지막 보스"},
 ]
 ## 원격 설정 칸 이름 (등급 순서)
 const ODDS_KEYS := ["rune_p_common", "rune_p_uncommon", "rune_p_rare", "rune_p_epic", "rune_p_legend"]
-const SLOT2_LV := 10    # 두 번째 룬 칸이 열리는 스킬 강화 Lv (스킬 강화 최고가 Lv20이라 Lv3 대신 Lv10)
+## 2026-12-06 주인님 "10렙에 하나, 20렙에 하나", "30렙까지, 룬 3번째도": 룬 칸은 강화 Lv 10·20·30에 하나씩, 총 3칸
+const SLOT_LVS := [10, 20, 30]
+const SLOT_COUNT := 3
 const POWER_PCT := [5, 10, 15, 25, 50]    # 끼운 룬이 그 스킬 전투력에 더하는 % (등급마다)
 
 ## 일반~영웅 룬 8가지. 값은 등급 순서 [일반, 고급, 희귀, 영웅]
@@ -100,6 +102,7 @@ const LEGENDS := {
 	"headbutt": [["돌머리", "더 넓게 쾅! 더 세게", "giant1.4 dmg0.6"], ["연속 박치기", "쾅쾅 한 번 더", "echo1.0 cool0.2"], ["별이 번쩍", "맞은 적이 잠깐 멈춰요", "sticky0.6 frost0.2"]],
 	"tackle": [["여러 갈래 돌진", "세 갈래로 쓸어요", "split3"], ["길게 쓸기", "더 멀리까지", "giant1.5 pierce3"], ["메아리 돌진", "한 번 더 쓸어요", "echo0.8"]],
 	"pushup": [["거인의 팔굽혀", "아주 크게 쿵", "giant1.8 dmg0.6 cool-0.3"], ["연속 쿵", "쿵쿵 또 쿵", "echo1.0 cool0.2"], ["땅 갈라짐", "적이 꼼짝 못해요", "sticky0.6 frost0.2"]],
+	"barbell": [["쌍아령", "한 번에 여러 개 날려요", "split3"], ["관통 아령", "여러 마리를 꿰뚫어요", "pierce3 dmg0.4"], ["메아리 아령", "한 번 더 날아가요", "echo0.6"]],
 	"dungfly": [["파리 떼 확장", "더 멀리 돌아요", "giant1.5"], ["왕파리", "한 번 물면 아주 세게", "dmg1.0 sticky0.4"], ["윙윙 메아리", "문 자리를 한 번 더", "echo0.7 split2"]],
 	"mob": [["넓은 응원", "무리가 더 넓게", "giant1.8"], ["여러 무리", "여러 곳에 서요", "split4"], ["남는 응원", "자리가 또 아파요", "echo1.0 sticky0.4"]],
 	"musclearmor": [["튕겨 내기", "더 세게 튕겨요", "giant1.5 dmg0.6"], ["가시 근육", "더 자주 찔러요", "cool0.4"], ["메아리 갑옷", "한 번 더", "echo0.8"]],
@@ -287,9 +290,11 @@ static func odds(stage := 0) -> Array:
 
 
 ## 전설 확률: 무대 1은 rune_p_legend, 무대가 하나 오를 때마다 rune_p_legend_step 씩 올라요
-## 2026-11-30 주인님 "전설확률 장마다 조금씩 올리는방향으로" (기본 1% → 무대 7은 4%, 무대 10은 5.5%)
+## 2026-11-30 주인님 "전설확률 장마다 조금씩 올리는방향으로" (기본 1% → 무대 7부터 4%, 영웅 확률이 상한)
 static func legend_odds(stage: int) -> float:
-	return clampf(Remote.num("rune_p_legend") + Remote.num("rune_p_legend_step") * maxi(stage, 0), 0.0, 1.0)
+	## 2026-12-06 주인님 "전설룬이 영웅확률 넘지 못하게": 전설은 영웅 확률(rune_p_epic)까지만
+	var p := Remote.num("rune_p_legend") + Remote.num("rune_p_legend_step") * maxi(stage, 0)
+	return clampf(minf(p, Remote.num("rune_p_epic")), 0.0, 1.0)
 
 
 static func max_per_run() -> int:
@@ -380,8 +385,19 @@ static func merge(rid: String) -> bool:
 	return true
 
 
+## 열린 칸 수. 옛 저장(칸 0이 처음부터 열려 있던 때)에 이미 끼운 룬은 Lv가 모자라도 그대로 열어 둬요.
+static func is_open(hid: String, sid: String, slot: int) -> bool:
+	if slot < 0 or slot >= SLOT_COUNT:
+		return false
+	return Save.skill_level(hid, sid) >= int(SLOT_LVS[slot]) or equipped(hid, sid, slot) != ""
+
+
 static func slots(hid: String, sid: String) -> int:
-	return 2 if Save.skill_level(hid, sid) >= SLOT2_LV else 1
+	var n := 0
+	for k in SLOT_COUNT:
+		if is_open(hid, sid, k):
+			n += 1
+	return n
 
 
 static func equipped(hid: String, sid: String, slot: int) -> String:
@@ -396,19 +412,23 @@ static func _set_equipped(hid: String, sid: String, slot: int, rid: String) -> v
 static func block_reason(hid: String, sid: String, slot: int, rid: String) -> String:
 	if count(rid) <= 0:
 		return "그 룬이 없어요"
-	if slot >= slots(hid, sid):
-		return "강화 Lv%d에 열려요" % SLOT2_LV
+	if not is_open(hid, sid, slot):
+		return "강화 Lv%d에 열려요" % int(SLOT_LVS[slot])
 	if rid.begins_with("L:"):
 		if legend_skill(rid) != sid:
 			return "이 스킬 전용 전설 룬이 아니에요"
 		for s in _hero_skills(hid):
-			for k in 2:
+			for k in SLOT_COUNT:
 				var on := equipped(hid, String(s), k)
 				if on.begins_with("L:") and not (String(s) == sid and k == slot):
 					return "전설 룬은 한 캐릭터에 하나만 끼워요"
 	else:
-		var other := equipped(hid, sid, 1 - slot)
-		if other != "" and not other.begins_with("L:") and kind_of(other) == kind_of(rid):
+		var dup := false
+		for k in SLOT_COUNT:
+			var other := equipped(hid, sid, k)
+			if k != slot and other != "" and not other.begins_with("L:") and kind_of(other) == kind_of(rid):
+				dup = true
+		if dup:
 			return "같은 룬을 한 스킬에 두 개 끼울 수 없어요"
 	return ""
 
@@ -468,7 +488,9 @@ static func fx_for_hero(hid: String) -> Dictionary:
 	var out := {}
 	for sid in _hero_skills(hid):
 		var list: Array = []
-		for k in slots(hid, String(sid)):
+		for k in SLOT_COUNT:
+			if not is_open(hid, String(sid), k):
+				continue
 			var rid := equipped(hid, String(sid), k)
 			if rid != "":
 				list.append(fx_of(rid))
@@ -480,7 +502,9 @@ static func fx_for_hero(hid: String) -> Dictionary:
 ## 끼운 룬이 전투력에 더하는 % (열린 칸만)
 static func power_pct(hid: String, sid: String) -> int:
 	var pct := 0
-	for k in slots(hid, sid):
+	for k in SLOT_COUNT:
+		if not is_open(hid, sid, k):
+			continue
 		var rid := equipped(hid, sid, k)
 		if rid != "":
 			pct += int(POWER_PCT[grade_of(rid)])

@@ -5,11 +5,13 @@ extends "res://scripts/view3d/stage_view.gd"
 
 const Dragon3D := preload("res://scripts/view3d/dragon_3d.gd")
 const Mutant3D := preload("res://scripts/view3d/mutant_3d.gd")
+const Octo3D := preload("res://scripts/view3d/octo_3d.gd")
 const Kit := preload("res://scripts/view3d/kit3d.gd")
 const Prince3D := preload("res://scripts/view3d/prince_3d.gd")
 const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 const Icon3D := preload("res://scenes/survivor/icon3d.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
+const Gags := preload("res://scripts/gags.gd")
 const Sound := preload("res://scripts/audio/sound.gd")
 
 const K := 0.01
@@ -119,7 +121,7 @@ func _ready() -> void:
 	halo_mesh.radial_segments = 16
 	halo_mesh.rings = 8
 	_halos = _multimesh(halo_mesh, halo_mat, false)
-	for look in ["plane", "drop", "plunger", "bean", "shard", "flake", "pebble", "candy", "tornado", "balloon", "poopshot", "saberwave", "star"]:
+	for look in ["plane", "drop", "plunger", "bean", "shard", "flake", "pebble", "candy", "tornado", "balloon", "poopshot", "saberwave", "star", "barbell"]:
 		var lm: ShaderMaterial = _vertex_color_mat()
 		if look == "plane" or look == "saberwave" or look == "star":
 			lm.next_pass = null    # 얇은 종이·칼날·별은 바깥 테두리를 그리면 까맣게 덮여요
@@ -187,11 +189,18 @@ func point_at(p: Vector2) -> Vector3:
 	return hero3
 
 
+var _storm_zoom := 1.0
+var storm_stage := 0    # 똥 폭풍 단계 (update에서 갱신)
+
+
 func _place_camera() -> void:
 	var p := deg_to_rad(pitch_deg)
 	var b := _cam_transform().basis
 	# 스킬 진화 순간: 카메라가 살짝 다가갔다가 돌아와요 (1초 안팎)
 	var zoom: float = 1.0 - 0.14 * sin(clampf(1.0 - _evo_spot / EVO_SPOT, 0.0, 1.0) * PI) if _evo_spot > 0.0 else 1.0
+	# 똥 폭풍 (2026-12-06 주인님 "폭풍일 때는 좀 더 멀리서"): 단계마다 카메라가 1.0 → 1.18 → 1.36 → 1.54배로 천천히 멀어져요
+	_storm_zoom = lerpf(_storm_zoom, 1.0 + 0.18 * storm_stage, clampf(get_process_delta_time() * 1.2, 0.0, 1.0))
+	zoom *= _storm_zoom
 	camera.transform = Transform3D(b, hero3 + Vector3(0, sin(p), cos(p)) * CAM_DIST * zoom + Vector3(0, 0.5, 0))
 	if _ground:
 		# 땅은 카메라와 함께 움직이고, 무늬는 마당 좌표에 붙어 있어요
@@ -482,14 +491,14 @@ func _vertex_color_mat(unshaded := false) -> Material:
 ## 작은 투사체를 한눈에 알아보게 제 모양으로 (2026-11-29 사용자: "작아서 종이비행기인지 구분이 안 돼")
 var _looks := {}
 ## 색을 꼭짓점에 굽는 모양(종이비행기·뚫어뻥)은 흰색으로, 나머지는 스킬 색으로 칠해요
-const BAKED_LOOKS := ["plane", "plunger", "candy", "shard", "flake", "tornado", "balloon", "poopshot", "saberwave", "star"]
+const BAKED_LOOKS := ["plane", "plunger", "candy", "shard", "flake", "tornado", "balloon", "poopshot", "saberwave", "star", "barbell"]
 ## 스킬 카드 그림과 똑같은 모양으로 날아가는 것 (2026-11-29 사용자: "스킬에 나와있는게 날라 갔으면")
-const ICON_LOOKS := {"candy": "candy", "shard": "shard", "flake": "blizzard", "tornado": "twister", "balloon": "gasball", "poopshot": "poopshot"}
+const ICON_LOOKS := {"candy": "candy", "shard": "shard", "flake": "blizzard", "tornado": "twister", "balloon": "gasball", "poopshot": "poopshot", "barbell": "barbell"}
 ## 눕히지 않고 서 있는 모양 (회오리·풍선·똥은 세워서 날아가요)
 const UPRIGHT_LOOKS := ["tornado", "balloon", "poopshot"]
 ## 화면에서 보이는 길이 (3D 단위, 똥 왕자 키가 약 1)
 ## 2026-11-29 사용자 "투사체가 확실히 보였으면": 작은 것(물방울·콩·얼음·눈송이·돌)을 조금 키우고 둘레에 빛무리를 둘러요
-const LOOK_SIZE := {"plane": 0.66, "drop": 0.5, "plunger": 0.66, "bean": 0.44, "shard": 0.6, "flake": 0.6, "pebble": 0.48, "candy": 0.64, "tornado": 1.15, "balloon": 0.85, "poopshot": 0.5, "saberwave": 1.0, "star": 0.55}
+const LOOK_SIZE := {"plane": 0.66, "drop": 0.5, "plunger": 0.66, "bean": 0.44, "shard": 0.6, "flake": 0.6, "pebble": 0.48, "candy": 0.64, "tornado": 1.15, "balloon": 0.85, "poopshot": 0.5, "saberwave": 1.0, "star": 0.55, "barbell": 0.8}
 
 
 func _part(st: SurfaceTool, mesh: Mesh, xf: Transform3D, col: Color) -> void:
@@ -780,6 +789,14 @@ func _sync_enemies(rules) -> void:
 			if tilt_axis.length_squared() > 0.001:
 				rot = Basis(tilt_axis.normalized(), sin(kb * PI) * 1.1) * rot
 			hop = sin(kb * PI) * 0.7
+		if float(e.get("spin_t", 0.0)) > 0.0:    # 방귀 개그: 뱅글뱅글 돌거나 뒤로 미끄덩 (그림만)
+			var ks := 1.0 - float(e.spin_t) / Rules.SPIN_TIME
+			if int(e.id) % 2 == 0:
+				rot = Basis(Vector3.UP, ks * TAU * 2.0) * rot
+				hop = sin(ks * PI) * 0.25
+			else:
+				rot = rot * Basis(Vector3.RIGHT, -sin(ks * PI) * 0.7)
+				hop = sin(ks * PI) * 0.1
 		var look: Dictionary = ENEMY_LOOKS.get(String(ST.props), ENEMY_LOOKS.yard)
 		var ki := 1 if e.kind == "runner" else (2 if e.kind == "brute" else 0)
 		var col: Color = look.body[ki]
@@ -792,6 +809,10 @@ func _sync_enemies(rules) -> void:
 			col = Color(1, 1, 1)
 			hcol = Color(1, 1, 1)
 		var base := p + Vector3(0, bob + hop, 0) * s
+		var bald: bool = e.has("hat_off")
+		if e.has("hat_pop"):    # 모자가 휙 날아가요 (한 번만)
+			e.erase("hat_pop")
+			_hat_fly(base + Vector3(0, 1.3 * s, 0), hcol, s)
 		for ti in 3:
 			var t: Array = TIERS[ti]
 			_put(body, n * 3 + ti, rot * Basis.from_scale(Vector3(t[0], t[0] * t[2], t[0] * 0.9) * s), base + Vector3(0, t[1], 0) * s, col)
@@ -813,6 +834,10 @@ func _sync_enemies(rules) -> void:
 				_put(helmet, n, rot * Basis.from_scale(Vector3(0.36, 0.2, 0.36) * s), base + Vector3(0, 1.32, 0) * s, hcol)
 				_put(plume, n * 2, rot * Basis.from_scale(Vector3(0.1, 0.2, 0.1) * s), base + Vector3(0, 1.6, 0) * s, tcol)
 				_put(plume, n * 2 + 1, Basis.from_scale(Vector3.ZERO), base, tcol)
+		if bald:    # 모자를 잃은 졸개: 맨머리로 (모자·깃털 숨김)
+			_put(helmet, n, Basis.from_scale(Vector3.ZERO), base, hcol)
+			_put(plume, n * 2, Basis.from_scale(Vector3.ZERO), base, tcol)
+			_put(plume, n * 2 + 1, Basis.from_scale(Vector3.ZERO), base, tcol)
 		for k2 in 2:
 			var sx := -0.17 if k2 == 0 else 0.17
 			_put(eye, n * 2 + k2, Basis.from_scale(Vector3.ONE * 0.13 * s), base + rot * (Vector3(sx, 1.0, 0.38) * s), Color(1, 0.95, 0.8))
@@ -826,9 +851,25 @@ func _sync_enemies(rules) -> void:
 	for id in _bosses.keys():
 		if not seen.has(id):
 			var node: Node3D = _bosses[id]
+			bskill_clear(int(id))
 			burst(node.position + Vector3(0, 1, 0), Color(0.55, 0.3, 0.12), 26, 2.0)
 			node.queue_free()
 			_bosses.erase(id)
+
+
+## 방귀 맞은 졸개의 모자가 빙글 날아가요 (한꺼번에 몇 개 안 만들고, 파편처럼 곧 사라져요)
+var _hat_say_ms := 0
+
+
+func _hat_fly(at: Vector3, col: Color, s: float) -> void:
+	if _debris.size() > 40:
+		return
+	var d := Kit.sphere(self, 0.2 * maxf(s * 2.0, 0.6), col, at, Vector3(1.5, 0.45, 1.5), 0.0)
+	_debris.append({"node": d, "v": Vector3(randf_range(-2.0, 2.0), randf_range(5.0, 7.0), randf_range(-1.0, 1.0)), "life": 0.9})
+	var now := Time.get_ticks_msec()
+	if now - _hat_say_ms > 900:    # 말풍선은 가끔만 (적이 많아도 글자로 뒤덮이지 않게)
+		_hat_say_ms = now
+		comic(screen_of(Vector2(at.x, at.z) / K) + Vector2(0, -60), Gags.pick(Gags.HAT_LINES), Color(1, 0.9, 0.6), 0.4)
 
 
 # ------------------------------------------------------------------ 보스
@@ -840,6 +881,8 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 				_bosses[e.id] = _make_dragon_boss(String(ST.final) == "dragon_final", rules.boss_color("demon") if rules != null else Color(0, 0, 0, 0)) if ST.has("final") else _make_demon()
 			"mutant":
 				_bosses[e.id] = _make_mutant()
+			"octo":
+				_bosses[e.id] = _make_octo()
 			"bat":
 				_bosses[e.id] = _make_bat()
 			"golem":
@@ -849,7 +892,7 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 			_:
 				_bosses[e.id] = _make_captain()
 		# 대마왕은 8·9번 무대처럼 무대 색이 정해진 곳에서만 꾸며요 (1~5번 대마왕 모습은 그대로)
-		if rules != null and e.kind != "mutant" and (e.kind != "demon" or (not ST.has("final") and rules.boss_color("demon").a > 0.0)):
+		if rules != null and e.kind != "mutant" and e.kind != "octo" and (e.kind != "demon" or (not ST.has("final") and rules.boss_color("demon").a > 0.0)):
 			_stage_boss_look(_bosses[e.id], rules.boss_color(String(e.kind)))
 	var n: Node3D = _bosses[e.id]
 	var p := to3(e.pos)
@@ -859,6 +902,8 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 	var s: float = e.radius * 3.0 * K / 2.0
 	var squash := 1.0 + sin(_t * 6.0) * 0.04
 	n.scale = Vector3(s, s * squash, s)
+	if e.has("skill_zones"):    # 스킬 준비 중: 부들부들 커졌다 작아졌다 (곧 터진다는 신호)
+		n.scale *= 1.0 + 0.1 * sin(_t * 22.0)
 	var body: Node3D = n.get_node("Body")
 	var white: bool = e.flash > 0.0
 	for part in n.get_meta("parts"):
@@ -869,6 +914,9 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 			(w as Node3D).rotation.z = (w as Node3D).get_meta("side") * (-0.3 + sin(_t * 14.0) * 0.5)
 	if n.has_meta("bubbles"):
 		Mutant3D.sway(n.get_meta("bubbles"), _t)
+	if n.has_meta("octo"):
+		Octo3D.sway(n.get_meta("octo"), _t, e.flash > 0.0, _raid_mat != null)
+		return
 	if _raid_mat != null:
 		_raid_mat.albedo_color.a = 0.22 + 0.2 * (0.5 + 0.5 * sin(_t * 12.0))
 	if n.has_meta("dragon"):
@@ -1073,6 +1121,15 @@ func _make_dragon_boss(final: bool, tint := Color(0, 0, 0, 0)) -> Node3D:
 
 
 ## 레이드 보스 돌연변이 똥드래곤 (제안): 초록 몸에 보라 거품이 부글부글, 기괴하지만 귀엽게 (무섭거나 이상한 모양은 넣지 않아요)
+func _make_octo() -> Node3D:
+	var n := Node3D.new()
+	add_child(n)
+	var info := Octo3D.build(n)    # 레이드 창과 같은 모델 (scripts/view3d/octo_3d.gd)
+	n.set_meta("parts", [])
+	n.set_meta("octo", info)
+	return n
+
+
 func _make_mutant() -> Node3D:
 	var n := Node3D.new()
 	add_child(n)
@@ -1088,12 +1145,16 @@ var _raid_ring: Node3D = null
 var _raid_mat: StandardMaterial3D = null
 
 
-func raid_warn(pos: Vector2, radius: float) -> void:
-	raid_clear()
+func raid_warn(pos: Vector2, radius: float, add := false) -> void:
+	if not add:
+		raid_clear()
 	var r := radius * K
 	var g := Node3D.new()
 	g.position = to3(pos, 0.05)
-	add_child(g)
+	if _raid_ring == null or not is_instance_valid(_raid_ring):
+		_raid_ring = Node3D.new()
+		add_child(_raid_ring)
+	_raid_ring.add_child(g)
 	var disc := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = r
@@ -1115,7 +1176,6 @@ func raid_warn(pos: Vector2, radius: float) -> void:
 	ring.scale = Vector3(1, 0.4, 1)
 	ring.material_override = Kit.mat(Color(1, 0.3, 0.25), 2.0, 0.5, true, false)
 	g.add_child(ring)
-	_raid_ring = g
 
 
 func raid_clear() -> void:
@@ -1123,6 +1183,112 @@ func raid_clear() -> void:
 		_raid_ring.queue_free()
 	_raid_ring = null
 	_raid_mat = null
+
+
+## 보스 고유 스킬 예고: 보스 id -> 구역 하나하나의 그림 (빨간 바닥, 터질 때 번쩍하고 사라져요)
+var _bskill := {}
+
+
+func bskill_warn(id: int, zones: Array) -> void:
+	bskill_clear(id)
+	var root := Node3D.new()
+	add_child(root)
+	_bskill[id] = {"root": root, "nodes": []}
+	for z in zones:
+		var g := Node3D.new()
+		root.add_child(g)
+		var red := Kit.mat(Color(1, 0.3, 0.25), 2.0, 0.5, true, false)
+		var fill := StandardMaterial3D.new()
+		fill.albedo_color = Color(1, 0.15, 0.15, 0.3)
+		fill.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		fill.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		match String(z.shape):
+			"circle":
+				g.position = to3(z.pos, 0.05)
+				_flat_disc(g, float(z.r) * K, fill)
+				_flat_ring(g, float(z.r) * K, red)
+			"donut":
+				g.position = to3(z.pos, 0.05)
+				_flat_disc(g, float(z.r) * K, fill)
+				var safe := StandardMaterial3D.new()    # 가운데 안전한 곳은 초록
+				safe.albedo_color = Color(0.3, 1, 0.45, 0.28)
+				safe.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				safe.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				var inner := _flat_disc(g, float(z.rin) * K, safe)
+				inner.position.y = 0.01
+				_flat_ring(g, float(z.r) * K, red)
+				_flat_ring(g, float(z.rin) * K, Kit.mat(Color(0.4, 1, 0.5), 2.0, 0.5, true, false))
+			_:
+				var dir := Vector2.from_angle(float(z.ang))
+				var len := float(z.len) * K
+				var hw := float(z.r) * K
+				g.position = to3(Vector2(z.pos) + dir * float(z.len) * 0.5, 0.05)
+				g.rotation.y = -float(z.ang)
+				var box := MeshInstance3D.new()
+				var bm := BoxMesh.new()
+				bm.size = Vector3(len, 0.02, hw * 2.0)
+				box.mesh = bm
+				box.material_override = fill
+				g.add_child(box)
+				for sz in [-1.0, 1.0]:    # 양쪽 가장자리 빨간 줄
+					var edge := MeshInstance3D.new()
+					var em := BoxMesh.new()
+					em.size = Vector3(len, 0.04, 0.08)
+					edge.mesh = em
+					edge.material_override = red
+					edge.position = Vector3(0, 0.01, sz * hw)
+					g.add_child(edge)
+		_bskill[id].nodes.append({"g": g, "fill": fill, "at": float(z.at)})
+	get_tree().create_timer(3.5).timeout.connect(bskill_clear.bind(id, root))
+
+
+func _flat_disc(parent: Node3D, r: float, mat: Material) -> MeshInstance3D:
+	var disc := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = r
+	cyl.bottom_radius = r
+	cyl.height = 0.02
+	cyl.radial_segments = 48
+	disc.mesh = cyl
+	disc.material_override = mat
+	parent.add_child(disc)
+	return disc
+
+
+func _flat_ring(parent: Node3D, r: float, mat: Material) -> void:
+	var tm := TorusMesh.new()
+	tm.inner_radius = r - 0.07
+	tm.outer_radius = r + 0.07
+	var ring := MeshInstance3D.new()
+	ring.mesh = tm
+	ring.scale = Vector3(1, 0.4, 1)
+	ring.material_override = mat
+	parent.add_child(ring)
+
+
+## 구역 하나가 터져요: 하얗게 번쩍하고 사라져요
+func bskill_fire(id: int, zone: Dictionary) -> void:
+	if not _bskill.has(id):
+		return
+	var n: Dictionary = _bskill[id].nodes[int(zone.i)]
+	var g: Node3D = n.g
+	if not is_instance_valid(g):
+		return
+	(n.fill as StandardMaterial3D).albedo_color = Color(1, 0.9, 0.8, 0.85)
+	var tw := create_tween()
+	tw.tween_property(n.fill, "albedo_color:a", 0.0, 0.3)
+	tw.tween_callback(g.queue_free)
+	burst(g.position + Vector3(0, 0.4, 0), Color(1, 0.5, 0.2), 6, 1.0)
+
+
+func bskill_clear(id: int, only: Node3D = null) -> void:
+	if not _bskill.has(id):
+		return
+	if only != null and _bskill[id].root != only:
+		return
+	if is_instance_valid(_bskill[id].root):
+		_bskill[id].root.queue_free()
+	_bskill.erase(id)
 
 
 func _make_demon() -> Node3D:
@@ -1333,6 +1499,8 @@ func _sync_items(rules) -> void:
 			_items.append(null)
 			_item_kinds.append("")
 		var ik: String = it.kind if it.kind != "rune" else "rune|" + String(it.rid)    # 룬은 등급마다 빛깔이 달라요
+		if it.kind == "outfit":
+			ik = "outfit|" + String(it.oid)
 		if _items[i] == null or _item_kinds[i] != ik:
 			if _items[i] != null:
 				_items[i].queue_free()
@@ -1359,6 +1527,16 @@ func _make_item(kind: String) -> Node3D:
 	if kind == "bean":
 		_item_label(n, "방귀 콩", Color(0.7, 0.92, 0.5), 1.4)
 		return _make_bean(n)
+	if kind.begins_with("outfit|"):    # 옷 선물 상자: 금빛 상자 + 빨간 리본 + 이름표
+		var oid := kind.get_slice("|", 1)
+		_item_label(n, String(Rules.EQUIP[oid].name) if Rules.EQUIP.has(oid) else "새 옷", Color(1.0, 0.85, 0.35), 1.5)
+		Kit.box(n, Vector3(0.6, 0.45, 0.6), Color(1.0, 0.8, 0.25), Vector3(0, 0.25, 0), 1.0, false)
+		Kit.box(n, Vector3(0.64, 0.12, 0.64), Color(1.0, 0.9, 0.5), Vector3(0, 0.52, 0), 1.0, false)
+		Kit.box(n, Vector3(0.12, 0.5, 0.66), Color(0.9, 0.2, 0.25), Vector3(0, 0.26, 0), 1.0, false)
+		Kit.box(n, Vector3(0.66, 0.5, 0.12), Color(0.9, 0.2, 0.25), Vector3(0, 0.26, 0), 1.0, false)
+		Kit.sphere(n, 0.12, Color(0.9, 0.2, 0.25), Vector3(-0.1, 0.65, 0), Vector3.ONE, 0.6)
+		Kit.sphere(n, 0.12, Color(0.9, 0.2, 0.25), Vector3(0.1, 0.65, 0), Vector3.ONE, 0.6)
+		return n
 	if kind.begins_with("rune|"):
 		return make_rune(n, kind.get_slice("|", 1))
 	var c := Color(0.95, 0.25, 0.3) if kind == "heal" else Color(0.3, 0.55, 1.0)
@@ -1714,7 +1892,7 @@ func on_ice_hit(pos: Vector2, evo: bool) -> void:
 var _shot_hit_cd := 0.0
 ## 던진 것마다 맞을 때 튀는 조각 모양이 달라요: 얼음은 얼음 조각, 물총은 물방울, 종이비행기는 종이 조각, 돌은 돌 부스러기, 방귀는 초록 뭉치
 const SHOT_STYLE := {"shard": "ice", "blizzard": "ice", "snowball": "snow", "icicle": "ice",
-	"squirt": "water", "spray": "mud", "plane": "paper", "slingshot": "rock", "gravel": "rock", "boulder": "rock",
+	"squirt": "water", "spray": "mud", "plane": "paper", "slingshot": "rock", "gravel": "rock", "boulder": "rock", "barbell": "rock",
 	"gasball": "fart", "twister": "fart", "beans": "fart", "marbles": "glass", "candy": "candy", "plunger": "plunger"}
 
 
@@ -2521,6 +2699,36 @@ func gag_hurt() -> void:
 		_gag.hurt()
 
 
+func gag_lose() -> void:
+	if _gag:
+		_gag.lose()
+
+
+func gag_cheer() -> void:
+	if _gag:
+		_gag.cheer()
+
+
+func gag_surprise() -> void:
+	if _gag:
+		_gag.surprise()
+
+
+## 옷 상자가 떨어졌어요: 높은 등급일수록 요란하게 터지고 영웅이 깜짝 놀라요 (연출만, 얻는 것은 그대로)
+func on_outfit_drop(pos: Vector2, grade: int) -> void:
+	var cols := [Color(0.8, 0.8, 0.85), Color(0.45, 0.9, 0.5), Color(0.4, 0.65, 1.0), Color(0.78, 0.5, 1.0), Color(1.0, 0.8, 0.2)]
+	var col: Color = cols[clampi(grade, 0, 4)]
+	burst(to3(pos, 0.8), col, 8 + grade * 5, 1.0 + grade * 0.35)
+	if grade >= 3:
+		comic(screen_of(pos) + Vector2(0, -40), "펑! 상자가 터졌다!" if grade == 4 else "뿅! 상자가 열려요", col.lightened(0.2), 0.8 if grade == 4 else 0.6)
+		shake(0.02 + 0.01 * (grade - 3), 0.15)
+		flash(col, 0.18 if grade == 4 else 0.1)
+		gag_surprise()
+	if grade == 4:
+		for i in 3:    # 황금 반짝이가 세 번에 나눠 터져요
+			get_tree().create_timer(0.15 * (i + 1)).timeout.connect(func() -> void: burst(to3(pos, 1.2 + i * 0.4), Color(1.0, 0.9, 0.4), 10, 1.4))
+
+
 func gag_awaken() -> void:
 	if _gag:
 		_gag.awaken()
@@ -2596,6 +2804,7 @@ func sync(rules, delta: float) -> void:
 	prince3d.scale = Vector3(sc, sc * (1.0 - 0.38 * _lunge_squash * lunge_k), sc)
 	if rules.hp <= 0.0:
 		prince3d.pose = Prince3D.Pose.HURT
+	storm_stage = rules.storm_stage
 	_place_camera()
 	_sync_enemies(rules)
 	# 구슬
@@ -2678,6 +2887,8 @@ func sync(rules, delta: float) -> void:
 						lb = Basis(Vector3.UP, sin(_t * 3.0 + i) * 0.6) * Basis(Vector3.FORWARD, sin(_t * 4.0 + i) * 0.15)    # 둥실둥실 흔들
 					"poopshot":
 						lb = lb * Basis(Vector3.RIGHT, _t * 10.0 + i)    # 데굴데굴
+					"barbell":
+						lb = lb * Basis(Vector3.RIGHT, _t * 9.0 + i)    # 묵직하게 빙글빙글
 				_put(lmm, ln, lb * Basis.from_scale(Vector3.ONE * ls), to3(sh.pos, 0.55 + ls * 0.3), Color.WHITE if look in BAKED_LOOKS else sh.get("color", Color.WHITE))
 				look_n[look] = ln + 1
 			continue

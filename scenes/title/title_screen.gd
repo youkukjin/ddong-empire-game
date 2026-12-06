@@ -9,6 +9,7 @@ const STAGE_SCENE := "res://scenes/chapter1/stage1.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const SHOP_SCENE := "res://scenes/title/shop.tscn"
 const RANK_SCENE := "res://scenes/title/ranking.tscn"
+const RAID_SCENE := "res://scenes/survivor/raid_select.tscn"
 const SURVIVOR_LOBBY := "res://scenes/title/chapter_select.tscn"
 const SurvivorRules := preload("res://scenes/survivor/survivor_rules.gd")
 const Session := preload("res://scripts/game_session.gd")
@@ -19,6 +20,8 @@ const StageView := preload("res://scripts/view3d/stage_view.gd")
 const Village := preload("res://scripts/view3d/village_scene.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Remote := preload("res://scripts/remote_config.gd")
+const Coupon := preload("res://scripts/coupon.gd")
+const CouponUI := preload("res://scenes/title/coupon_ui.gd")
 const PowerSaver := preload("res://scripts/power_saver.gd")
 const AppVersion := preload("res://scripts/app_version.gd")
 const Attendance := preload("res://scripts/attendance.gd")
@@ -88,7 +91,9 @@ func _ready() -> void:
 	select_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(SHOP_SCENE))
 	select_button.visible = false    # 상점은 일단 뺐어요 (2026-11-29 사용자: "상점은 일단 빼두자")
 	_play_title_bounce()
+	_soften_title()
 	_add_attendance_button()
+	_add_coupon_button()
 	if tester_gift > 0:
 		_show_tester_gift(tester_gift)
 
@@ -104,6 +109,19 @@ func _add_attendance_button() -> void:
 	attend_button = AttendanceUI.make_button(open_attendance)
 	attend_button.position = Vector2(560, 268)
 	add_child(attend_button)
+
+
+## 왼쪽 위 '쿠폰' 단추 (2026-12-06 주인님: 운영 웹에서 만든 쿠폰 입력). 원격 설정 switches.coupon 으로 끌 수 있어요.
+var coupon_button: Control = null
+
+
+func _add_coupon_button() -> void:
+	if not Coupon.enabled() or (coupon_button and is_instance_valid(coupon_button)):
+		return
+	var b := CouponUI.make_button(func() -> void: CouponUI.open(self))
+	b.position = Vector2(40, 268)
+	add_child(b)
+	coupon_button = b
 
 
 func open_attendance() -> Control:
@@ -307,6 +325,9 @@ var survivor_button: Button = null
 
 ## 처음 화면에서 바로 고르는 두 모드 (2026-11-28 사용자: "여기서 바로 스토리 모드와 서바이버 모드").
 ## 스토리 모드는 이어할 장부터, 서바이버 모드는 무대·캐릭터를 고르는 곳으로 가요.
+var raid_button: Button = null
+
+
 func _add_mode_buttons() -> void:
 	var parent := start_button.get_parent()
 	var n := Save.continue_chapter(Chapters.COUNT) if Save.has_progress() else 1
@@ -325,6 +346,22 @@ func _add_mode_buttons() -> void:
 	survivor_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(SURVIVOR_LOBBY))
 	# 자리 바꿈 (2026-11-29 사용자: "서바이버 모드와 스토리모드 자리 바꿔줘"): 서바이버가 위, 스토리가 아래
 	parent.move_child(survivor_button, story_button.get_index())
+	# 혼자 하는 레이드 (2026-12-06 주인님 "첫화면에 레이드"): 서바이버 아래, 스토리 위. 오늘 남은 횟수를 보여 줘요.
+	var left := 0
+	var free_bosses := 0
+	for k in ["mutant", "octo"]:
+		var l := maxi(int(Remote.num("raid_daily_limit")) - Save.raid_tries_today(k), 0)
+		left += l
+		if l > 0 and Save.raid_tries_today(k) < int(Remote.num("raid_free")):
+			free_bosses += 1
+	var sub_r := "무료 도전 %d번 남음!" % free_bosses if free_bosses > 0 else ("오늘 남은 도전 %d번" % left if left > 0 else "오늘 도전 끝, 내일 또!")
+	raid_button = Cute.button("혼자 하는 레이드\n" + sub_r, Vector2(460, 112), 32, Color(0.62, 0.4, 0.9))
+	raid_button.name = "RaidButton"
+	raid_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	raid_button.disabled = not Remote.on("raid")
+	parent.add_child(raid_button)
+	parent.move_child(raid_button, story_button.get_index())
+	raid_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(RAID_SCENE))
 
 
 func _on_story_pressed(n: int) -> void:
@@ -513,6 +550,7 @@ func _on_remote_config(_ok: bool) -> void:
 	PowerSaver.apply()    # 새 설정의 프레임 제한 반영
 	if is_inside_tree():
 		_show_notice()
+		_add_coupon_button()    # 서버 주소가 방금 들어왔을 수 있어요
 		# 새 설정에 출석 시즌이 바뀌었을 수 있어요 (빨간 점·똥통 다시 그리기)
 		if attend_button and is_instance_valid(attend_button):
 			AttendanceUI.refresh_button(attend_button)
@@ -722,3 +760,50 @@ func _comma(n: int) -> String:
 		if cnt % 3 == 0 and i > 0:
 			out = "," + out
 	return out
+
+
+## 처음 화면 부드럽게 (2026-12-06 주인님 "첫화면 ui 부드럽게"):
+## 아래쪽에 포근한 어둠 띠를 깔아 단추 글씨가 또렷하게, 단추는 위로 떠오르며 차례로 나타나고,
+## 반짝이 먼지가 천천히 떠올라요. 기능·위치는 그대로예요.
+func _soften_title() -> void:
+	var shade := Control.new()
+	shade.name = "BottomShade"
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.position = Vector2(0, 640)
+	shade.size = Vector2(720, 640)
+	shade.draw.connect(func() -> void:
+		var top := Color(0.25, 0.12, 0.2, 0.0)
+		var bot := Color(0.25, 0.12, 0.2, 0.42)
+		shade.draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(720, 0), Vector2(720, 640), Vector2(0, 640)]), PackedColorArray([top, top, bot, bot])))
+	add_child(shade)
+	move_child(shade, 1)    # 3D 배경 바로 위, 단추 아래
+	var i := 0
+	for b in [raid_button, survivor_button, story_button]:
+		if b == null:
+			continue
+		b.modulate.a = 0.0
+		var tw := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_interval(0.12 * i)
+		tw.tween_property(b, "modulate:a", 1.0, 0.45)
+		i += 1
+	var dust := Control.new()
+	dust.name = "Dust"
+	dust.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dust.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var st := {"t": 0.0, "acc": 0.0}
+	dust.draw.connect(func() -> void:
+		for k in 14:
+			var ph := float(k) * 1.7
+			var x := fposmod(60.0 + k * 53.0 + sin(st.t * 0.4 + ph) * 30.0, 720.0)
+			var y := fposmod(1180.0 - fposmod(st.t * (14.0 + k % 4 * 5.0) + k * 97.0, 1000.0), 1280.0)
+			var a := 0.55 * sin(st.t * 1.5 + ph) * sin(st.t * 1.5 + ph)
+			dust.draw_circle(Vector2(x, y), 3.0 + k % 3, Color(1, 0.97, 0.75, a)))
+	dust.set_process(true)
+	add_child(dust)
+	var timer := Timer.new()
+	timer.wait_time = 1.0 / 30.0
+	timer.timeout.connect(func() -> void:
+		st.t += 1.0 / 30.0
+		dust.queue_redraw())
+	add_child(timer)
+	timer.start()

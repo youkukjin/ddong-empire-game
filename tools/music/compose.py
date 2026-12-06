@@ -224,10 +224,11 @@ def swell(dur, vol=1.0):
 
 class Song:
     def __init__(self, bpm, root, mode, bars, beats=4):
-        self.bpm = bpm
+        self.prog = []
+        self.bpm = bpm * BPM_SCALE
         self.root = root
         self.scale = MODES[mode]
-        self.step = 60.0 / bpm / 4.0           # 16분음표
+        self.step = 60.0 / self.bpm / 4.0           # 16분음표
         self.bars = bars
         self.beats = beats
         self.bar_len = self.step * beats * 4
@@ -339,6 +340,7 @@ def arrange(song, prog, *, pad=True, pad_oct=0, choir_bars=(), bass_pat="x......
             choir_vol=1.0, vowel="a"):
     """prog: 마디마다 화음 (음계 번호 0=I). 반주를 깔아요."""
     S = song.beats * 4
+    song.prog = list(prog)
     for b, c in enumerate(prog):
         t0 = song.t(b)
         if pad:
@@ -395,6 +397,50 @@ def arrange(song, prog, *, pad=True, pad_oct=0, choir_bars=(), bass_pat="x......
         if bells and b in bells:
             for k, m in enumerate(chord_tones(song, c, 2, (0, 2, 4, 7))):
                 song.put(bell(hz(m), 0.3, 0.5), song.t(b, k * 4))
+
+
+# ------------------------------------------------------------------ 긴장감 (2026-12-06)
+# 서바이버 판 곡에만: 템포를 올리고, 낮은 현 16분 반복(오스티나토) + 4마디마다 고조(쉬이익·북 굴리기)
+# + 뒤쪽 마디에 높은 현 떨림을 얹어요. 처음 화면·이야기 곡은 그대로예요.
+BPM_SCALE = 1.0
+# 곡 이름: (템포 배율, 긴장 세기 0~1)
+TENSION = {
+    "happy": (1.06, 0.45), "forest": (1.06, 0.5), "icecave": (1.12, 0.55), "volcano": (1.07, 0.7),
+    "lair": (1.12, 0.75), "nest": (1.06, 0.85), "altar": (1.10, 0.6), "cloud": (1.08, 0.55),
+    "space": (1.10, 0.6), "shadow": (1.06, 0.9), "raid": (1.10, 0.95), "boss": (1.08, 0.9),
+    "demon": (1.08, 1.0), "dragon": (1.05, 1.0),
+}
+
+
+def add_tension(s, lv):
+    n = len(s.prog)
+    for b, c in enumerate(s.prog):
+        late = b >= n // 2
+        root = s.deg(c, -2)
+        # 낮은 현 16분 반복: 뒤쪽 마디일수록 빽빽하게
+        pat = "x.xxx.xxx.xxx.xx" if not late else "xxxxxxxxxxxxxxxx"
+        if lv >= 0.5:
+            for i in pattern_hits(pat):
+                acc = 1.0 if i % 4 == 0 else 0.6
+                s.put(bass_str(hz(root), s.step * 0.8, 0.5 * lv * acc), s.t(b, i))
+        # 4마디 단위 고조: 마지막 마디에 쉬이익 + 팀파니 굴리기
+        if b % 4 == 3:
+            s.put(swell(s.bar_len * 0.9, 0.5 + lv), s.t(b) + s.bar_len * 0.1)
+            for k in range(8):
+                s.put(timpani(hz(root + 12), 0.25 * lv * (0.5 + k * 0.12)), s.t(b, 8) + k * s.step)
+        # 뒤쪽 마디: 높은 현 떨림 (불안하게 높은 음 두근두근)
+        if late and lv >= 0.55:
+            hi = s.deg(c, 1)
+            for i in range(0, 16, 2):
+                s.put(stacc(hz(hi + 12), s.step * 1.2, 0.35 * lv), s.t(b, i))
+        # 마디 첫머리 불길한 반음 긁기 (보스급)
+        if lv >= 0.85 and b % 2 == 0:
+            s.put(stacc(hz(s.deg(c, 1) + 1), s.step * 3, 0.5 * lv), s.t(b))
+        # 마지막 4마디는 크게 몰아치기
+        if b >= n - 4:
+            s.put(taiko(0.6 * lv), s.t(b, 0))
+            s.put(taiko(0.5 * lv), s.t(b, 8))
+    return s
 
 
 # ------------------------------------------------------------------ 곡들
@@ -720,7 +766,11 @@ def main():
             continue
         global RNG
         RNG = np.random.default_rng(sum(map(ord, name)))  # 매번 같은 소리
+        global BPM_SCALE
+        BPM_SCALE, lv = TENSION.get(name, (1.0, 0.0))
         s = fn()
+        if lv and not isinstance(s, np.ndarray):
+            add_tension(s, lv)
         x = s if isinstance(s, np.ndarray) else s.render()
         write_ogg(x, os.path.join(OUT, name + ".ogg"))
         if wav_dir:
