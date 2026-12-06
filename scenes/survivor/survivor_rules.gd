@@ -585,7 +585,14 @@ const KNOCK_DECAY := 9.0
 const BUMP_TIME := 0.4
 
 
+## 한 번에 밀리는 거리 상한 (2026-12-06 방귀 넉백 강화, 적이 화면 밖으로 사라지지 않게)
+const KNOCK_MAX := 260.0
+var _knock_org := Vector2.INF    # 밀치는 중심 (INF면 내 몸). 폭발은 터진 곳에서 퍼져 나가요
+
+
 func _push(e: Dictionary, v: Vector2) -> void:
+	if v.length() > KNOCK_MAX:
+		v = v.normalized() * KNOCK_MAX
 	if knock_instant:
 		e.pos += v
 		return
@@ -1320,7 +1327,8 @@ func damage(e: Dictionary, amount: float, ev: Array, knock := 0.0) -> void:
 	if trait_lv("trait_icy") > 0 and not e.boss:
 		_slow(e, maxf(0.65 - 0.1 * trait_lv("trait_icy"), 0.35), 0.8)
 	if knock > 0.0 and not e.boss:
-		_push(e, (e.pos - hero).normalized() * knock)
+		var org: Vector2 = hero if _knock_org == Vector2.INF or e.pos.distance_to(_knock_org) < 2.0 else _knock_org
+		_push(e, (e.pos - org).normalized() * knock)
 	ev.append({"type": "hit", "enemy": e, "dmg": dmg, "boss": e.boss, "crit": crit})
 	if rune_fx.has(key) and not _rune_busy:
 		_rune_on_hit(e, amount, ev, key)
@@ -1342,7 +1350,7 @@ func fart_blast() -> Array:
 	_src = "fart"
 	for e in enemies:
 		if e.hp > 0.0 and e.pos.distance_to(hero) < r + float(e.radius):
-			damage(e, amount, ev, 70.0)
+			damage(e, amount, ev, 130.0)
 	return ev
 
 
@@ -1531,10 +1539,15 @@ func _weapons(delta: float, ev: Array) -> void:
 					bknock = 110.0
 					bdmg *= 1.15
 				"gassy":
-					puddles.append({"pos": b.pos, "r": br * 0.8, "life": 3.0, "dmg": 5.0 + b.lv * 2.0, "follow": false, "color": Color(0.55, 0.85, 0.3, 0.5), "push": 25.0})
+					bknock = 120.0
+					puddles.append({"pos": b.pos, "r": br * 0.8, "life": 3.0, "dmg": 5.0 + b.lv * 2.0, "follow": false, "color": Color(0.55, 0.85, 0.3, 0.5), "push": 80.0})
+			_knock_org = b.pos
 			for e in enemies:
 				if (e.pos - b.pos).length() < br + e.radius:
 					damage(e, bdmg, ev, bknock)
+			_knock_org = Vector2.INF
+			for e in enemies:
+				if (e.pos - b.pos).length() < br + e.radius:
 					if hero_id == "kid":
 						_slow(e, 0.6, 1.0)
 			ev.append({"type": "boom", "pos": b.pos, "radius": br})
@@ -1616,7 +1629,7 @@ func _weapons(delta: float, ev: Array) -> void:
 		var r := cloud_radius()
 		for e in enemies:
 			if (e.pos - hero).length() < r + e.radius:
-				damage(e, (3.0 + lv * 2.0) * (2.2 if evo else 1.0), ev, 0.0 if e.boss else 14.0)    # 방귀 구름도 살짝 밀어요 (2026-11-29 사용자: "방구 범위공격에 약간 밀려났으면")
+				damage(e, (3.0 + lv * 2.0) * (2.2 if evo else 1.0), ev, 0.0 if e.boss else 50.0)    # 방귀 구름도 살짝 밀어요 (2026-11-29 사용자: "방구 범위공격에 약간 밀려났으면")
 				_slow(e, 0.7 if not evo else 0.45, 0.6)
 	# 번개 똥: 아무 적에게나 번개
 	lv = lv_of("lightning")
@@ -1775,7 +1788,7 @@ func _new_weapons(delta: float, ev: Array, _area: float, amount: int) -> void:
 		var r := (200.0 + lv * 20.0) * _ar() * (1.4 if evo else 1.0)    # 2026-11-29 사용자 "방구 사거리가 좀 짧은 거 같아" (150+15 → 200+20)
 		for e in enemies:
 			if e.pos.distance_to(hero) < r + e.radius:
-				damage(e, (14.0 + lv * 7.0) * (1.5 if evo else 1.0), ev, 0.0 if e.boss else 150.0)
+				damage(e, (14.0 + lv * 7.0) * (1.5 if evo else 1.0), ev, 0.0 if e.boss else (240.0 if evo else 210.0))
 				_slow(e, 0.5, 1.0)
 		ev.append({"type": "ring", "r": r, "color": Color(0.6, 0.9, 0.3), "word": "뿌웅!", "fart": true, "fx": "stink"})
 	# 냄새 지뢰: 밟으면 뻥
@@ -1917,7 +1930,7 @@ func _unique_weapons(delta: float, ev: Array, _area: float, amount: int) -> void
 	if lv > 0 and _ready_weapon("twister", 3.0 - lv * 0.2, delta):
 		evo = evolved.has("twister")
 		for k in (1 + (amount + 1) / 2 + (1 if evo else 0)):
-			_shoot("twist", hero, facing.rotated(k * 0.8 - 0.4 * ((amount + 1) / 2 + (1 if evo else 0))), 150.0, 3.5, (30.0 if not evo else 42.0) * _ar(), 12.0 + lv * 5.0, 99, Color(0.6, 0.8, 0.35), {"knock": 40.0, "freeze": 0.6, "word": "휘잉!", "src": "twister", "look": "tornado"})
+			_shoot("twist", hero, facing.rotated(k * 0.8 - 0.4 * ((amount + 1) / 2 + (1 if evo else 0))), 150.0, 3.5, (30.0 if not evo else 42.0) * _ar(), 12.0 + lv * 5.0, 99, Color(0.6, 0.8, 0.35), {"knock": 100.0, "freeze": 0.6, "word": "휘잉!", "src": "twister", "look": "tornado"})
 	lv = lv_of("bombard")
 	if lv > 0 and _ready_weapon("bombard", 1.5 - lv * 0.1, delta):
 		evo = evolved.has("bombard")
@@ -2087,9 +2100,14 @@ func _unique_weapons(delta: float, ev: Array, _area: float, amount: int) -> void
 
 ## 한 곳에 펑! (색과 글자를 골라요)
 func _strike_pop_col(at: Vector2, r: float, dmg: float, ev: Array, col: Color, word: String, fx := "") -> void:
+	# 방귀 폭발(풍선·지뢰·폭격)은 터진 곳에서 바깥으로 크게 밀어요 (2026-12-06)
+	var kb := 130.0 if fx == "fartpop" or fx == "bombard" else 30.0
+	if kb > 30.0:
+		_knock_org = at
 	for e in enemies.duplicate():
 		if e.hp > 0.0 and (e.pos - at).length() < r + e.radius:
-			damage(e, dmg, ev, 30.0)
+			damage(e, dmg, ev, 0.0 if e.boss and kb > 30.0 else kb)
+	_knock_org = Vector2.INF
 	ev.append({"type": "pop", "pos": at, "radius": r, "color": col, "word": word, "fx": fx})
 
 
@@ -2607,7 +2625,7 @@ func _bean_tick(delta: float) -> void:
 	if _bean_t <= 0.0:
 		_bean_t = 0.08
 		# 방귀 콩 꼬리는 밀어내기만 해요 (2026-11-29 사용자: "방구 낄 때 바닥 데미지는 빼줘")
-		puddles.append({"pos": hero - facing * 30.0, "r": 50.0 * bonus.area, "life": 3.6, "dmg": 0.0, "follow": false, "color": Color(0.6, 0.85, 0.3, 0.55), "src": "item", "push": 30.0})
+		puddles.append({"pos": hero - facing * 30.0, "r": 50.0 * bonus.area, "life": 3.6, "dmg": 0.0, "follow": false, "color": Color(0.6, 0.85, 0.3, 0.55), "src": "item", "push": 70.0})
 var rocket := 0.0
 
 
@@ -2623,7 +2641,7 @@ func _rocket_tick(delta: float, ev: Array) -> void:
 	for e in enemies:
 		_src = "item"
 		if e.hp > 0.0 and (e.pos - hero).length() < HERO_RADIUS + float(e.radius) + 30.0 and _hit_once(e, "rocket", 0.5):
-			damage(e, 45.0, ev, 0.0 if e.boss else 160.0)
+			damage(e, 45.0, ev, 0.0 if e.boss else 220.0)
 var tummy := 0.0
 var _tummy_t := 0.0
 

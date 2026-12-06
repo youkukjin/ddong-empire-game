@@ -149,3 +149,5 @@
 - 세계 순위: 콘솔에서 순위표 10개를 만들고 ID를 cloud_config.gd BOARD_IDS에 넣어야 켜짐 → docs/play-games-setup.md '순위표'. 새 AAR·AAB 필요.
 - 보류: 그레이트 빅똥 추가, 진짜 광고 ID, 유료 상품.
 - 정식 오픈 전 할 일: hero_select.gd CHEAT_COINS=false(AAB 빌드는 자동으로 끔), 테스터 선물 정리, 진짜 AdMob ID.
+
+- 방귀 계열 넉백 강화 [제안] (2026-12-06): 방귀 폭발 210(진화 240), 폭발류(풍선·지뢰·폭격) 130, 한 번에 최대 260, 보스 안 밀림. 상세 표: docs/skill-attack-types.md.
