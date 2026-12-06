@@ -46,7 +46,7 @@ func _initialize() -> void:
 	ok(td.size() == 3 and td == Daily.todays(), "오늘의 미션 3개, 같은 날 같음")
 	ok(Daily.claim(td[0]) == 0, "달성 전엔 못 받아요")
 	var c0 := Save.survivor_coins()
-	Daily.record({"farts": 500, "kills": 5000, "bosses": 5, "runs": 9, "minutes": 30})
+	Daily.record({"farts": 500, "kills": 9000, "bosses": 12, "runs": 9, "minutes": 30})
 	var got := Daily.claim(td[0])
 	ok(got > 0 and Save.survivor_coins() == c0 + got and Daily.claim(td[0]) == 0, "한 번만 받아요")
 	Daily.fake_today = "2030-01-02"
