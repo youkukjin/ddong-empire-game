@@ -78,7 +78,7 @@ func _setup() -> void:
 	var raid_kind: String = Rules.raid_pick
 	Rules.raid_mode = false
 	rules.set_hard(Save.survivor_hard() and not raid_run)
-	rules.set_stage(Rules.RAID_STAGE if raid_run else mini(Save.survivor_stage(), Save.survivor_stages_open() - 1))
+	rules.set_stage(Rules.RAID_STAGE if raid_run else mini(Save.survivor_stage(), _open_stages() - 1))
 	Sound.survivor_music = "raid" if raid_run else String(Rules.STAGES[rules.stage].music)
 	Sound.storm_music(false)
 	var hid := Save.survivor_hero()
@@ -666,7 +666,8 @@ func _on_event(ev: Dictionary) -> void:
 			_sfx("roar", 0.8, -10.0)
 			impact(CENTER + Vector2(0, -240), "무한 모드!", Color(1, 0.4, 0.35), 2.0)
 			if rules.hard:
-				pass    # 어려움은 무대를 새로 열지 않아요 (일반에서 모두 열려 있어요)
+				if Save.clear_hard_stage(rules.stage, Rules.STAGES.size()) and view3d:    # 어려움은 따로 순서대로 열려요
+					view3d.comic(CENTER + Vector2(0, 60), "어려움 새 무대 열림: " + String(Rules.STAGES[rules.stage + 1].name), Color(1, 0.6, 0.55), 0.9)
 			elif Save.clear_survivor_stage(rules.stage, Rules.STAGES.size()) and view3d:
 				view3d.comic(CENTER + Vector2(0, 60), "새 무대 열림: " + String(Rules.STAGES[rules.stage + 1].name), Color(0.6, 1, 0.6), 0.9)
 			if view3d:
@@ -1228,6 +1229,11 @@ var _ad_mult := 2.0
 var _result := {}
 var _new_titles: Array = []    # 이번 판에 새로 얻은 칭호
 var _doubled := false
+
+
+## 지금 난이도에서 열린 무대 수 (어려움은 어려움 기준)
+func _open_stages() -> int:
+	return Save.hard_stages_open() if Save.survivor_hard() else Save.survivor_stages_open()
 
 
 func _finish(win: bool) -> void:
