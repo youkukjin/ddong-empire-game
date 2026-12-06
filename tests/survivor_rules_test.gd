@@ -189,6 +189,11 @@ func _run() -> void:
 	check(not r7.awaken(), "게이지가 안 차면 각성할 수 없어요")
 	r7.god_gauge = 1.0
 	check(r7.awaken() and r7.damage_mult() > 1.9 and r7.damage_mult() < 2.6, "게이지가 차면 똥의 신으로 각성해 공격이 세지지만 너무 세지진 않아요")
+	check(Rules.new(1).god_need() == 400.0, "첫 각성까지는 400킬이 필요해요")
+	check(is_equal_approx(r7.god_need(), 500.0), "각성을 한 번 쓰면 다음엔 +25%(500킬)가 필요해요")
+	r7.awaken_n = 20
+	check(is_equal_approx(r7.god_need(), 1200.0), "필요 처치 수는 3배(1200킬)에서 멈춰요")
+	r7.awaken_n = 1
 	r7.spawn_enemy("warrior", r7.hero + Vector2(200, 0))
 	var wave_seen := false
 	for ev in r7.tick(0.05, Vector2.ZERO):

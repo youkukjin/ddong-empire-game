@@ -33,7 +33,7 @@ Godot 4.7 / GDScript. 규칙 숫자는 `*_rules.gd`에 모여 있어요. 게임 
 | 한 틱 | `tick(delta, move)` → `_spawn`, `_move_enemies`, `_weapons`, 이벤트 배열(ev) 반환 |
 | 적 | `spawn_enemy()`, `damage()`, `_on_kill()`, `power_mult()`(무한 모드), `overtime()` |
 | 보스 | `boss()`, `BOSS_CATCHUP_DIST`(먼 보스 따라오기) |
-| 각성 | `awaken()`, `_god_burst()`, `GOD_*` |
+| 각성 | `awaken()`, `god_need()`(각성 횟수별 필요 처치 수), `_god_burst()`, `GOD_*` |
 | 부활 | `can_revive()`, `revive()` (원격 설정 revive_*) |
 | 성장 | `HERO_LV_MAX=50`, `HERO_GROWTH`, `SKILL_LV_MAX=20`, `SKILL_DMG_PER=0.05`, `skill_lv_cost()`, `apply_skill_levels()`, `apply_hero_level()` |
 | 대장간·옷장 | `FORGE`, `forge_cost()`, `EQUIP`(영웅당 6벌, retired=옛 공용, 모양은 hero_models `_equip_models`, 모자는 영웅 `_top`에 맞춰 1.3배), `EQUIP_SLOTS`, `retired_equip()`, 환불 `Save.migrate_equip_split` |

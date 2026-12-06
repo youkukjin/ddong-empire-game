@@ -676,6 +676,12 @@ var flee_left := 0.0
 var _flee_wait := 0.0
 
 
+## 이번 각성 게이지가 차는 데 필요한 처치 수: 각성을 쓸 때마다 awaken_need_step 비율씩 늘고 awaken_need_max 배에서 멈춰요.
+func god_need() -> float:
+	var mult := minf(1.0 + Remote.num("awaken_need_step") * float(awaken_n), Remote.num("awaken_need_max"))
+	return float(GOD_KILLS) * maxf(mult, 1.0)
+
+
 func awaken() -> bool:
 	if god_gauge < 1.0 or god_left > 0.0:
 		return false
@@ -1389,7 +1395,7 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 		if kills % 30 == 0:
 			hp = minf(hp + max_hp * 0.03, max_hp)
 	if god_left <= 0.0:    # 각성 중에 물리친 적은 게이지에 안 쳐요
-		god_gauge = minf(god_gauge + (8.0 if e.boss else 1.0) * god_rate * float(STAGES[stage].get("god", 1.0)) / GOD_KILLS, 1.0)
+		god_gauge = minf(god_gauge + (8.0 if e.boss else 1.0) * god_rate * float(STAGES[stage].get("god", 1.0)) / god_need(), 1.0)
 	var value := 1
 	match e.kind:
 		"brute":
