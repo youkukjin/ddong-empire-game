@@ -40,6 +40,9 @@ var _shown_level := 1
 var joy: Control
 var hp_bar: ProgressBar
 var xp_bar: ProgressBar
+var muscle_bar: ProgressBar    # 똥건 전용 근육 게이지 (표시만)
+var muscle_text: Label
+var _muscle_prev := 0.0
 var time_label: Label
 var storm_label: Label
 var best_label: Label
@@ -151,6 +154,16 @@ func _build_hud() -> void:
 	best_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_best_time = Save.survivor_best()
 	_record_shown = _best_time <= 0.0
+	# 똥건 근육 게이지 (2026-12-06 주인님 "확인이 안 돼", "화면이 덮치잖아"): 가운데를 가리지 않게 왼쪽 아래, 늘 보이는 한 줄
+	muscle_bar = _bar(Vector2(14, 968), Vector2(340, 30), Color(1, 0.5, 0.2))
+	muscle_text = hud_label(Vector2(14, 966), 21)
+	muscle_text.size = Vector2(340, 34)
+	muscle_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	muscle_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	muscle_text.add_theme_constant_override("outline_size", 6)
+	muscle_text.add_theme_color_override("font_outline_color", Color(0.45, 0.2, 0.05))
+	muscle_bar.visible = false
+	muscle_text.visible = false
 	boss_label = hud_label(Vector2(40, 122), 26, Color(1, 0.75, 0.75))
 	boss_label.size = Vector2(640, 30)
 	boss_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -260,6 +273,18 @@ func _refresh_hud() -> void:
 	hp_text.text = "%d / %d" % [int(ceil(maxf(rules.hp, 0.0))), int(rules.max_hp)]
 	xp_bar.max_value = rules.xp_needed()
 	xp_bar.value = rules.xp
+	var is_gun: bool = rules.hero_id == "ddonggun"
+	muscle_bar.visible = is_gun
+	muscle_text.visible = is_gun
+	if is_gun:
+		muscle_bar.max_value = Rules.MUSCLE_MAX + rules.muscle_max_add
+		muscle_bar.value = rules.muscle
+		var full: bool = rules.god_left > 0.0
+		muscle_text.text = "근육 +%d%%%s" % [roundi(rules.muscle * 100.0), " 최대" if full else ""]
+		if rules.muscle < _muscle_prev - 0.01:    # 맞아서 줄면 바가 번쩍
+			muscle_bar.modulate = Color(1, 0.4, 0.4)
+		muscle_bar.modulate = muscle_bar.modulate.lerp(Color.WHITE, 0.15)
+		_muscle_prev = rules.muscle
 	var left: float = maxf(Rules.BOSS_TIME - rules.time, 0.0)
 	if rules.raid:
 		time_label.text = time_text(maxf(rules.raid_time() - rules.time, 0.0))
