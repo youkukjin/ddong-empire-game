@@ -535,7 +535,16 @@ func _run() -> void:
 	var heroes_items := {}
 	for eid in Rules.EQUIP:
 		heroes_items[Rules.EQUIP[eid].hero] = int(heroes_items.get(Rules.EQUIP[eid].hero, 0)) + 1
-	check(heroes_items.size() == 9 and heroes_items["rock"] == 3 and heroes_items["ddonggun"] == 3 and heroes_items["ddongyeon"] == 3, "똥마다 모자·신발·장신구가 하나씩 따로 있어요")
+	check(heroes_items.size() == 9 and heroes_items["rock"] == 6 and heroes_items["ddonggun"] == 6 and heroes_items["ddongyeon"] == 6, "똥마다 모자·신발·장신구가 두 벌씩 따로 있어요")
+	var per_slot_ok := true
+	for hh in Rules.HEROES:
+		for sl in Rules.EQUIP_SLOTS:
+			var cnt := 0
+			for eid in Rules.EQUIP:
+				if Rules.EQUIP[eid].hero == String(hh) and Rules.EQUIP[eid].slot == sl:
+					cnt += 1
+			per_slot_ok = per_slot_ok and cnt == 2
+	check(per_slot_ok, "영웅마다 칸(모자·신발·장신구)에 옷이 2벌씩")
 	# 옛 공용 장비는 산 값 그대로 똥전으로 돌려주고 벗겨요 (한 번만)
 	Save.set_value("eq_own_hat_straw", true, "survivor")
 	Save.set_value("eq_hat", "hat_straw", "survivor")

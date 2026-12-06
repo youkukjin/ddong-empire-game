@@ -204,7 +204,10 @@ func _hero_view(size: Vector2) -> SubViewportContainer:
 	var cam := Camera3D.new()
 	cam.fov = 30.0
 	vp.add_child(cam)
-	cam.look_at_from_position(Vector3(0, 1.9, 5.6), Vector3(0, 1.08, 0), Vector3.UP)
+	if hid == "ddonggun" or hid == "ddongyeon":    # 키가 커서 모자가 잘리지 않게 조금 멀리서 봐요
+		cam.look_at_from_position(Vector3(0, 2.2, 7.2), Vector3(0, 1.3, 0), Vector3.UP)
+	else:
+		cam.look_at_from_position(Vector3(0, 1.9, 5.6), Vector3(0, 1.08, 0), Vector3.UP)
 	hero = HeroModels.make(hid)
 	vp.add_child(hero)
 	var tw := hero.create_tween().set_loops()
