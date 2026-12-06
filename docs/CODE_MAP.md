@@ -16,7 +16,7 @@ Godot 4.7 / GDScript. 규칙 숫자는 `*_rules.gd`에 모여 있어요. 게임 
 | `scripts/battle/` | 옛 5~7장 싸움 공통 |
 | `config/` | remote_config.json(원격 설정) + README.md(키 설명) |
 | `android-plugin/` | 직접 만든 플러그인: ddong-admob · ddong-pgs(플레이 게임즈 저장) · ddong-update(인앱 업데이트). 빌드 `tools/build_*_plugin.sh`, 결과는 `addons/ddong_*` |
-| `tools/` | build_android.sh · build_play_aab.sh · make_icon · music/compose.py(오케스트라 곡 합성) |
+| `tools/` | build_android.sh · build_play_aab.sh · make_icon · music/compose.py(오케스트라 곡 합성, TENSION 표로 서바이버 곡만 템포↑·낮은 현 반복·4마디 고조 얹음 — 2026-12-06 긴장감) |
 | `tests/` | 자동 확인(`*_test.gd`)과 캡처 도우미(`*_shots.gd`) |
 | `docs/` | 이 문서들 + skill-attack-types · rune-system · play-in-app-update · play-games-setup · admob-setup · privacy-policy |
 
