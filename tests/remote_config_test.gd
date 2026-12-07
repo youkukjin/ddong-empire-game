@@ -62,7 +62,7 @@ func _run() -> void:
 	# 6) 저장소 기본 파일 = 기본값과 같아요
 	Remote.reset()
 	Remote.apply_text(FileAccess.get_file_as_string("res://config/remote_config.json"))
-	check(Remote.num("enemy_hp_mult") == 1.0 and Remote.on("ads") and Remote.on("tester_gift") and is_equal_approx(_golem_hp(), base_hp) and _mid_boss_spawns("golem"), "저장소 파일은 지금 게임과 똑같은 값")
+	check(Remote.num("enemy_hp_mult") == 1.1 and Remote.on("ads") and Remote.on("tester_gift") and is_equal_approx(_golem_hp(), base_hp) and _mid_boss_spawns("golem"), "저장소 파일은 지금 게임과 똑같은 값")
 	check(not Remote.update_available(AppVersion.VERSION_CODE), "저장소 파일의 최신 버전 번호가 이 앱보다 크지 않아요 (잘못 스토어로 보내지 않게)")
 
 	# 7) 업데이트 확인: 앱 버전 번호 = export_presets.cfg, 더 큰 번호면 켤 때 스토어로

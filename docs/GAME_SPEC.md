@@ -136,7 +136,7 @@
 ## 8. 원격 설정 키 (config/remote_config.json, 앱 켤 때 받음, 개인정보 금지)
 | 키 | 기본 | 뜻 |
 |---|---|---|
-| enemy_hp_mult / enemy_dmg_mult | 1.0 / 1.15 | 적 체력·공격력 배수 |
+| enemy_hp_mult / enemy_dmg_mult | 1.1 / 1.265 | 적 체력·공격력 배수 |
 | coin_mult / xp_mult | 1.0 | 똥전·경험치 배수 |
 | hard_xp_mult | 1.0 (고정) | 어려움에서도 경험치 구슬은 일반과 똑같아요. 무대별 경험치 배수는 없고, 레벨업 필요량도 무대와 상관없이 같아요 (2026-12-06 주인님) |
 | fps_normal / fps_saver | 60 / 30 | 초당 최대 그림 수(발열). 설정 창 '절전 모드'가 켜지면 saver. switches.power_save_default(false)로 처음 값 조절 |
