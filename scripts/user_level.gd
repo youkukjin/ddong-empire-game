@@ -2,7 +2,7 @@ extends RefCounted
 ## 사용자(계정) 레벨 (2026-12-06 아드님 제안: "사용자 레벨, 1렙마다 100똥전 + 공격·방어력 +1%", 주인님 수락)
 ## 서바이버·레이드 한 판이 끝날 때 경험치를 받고, 레벨이 오를 때마다 똥전과 모든 영웅의 공격력·방어력이 조금씩 올라요.
 ## 경험치(ulv_xp)는 [survivor] 칸에 쌓여서 클라우드 저장에 같이 가요. 수치는 모두 원격 설정 user_level_*.
-## 옛 기록: 처음 열 때 한 번, 그동안 도전한 판 수 x 40 경험치로 레벨을 맞춰 줘요 (똥전 보상은 소급 안 해요).
+## 옛 기록: 처음 열 때 한 번, 그동안 도전한 판 수 x user_level_migrate_run(최대 migrate_cap) 경험치로 레벨을 맞춰 줘요 (똥전 보상은 소급 안 해요).
 const Save := preload("res://scripts/save_data.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const SECTION := "survivor"
@@ -18,7 +18,8 @@ static func max_level() -> int:
 
 ## L레벨에서 L+1로 가는 데 필요한 경험치
 static func need(level: int) -> int:
-	return int(round(Remote.num("user_level_xp_base") + Remote.num("user_level_xp_step") * float(level - 1)))
+	var v := Remote.num("user_level_xp_base") * pow(Remote.num("user_level_xp_mult"), float(level - 1))   # 레벨마다 x2
+	return int(round(minf(v, Remote.num("user_level_xp_cap"))))   # 상한부터는 고정
 
 
 ## 한 판에서 받는 경험치: 기본 + 처치 수 + 버틴 시간 (어려움·무대 보너스 없음, 단순하게)
@@ -89,4 +90,4 @@ static func _migrate() -> void:
 	var has_xp: bool = Save._load().has_section_key(SECTION, "ulv_xp")
 	Save.set_meta_flag("ulv_migrated", true)
 	if runs > 0 and not has_xp:
-		Save.set_value("ulv_xp", runs * 40, SECTION)
+		Save.set_value("ulv_xp", mini(runs * int(Remote.num("user_level_migrate_run")), int(Remote.num("user_level_migrate_cap"))), SECTION)
