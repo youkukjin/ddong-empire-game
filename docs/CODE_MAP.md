@@ -57,7 +57,7 @@ Godot 4.7 / GDScript. 규칙 숫자는 `*_rules.gd`에 모여 있어요. 게임 
 | `scripts/cloud_save.gd` (오토로드 CloudSave) | 플레이 게임즈 업로드/내려받기·로그인 재시도. 플러그인 `DdongPgs`. 설정 `cloud_config.gd` |
 | `scripts/name_filter.gd` | 닉네임 비속어 검사 `is_bad()`(욕설·비하·성적 표현·초성·띄어쓰기·숫자/기호 우회, '똥' '방귀'는 허용). profile.gd 저장 때와 save_data.set_nickname이 부름. 시험 name_filter_test |
 | `scripts/leaderboard.gd` | 세계 순위표(플레이 게임즈 순위표): 점수 올리기(submit, 판 끝에 survivor.gd가 부름)·불러오기·읽기. 플러그인 `submit_score`·`load_board`·신호 `board_loaded/failed`. ID는 `cloud_config.gd` BOARD_IDS(시즌 1)·BOARD_SETS(시즌별 묶음, 원격 설정 leaderboard_season 으로 고름, 비면 앞 시즌), 이 기기 기록은 `save_data.gd` sync_board_season 이 시즌 오르면 비움. 화면 `scenes/title/ranking.gd`(탭 없이 한 화면: 구글 연동이면 세계 순위 목록+내 줄 파란 테두리, 아니거나 못 불러오면 이 기기 기록). 순위표 화면을 열면 옛 기록도 올림, 비면 3초 뒤 한 번 다시 불러옴, 아래 작은 진단 줄(올리기 결과·불러온 인원, 원격 설정 switches.leaderboard_debug 로 끔). 시험 leaderboard_test |
-| `scripts/coupon.gd` · `scenes/title/coupon_ui.gd` | 쿠폰: 서버(구글 Apps Script, `tools/coupon-server/Code.gs`)에 코드·기기 번호를 물어 보상을 받고 상한으로 자름, 틀리면 60초 쉬기. 주소는 원격 설정 `coupon_url`(비면 단추 없음). 창 `CouponUI.open`, 처음 화면 왼쪽 위 단추. 설명 docs/coupon.md, 시험 coupon_test + fake_coupon_server.py |
+| `scripts/coupon.gd` · `scenes/title/coupon_ui.gd` | 쿠폰: 서버(구글 Apps Script, `tools/coupon-server/Code.gs`)에 코드·기기 번호를 물어 보상을 받고 상한으로 자름, 틀리면 60초 쉬기. 주소는 원격 설정 `coupon_url`(비면 단추 없음). 창 `CouponUI.open`, 처음 화면 아래 작은 단추 줄(`_small_row`). 설명 docs/coupon.md, 시험 coupon_test + fake_coupon_server.py |
 | `scripts/remote_config.gd` (`Remote`) | `fetch/refetch`, `num(key)`, `on(switch)`, `boss_hp_mult`, `attend_rewards`, `notice`, `update_available`. 범위·키 목록 `NUMBERS/SWITCHES`. 파일 틀리면 전체 무시 |
 | `scripts/play_update.gd` (오토로드 PlayUpdate) | 인앱 즉시 업데이트, 플러그인 `DdongUpdate` |
 | `scripts/ads.gd` + `ad_config.gd` | 보상형 광고 `show_rewarded(parent, place, done)`, places: revive·double_coins·reroll. `USE_TEST_ADS=true`. 광고 호출은 ads.gd 한 곳 |
@@ -156,3 +156,5 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 - scripts/user_level.gd: 경험치→레벨(info), add_xp(똥전 지급), atk_mult/hurt_mult, 옛 기록 보정. 총 경험치는 [survivor] ulv_xp.
 - survivor_rules.gd set_hero 에서 user_atk/user_hurt 를 한 번 읽어 damage_mult·피격 세 곳(일반 접촉, 레이드 링, 보스 스킬)에 곱해요.
 - survivor.gd _finish 가 add_xp, _show_result 가 결과 줄·축하(LevelUI). scenes/title/level_ui.gd = 알약·바·축하. 확인 tests/user_level_test.gd, 캡처 tests/user_level_shots.gd.
+
+- 처음 화면 아래 작은 단추 줄 `_small_row`(title_screen.gd): `Btn_미션`·`Btn_순위표`·`Btn_쿠폰`·`Btn_설정`. `_open_settings()`가 소리 설정·`Btn_구글저장`·`CloudNote`를 담은 `SettingsPanel` 창을 열어요. 캡처 도우미 tests/title_simple_shots.gd

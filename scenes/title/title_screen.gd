@@ -73,16 +73,12 @@ func _ready() -> void:
 	vb.add_child(row)
 	for b in [start_button, select_button]:
 		b.reparent(row)
-	# 순위표 (2026-11-29 사용자: "순위를 보는 곳이 없네")
-	var rank_btn := Cute.button("순위표", Vector2(180, 60), 24, Color(1, 0.72, 0.3))
-	rank_btn.name = "Btn_순위표"
-	rank_btn.pressed.connect(func() -> void: get_tree().change_scene_to_file(RANK_SCENE))
-	row.add_child(rank_btn)
-	var sound_btn := Cute.button("소리 설정", Vector2(180, 60), 24, Color(0.6, 0.75, 1.0))
-	sound_btn.name = "Btn_소리설정"
-	sound_btn.pressed.connect(_open_sound_settings)
-	row.add_child(sound_btn)
-	_add_cloud_button(row)
+	# 첫 화면 단순화 (2026-12-07 주인님 "첫화면에 너무 많다"): 아래 작은 단추 한 줄(미션·순위표·쿠폰·설정)
+	_small_row = HBoxContainer.new()
+	_small_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_small_row.add_theme_constant_override("separation", 12)
+	vb.add_child(_small_row)
+	_add_cloud_button(_small_row)
 	start_button.text = "처음부터"
 	start_button.visible = false    # 처음 화면에서는 빼고 스토리 모드 안으로 (2026-11-29 사용자: "첫 페이지에서 처음부터는 빼고 스토리 모드 안에 넣어")
 	start_button.pressed.connect(_on_start_pressed.bind(false))
@@ -97,8 +93,10 @@ func _ready() -> void:
 	_play_title_bounce()
 	_soften_title()
 	_add_attendance_button()
-	_add_coupon_button()
 	_add_mission_button()
+	_add_rank_button()
+	_add_coupon_button()
+	_add_settings_button()
 	_add_level_pill()
 	if tester_gift > 0:
 		_show_tester_gift(tester_gift)
@@ -107,6 +105,7 @@ func _ready() -> void:
 ## 30일 출석 똥통 (2026-11-30 사용자: "출석체크 하루에 한번 똥통열면 똥전, 30일 출석").
 ## 오른쪽 위 작은 똥통 단추. 오늘 똥통을 안 열었으면 빨간 점이 콩콩 뛰어요. 원격 설정으로 끌 수 있어요.
 var attend_button: Control = null
+var _small_row: HBoxContainer = null
 
 
 func _add_attendance_button() -> void:
@@ -125,8 +124,9 @@ func _add_coupon_button() -> void:
 	if not Coupon.enabled() or (coupon_button and is_instance_valid(coupon_button)):
 		return
 	var b := CouponUI.make_button(func() -> void: CouponUI.open(self))
-	b.position = Vector2(40, 268)
-	add_child(b)
+	b.custom_minimum_size = Vector2(148, 60)
+	_small_row.add_child(b)
+	_small_row.move_child(b, mini(2, _small_row.get_child_count()))
 	coupon_button = b
 
 
@@ -137,19 +137,84 @@ var mission_button: Button = null
 func _add_mission_button() -> void:
 	if not (Remote.on("daily") or Remote.on("titles")) or (mission_button and is_instance_valid(mission_button)):
 		return
-	var b := Cute.button("미션", Vector2(130, 72), 28, Color(1, 0.6, 0.3))
+	var b := Cute.button("미션", Vector2(148, 60), 24, Color(1, 0.6, 0.3))
 	b.name = "Btn_미션"
-	b.position = Vector2(40, 352)
 	b.pressed.connect(func() -> void:
 		get_tree().change_scene_to_file("res://scenes/title/daily_ui.tscn" if Remote.on("daily") else "res://scenes/title/titles_ui.tscn"))
-	add_child(b)
+	_small_row.add_child(b)
+	_small_row.move_child(b, 0)
 	if MissionTabs.has_news():
 		var dot := AttendanceUI.Badge.new()
 		dot.name = "Badge"
-		dot.position = Vector2(100, -18)
+		dot.position = Vector2(100, -22)
 		dot.size = Vector2(46, 46)
 		b.add_child(dot)
 	mission_button = b
+
+
+func _add_rank_button() -> void:
+	var rank_btn := Cute.button("순위표", Vector2(148, 60), 24, Color(1, 0.72, 0.3))
+	rank_btn.name = "Btn_순위표"
+	rank_btn.pressed.connect(func() -> void: get_tree().change_scene_to_file(RANK_SCENE))
+	_small_row.add_child(rank_btn)
+	_small_row.move_child(rank_btn, mini(1, _small_row.get_child_count()))
+
+
+## 설정 창: 소리 설정과 구글 연동을 한 곳에 (2026-12-07 첫 화면 단순화)
+func _add_settings_button() -> void:
+	var b := Cute.button("설정", Vector2(148, 60), 24, Color(0.6, 0.75, 1.0))
+	b.name = "Btn_설정"
+	b.pressed.connect(_open_settings)
+	_small_row.add_child(b)
+
+
+func _open_settings() -> void:
+	if get_node_or_null("SettingsPanel"):
+		return
+	var shade := ColorRect.new()
+	shade.name = "SettingsPanel"
+	shade.color = Color(0, 0, 0, 0.55)
+	shade.size = Vector2(720, 1280)
+	add_child(shade)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", Cute.round_box(Color(1, 0.97, 0.9), 36))
+	(panel.get_theme_stylebox("panel") as StyleBoxFlat).set_content_margin_all(28)
+	shade.add_child(panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 16)
+	panel.add_child(vb)
+	var head := Label.new()
+	head.text = "설정"
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(head, 40, Color(0.45, 0.25, 0.1))
+	vb.add_child(head)
+	var snd := Cute.button("소리 설정", Vector2(420, 72), 30, Color(0.6, 0.75, 1.0))
+	snd.pressed.connect(func() -> void:
+		shade.queue_free()
+		_open_sound_settings())
+	vb.add_child(snd)
+	var cloud := get_node_or_null("/root/CloudSave")
+	if cloud and cloud.available():
+		_cloud_btn = Cute.button("구글 연동", Vector2(420, 72), 30, Color(0.55, 0.85, 0.6))
+		_cloud_btn.name = "Btn_구글저장"
+		_cloud_btn.pressed.connect(func() -> void: cloud.sign_in())
+		vb.add_child(_cloud_btn)
+		_refresh_cloud_button()
+	var st := get_node_or_null("Center/CloudStatus") as Label
+	if st:
+		var note := Label.new()
+		note.name = "CloudNote"
+		note.text = st.text
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.custom_minimum_size = Vector2(420, 0)
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		Cute.style_label(note, 22, Color(0.45, 0.3, 0.15))
+		vb.add_child(note)
+	var close := Cute.button("닫기", Vector2(420, 64), 28, Color(0.75, 0.7, 0.65))
+	close.pressed.connect(shade.queue_free)
+	vb.add_child(close)
+	panel.reset_size()
+	panel.position = Vector2((720.0 - panel.size.x) / 2.0, (1280.0 - panel.size.y) / 2.0)
 
 
 func open_attendance() -> Control:
@@ -189,16 +254,12 @@ func _add_cloud_button(row: Control) -> void:
 	var vb: Node = row.get_parent()
 	vb.add_child(st)
 	vb.move_child(st, row.get_index() + 1)
+	st.visible = false    # 저장 안내 글씨는 설정 창 안으로
 	cloud.status_changed.connect(func() -> void: st.text = cloud.note)
 	st.text = cloud.note
 	if not cloud.available():
 		return
-	_cloud_btn = Cute.button("구글 연동", Vector2(180, 60), 24, Color(0.55, 0.85, 0.6))
-	_cloud_btn.name = "Btn_구글저장"
-	_cloud_btn.pressed.connect(func() -> void: cloud.sign_in())
-	row.add_child(_cloud_btn)
 	cloud.status_changed.connect(_refresh_cloud_button)
-	_refresh_cloud_button()
 
 
 func _refresh_cloud_button() -> void:
@@ -391,7 +452,7 @@ func _add_mode_buttons() -> void:
 	parent.move_child(raid_button, story_button.get_index())
 	raid_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(RAID_SCENE))
 	# 스테미나 표시 (2026-12-06 아드님 제안): 쿠폰·미션 단추 아래 왼쪽
-	add_child(StaminaBadge.make(Vector2(40, 438)))
+	add_child(StaminaBadge.make(Vector2(372, 6)))
 
 
 func _on_story_pressed(n: int) -> void:
