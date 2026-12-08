@@ -328,3 +328,31 @@ static func label(parent: Node3D, text: String, pos: Vector3, size := 64, color 
 	l.pixel_size = 0.01
 	parent.add_child(l)
 	return l
+
+
+## 주먹 한 개 (2026-12-08 주인님 "주먹처럼 안 생겼어"): 손가락 네 개가 세로로 나란히 말려 있고 엄지가 가로로 덮고,
+## 위쪽엔 빨간 손목밴드와 팔뚝. 손가락 쪽이 +z(앞)를 봐요. 크기는 폭 약 2.2.
+static func fist(parent: Node3D, skin: Color, band := Color(0.9, 0.18, 0.18)) -> Node3D:
+	var g := Node3D.new()
+	parent.add_child(g)
+	var dark := skin.darkened(0.55)
+	# 뒤쪽 손등 덩어리 (네모진 주먹의 몸통)
+	sphere(g, 1.0, skin.darkened(0.08), Vector3(0, -0.1, -0.25), Vector3(1.15, 0.95, 0.8))
+	# 손가락 네 개: 길쭉한 둥근 기둥이 나란히, 사이에 어두운 홈
+	for i in 4:
+		var fx := -0.84 + i * 0.56
+		var f := capsule(g, 0.3, 1.25, skin.lightened(0.04 * (i % 2)), Vector3(fx, -0.1, 0.42))
+		f.scale = Vector3(1.0, 1.0, 0.9)
+		if i < 3:
+			box(g, Vector3(0.09, 1.1, 0.14), dark, Vector3(fx + 0.28, -0.1, 0.72), 0.0, false)
+	# 엄지: 손가락 가운데를 가로로 덮고 끝이 둥글게 튀어나와요
+	var th := capsule(g, 0.3, 1.9, skin.lightened(0.1), Vector3(-0.05, -0.28, 0.8))
+	th.rotation.z = PI / 2 + 0.12
+	box(g, Vector3(1.5, 0.05, 0.08), dark, Vector3(0.0, -0.02, 1.06), 0.0, false)
+	# 손톱 느낌 하이라이트 + 손목밴드 + 팔뚝(알통)
+	sphere(g, 0.13, Color(1, 1, 1), Vector3(-0.84, 0.35, 0.9), Vector3(1.0, 1.4, 0.4), 0.0, false)
+	cylinder(g, 0.78, 0.78, 0.34, band, Vector3(0, 0.95, -0.2))
+	sphere(g, 0.15, Color(1, 0.88, 0.25), Vector3(0, 0.95, 0.58), Vector3(1, 1, 0.5))
+	cylinder(g, 0.58, 0.62, 1.8, skin, Vector3(0, 2.0, -0.25))
+	sphere(g, 0.7, skin, Vector3(0, 2.3, -0.5), Vector3(1.0, 1.1, 0.9))
+	return g
