@@ -14,6 +14,9 @@ static var ids_override: Array = []
 ## 마지막으로 점수를 올린 결과 (순위표 화면 아래 진단 줄에 보여요)
 static var last_submit := ""
 
+## 마지막으로 받은 세계 순위 글 (순위표 ID → json). 순위표를 다시 열면 이걸 먼저 보여 줘요.
+static var cache: Dictionary = {}
+
 
 static func plugin() -> Object:
 	return CloudSaveScript._find_plugin()
@@ -86,6 +89,22 @@ static func submit_local_bests(board_of: Callable) -> int:
 static func load_board(stage: int, hard := false) -> void:
 	if available(stage, hard):
 		plugin().load_board(board_id(stage, hard), TOP_COUNT)
+
+
+## 처음 화면에서 미리 받아 둬요 (순위표를 열 때 바로 뜨게). 받은 글은 cache에 쌓여요.
+static var _prefetch_hooked := false
+
+
+static func prefetch(stage: int, hard := false) -> void:
+	if not available(stage, hard):
+		return
+	var pl := plugin()
+	if not _prefetch_hooked and pl.has_signal("board_loaded"):
+		_prefetch_hooked = true
+		pl.connect("board_loaded", func(id: String, json: String) -> void:
+			if not parse(json).top.is_empty():
+				cache[id] = json)
+	load_board(stage, hard)
 
 
 ## 플러그인이 준 글(json)을 화면에서 쓰기 좋게 바꿔요.
