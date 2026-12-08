@@ -10,7 +10,7 @@ const RuneUI := preload("res://scenes/survivor/rune_ui.gd")
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
 const CARD := Vector2(124, 128)
 const ITEM_NAMES := {"heal": "생명력", "magnet": "자석", "bread": "썩은 빵", "rocket": "방귀 로켓", "bean": "방귀 콩"}
-const ITEM_ORDER := ["heal", "magnet", "bread", "rocket", "bean"]
+const ITEM_ORDER := ["rocket"]   # 생명력·자석·썩은 빵·방귀 콩은 목록에서 뺌 (2026-12-08 주인님)
 
 
 ## 한 칸 목록 만들기: rune_ids/outfit_ids는 주운 순서대로(겹치면 개수), eaten은 {종류: 개수}
