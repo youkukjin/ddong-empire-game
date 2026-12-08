@@ -106,7 +106,11 @@ func _ready() -> void:
 	Cute.style_label(debug_line, 15, Color(0.5, 0.4, 0.35))
 	add_child(debug_line)
 	_plugin = Leaderboard.plugin()
-	Leaderboard.submit_local_bests(Save.survivor_board)    # 옛 기록도 세계 순위표에 올려요
+	if not Leaderboard._submitted_once:    # 세션당 한 번, 목록을 먼저 받은 뒤에 (불러오기와 줄 서지 않게)
+		Leaderboard._submitted_once = true
+		get_tree().create_timer(4.0).timeout.connect(func() -> void:
+			if is_inside_tree():
+				Leaderboard.submit_local_bests(Save.survivor_board))
 	if _plugin != null:
 		_plugin.connect("board_loaded", _on_board_loaded)
 		_plugin.connect("board_failed", _on_board_failed)
