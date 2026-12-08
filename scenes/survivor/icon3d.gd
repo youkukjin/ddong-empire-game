@@ -180,11 +180,21 @@ static func build(p: Node3D, id: String) -> void:
 				Kit.torus(p, 0.06, 0.12, STEEL, Vector3(-0.3 - i * 0.2, -0.25 - i * 0.18, 0)).rotation.x = PI / 2 * (i % 2)
 			Kit.cylinder(p, 0.08, 0.08, 0.35, WOOD, Vector3(-0.95, -0.8, 0)).rotation.z = 0.7
 		"fist":
-			Kit.sphere(p, 0.55, Color(0.85, 0.3, 0.25), Vector3(0, 0.1, 0), Vector3(1.1, 0.95, 0.9))
+			# 2026-12-08 주인님 "근육주먹 못생겼어": 살구빛 불끈 주먹 + 손가락 마디 + 엄지 + 빨간 밴드 + 알통
+			var sk := Color(0.96, 0.62, 0.36)
+			var ca := Color(0.5, 0.26, 0.14)
+			Kit.sphere(p, 0.62, sk, Vector3(0, 0.45, -0.1), Vector3(1.0, 1.1, 0.9))
+			Kit.cylinder(p, 0.36, 0.42, 0.7, sk, Vector3(0, 0.55, -0.45))
+			Kit.cylinder(p, 0.62, 0.62, 0.3, Color(0.9, 0.18, 0.18), Vector3(0, 0.05, 0.0))
+			Kit.sphere(p, 0.13, Color(1, 0.88, 0.25), Vector3(0, 0.05, 0.62), Vector3(1, 1, 0.5))
+			Kit.sphere(p, 0.72, sk, Vector3(0, -0.55, 0.05), Vector3(1.3, 0.9, 1.05))
 			for i in 4:
-				Kit.sphere(p, 0.17, Color(0.9, 0.35, 0.28), Vector3(-0.36 + i * 0.24, 0.5, 0.3))
-			Kit.capsule(p, 0.14, 0.45, Color(0.9, 0.35, 0.28), Vector3(-0.55, 0.05, 0.3)).rotation.z = 0.5
-			Kit.cylinder(p, 0.38, 0.42, 0.35, Color(0.95, 0.92, 0.85), Vector3(0, -0.6, 0))
+				var fx := -0.58 + i * 0.39
+				Kit.sphere(p, 0.3, sk.lightened(0.05), Vector3(fx, -0.3, 0.5), Vector3(1, 0.85, 1))
+				Kit.sphere(p, 0.28, sk.lightened(0.1), Vector3(fx, -0.78, 0.68), Vector3(1, 1, 0.85))
+				if i < 3:
+					Kit.box(p, Vector3(0.05, 0.7, 0.16), ca, Vector3(fx + 0.195, -0.55, 0.7))
+			Kit.capsule(p, 0.2, 0.7, sk.darkened(0.04), Vector3(-0.05, -1.0, 0.7)).rotation.z = PI / 2 - 0.15
 		"saber":
 			# 광선검 베기: 분홍 광선검과 날아가는 초승달 빛 칼날
 			var sn := Node3D.new()

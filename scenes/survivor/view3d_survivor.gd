@@ -1691,31 +1691,63 @@ func on_slam(radius: float, col := Color(1, 0.8, 0.3, 0.8)) -> void:
 func on_fist_slam(radius: float, evo: bool) -> void:
 	on_slam(radius, Color(1.0, 0.55, 0.2) if evo else Color(1.0, 0.8, 0.3))
 	var fist := Node3D.new()
-	fist.position = hero3 + Vector3(0, 4.2, 0)
+	fist.position = hero3 + Vector3(0, 4.6, 0)
+	fist.scale = Vector3.ONE * 1.15
 	add_child(fist)
-	var skin := Color(0.82, 0.48, 0.2)
-	# 팔목: 살짝 굵은 팔뚝 + 소매 띠
-	Kit.cylinder(fist, 0.36, 0.44, 2.2, skin, Vector3(0, 1.2, 0))
-	Kit.cylinder(fist, 0.46, 0.46, 0.3, Color(0.35, 0.25, 0.2), Vector3(0, 0.35, 0))
-	# 주먹 덩어리: 둥근 근육질 손바닥 (네모 상자 대신 둥근 덩어리)
-	Kit.sphere(fist, 0.95, skin, Vector3(0, 0.1, 0.1), Vector3(1.2, 1.0, 0.95))
-	# 손가락 네 개: 앞면에 가로로 나란히 둥근 마디 (주먹 쥔 모양)
-	var knuckle := skin.lightened(0.16)
+	# 2026-12-08 주인님 "근육주먹 못생겼어" → 똥과 안 섞이게 밝은 살구빛 + 빨간 손목밴드 + 불끈 알통
+	var skin := Color(0.96, 0.62, 0.36)
+	var shade := Color(0.5, 0.26, 0.14)
+	var band := Color(0.9, 0.18, 0.18)
+	# 주먹 전체를 앞으로 기울여 손가락 마디가 카메라에 보이게
+	var f := Node3D.new()
+	f.rotation.x = -0.55
+	fist.add_child(f)
+	# 팔뚝 + 불끈 알통 + 빨간 밴드
+	Kit.cylinder(f, 0.5, 0.62, 2.0, skin, Vector3(0, 1.7, -0.05))
+	Kit.sphere(f, 0.62, skin, Vector3(0, 1.9, -0.45), Vector3(1.0, 1.15, 0.9))
+	Kit.cylinder(f, 0.7, 0.7, 0.34, band, Vector3(0, 0.62, -0.02))
+	Kit.sphere(f, 0.14, Color(1, 0.88, 0.25), Vector3(0, 0.62, 0.7), Vector3(1, 1, 0.5))
+	# 주먹 덩어리
+	Kit.sphere(f, 1.0, skin, Vector3(0, -0.1, 0.05), Vector3(1.3, 0.95, 1.05))
+	# 손가락 네 개: 위에서 말려 내려온 마디 + 앞쪽 큰 관절, 사이사이 어두운 골
 	for k in 4:
-		var kx := -0.66 + k * 0.44
-		Kit.sphere(fist, 0.34, knuckle, Vector3(kx, 0.05, 0.92), Vector3(1.0, 1.0, 0.8))
-		# 손가락 사이 골(어두운 홈)으로 마디를 구분
+		var kx := -0.78 + k * 0.52
+		Kit.sphere(f, 0.4, skin.lightened(0.05), Vector3(kx, 0.28, 0.78), Vector3(1.0, 0.85, 1.0))
+		Kit.sphere(f, 0.37, skin.lightened(0.1), Vector3(kx, -0.28, 1.0), Vector3(1.0, 1.0, 0.85))
 		if k < 3:
-			Kit.box(fist, Vector3(0.05, 0.5, 0.12), skin.darkened(0.25), Vector3(kx + 0.22, 0.05, 1.12))
-	# 엄지: 옆에서 주먹을 감싸는 둥근 엄지
-	Kit.sphere(fist, 0.36, skin, Vector3(0.95, -0.05, 0.45), Vector3(0.8, 1.0, 1.0))
+			Kit.box(f, Vector3(0.06, 0.95, 0.2), shade, Vector3(kx + 0.26, 0.0, 1.0))
+	Kit.box(f, Vector3(2.0, 0.05, 0.12), shade, Vector3(0, 0.0, 1.14))
+	# 엄지: 손가락 위를 덮어요
+	var th := Kit.capsule(f, 0.26, 0.9, skin.darkened(0.04), Vector3(-0.1, -0.52, 1.08))
+	th.rotation.z = PI / 2 - 0.15
+	# 반짝 하이라이트
+	Kit.sphere(f, 0.14, Color(1, 1, 1), Vector3(-0.55, 0.5, 1.0), Vector3(1.3, 0.8, 0.6))
 	var tw := create_tween()
-	tw.tween_property(fist, "position", hero3 + Vector3(0, 0.7, 0), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_property(fist, "scale", Vector3(1.35, 0.6, 1.35), 0.06)
-	tw.tween_property(fist, "scale", Vector3.ONE, 0.1)
+	tw.tween_property(fist, "position", hero3 + Vector3(0, 1.1, 0), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func() -> void: _fist_cracks(radius))
+	tw.tween_property(fist, "scale", Vector3(1.5, 0.7, 1.5), 0.06)
+	tw.tween_property(fist, "scale", Vector3.ONE * 1.15, 0.1)
 	tw.tween_interval(0.2)
 	tw.tween_property(fist, "scale", Vector3.ZERO, 0.18)
 	tw.tween_callback(fist.queue_free)
+
+
+## 주먹이 닿은 자리의 갈라진 땅 금 (잠깐 보였다 사라져요)
+func _fist_cracks(radius: float) -> void:
+	var g := Node3D.new()
+	g.position = hero3 + Vector3(0, 0.06, 0)
+	add_child(g)
+	var R := radius * K * 0.8
+	for i in 9:
+		var a := TAU * i / 9.0 + 0.2
+		var len := R * (0.55 + 0.45 * float(i % 3) / 2.0)
+		var c := Kit.box(g, Vector3(0.1, 0.03, len), Color(0.1, 0.05, 0.03), Vector3(cos(a), 0, sin(a)) * len * 0.5)
+		c.rotation.y = -a + PI / 2
+	burst(hero3 + Vector3(0, 0.4, 0), Color(0.75, 0.6, 0.45), 14, 1.4)
+	var t := create_tween()
+	t.tween_interval(0.35)
+	t.tween_property(g, "scale", Vector3(1, 0.01, 1), 0.2)
+	t.tween_callback(g.queue_free)
 
 
 ## 줄넘기: 양손 손잡이를 쥔 채 분홍 줄 고리가 빙글빙글 휘돌아요 (2026-11-29 사용자: "줄넘기 임팩트가 원형인데 다른 스킬과 똑같지 않나")
