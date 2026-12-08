@@ -9,6 +9,7 @@
   "coin_mult": 1.0,
   "awaken_sec": 5,
   "xp_mult": 1.0,
+  "stamina_regen_sec": 90,
   "storm_start_min": 6,
   "storm_step_min": 1,
   "late_start_min": 8,
