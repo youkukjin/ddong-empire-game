@@ -156,7 +156,11 @@ func _fill() -> void:
 	if Leaderboard.available(stage, hard):
 		world = true
 		head.text = "전 세계에서 가장 오래 버틴 기록"
-		_message("불러오는 중...")
+		# 지난번에 받은 순위가 있으면 바로 보여 주고, 뒤에서 새로 받아 바꿔요 (기다리는 느낌 줄이기)
+		if Leaderboard.cache.has(Leaderboard.board_id(stage, hard)):
+			show_world(Leaderboard.parse(Leaderboard.cache[Leaderboard.board_id(stage, hard)]))
+		else:
+			_message("불러오는 중...")
 		Leaderboard.load_board(stage, hard)
 		return
 	world = false
@@ -200,6 +204,8 @@ func _message(text: String) -> void:
 
 ## 세계 순위를 받았어요 (지금 보는 무대 것일 때만 그려요)
 func _on_board_loaded(id: String, json: String) -> void:
+	if not Leaderboard.parse(json).top.is_empty():
+		Leaderboard.cache[id] = json    # 다음에 열 때 바로 보여 줄 사본
 	if not world or id != Leaderboard.board_id(stage, hard):
 		return
 	var parsed := Leaderboard.parse(json)

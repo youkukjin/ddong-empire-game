@@ -44,6 +44,8 @@ func _ready() -> void:
 	tester_gift = Save.grant_tester_gift()    # 다른 저장보다 먼저: 예전 기록이 있던 기기인지 봐요
 	# 원격 설정 받기 (앱을 켤 때 한 번, 뒤에서). 실패해도 마지막 사본이나 기본값으로 그대로 놀아요.
 	Remote.fetch(get_tree(), _on_remote_config)
+	# 순위표를 열 때 바로 뜨도록 첫 무대 세계 순위를 미리 받아 둬요 (로그인 전이면 조용히 건너뜀)
+	preload("res://scripts/leaderboard.gd").prefetch(0)
 	_check_update.call_deferred()    # 이미 받아 둔 설정(로딩 화면에서 받았거나 지난번 사본)으로 바로 확인
 	# 플레이에게 직접 새 버전이 있는지 물어봐요. 있으면 플레이의 전체 화면 업데이트 창이 바로 떠요.
 	PlayUpdate.changed.connect(_on_play_update)
