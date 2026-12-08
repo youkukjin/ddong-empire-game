@@ -12,7 +12,7 @@ func ok(c: bool, m: String) -> void:
 
 
 func _initialize() -> void:
-	var l: Array = RI.entries(["split:0", "split:2", "split:0", "split:1!"], ["hat_beanie", "hat_beanie", "hat_h_kid"], {"bread": 2, "heal": 1, "bean": 0}, {"split:2": true}, {"hat_h_kid": true})
+	var l: Array = RI.entries(["split:0", "split:2", "split:0", "split:1!"], ["hat_beanie", "hat_beanie", "hat_h_kid"], {"bread": 2, "heal": 1, "bean": 1, "rocket": 3}, {"split:2": true}, {"hat_h_kid": true})
 	ok(l.size() == 4 + 2 - 1 + 0 + 2 - 0 - 0 or l.size() == 7, "칸 수 %d" % l.size())
 	var by := {}
 	for e in l:
@@ -22,7 +22,7 @@ func _initialize() -> void:
 	ok(by["split:1!"].hard, "어려움 룬 표시")
 	ok(by["hat_beanie"].count == 2, "같은 옷 개수")
 	ok(by["hat_h_kid"].hard and by["hat_h_kid"].new, "어려움 옷")
-	ok(by["bread"].count == 2 and not by.has("bean"), "먹은 아이템만")
+	ok(by["rocket"].count == 3 and not by.has("bean") and not by.has("bread") and not by.has("heal"), "방귀 로켓만 목록에")
 	ok(RI.make([]) == null, "비면 칸 없음")
 	var c = RI.make(l)
 	ok(c != null, "칸 만들기")
