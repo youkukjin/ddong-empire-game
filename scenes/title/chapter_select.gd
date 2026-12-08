@@ -37,7 +37,7 @@ func _ready() -> void:
 	Cute.style_label(title, 58, Color(0.85, 0.15, 0.12) if Save.survivor_hard() else Cute.PINK.darkened(0.15), Color.WHITE, 12)
 	title.add_theme_font_size_override("font_size", 52)
 	add_child(title)
-	add_child(StaminaBadge.make(Vector2(480, 12)))    # 스테미나 (2026-12-06 아드님 제안)
+	# add_child(StaminaBadge.make(Vector2(480, 12)))    # 스테미나 (2026-12-06 아드님 제안)
 	# 서바이버 화면 맨 위 칸: 이야기(스토리 모드는 따로 있어요) 대신 고른 똥을 지금 무대 색 배경 위에 크게
 	# (2026-11-29 사용자: "이야기는 빼고 여기에 내가 고른 캐릭터", "배경은 무대와 컨셉 맞추고")
 	var story := Cute.button("", Vector2(660, 280), 34, Cute.PEACH)
