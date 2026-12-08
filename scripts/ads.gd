@@ -13,6 +13,7 @@ extends RefCounted
 const Cute := preload("res://scripts/art/cute.gd")
 const AdConfig := preload("res://scripts/ad_config.gd")
 const Remote := preload("res://scripts/remote_config.gd")
+const Stats := preload("res://scripts/stats.gd")
 const PRACTICE_SECONDS := 5
 const SINGLETON := "DdongAdMob"
 ## 광고를 이만큼 기다려도 안 오면 그만둬요 (초)
@@ -163,6 +164,8 @@ class _AdShow extends RefCounted:
 		if finished:
 			return
 		finished = true
+		if ok:
+			Stats.count("ad_" + place)    # 익명 통계: 끝까지 본 광고만 세요
 		_link(false)
 		# 다음 광고를 미리 불러 둬요
 		if not p.is_rewarded_loaded():

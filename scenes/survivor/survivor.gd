@@ -14,6 +14,7 @@ const DeathPortrait := preload("res://scenes/survivor/death_portrait.gd")
 const Ads := preload("res://scripts/ads.gd")
 const Leaderboard := preload("res://scripts/leaderboard.gd")
 const Remote := preload("res://scripts/remote_config.gd")
+const Stats := preload("res://scripts/stats.gd")
 const FlagIcon := preload("res://scripts/art/flag_icon.gd")
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const HERO_SCENE := "res://scenes/survivor/hero_select.tscn"
@@ -77,6 +78,7 @@ func _init() -> void:
 
 func _setup() -> void:
 	rules = Rules.new()
+	Stats.count("run")    # 익명 통계: 서바이버 판 수
 	var raid_run: bool = Rules.raid_mode    # 레이드 창에서 왔으면 한 번만 레이드로 (다시 불러오면 평소 판)
 	var raid_kind: String = Rules.raid_pick
 	Rules.raid_mode = false

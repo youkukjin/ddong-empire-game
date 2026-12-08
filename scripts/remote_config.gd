@@ -167,6 +167,7 @@ const SWITCHES := {
 	"gags": true,            # 개그 연출 모음 (쓰러짐·레벨업 대사·보스 한마디·졸개 뱅글·옷 상자 소동·결과 칭호). 끄면 모두 사라져요
 	"hard_mode": true,       # 어려움 난이도 (끄면 무대 고르기에서 어려움 단추가 사라지고 모두 일반으로 해요)
 	"hero_stage_lock": false,    # 영웅 해금에 '무대 클리어'도 필요하게 (오픈 때 켜요. 이미 연 영웅은 그대로)
+	"stats": true,           # 익명 통계 보내기 (사용자 수·광고 횟수·판 수). 주소 stats_url이 있을 때만 보내요
 	"force_update": true,    # 켜면 업데이트 안내 창에 "나중에"가 없어요. 2026-12-01 주인님: 새 버전이면 무조건 업데이트 → 기본 켬
 }
 ## 30일 출석 똥통: 칸마다 똥전 (꼭 30개, 하나에 0 ~ 100000). 개수가 틀리면 파일 전체를 무시해요.
@@ -236,6 +237,11 @@ static func raid_name(kind: String, fallback: String) -> String:
 
 
 ## 처음 화면에 띄울 알림 (없으면 빈 글자)
+static func stats_url() -> String:
+	_ensure_cache()
+	return String(_data.get("stats_url", ""))
+
+
 static func coupon_url() -> String:
 	_ensure_cache()
 	return String(_data.get("coupon_url", ""))
@@ -388,6 +394,13 @@ static func parse(text: String) -> Variant:
 		if cu != "" and not (cu.begins_with(COUPON_URL_PREFIX) and cu.length() <= 300):
 			return null
 		out["coupon_url"] = cu
+	if raw.has("stats_url"):    # 통계 서버 주소 (구글 Apps Script 웹앱만, 비우면 통계를 안 보내요)
+		if typeof(raw.stats_url) != TYPE_STRING:
+			return null
+		var su := String(raw.stats_url).strip_edges()
+		if su != "" and not (su.begins_with(COUPON_URL_PREFIX) and su.length() <= 300):
+			return null
+		out["stats_url"] = su
 	if raw.has("notice"):
 		if typeof(raw.notice) != TYPE_STRING:
 			return null

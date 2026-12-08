@@ -126,6 +126,8 @@
 ## 6-2. 쿠폰 (2026-12-06 주인님 "쿠폰 줄 수 있는 운영 웹", "쉽게")
 처음 화면 맨 아래 작은 단추 줄의 쿠폰 단추(서버 주소 `coupon_url`이 있을 때만)에서 12글자 코드를 넣으면 똥전(최대 10만)·룬(최대 3개, 희귀까지)을 받아요. 한 기기 한 번·인원 제한·끄기는 구글 Apps Script 쿠폰 서버가, 운영은 그 서버의 웹 화면(비밀번호, 프리셋 3개)이 해요. 자세히 docs/coupon.md
 
+익명 통계(2026-12-08): 앱을 켤 때 무작위 기기 번호·앱 버전·날짜·광고 종류별 시청 횟수(끝까지 본 것만)·서바이버 판 수만 구글 Apps Script 통계 서버(구글 시트 일별 탭)로 보내요. 주소 `stats_url`이 비거나 `switches.stats`가 꺼지면 안 보내고, 실패하면 모아 두었다 다음에 보내요. 자세히 docs/stats.md
+
 처음 화면 오른쪽 맨 아래 구석에 작은 글씨로 지금 버전이 항상 보여요 (예: "v0.25.19 (137)" = 버전 이름 + versionCode). 값은 export_presets.cfg와 같고, AAB 빌드 스크립트가 앱 안 값을 자동으로 맞춰요.
 
 ## 7. 스토리 모드 (이야기책)
@@ -154,7 +156,7 @@
 | boss_hp_mult, mid_boss_off | 1.0, [] | 보스 체력 배수, 끌 중간 보스 |
 | attendance_season, attend_rewards | 1, 30개 | 출석 |
 | leaderboard_season | 1 | 순위표 초기화: 올리면 새 세계 순위표 세트(BOARD_SETS)로 갈아타고 이 기기 무대별 기록도 비움 |
-| switches | ads·tester_gift·runes·coupon·attendance·raid·force_update | 기능 끄기 |
+| switches | stats·ads·tester_gift·runes·coupon·attendance·raid·force_update | 기능 끄기 |
 | raid_boss_hp/boss_dmg/attack_interval/time/daily_limit/free/reward_grade | 30000/100/60/300/3/1/1(고급 룬) | 레이드 |
 | raid2_boss_hp/boss_dmg/attack_interval/reward_grade, raid_names | 34000/70/20/2(희귀 룬), 보스 이름 | 두 번째 레이드 보스 먹물 똥문어 |
 | notice | "" | 처음 화면 알림(120자) |
