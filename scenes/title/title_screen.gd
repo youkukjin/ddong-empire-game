@@ -453,7 +453,8 @@ func _add_mode_buttons() -> void:
 	parent.move_child(raid_button, story_button.get_index())
 	raid_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(RAID_SCENE))
 	# 스테미나 표시 (2026-12-06 아드님 제안): 쿠폰·미션 단추 아래 왼쪽
-	add_child(StaminaBadge.make(Vector2(372, 6)))
+	# 스테미나 표시는 숨김 (2026-12-08 주인님 요청, 시스템은 그대로)
+	# add_child(StaminaBadge.make(Vector2(372, 6)))
 
 
 func _on_story_pressed(n: int) -> void:
