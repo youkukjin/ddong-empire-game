@@ -21,6 +21,7 @@ const StageView := preload("res://scripts/view3d/stage_view.gd")
 const Village := preload("res://scripts/view3d/village_scene.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Remote := preload("res://scripts/remote_config.gd")
+const Stats := preload("res://scripts/stats.gd")
 const Coupon := preload("res://scripts/coupon.gd")
 const CouponUI := preload("res://scenes/title/coupon_ui.gd")
 const PowerSaver := preload("res://scripts/power_saver.gd")
@@ -639,6 +640,7 @@ static var _notice_shown := false
 ## 받기가 끝나면 (처음 화면이 이미 닫혔으면 불리지 않아요)
 func _on_remote_config(_ok: bool) -> void:
 	PowerSaver.apply()    # 새 설정의 프레임 제한 반영
+	Stats.flush(get_tree())    # 익명 통계 보내기 (주소·스위치가 켜져 있을 때만)
 	if is_inside_tree():
 		_show_notice()
 		_add_coupon_button()    # 서버 주소가 방금 들어왔을 수 있어요

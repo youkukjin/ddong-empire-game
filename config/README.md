@@ -79,6 +79,8 @@
 | `switches.coupon` | true | true/false | 쿠폰 입력. false면 처음 화면에 쿠폰 단추가 안 나와요 |
 | `coupon_url` | 비어 있음 | 문자열 | 쿠폰 서버(구글 Apps Script 웹앱) 주소. `https://script.google.com/macros/s/`로 시작해야 해요. **비어 있으면 쿠폰 단추가 안 나와요** |
 | `switches.attendance` | true | true/false | 30일 출석 똥통. false면 처음 화면에 출석 버튼이 안 나와요 (이미 받은 칸은 그대로 남아요) |
+| `switches.stats` | true | true/false | 익명 통계 보내기. 주소 `stats_url`이 있을 때만 보내요 |
+| `stats_url` | 비어 있음 | 문자열 | 통계 서버(구글 Apps Script 웹앱) 주소. `https://script.google.com/macros/s/`로 시작. **비어 있으면 통계를 안 보내요** |
 | `notice` | "" | 120자까지 | 처음 화면 아래에 8초 동안 뜨는 알림. 비우면 안 떠요 |
 
 범위를 벗어난 숫자는 범위 끝으로 잘려요. `note`처럼 모르는 칸은 무시해요.

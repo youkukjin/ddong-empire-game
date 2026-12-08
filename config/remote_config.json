@@ -73,8 +73,9 @@
   "raid_daily_limit": 3,
   "attendance_season": 1,
   "attend_rewards": [100, 120, 140, 160, 180, 200, 1000, 200, 220, 240, 260, 280, 300, 1600, 300, 320, 340, 360, 380, 400, 2400, 400, 420, 440, 460, 480, 500, 520, 540, 4000],
-  "switches": {"ads": true, "tester_gift": true, "runes": true, "coupon": true, "attendance": true, "raid": true, "leaderboard_debug": true, "force_update": true, "hero_stage_lock": false, "gags": true, "charms": true, "sets": true, "titles": true, "daily": true, "user_level": true},
+  "switches": {"stats": true, "ads": true, "tester_gift": true, "runes": true, "coupon": true, "attendance": true, "raid": true, "leaderboard_debug": true, "force_update": true, "hero_stage_lock": false, "gags": true, "charms": true, "sets": true, "titles": true, "daily": true, "user_level": true},
   "hero_stage": {"gassy": 2, "icy": 3, "rock": 4, "prince": 6, "ddonggun": 8, "ddongyeon": 9},
+  "stats_url": "",
   "coupon_url": "https://script.google.com/macros/s/AKfycby7PDg4Et6xie61ySlCMQ1rhX-LyU-seBAv94jzYtP5FPQdXFVwXpHw8k1nM0zMFBBQDw/exec",
   "notice": ""
 }
