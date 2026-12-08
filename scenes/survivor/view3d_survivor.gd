@@ -149,7 +149,7 @@ func _ready() -> void:
 		puff.visible = false
 		puff.transparency = 0.12
 		_cloud_puffs.append(puff)
-	for i in 3:
+	for i in 8:    # 철퇴 최대 7개(진화 5 + 금왕관 2). 3개만 만들어 두면 늘어나도 안 보였어요 (2026-12-08)
 		var b := Node3D.new()
 		Kit.sphere(b, 0.26, Color(0.25, 0.7, 0.25))
 		for d in [Vector3.UP, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
@@ -157,7 +157,7 @@ func _ready() -> void:
 		b.visible = false
 		add_child(b)
 		_balls.append(b)
-	for i in 10:
+	for i in 16:    # 파리 진화 16마리까지 (10개만 있으면 왕관으로 늘어도 안 보였어요)
 		var f := Node3D.new()
 		Kit.sphere(f, 0.09, Color(0.15, 0.2, 0.12), Vector3.ZERO, Vector3.ONE, 0.0, false)
 		Kit.sphere(f, 0.07, Color(0.8, 0.9, 1.0, 0.6), Vector3(0.07, 0.07, 0), Vector3(1, 0.3, 0.6), 0.0, false)
