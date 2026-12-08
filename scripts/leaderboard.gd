@@ -13,6 +13,7 @@ static var ids_override: Array = []
 
 ## 마지막으로 점수를 올린 결과 (순위표 화면 아래 진단 줄에 보여요)
 static var last_submit := ""
+static var _submitted_once := false
 
 ## 마지막으로 받은 세계 순위 글 (순위표 ID → json). 순위표를 다시 열면 이걸 먼저 보여 줘요.
 static var cache: Dictionary = {}
