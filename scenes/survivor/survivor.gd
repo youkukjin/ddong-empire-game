@@ -291,7 +291,9 @@ func _bar(pos: Vector2, size: Vector2, color: Color) -> ProgressBar:
 func _refresh_hud() -> void:
 	hp_bar.max_value = rules.max_hp
 	hp_bar.value = maxf(rules.hp, 0.0)
-	hp_text.text = "%d / %d" % [int(ceil(maxf(rules.hp, 0.0))), int(rules.max_hp)]
+	var shown_max := int(ceil(rules.max_hp))
+	var shown_hp := mini(int(ceil(maxf(rules.hp, 0.0))), shown_max)
+	hp_text.text = "%d / %d" % [shown_hp, shown_max]
 	xp_bar.max_value = rules.xp_needed()
 	xp_bar.value = rules.xp
 	var is_gun: bool = rules.hero_id == "ddonggun"
