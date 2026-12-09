@@ -23,16 +23,16 @@ static func build(parent: Node) -> Dictionary:
 	# 긴 폰은 세로가 길어진 만큼 위아래를 더 보여 줘요 (그림이 커져서 옆이 잘리지 않게)
 	var vs := ScreenMode.view_size(parent.get_tree())
 	var tall := maxf(1.0, (vs.y / maxf(vs.x, 1.0)) / (1280.0 / 720.0))
-	view.setup(Color(0.25, 0.55, 0.95), Color(0.95, 0.82, 0.62), Color(0.55, 0.52, 0.55), Color(1, 0.93, 0.82), 0.85)
+	view.setup(Color(0.09, 0.05, 0.16), Color(0.55, 0.16, 0.14), Color(0.35, 0.3, 0.45), Color(1, 0.55, 0.4), 0.55)
 	view.camera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(30.0)) * tall))
 	# 풀밭과 흙길
-	Kit.box(view, Vector3(90, 1, 70), Color(0.45, 0.75, 0.3), Vector3(0, -0.5, -20)).material_override = Kit.matte(Color(0.45, 0.75, 0.3))
-	Kit.box(view, Vector3(3.4, 0.04, 30), Color(0.86, 0.68, 0.42), Vector3(0, 0.02, -6)).material_override = Kit.matte(Color(0.86, 0.68, 0.42))
+	Kit.box(view, Vector3(90, 1, 70), Color(0.17, 0.27, 0.15), Vector3(0, -0.5, -20)).material_override = Kit.matte(Color(0.17, 0.27, 0.15))
+	Kit.box(view, Vector3(3.4, 0.04, 30), Color(0.4, 0.3, 0.22), Vector3(0, 0.02, -6)).material_override = Kit.matte(Color(0.4, 0.3, 0.22))
 	# 멀리 둥근 언덕
 	for h in [[-14.0, -26.0, 7.0], [-3.0, -30.0, 9.0], [10.0, -27.0, 8.0], [20.0, -24.0, 6.0]]:
-		Kit.sphere(view, h[2], Color(0.38, 0.66, 0.32), Vector3(h[0], -h[2] * 0.45, h[1]), Vector3(1.4, 1.0, 1.0))
+		Kit.sphere(view, h[2], Color(0.12, 0.2, 0.14), Vector3(h[0], -h[2] * 0.45, h[1]), Vector3(1.4, 1.0, 1.0))
 	# 해
-	Kit.sphere(view, 2.0, Color(1, 0.88, 0.35), Vector3(-8.5, 12.5, -32), Vector3.ONE, 1.4, false)
+	Kit.sphere(view, 3.2, Color(1, 0.25, 0.12), Vector3(-8.5, 7.0, -32), Vector3.ONE, 1.4, false)
 	# 똥 제국 마을: 똥 모양 지붕 집들
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 21
@@ -55,7 +55,7 @@ static func build(parent: Node) -> Dictionary:
 		cloud.position = Vector3(c[0], c[1], c[2])
 		view.add_child(cloud)
 		for k in 4:
-			Kit.sphere(cloud, 1.0 + (k % 2) * 0.4, Color(1, 1, 1), Vector3((k - 1.5) * 1.2, (k % 2) * 0.4, 0), Vector3(1, 0.8, 0.8), 0.4)
+			Kit.sphere(cloud, 1.0 + (k % 2) * 0.4, Color(0.2, 0.17, 0.25), Vector3((k - 1.5) * 1.2, (k % 2) * 0.4, 0), Vector3(1, 0.8, 0.8), 0.4)
 		clouds.append(cloud)
 	# 하늘의 똥 드래곤 (보라색, 가시 머리)
 	var dragon := Dragon3D.new()
@@ -65,7 +65,7 @@ static func build(parent: Node) -> Dictionary:
 	dragon.facing = 1.0
 	dragon.rotation.y = -2.4
 	dragon.wings_up = true
-	dragon.mouth_open = 0.5
+	dragon.mouth_open = 0.9
 	dragon.head_target = Vector3(1.7, 2.6, 0.3)
 	for c in dragon.get_children():
 		if c is MeshInstance3D:
@@ -73,17 +73,30 @@ static func build(parent: Node) -> Dictionary:
 	# 앞의 똥 왕자
 	var prince := Prince3D.new()
 	prince.position = Vector3(-1.5, 0.0, 1.0)
-	prince.cheer = true
+	prince.cheer = false
 	view.add_child(prince)
 	prince.facing = 1.0
 	return {"view": view, "dragon": dragon, "prince": prince, "clouds": clouds}
 
 
 ## 매 프레임 움직임 (t = 지금까지 지난 시간)
+static var _flash := 0.0
+static var _next_flash := 2.0
+
+
 static func animate(s: Dictionary, t: float, delta: float) -> void:
 	if s.is_empty():
 		return
 	var dragon: Node3D = s.dragon
+	# 번개: 가끔 번쩍
+	var v: Node = s.view
+	_flash = maxf(0.0, _flash - delta * 3.0)
+	_next_flash -= delta
+	if _next_flash <= 0.0:
+		_flash = 1.0
+		_next_flash = randf_range(2.5, 6.0)
+	if v.get("env") != null:
+		v.env.ambient_light_energy = 0.45 + _flash * 2.2 * (0.6 + 0.4 * sin(t * 60.0))
 	dragon.position = Vector3(3.0 + sin(t * 0.7) * 1.0, 1.0 + sin(t * 1.8) * 0.3, -6.0)
 	dragon.rotation.y = -2.4 + sin(t * 0.7) * 0.25
 	var prince: Node3D = s.prince
