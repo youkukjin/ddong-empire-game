@@ -189,6 +189,8 @@ const CHAPTER_MUSIC := ["title", "boss", "happy", "icecave", "volcano", "demon",
 static func music_for_scene(path: String) -> String:
 	if path.contains("survivor/survivor"):
 		return survivor_music
+	if path.contains("title/title_screen") or path.contains("title/loading"):
+		return "dragon"    # 제국의 위기답게 처음 화면은 위협적인 드래곤 곡
 	if path.contains("survivor/"):
 		return "title"
 	if path.contains("story/"):
