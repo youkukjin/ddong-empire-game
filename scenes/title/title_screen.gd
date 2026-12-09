@@ -927,6 +927,8 @@ func _add_version_label() -> void:
 
 ## 사용자 레벨 (2026-12-06 아드님 제안): 왼쪽 위에 'Lv.12 닉네임'과 경험치 바. 누르면 이름 바꾸는 창으로 가요.
 func _add_level_pill() -> void:
+	# 첫 화면 레벨·닉네임 표시는 숨김 (2026-12-09 주인님 요청, 시스템은 그대로)
+	return
 	var p := LevelUI.make_pill(330.0)
 	if p == null:
 		return
