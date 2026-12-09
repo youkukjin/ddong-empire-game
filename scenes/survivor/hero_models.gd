@@ -600,7 +600,7 @@ static func _armor_spot(hero: Node3D) -> Vector3:
 	if hero == null:
 		return Vector3(0.45, 0.5, 0.25)
 	if hero is Prince3D:
-		return Vector3(0.5, 0.5, 0.45)
+		return Vector3(0.4, 0.4, 0.6)    # 입(높이 0.84) 아래 배에만
 	var hid := String(hero.get("id"))
 	var s := float(hero.get("_s")) if hero.get("_s") != null else 0.8
 	if hid == "ddonggun":
@@ -618,7 +618,8 @@ static func _generic_gear(g: Node3D, id: String, _h: float, _w: float, spot := V
 	var y := spot.y
 	var z := spot.z
 	Kit.sphere(g, r, col, Vector3(0, y, z), Vector3(1.1, 0.8, 0.45), 0.5)
-	Kit.torus(g, r * 0.85, r * 1.05, Color(1, 0.88, 0.35) if big else col.lightened(0.35), Vector3(0, y + r * 0.45, z * 0.75))
+	# 윗단: 몸 옆으로 튀어나오던 둥근 테 대신, 가슴 앞에 납작한 띠로 붙여요 (몸·팔과 안 겹치게)
+	Kit.box(g, Vector3(r * 1.5, 0.06, 0.05), Color(1, 0.88, 0.35) if big else col.lightened(0.35), Vector3(0, y + r * 0.42, z + r * 0.34))
 	if big:
 		Kit.sphere(g, r * 0.16, Color(1, 1, 1), Vector3(0, y, z + r * 0.22), Vector3.ONE, 0.9)
 		for sx in [-1.0, 1.0]:
