@@ -66,6 +66,7 @@ static func apply_gear(hero: Node3D, gear: Dictionary) -> void:
 		if is_instance_valid(gn):
 			gn.free()
 	hero.set_meta("glove_nodes", [])
+	hero.set_meta("hat_nodes", [])
 	var g := Node3D.new()
 	g.name = "Gear"
 	holder.add_child(g)
@@ -129,11 +130,15 @@ static func _equip_models(root_g: Node3D, ids: Array, h: float, w: float, is_pri
 	for id in ids:
 		g = root_g
 		top = base_top
-		if String(id).begins_with("hat_") and String(id) != "hat_gasmask" and hat_k != 1.0:
+		if String(id).begins_with("hat_") and String(id) != "hat_gasmask" and (hat_k != 1.0 or is_prince):
 			var hn := Node3D.new()
 			hn.position = Vector3(0, base_top, 0)
 			hn.scale = Vector3.ONE * hat_k
 			root_g.add_child(hn)
+			if hero:    # 똥 왕자는 왕관이 움직이니 모자도 같이 움직이게 적어 둬요 (Gag._sync_hats)
+				var hl: Array = hero.get_meta("hat_nodes", [])
+				hl.append({"n": hn, "y": base_top, "k": hat_k})
+				hero.set_meta("hat_nodes", hl)
 			g = hn
 			top = 0.0
 		var n0 := g.get_child_count()
@@ -1398,6 +1403,7 @@ class Gag extends Node3D:
 			if crown:
 				crown.position.y = _crown_y
 				crown.scale = Vector3.ONE
+				_sync_hats(crown)
 			var arm: Node3D = host.get("_sword_arm")
 			if arm:
 				arm.position.y = _arm_y
@@ -1582,6 +1588,14 @@ class Gag extends Node3D:
 				if _at("dizzy", k, 0.88):
 					_say("어질어질~", Color(1, 0.9, 0.6), false)
 
+	## 왕관이 내려가거나 커질 때, 왕관 위에 쓴 모자도 같이 내려가고 커져요
+	func _sync_hats(crown: Node3D) -> void:
+		for e in host.get_meta("hat_nodes", []):
+			var n: Node3D = e.n
+			if is_instance_valid(n):
+				n.position.y = float(e.y) + crown.position.y - _crown_y
+				n.scale = Vector3.ONE * float(e.k) * crown.scale.x
+
 	func _prince_idle(k: float) -> void:
 		var crown: Node3D = host.get("_crown")
 		var arm: Node3D = host.get("_sword_arm")
@@ -1603,6 +1617,7 @@ class Gag extends Node3D:
 			if crown:
 				crown.position.y = lerpf(_crown_y, 1.18, p)
 				crown.scale = Vector3.ONE * lerpf(1.0, 1.55, p)
+				_sync_hats(crown)
 			if arm:
 				arm.position.y = _arm_y
 				arm.rotation.z = 0.2 + sin(_t * 15.0) * 0.7
@@ -1618,6 +1633,7 @@ class Gag extends Node3D:
 			if crown:
 				crown.position.y = lerpf(1.18, _crown_y, q)
 				crown.scale = Vector3.ONE * lerpf(1.55, 1.0, q)
+				_sync_hats(crown)
 
 	# --------------------------------------------------------------- 움직일 때
 
