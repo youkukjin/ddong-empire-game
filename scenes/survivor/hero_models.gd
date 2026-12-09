@@ -46,7 +46,8 @@ static func worn_ids(hid: String) -> Array:
 ## 메뉴용: 영웅을 만들고 입은 옷을 입혀요
 static func make_dressed(hid: String) -> Node3D:
 	var h := make(hid)
-	apply_gear(h, {"equip": worn_ids(hid)})
+	# 몸(_body)과 머리 높이(_top)는 화면에 올라온 뒤(ready)에 만들어져서, 그 뒤에 입혀야 모자가 제자리에 보여요
+	h.ready.connect(func(): apply_gear(h, {"equip": worn_ids(hid)}), CONNECT_ONE_SHOT)
 	return h
 
 
