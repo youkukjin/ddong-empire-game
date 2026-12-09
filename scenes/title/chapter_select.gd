@@ -17,6 +17,7 @@ const FORGE_SCENE := "res://scenes/survivor/forge.tscn"
 const SurvivorRules := preload("res://scenes/survivor/survivor_rules.gd")
 const HERO_SCENE := "res://scenes/survivor/hero_select.tscn"
 const WARDROBE_SCENE := "res://scenes/survivor/wardrobe.tscn"
+const StageBackdrop := preload("res://scripts/art/stage_backdrop3d.gd")
 const FlagIcon := preload("res://scripts/art/flag_icon.gd")
 const Cute := preload("res://scripts/art/cute.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
@@ -210,169 +211,6 @@ func _story_hero_view(stage_idx: int) -> Control:
 	holder.clip_contents = true
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mask.add_child(holder)
-	# 무대 배경: 위는 무대 안개색(하늘), 아래는 무대 땅색. 그 위에 똥이 서 있어요.
-	var sky := ColorRect.new()
-	sky.color = (st.fog as Color).lightened(0.35)
-	sky.set_anchors_preset(Control.PRESET_FULL_RECT)
-	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.add_child(sky)
-	# 무대마다 그림: 성 안 마당은 벽돌 담, 방귀 숲은 나무, 얼음 동굴은 고드름, 화산은 용암 줄
-	var scene := Control.new()
-	scene.set_anchors_preset(Control.PRESET_FULL_RECT)
-	scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	scene.draw.connect(func() -> void:
-		var sz := scene.size
-		var gy := sz.y * 0.68
-		var wall: Color = (st.wall as Color)
-		var dark := wall.darkened(0.3)
-		var ground_c: Color = st.ground
-		scene.draw_rect(Rect2(0, gy, sz.x, sz.y - gy), ground_c)
-		match stage_idx:
-			0:
-				# 성 안 마당: 벽돌 담, 성벽 톱니, 돌 바닥, 빨간 깃발
-				scene.draw_rect(Rect2(0, 0, sz.x, gy), wall)
-				var bh := sz.y * 0.065
-				var row := 0
-				var y := 0.0
-				while y < gy:
-					var bw := sz.x * 0.2
-					var x := -bw * (0.5 if row % 2 else 0.0)
-					while x < sz.x:
-						scene.draw_rect(Rect2(x + 2, y + 2, bw - 4, bh - 4), wall.lightened(0.05 * (row % 3)), true)
-						x += bw
-					y += bh
-					row += 1
-				for i in 9:
-					scene.draw_rect(Rect2(sz.x * i / 9.0 + 4, 0, sz.x / 18.0, sz.y * 0.05), wall.lightened(0.15))
-				for fx in [0.2, 0.8]:
-					scene.draw_rect(Rect2(sz.x * fx, sz.y * 0.14, 3, sz.y * 0.26), Color(0.35, 0.3, 0.3))
-					scene.draw_colored_polygon(PackedVector2Array([Vector2(sz.x * fx + 3, sz.y * 0.14), Vector2(sz.x * fx + 34, sz.y * 0.18), Vector2(sz.x * fx + 3, sz.y * 0.22)]), Color(0.85, 0.12, 0.15))
-				for i in 6:
-					var ux := sz.x * (0.04 + i * 0.17)
-					scene.draw_line(Vector2(ux, gy + 6), Vector2(ux + sz.x * 0.1, gy + 6), ground_c.lightened(0.18), 2.0)
-			1:
-				# 방귀 숲: 뒤 나무 두 겹, 풀, 버섯
-				scene.draw_rect(Rect2(0, 0, sz.x, gy), wall.lightened(0.1))
-				for i in 9:
-					var tx := sz.x * (0.03 + i * 0.12)
-					scene.draw_colored_polygon(PackedVector2Array([Vector2(tx, gy - sz.y * 0.5), Vector2(tx - sz.x * 0.1, gy), Vector2(tx + sz.x * 0.1, gy)]), wall.darkened(0.2))
-				for i in 6:
-					var tx2 := sz.x * (0.08 + i * 0.18)
-					scene.draw_colored_polygon(PackedVector2Array([Vector2(tx2, gy - sz.y * 0.36), Vector2(tx2 - sz.x * 0.08, gy), Vector2(tx2 + sz.x * 0.08, gy)]), wall.darkened(0.05))
-					scene.draw_rect(Rect2(tx2 - 4, gy - 2, 8, sz.y * 0.06), Color(0.3, 0.18, 0.1))
-				for i in 14:
-					var gx := sz.x * (0.02 + i * 0.07)
-					var gyy := gy + sz.y * (0.05 + float(i % 3) * 0.08)
-					scene.draw_colored_polygon(PackedVector2Array([Vector2(gx - 5, gyy), Vector2(gx, gyy - 12), Vector2(gx + 5, gyy)]), Color(0.42, 0.62, 0.22))
-				for mx in [0.12, 0.7]:
-					scene.draw_rect(Rect2(sz.x * mx - 2, gy + 18, 4, 12), Color(0.95, 0.92, 0.85))
-					scene.draw_colored_polygon(PackedVector2Array([Vector2(sz.x * mx - 9, gy + 20), Vector2(sz.x * mx, gy + 4), Vector2(sz.x * mx + 9, gy + 20)]), Color(0.85, 0.2, 0.2))
-			2:
-				# 얼음 동굴: 고드름, 얼음 결정, 반짝이는 바닥 줄
-				scene.draw_rect(Rect2(0, 0, sz.x, gy), wall)
-				for i in 12:
-					var ix := sz.x * (0.02 + i * 0.085)
-					var ih := sz.y * (0.1 + float(i % 4) * 0.05)
-					scene.draw_colored_polygon(PackedVector2Array([Vector2(ix - sz.x * 0.02, 0), Vector2(ix + sz.x * 0.02, 0), Vector2(ix, ih)]), Color(0.92, 0.98, 1.0, 0.9))
-				for i in 6:
-					var cx := sz.x * (0.1 + i * 0.16)
-					var cy := sz.y * (0.3 + float(i % 2) * 0.1)
-					scene.draw_colored_polygon(PackedVector2Array([Vector2(cx, cy - 12), Vector2(cx + 8, cy), Vector2(cx, cy + 12), Vector2(cx - 8, cy)]), Color(0.85, 0.96, 1.0, 0.8))
-				for i in 5:
-					var sy := gy + sz.y * (0.06 + i * 0.05)
-					scene.draw_line(Vector2(sz.x * 0.05, sy), Vector2(sz.x * 0.95, sy), Color(1, 1, 1, 0.45), 2.0)
-			3:
-				# 화산: 갈라진 바닥, 용암 웅덩이, 검은 연기 구름
-				scene.draw_rect(Rect2(0, 0, sz.x, gy), wall)
-				for i in 4:
-					var smx := sz.x * (0.15 + i * 0.25)
-					scene.draw_circle(Vector2(smx, sz.y * 0.12), sz.y * 0.05, Color(0.2, 0.15, 0.15, 0.7))
-					scene.draw_circle(Vector2(smx + 22, sz.y * 0.1), sz.y * 0.04, Color(0.2, 0.15, 0.15, 0.7))
-				for i in 3:
-					var lx := sz.x * (0.12 + i * 0.3)
-					var ly := gy + 14
-					scene.draw_colored_polygon(PackedVector2Array([Vector2(lx - 40, ly), Vector2(lx, ly - 10), Vector2(lx + 40, ly), Vector2(lx, ly + 8)]), Color(1, 0.45, 0.1))
-					scene.draw_colored_polygon(PackedVector2Array([Vector2(lx - 20, ly), Vector2(lx, ly - 5), Vector2(lx + 20, ly)]), Color(1, 0.8, 0.3))
-				for i in 4:
-					var cy2 := gy + sz.y * (0.1 + i * 0.07)
-					scene.draw_line(Vector2(sz.x * (0.1 + i * 0.2), cy2), Vector2(sz.x * (0.25 + i * 0.2), cy2 + 8), Color(0.9, 0.35, 0.1, 0.8), 2.0)
-			4:
-				# 드래곤 본거지: 보라 동굴 벽, 보라 수정, 금화 더미, 위에서 내려온 돌 가시
-				scene.draw_rect(Rect2(0, 0, sz.x, gy), wall)
-				for i in 10:
-					var sx := sz.x * (0.03 + i * 0.1)
-					var sh := sz.y * (0.08 + float(i % 3) * 0.05)
-					scene.draw_colored_polygon(PackedVector2Array([Vector2(sx - sz.x * 0.03, 0), Vector2(sx + sz.x * 0.03, 0), Vector2(sx, sh)]), dark)
-				for i in 5:
-					var qx := sz.x * (0.08 + i * 0.21)
-					var qy := gy - sz.y * (0.02 + float(i % 2) * 0.04)
-					scene.draw_colored_polygon(PackedVector2Array([Vector2(qx - 9, qy), Vector2(qx, qy - 30), Vector2(qx + 9, qy)]), Color(0.72, 0.42, 0.95))
-					scene.draw_colored_polygon(PackedVector2Array([Vector2(qx + 6, qy), Vector2(qx + 14, qy - 18), Vector2(qx + 20, qy)]), Color(0.85, 0.6, 1.0))
-				for i in 3:
-					var gx := sz.x * (0.15 + i * 0.35)
-					var gyy := gy + sz.y * 0.12
-					for k in 4:
-						scene.draw_rect(Rect2(gx - 14, gyy - k * 5, 28, 5), Color(1, 0.8, 0.2) if k % 2 == 0 else Color(0.95, 0.68, 0.15))
-			5:
-				# 드래곤 재도전 둥지: 나뭇가지 벽, 큰 둥지와 보라 알
-				scene.draw_rect(Rect2(0, 0, sz.x, gy), wall)
-				for i in 16:
-					var bx := sz.x * (float(i) / 15.0)
-					scene.draw_line(Vector2(bx - 30, gy * (0.15 + float(i % 4) * 0.2)), Vector2(bx + 40, gy * (0.25 + float(i % 3) * 0.2)), wall.lightened(0.15), 4.0)
-				var nx := sz.x * 0.5
-				var ny := gy + sz.y * 0.1
-				for k in 3:
-					scene.draw_circle(Vector2(nx - 26 + k * 26, ny - 18), 16.0, [Color(0.75, 0.6, 0.95), Color(0.6, 0.75, 1.0), Color(0.85, 0.7, 1.0)][k])
-				scene.draw_colored_polygon(PackedVector2Array([Vector2(nx - 90, ny - 14), Vector2(nx + 90, ny - 14), Vector2(nx + 70, ny + 14), Vector2(nx - 70, ny + 14)]), Color(0.5, 0.34, 0.18))
-				for k in 7:
-					scene.draw_line(Vector2(nx - 95 + k * 25, ny - 12), Vector2(nx - 75 + k * 25, ny + 10), Color(0.35, 0.22, 0.12), 3.0)
-			6:
-				# 똥의 신 제단: 금빛 기둥과 빛줄기
-				scene.draw_rect(Rect2(0, 0, sz.x, gy), wall)
-				scene.draw_colored_polygon(PackedVector2Array([Vector2(sz.x * 0.4, 0), Vector2(sz.x * 0.6, 0), Vector2(sz.x * 0.72, gy), Vector2(sz.x * 0.28, gy)]), Color(1, 0.95, 0.6, 0.35))
-				for px in [0.1, 0.3, 0.7, 0.9]:
-					scene.draw_rect(Rect2(sz.x * px - 16, gy * 0.15, 32, gy * 0.85), Color(1, 0.82, 0.3))
-					scene.draw_rect(Rect2(sz.x * px - 24, gy * 0.1, 48, 12), Color(0.95, 0.7, 0.2))
-					scene.draw_rect(Rect2(sz.x * px - 6, gy * 0.2, 6, gy * 0.75), Color(1, 0.92, 0.6))
-				for i in 6:
-					var sy2 := gy + sz.y * (0.05 + i * 0.05)
-					scene.draw_line(Vector2(sz.x * 0.05, sy2), Vector2(sz.x * 0.95, sy2), ground_c.lightened(0.15), 2.0)
-			7:
-				# 뭉게뭉게 구름 왕국 (제안): 파란 하늘, 몽실 구름, 무지개
-				var rb := [Color(1, 0.4, 0.4), Color(1, 0.72, 0.3), Color(1, 0.95, 0.4), Color(0.45, 0.85, 0.45), Color(0.4, 0.62, 1.0), Color(0.68, 0.45, 0.95)]
-				for k in rb.size():
-					scene.draw_arc(Vector2(sz.x * 0.72, gy), sz.y * 0.5 - k * 9.0, PI, TAU, 40, rb[k], 9.0)
-				for c in [[0.15, 0.2, 34.0], [0.45, 0.12, 26.0], [0.85, 0.3, 30.0], [0.3, 0.5, 22.0]]:
-					for k in 3:
-						scene.draw_circle(Vector2(sz.x * c[0] + (k - 1) * c[2] * 0.9, sz.y * c[1] + (0.0 if k == 1 else c[2] * 0.3)), c[2] * (1.2 if k == 1 else 0.85), Color(1, 1, 1))
-				for k in 7:
-					scene.draw_circle(Vector2(sz.x * (k / 6.0), gy + 4), 30.0, Color(0.97, 0.98, 1.0))
-			8:
-				# 반짝반짝 우주 똥별 (제안): 깜깜한 우주, 별, 고리 행성
-				scene.draw_rect(Rect2(0, 0, sz.x, gy), Color(0.05, 0.04, 0.14))
-				var r := RandomNumberGenerator.new()
-				r.seed = 9
-				for i in 40:
-					scene.draw_circle(Vector2(r.randf() * sz.x, r.randf() * gy), r.randf_range(1.5, 3.5), Color(1, 1, 0.85, r.randf_range(0.5, 1.0)))
-				var pc := Vector2(sz.x * 0.8, gy * 0.38)
-				scene.draw_circle(pc, 38.0, Color(0.95, 0.6, 0.3))
-				scene.draw_arc(pc, 58.0, 0.2, PI - 0.2, 30, Color(1, 0.88, 0.55), 6.0)
-				scene.draw_circle(Vector2(sz.x * 0.16, gy * 0.3), 22.0, Color(0.85, 0.85, 0.9))
-				for i in 5:
-					scene.draw_circle(Vector2(sz.x * (0.1 + i * 0.2), gy + sz.y * 0.12), 14.0, ground_c.darkened(0.3))
-			9:
-				# 거꾸로 그림자 제국 (제안): 어두운 성벽, 보라 불꽃, 노란 눈
-				scene.draw_rect(Rect2(0, 0, sz.x, gy), wall)
-				for i in 9:
-					scene.draw_rect(Rect2(sz.x * i / 9.0 + 4, 0, sz.x / 18.0, sz.y * 0.05), wall.lightened(0.12))
-				for fx in [0.12, 0.88]:
-					scene.draw_rect(Rect2(sz.x * fx - 10, gy * 0.45, 20, gy * 0.55), Color(0.12, 0.1, 0.16))
-					scene.draw_colored_polygon(PackedVector2Array([Vector2(sz.x * fx - 16, gy * 0.45), Vector2(sz.x * fx, gy * 0.2), Vector2(sz.x * fx + 16, gy * 0.45)]), Color(0.75, 0.35, 1.0))
-				for ex in [0.35, 0.65]:
-					for sx in [-9.0, 9.0]:
-						scene.draw_circle(Vector2(sz.x * ex + sx, gy * 0.35), 5.0, Color(1, 0.85, 0.3))
-		)
-	holder.add_child(scene)
 	var box := SubViewportContainer.new()
 	box.stretch = true
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -380,12 +218,13 @@ func _story_hero_view(stage_idx: int) -> Control:
 	holder.add_child(box)
 	var vp := SubViewport.new()
 	vp.own_world_3d = true
-	vp.transparent_bg = true
+	vp.transparent_bg = false
 	vp.msaa_3d = Viewport.MSAA_4X
 	box.add_child(vp)
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
-	env.environment.background_mode = Environment.BG_CLEAR_COLOR
+	env.environment.background_mode = Environment.BG_COLOR
+	env.environment.background_color = StageBackdrop.sky_color(stage_idx)
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.environment.ambient_light_color = Color(0.85, 0.82, 0.78)
 	env.environment.ambient_light_energy = 0.6
@@ -398,6 +237,7 @@ func _story_hero_view(stage_idx: int) -> Control:
 	cam.position = Vector3(0, 1.5, 7.5)
 	cam.rotation_degrees = Vector3(-7, 0, 0)
 	vp.add_child(cam)
+	vp.add_child(StageBackdrop.new(stage_idx))    # 2026-12-09 무대마다 3D 배경
 	var hero: Node3D = HeroModels.make_dressed(Save.survivor_hero())
 	hero.scale = Vector3.ONE * 1.0
 	vp.add_child(hero)

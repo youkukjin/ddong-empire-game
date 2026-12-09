@@ -159,3 +159,4 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 - survivor.gd _finish 가 add_xp, _show_result 가 결과 줄·축하(LevelUI). scenes/title/level_ui.gd = 알약·바·축하. 확인 tests/user_level_test.gd, 캡처 tests/user_level_shots.gd.
 
 - 처음 화면 아래 작은 단추 줄 `_small_row`(title_screen.gd): `Btn_미션`·`Btn_순위표`·`Btn_쿠폰`·`Btn_설정`. `_open_settings()`가 소리 설정·`Btn_구글저장`·`CloudNote`를 담은 `SettingsPanel` 창을 열어요. 캡처 도우미 tests/title_simple_shots.gd
+- 무대 고르기 위쪽 칸: scripts/art/stage_backdrop3d.gd 가 무대(1~10)마다 3D 배경(땅·먼 풍경·무대 장식·하늘 꾸밈)을 그려요 (chapter_select._story_hero_view). 확인 tests/stage_backdrop_shots.gd
