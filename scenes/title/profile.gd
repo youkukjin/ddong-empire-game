@@ -1,4 +1,6 @@
 extends Control
+const LevelUI := preload("res://scenes/title/level_ui.gd")
+const UserLevel := preload("res://scripts/user_level.gd")
 ## 내 이름과 나라 (2026-11-28 사용자: "닉네임을 만들고 순위에는 닉네임과 나라 국기").
 ## 지금은 이 기기의 순위표에 보여요. 다른 사람과 겨루는 세계 순위는 출시 때 붙여요.
 
@@ -62,6 +64,30 @@ func _ready() -> void:
 	name_edit.add_theme_stylebox_override("normal", sb)
 	name_edit.add_theme_stylebox_override("focus", sb)
 	add_child(name_edit)
+	if UserLevel.enabled():
+		var inf := UserLevel.info()
+		var card := PanelContainer.new()
+		card.name = "LevelCard"
+		var lst := Cute.round_box(Color(0.3, 0.2, 0.3, 0.8), 28, Color(1, 0.85, 0.4), 3)
+		lst.set_content_margin_all(14)
+		card.add_theme_stylebox_override("panel", lst)
+		card.position = Vector2(110, 850)
+		card.custom_minimum_size = Vector2(500, 0)
+		var cc := VBoxContainer.new()
+		cc.add_theme_constant_override("separation", 8)
+		card.add_child(cc)
+		var ll := Label.new()
+		ll.text = "Lv.%d   공격력 +%d%%" % [int(inf.level), int(round((UserLevel.atk_mult() - 1.0) * 100.0))]
+		ll.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		Cute.style_label(ll, 32, Color(1, 0.95, 0.75), Color(0.2, 0.1, 0.1), 5)
+		cc.add_child(ll)
+		cc.add_child(LevelUI.bar(inf, 470.0, 16.0))
+		var xl := Label.new()
+		xl.text = "경험치 %d/%d" % [int(inf.into), int(inf.need)] if int(inf.need) > 0 else "최고 레벨!"
+		xl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		Cute.style_label(xl, 24, Color(1, 0.95, 0.75), Color(0.2, 0.1, 0.1), 4)
+		cc.add_child(xl)
+		add_child(card)
 	var i := 0
 	for c in FlagIcon.COUNTRIES:
 		var b := Cute.button("", Vector2(150, 150), 24, Color(1, 0.92, 0.8))
