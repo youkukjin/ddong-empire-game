@@ -423,6 +423,7 @@ func _refresh_skills() -> void:
 			# 칸 너비에 맞게 글씨를 맞춰요 (잘리거나 두 줄로 쪼개지지 않게)
 			rb.add_theme_font_size_override("font_size", Cute.fit_size(FONT, rb.text, Cute.fs(17), rb.size.x - 30.0, 17))
 		nm.text = "%s  Lv %d/%d\n★ 전투력 %s\n%s" % [Rules.weapon_name_for(_panel_hero, String(sid)), lv, Rules.SKILL_LV_MAX, _comma(power), best_t]
+		Cute.fit_width(nm, 276)
 		var b: Button = box.get_node("SkUp_" + String(sid))
 		if lv >= Rules.SKILL_LV_MAX:
 			b.text = "최고!"
@@ -518,32 +519,32 @@ class HeroRow extends Control:
 		var x := 158.0
 		var name_col := CREAM if not locked else CREAM.darkened(0.4)
 		# 이름은 크게, 괄호(원래 종류)는 작게 붙여요. 체력은 둘째 줄로 내려서 겹치지 않게 (2026-11-29 사용자: "글자가 겹친다")
-		var full_name := String(h.name)
+		var full_name := Cute.t(String(h.name))
 		var cut := full_name.find(" (")
 		var main_name := full_name if cut < 0 else full_name.substr(0, cut)
 		var kind_name := "" if cut < 0 else full_name.substr(cut + 1)
-		draw_string_outline(FONT, Vector2(x, 42), main_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, 6, Color(1, 1, 1))
-		draw_string(FONT, Vector2(x, 42), main_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34, name_col)
-		var kw := FONT.get_string_size(main_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+		draw_string_outline(FONT, Vector2(x, 42), Cute.t(main_name), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, 6, Color(1, 1, 1))
+		draw_string(FONT, Vector2(x, 42), Cute.t(main_name), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, name_col)
+		var kw := FONT.get_string_size(Cute.t(main_name), HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
 		if kind_name != "":
-			draw_string(FONT, Vector2(x + kw + 6, 42), kind_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, CREAM.darkened(0.25))
-			kw += FONT.get_string_size(kind_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 6
+			draw_string(FONT, Vector2(x + kw + 6, 42), Cute.t(kind_name), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, CREAM.darkened(0.25))
+			kw += FONT.get_string_size(Cute.t(kind_name), HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 6
 		if not locked:
-			draw_string(FONT, Vector2(x + kw + 8, 42), "Lv%d" % level, HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color(0.25, 0.65, 0.25))
+			draw_string(FONT, Vector2(x + kw + 8, 42), Cute.t("Lv%d" % level), HORIZONTAL_ALIGNMENT_LEFT, -1, 27, Color(0.25, 0.65, 0.25))
 		# 2026-11-30 주인님 "글씨가 너무 작다": 작은 줄은 25 안팎으로 키우고, 긴 글은 두 줄로 나눠요
 		var tw := 344.0
 		var wname: String = Rules.weapon_name_for(id, String(h.weapon))
 		var lv_hp := float(Rules.HERO_GROWTH.get(id, {}).get("hp", 0.0)) * (level - 1)
-		draw_string(FONT, Vector2(x, 76), "체력 %d   이동 %d%%" % [int(float(h.hp) + lv_hp), int(float(h.speed) * 100.0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, CREAM.darkened(0.2))
+		draw_string(FONT, Vector2(x, 76), Cute.t("체력 %d   이동 %d%%" % [int(float(h.hp) + lv_hp), int(float(h.speed) * 100.0)]), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, CREAM.darkened(0.2))
 		var wl := "무기: %s · 각성: %s" % [wname, Rules.GOD_INFO[id].name]
-		draw_string(FONT, Vector2(x, 108), wl, HORIZONTAL_ALIGNMENT_LEFT, -1, Cute.fit_size(FONT, wl, 25, tw, 21), Color(0.85, 0.45, 0.1))
+		draw_string(FONT, Vector2(x, 108), Cute.t(wl), HORIZONTAL_ALIGNMENT_LEFT, -1, Cute.fit_size(FONT, wl, 25, tw, 21), Color(0.85, 0.45, 0.1))
 		var lines := Cute.wrap_lines(FONT, String(h.skill), 24, tw)
 		if lines.size() > 2:    # 특성이 길면(똥건 근육 게이지) 조금 작게 세 줄로
 			lines = Cute.wrap_lines(FONT, String(h.skill), 21, tw)
 			for li in mini(lines.size(), 3):
-				draw_string(FONT, Vector2(x, 134 + li * 25), lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color(0.2, 0.55, 0.5))
+				draw_string(FONT, Vector2(x, 134 + li * 25), Cute.t(lines[li]), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color(0.2, 0.55, 0.5))
 		else:
 			for li in mini(lines.size(), 2):
-				draw_string(FONT, Vector2(x, 140 + li * 30), lines[li], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(0.2, 0.55, 0.5))
+				draw_string(FONT, Vector2(x, 140 + li * 30), Cute.t(lines[li]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(0.2, 0.55, 0.5))
 		if locked:
-			draw_string(FONT, Vector2(516, 56), "잠겨 있어요", HORIZONTAL_ALIGNMENT_CENTER, 166, 27, Color(0.88, 0.32, 0.32))
+			draw_string(FONT, Vector2(516, 56), Cute.t("잠겨 있어요"), HORIZONTAL_ALIGNMENT_CENTER, 166, 27, Color(0.88, 0.32, 0.32))

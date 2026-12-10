@@ -1,4 +1,5 @@
 extends RefCounted
+const I18n := preload("res://scripts/i18n.gd")
 ## 서바이버 캐릭터 3D 모습 (2026-11-28 사용자: "케릭터들도 만들고 초반에는 약한 똥들").
 ## 똥 왕자는 장에서 쓰던 Prince3D 그대로, 나머지는 크기·색·소품이 다른 똥들.
 ## 모두 pose, blink, god, turn_deg 를 가져서 서바이버 화면이 똑같이 다룰 수 있어요.
@@ -1760,7 +1761,7 @@ class Gag extends Node3D:
 		if not speak_3d or not is_inside_tree():
 			return
 		var l := Label3D.new()
-		l.text = word
+		l.text = I18n.t(word)
 		l.font_size = 44 if big else 36
 		l.outline_size = 12
 		l.modulate = col

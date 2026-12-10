@@ -147,9 +147,9 @@ class ForgeRow extends Control:
 		draw_circle(c, 40, GOLD.darkened(0.3))
 		draw_circle(c, 35, Color(0.9, 0.84, 0.7))
 		var info: Dictionary = Rules.FORGE[id]
-		draw_string_outline(FONT, Vector2(112, 40), String(info.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 32, 6, Color(0.08, 0.05, 0.05))
-		draw_string(FONT, Vector2(112, 40), String(info.name), HORIZONTAL_ALIGNMENT_LEFT, -1, 32, CREAM)
-		draw_string(FONT, Vector2(112, 82), "단계마다 " + String(info.per), HORIZONTAL_ALIGNMENT_LEFT, -1, Cute.fit_size(FONT, "단계마다 " + String(info.per), 26, 400, 21), CREAM.darkened(0.25))
+		draw_string_outline(FONT, Vector2(112, 40), Cute.t(String(info.name)), HORIZONTAL_ALIGNMENT_LEFT, -1, 32, 6, Color(0.08, 0.05, 0.05))
+		draw_string(FONT, Vector2(112, 40), Cute.t(String(info.name)), HORIZONTAL_ALIGNMENT_LEFT, -1, 32, CREAM)
+		draw_string(FONT, Vector2(112, 82), Cute.t("단계마다 " + String(info.per)), HORIZONTAL_ALIGNMENT_LEFT, -1, Cute.fit_size(FONT, "단계마다 " + String(info.per), 26, 400, 21), CREAM.darkened(0.25))
 		for i in int(info.max):
 			var p := Vector2(330 + i * 30, 30)
 			var dia := PackedVector2Array([p + Vector2(0, -11), p + Vector2(11, 0), p + Vector2(0, 11), p + Vector2(-11, 0)])

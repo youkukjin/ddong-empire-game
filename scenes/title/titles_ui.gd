@@ -100,13 +100,13 @@ class TitleRow extends Control:
 		sb.set_border_width_all(3)
 		draw_style_box(sb, Rect2(Vector2.ZERO, size))
 		var nm := String(t.name)
-		draw_string_outline(FONT, Vector2(14, 34), nm, HORIZONTAL_ALIGNMENT_LEFT, 650, Cute.fit_size(FONT, nm, 30, 650, 20), 5, Color(1, 1, 1))
-		draw_string(FONT, Vector2(14, 34), nm, HORIZONTAL_ALIGNMENT_LEFT, 650, Cute.fit_size(FONT, nm, 30, 650, 20), Color(0.85, 0.4, 0.15) if done else Color(0.45, 0.38, 0.35))
+		draw_string_outline(FONT, Vector2(14, 34), Cute.t(nm), HORIZONTAL_ALIGNMENT_LEFT, 650, Cute.fit_size(FONT, nm, 30, 650, 20), 5, Color(1, 1, 1))
+		draw_string(FONT, Vector2(14, 34), Cute.t(nm), HORIZONTAL_ALIGNMENT_LEFT, 650, Cute.fit_size(FONT, nm, 30, 650, 20), Color(0.85, 0.4, 0.15) if done else Color(0.45, 0.38, 0.35))
 		var have := mini(Titles.count(String(t.key)), int(t.need))
 		var mis := "미션: %s %s/%s" % [String(Titles.COUNTERS[t.key]), _num(have), _num(int(t.need))]
-		draw_string(FONT, Vector2(14, 68), mis, HORIZONTAL_ALIGNMENT_LEFT, 490, Cute.fit_size(FONT, mis, 24, 490, 16), Color(0.2, 0.55, 0.5) if done else Color(0.5, 0.42, 0.38))
+		draw_string(FONT, Vector2(14, 68), Cute.t(mis), HORIZONTAL_ALIGNMENT_LEFT, 490, Cute.fit_size(FONT, mis, 24, 490, 16), Color(0.2, 0.55, 0.5) if done else Color(0.5, 0.42, 0.38))
 		var fx := "효과: " + Rules.fx_text(t.fx)
-		draw_string(FONT, Vector2(14, 98), fx, HORIZONTAL_ALIGNMENT_LEFT, 490, Cute.fit_size(FONT, fx, 24, 490, 16), Color(0.45, 0.4, 0.55))
+		draw_string(FONT, Vector2(14, 98), Cute.t(fx), HORIZONTAL_ALIGNMENT_LEFT, 490, Cute.fit_size(FONT, fx, 24, 490, 16), Color(0.45, 0.4, 0.55))
 		# 진행 막대
 		var frac := float(have) / float(t.need)
 		draw_rect(Rect2(520, 14, 146, 18), Color(0.92, 0.88, 0.84))

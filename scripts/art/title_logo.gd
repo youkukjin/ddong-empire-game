@@ -3,6 +3,7 @@ extends Control
 ## 표지: "똥"이 아주 크고 받침 ㅇ 자리에 왕관 쓴 똥, "제국"은 연한 갈색, "의"는 작게, "위기"는 빨강.
 ## style 0: 한 줄 표지 글씨, 1: 두 줄(큰 똥 + 제국의 위기), 2: 한 글자씩 스티커.
 
+const I18n := preload("res://scripts/i18n.gd")
 const CARAMEL := Color(0.86, 0.6, 0.33)
 const RED := Color(0.9, 0.16, 0.14)
 const INK := Color(0.3, 0.14, 0.05)
@@ -81,6 +82,9 @@ func _make_poop(center: Vector2, w: float) -> Control:
 
 ## 표지처럼 한 줄: 큰 "또" + 아래 똥 받침, 그 옆에 제국 / 작은 의 / 빨간 위기
 func _line_layout() -> void:
+	if I18n.is_en():
+		_line_layout_en()
+		return
 	_letter("또", Vector2(150, 78), 120, CARAMEL, -4.0)
 	_make_poop(Vector2(150, 178), 124)
 	_letter("제국", Vector2(338, 168), 84, CARAMEL, 3.0)
@@ -88,6 +92,16 @@ func _line_layout() -> void:
 	_letter("위기", Vector2(568, 164), 92, RED, -5.0)
 	# 2026-12-01 앱 이름을 "똥 제국의 위기 서바이버"로: 아래에 하늘색 "서바이버" (아이콘 바탕과 같은 색)
 	_letter("서바이버", Vector2(410, 262), 60, SKY, 2.0)
+
+
+## 영어 표지 (2026-12-10): 왼쪽에 왕관 쓴 똥, 오른쪽 위 "POOP", 아래 "EMPIRE in PERIL"(빨강), 맨 아래 하늘색 "SURVIVOR".
+func _line_layout_en() -> void:
+	_make_poop(Vector2(116, 100), 150)
+	_letter("POOP", Vector2(398, 82), 118, CARAMEL, -4.0)
+	_letter("EMPIRE", Vector2(232, 196), 76, CARAMEL, 3.0)
+	_letter("IN", Vector2(396, 212), 44, CARAMEL)
+	_letter("PERIL", Vector2(556, 190), 86, RED, -5.0)
+	_letter("SURVIVOR", Vector2(410, 272), 56, SKY, 2.0)
 
 
 ## 두 줄: 가운데 아주 큰 "또"와 똥 받침, 아래 줄에 "제국의 위기"

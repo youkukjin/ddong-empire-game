@@ -9,6 +9,7 @@ extends RefCounted
 ## 원작 인물 설정(똥 왕자의 왕관·검·사슬 무기, 보라색 가시 드래곤 등)은 그대로 두고
 ## 색감과 모양만 부드럽게 바꿨어요.
 
+const I18n := preload("res://scripts/i18n.gd")
 const FONT_PATH := "res://assets/fonts/Jua-Regular.ttf"   # 둥근 한글 글꼴 '주아' (OFL 무료 글꼴)
 
 # ---------------------------------------------------------------- 색 (제안: 파스텔)
@@ -67,6 +68,52 @@ static func touch_scroll(root: Node) -> void:
 		touch_scroll(c)
 
 
+## 직접 그리는 글·글자 너비 재기용 번역 (영어일 때 영어로, 아니면 그대로). 라벨·버튼은 Godot 가 알아서 번역해요.
+static func t(s: String) -> String:
+	return I18n.t(s)
+
+
+## 영어일 때, 손으로 폭을 정한 한 줄/여러 줄 라벨의 글씨를 줄여 폭 안에 넣어요 (영어는 한국어보다 길어요).
+static func fit_width(l: Label, width: float, min_scale := 0.6) -> void:
+	if not I18n.is_en() or width <= 0.0:
+		return
+	if not l.has_meta("fs0"):
+		l.set_meta("fs0", l.get_theme_font_size("font_size"))
+	var fs0 := int(l.get_meta("fs0"))
+	var font := l.get_theme_font("font")
+	var w := 0.0
+	for line in I18n.t(l.text).split("\n"):
+		w = maxf(w, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs0).x)
+	var fs := fs0 if w <= width else maxi(int(floor(fs0 * width / w)), int(fs0 * min_scale))
+	l.add_theme_font_size_override("font_size", fs)
+
+
+## 영어일 때, 줄바꿈하는 라벨(폭·높이를 손으로 정함)의 글씨를 줄여 높이 안에 넣어요. 낱말 하나가 폭보다 길어도 줄여요.
+static func fit_wrap(l: Label, max_h: float, min_scale := 0.6) -> void:
+	if not I18n.is_en() or max_h <= 0.0 or l.size.x <= 0.0:
+		return
+	if not l.has_meta("fs0"):
+		l.set_meta("fs0", l.get_theme_font_size("font_size"))
+	var fs0 := int(l.get_meta("fs0"))
+	var font := l.get_theme_font("font")
+	var txt := I18n.t(l.text)
+	var w := l.size.x
+	var fs := fs0
+	var floor_fs := maxi(int(fs0 * min_scale), 10)
+	while fs > floor_fs:
+		var too_wide := false
+		for word in txt.split(" "):
+			if font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > w:
+				too_wide = true
+				break
+		var h := font.get_multiline_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, w, fs).y
+		h += (h / maxf(font.get_height(fs), 1.0)) * l.get_theme_constant("line_spacing")    # 줄 사이 간격도 더해요
+		if not too_wide and h <= max_h:
+			break
+		fs -= 1
+	l.add_theme_font_size_override("font_size", fs)
+
+
 static func button(text: String, min_size: Vector2, font_size: int, color := CARAMEL) -> Button:
 	var btn := Button.new()
 	btn.text = text
@@ -86,7 +133,10 @@ static func fs(n: int) -> int:
 
 ## 한 줄에 다 들어가도록 글씨를 줄여요 (가장 작아도 min_size).
 static func fit_size(font: Font, text: String, size: int, width: float, min_size := 20) -> int:
+	text = t(text)
 	var n := size
+	if I18n.is_en():
+		min_size = int(min_size * 0.6)    # 영어는 더 길어서 더 작게까지 줄여요
 	while n > min_size and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, n).x > width:
 		n -= 1
 	return n
@@ -94,6 +144,7 @@ static func fit_size(font: Font, text: String, size: int, width: float, min_size
 
 ## 너비에 맞게 낱말 단위로 줄을 나눠요.
 static func wrap_lines(font: Font, text: String, size: int, width: float) -> Array:
+	text = t(text)
 	var out: Array = []
 	var line := ""
 	for w in text.split(" "):

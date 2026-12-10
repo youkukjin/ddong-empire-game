@@ -230,7 +230,7 @@ func _fill_odds() -> void:
 		chip.position = Vector2(10, 9)
 		chip.size = Vector2(60, 60)
 		row.add_child(chip)
-		_label(row, Vector2(84, 4), Vector2(130, 70), String(Runes.GRADES[g].name), 32, (Runes.GRADES[g].color as Color).darkened(0.25))
+		_label(row, Vector2(84, 4), Vector2(114, 70), String(Runes.GRADES[g].name), 32, (Runes.GRADES[g].color as Color).darkened(0.25))
 		var pct := Runes.pct_text(float(p[g]))
 		if g == Runes.LEGEND:
 			pct = "%s~%s" % [Runes.pct_text(Runes.legend_odds(0)).trim_suffix("%"), Runes.pct_text(Runes.legend_odds(top))]
@@ -330,6 +330,8 @@ func _label(parent: Control, pos: Vector2, sz: Vector2, text: String, fs: int, c
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Cute.style_label(l, fs, col)
+	Cute.fit_wrap(l, sz.y)    # 영어는 길어서 높이 안에 들어갈 때까지 글씨를 줄여요
+	l.size = sz
 	parent.add_child(l)
 	return l
 

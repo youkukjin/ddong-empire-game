@@ -93,6 +93,6 @@ class DailyRow extends Control:
 		sb.set_border_width_all(3)
 		draw_style_box(sb, Rect2(Vector2.ZERO, size))
 		var t := String(m.text)
-		draw_string(FONT, Vector2(16, 48), t, HORIZONTAL_ALIGNMENT_LEFT, 420, Cute.fit_size(FONT, t, 32, 420, 18), Color(0.45, 0.3, 0.2))
+		draw_string(FONT, Vector2(16, 48), Cute.t(t), HORIZONTAL_ALIGNMENT_LEFT, 420, Cute.fit_size(FONT, t, 32, 420, 18), Color(0.45, 0.3, 0.2))
 		var pr := "%d / %d" % [Daily.progress(m), int(m.need)]
-		draw_string(FONT, Vector2(16, 92), pr, HORIZONTAL_ALIGNMENT_LEFT, 460, 22, Color(0.2, 0.55, 0.5) if done else Color(0.55, 0.45, 0.4))
+		draw_string(FONT, Vector2(16, 92), Cute.t(pr), HORIZONTAL_ALIGNMENT_LEFT, 460, 22, Color(0.2, 0.55, 0.5) if done else Color(0.55, 0.45, 0.4))

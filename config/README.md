@@ -82,6 +82,7 @@
 | `switches.stats` | true | true/false | 익명 통계 보내기. 주소 `stats_url`이 있을 때만 보내요 |
 | `stats_url` | 비어 있음 | 문자열 | 통계 서버(구글 Apps Script 웹앱) 주소. `https://script.google.com/macros/s/`로 시작. **비어 있으면 통계를 안 보내요** |
 | `notice` | "" | 120자까지 | 처음 화면 아래에 8초 동안 뜨는 알림. 비우면 안 떠요 |
+| `notice_en` | "" | 120자까지 | 영어로 놀 때 `notice` 대신 보여 주는 영어 알림 (없으면 `notice` 그대로) |
 
 범위를 벗어난 숫자는 범위 끝으로 잘려요. `note`처럼 모르는 칸은 무시해요.
 이 기능은 이 기능이 들어간 버전부터 작동해요. 그 전에 깔린 버전은 이 파일을 읽지 않아요.

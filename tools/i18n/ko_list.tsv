@@ -1,0 +1,2088 @@
+0	아침	scenes/chapter6/growth_rules.gd:11
+1	낮	scenes/chapter6/growth_rules.gd:11
+2	저녁	scenes/chapter6/growth_rules.gd:11
+3	훈련장	scenes/chapter6/growth_rules.gd:12
+4	모험	scenes/chapter6/growth_rules.gd:12
+5	백성 돕기	scenes/chapter6/growth_rules.gd:12
+6	대장간	scenes/chapter6/growth_rules.gd:12
+7	작전 회의	scenes/chapter6/growth_rules.gd:12
+8	발톱 할퀴기	scenes/chapter6/growth_rules.gd:32
+9	보라색 광선	scenes/chapter6/growth_rules.gd:32
+10	꼬리치기	scenes/chapter6/growth_rules.gd:32
+11	연속 광선	scenes/chapter6/growth_rules.gd:32
+12	7일째	scenes/chapter6/growth_rules.gd:75
+13	%d일째 %s	scenes/chapter6/growth_rules.gd:76
+14	반짝 돌 %d개	scenes/chapter6/growth_rules.gd:261
+15	황금 똥구슬 %d개	scenes/chapter6/growth_rules.gd:263
+16	남는 재료: %s (재료는 6장에서만 써요. 대장간에 가 보세요)	scenes/chapter6/growth_rules.gd:266
+17	똥 제국에 큰일이 났어요!	scenes/story/story_book.gd:46
+18	날카로운 이빨이 가득한 똥 드래곤이\n백성들을 덥석 삼키려고 해요!	scenes/story/story_book.gd:47
+19	초승달이 뜬 깜깜한 밤이었어요.\n가시 머리의 보라색 똥 드래곤이 나타났어요.	scenes/story/story_book.gd:48
+20	드래곤이 보라색 숨을 후우 뿜자\n집들이 활활 불타올랐어요.	scenes/story/story_book.gd:49
+21	둥근 지붕 아래 숨은 백성들이 소리쳤어요.\n"끼야아악!"	scenes/story/story_book.gd:50
+22	그때 왕관을 쓴 똥 왕자가 달려왔어요.\n"내가 막을게!"	scenes/story/story_book.gd:51
+23	톡톡! 불을 꺼요\n번지기 전에 빨리!	scenes/story/story_book.gd:53
+24	칙!	scenes/story/story_book.gd:53
+25	코가 반짝일 때 톡!\n보라 숨은 ◀ ▶ 로 피해요	scenes/story/story_book.gd:56
+26	에취!	scenes/story/story_book.gd:56
+27	드래곤이 깜짝 놀라 날아갔어요.\n똥 왕자는 다짐했어요. "꼭 물리칠 거야!"	scenes/story/story_book.gd:57
+28	똥 왕자는 드래곤을 물리치려고\n준비를 시작했어요.	scenes/story/story_book.gd:60
+29	마을 길가에서 무거운 아령을 번쩍 들고,\n검을 휘두르고, 사슬 무기도 휙휙 돌렸어요.	scenes/story/story_book.gd:61
+30	노란 칸에 오면 톡!\n아령을 번쩍 들어요	scenes/story/story_book.gd:63
+31	벽에는 엑스 표를 친 드래곤 그림을 붙였어요.\n"꼭 이길 거야!"	scenes/story/story_book.gd:64
+32	드래곤 그림이 나오면\n톡! 검으로 쳐요	scenes/story/story_book.gd:66
+33	챙!	scenes/story/story_book.gd:66
+34	열심히 준비했어요.\n이제 드래곤을 찾으러 가요!	scenes/story/story_book.gd:67
+35	까만 도로 한가운데에\n동그란 구멍이 뚫려 있었어요.	scenes/story/story_book.gd:70
+36	똥 왕자는 검을 들고\n구멍 속으로 풍덩 뛰어들었어요!	scenes/story/story_book.gd:71
+37	그때 옆 구멍에서 보라색 둥근 것이 튀어나왔어요.\n"뾰이잉!!"	scenes/story/story_book.gd:72
+38	◀ ▶ 로 돌을 피하고\n반짝이는 돌 8개 모아요	scenes/story/story_book.gd:74
+39	어두운 굴 끝에서 드래곤의 본거지가 보였어요.\n그런데 단단한 성벽이 막고 있었어요.	scenes/story/story_book.gd:75
+40	굴 끝에는 벽돌로 쌓은 높은 성벽이 있었어요.\n하늘에는 동그란 검은 벌레들이 윙윙 날아다녔어요.	scenes/story/story_book.gd:78
+41	윙윙 나는 검은 벌레를\n톡톡! 잡아요	scenes/story/story_book.gd:80
+42	퍽!	scenes/story/story_book.gd:80
+43	똥 왕자가 팔의 무기를 쭉 뻗자\n초록 소용돌이가 뿜어져 나왔어요.	scenes/story/story_book.gd:81
+44	노란 칸에 오면 톡!\n초록 소용돌이 발사!	scenes/story/story_book.gd:83
+45	콰지직! 성벽이 와르르 무너졌어요.	scenes/story/story_book.gd:84
+46	무너진 벽 너머에서\n보라색 망토의 똥 대마왕과 무사들이 기다리고 있었어요.	scenes/story/story_book.gd:85
+47	성벽에 큰 구멍이 뚫렸어요!\n이제 대마왕과 싸울 차례예요.	scenes/story/story_book.gd:86
+48	별 모양 마법진 아래,\n보라색 망토를 두른 똥 대마왕이 나타났어요.	scenes/story/story_book.gd:89
+49	방패를 든 똥 무사들이 앞을 막았어요.\n"여기는 못 지나간다!"	scenes/story/story_book.gd:90
+50	방패를 내렸을 때 톡!\n방패를 치면 팅! 튕겨요	scenes/story/story_book.gd:92
+51	똥 왕자는 사슬 무기를 휘두르며 돌진했어요.\n탕!	scenes/story/story_book.gd:93
+52	대마왕을 톡톡!\n빛나는 곳은 더 세게!\n망토 공격은 ◀ ▶ 로 피해요	scenes/story/story_book.gd:96
+53	그때 하늘에서 보라색 광선이 쏟아졌어요!	scenes/story/story_book.gd:97
+54	"크아아아악!!"\n드래곤의 광선에 똥 왕자가 휘말렸어요.	scenes/story/story_book.gd:98
+55	똥 왕자는 겨우 빠져나왔어요.\n"더 강해져서 다시 올 거야!"	scenes/story/story_book.gd:99
+56	똥 왕자는 일주일 동안 더 강해지기로 했어요.	scenes/story/story_book.gd:102
+57	아령도 더 무겁게, 훈련도 더 열심히!	scenes/story/story_book.gd:102
+58	노란 칸에 오면 톡!\n들수록 팔이 우람해져요	scenes/story/story_book.gd:104
+59	드디어 다시 맞선 날!\n파란 가시 머리의 드래곤이 나타났어요.	scenes/story/story_book.gd:105
+60	빨간 날개를 펄럭이며 대마왕도 덤벼들었어요.\n하늘에는 별 모양 마법진이 빛났어요.	scenes/story/story_book.gd:106
+61	주먹으로 드래곤을 톡톡!\n얼굴이 빛나면 더 세게!\n광선은 ◀ ▶ 로 피해요	scenes/story/story_book.gd:109
+62	쾅!	scenes/story/story_book.gd:109
+63	똥 왕자의 우람해진 팔이\n드래곤을 향해 쾅! 주먹을 날렸어요.	scenes/story/story_book.gd:110
+64	드래곤과의 마지막 싸움이에요!	scenes/story/story_book.gd:113
+65	갈색 주먹이 하나, 둘, 셋!\n보라색 드래곤을 마구 때렸어요. 슉!	scenes/story/story_book.gd:114
+66	가슴의 빛나는 비늘이 약점이에요.	scenes/story/story_book.gd:115
+67	가슴 비늘이 빛날 때 톡!\n광선은 ◀ ▶ 로 피해요	scenes/story/story_book.gd:118
+68	콰앙!	scenes/story/story_book.gd:118
+69	드래곤이 쓰러졌어요.\n바닥에는 똥 왕자의 왕관이 떨어져 있었어요.	scenes/story/story_book.gd:119
+70	그 순간 빨간 초승달 뿔이 솟은\n커다란 모습이 하늘로 날아올랐어요.	scenes/story/story_book.gd:120
+71	똥 왕자가 똥의 신으로 깨어난 거예요!	scenes/story/story_book.gd:121
+72	화면을 마구마구 톡톡톡!\n똥의 신의 힘을 모아요	scenes/story/story_book.gd:122
+73	똥의 신은 드래곤을 완전히 물리쳤어요.	scenes/story/story_book.gd:123
+74	드래곤이 사라지고 아침이 왔어요.	scenes/story/story_book.gd:126
+75	부서진 집을 함께 고쳐요!	scenes/story/story_book.gd:126
+76	덜렁거리는 널빤지를\n톡! 뚝딱 고쳐요	scenes/story/story_book.gd:128
+77	뚝딱!	scenes/story/story_book.gd:128
+78	백성들이 집으로 돌아갔어요.\n똥 제국은 다시 평화를 찾았어요!	scenes/story/story_book.gd:129
+79	끝\n\n"똥제국의 위기"를 끝까지 봐 줘서 고마워요!	scenes/story/story_book.gd:129
+80	%d장  %s	scenes/story/story_book.gd:227
+81	다음 ▶	scenes/story/story_book.gd:301
+82	Btn_다음	scenes/story/story_book.gd:302
+83	다시 하기	scenes/story/story_book.gd:306
+84	Btn_다시	scenes/story/story_book.gd:307
+85	Btn_왼쪽	scenes/story/story_book.gd:314
+86	Btn_오른쪽	scenes/story/story_book.gd:321
+87	처음으로	scenes/story/story_book.gd:328
+88	Btn_처음으로	scenes/story/story_book.gd:329
+89	톡!	scenes/story/story_book.gd:405
+90	똥의 신의 힘	scenes/story/story_book.gd:568
+91	시작!	scenes/story/story_book.gd:574
+92	잘했어요!	scenes/story/story_book.gd:610
+93	해냈어요! 하트 %d개 남기고 이겼어요!	scenes/story/story_book.gd:624
+94	반짝이는 돌을 다 모았어요!	scenes/story/story_book.gd:626
+95	똥의 신의 힘이 터져 나와요!	scenes/story/story_book.gd:628
+96	잘했어요! 아주 멋져요!	scenes/story/story_book.gd:629
+97	으앙!	scenes/story/story_book.gd:645
+98	아야야! 하트가 다 떨어졌어요.\n한 번 더 해 볼까요?	scenes/story/story_book.gd:646
+99	%s     반짝 %d / %d	scenes/story/story_book.gd:701
+100	대마왕	scenes/story/story_book.gd:705
+101	똥 드래곤	scenes/story/story_book.gd:705
+102	톡톡톡톡!	scenes/story/story_book.gd:707
+103	뿌직!	scenes/story/story_book.gd:755
+104	끙!	scenes/story/story_book.gd:755
+105	화르륵!	scenes/story/story_book.gd:889
+106	놓쳤다!	scenes/story/story_book.gd:889
+107	팅!	scenes/story/story_book.gd:931
+108	영차!	scenes/story/story_book.gd:1005
+109	으랏차!	scenes/story/story_book.gd:1005
+110	번쩍!	scenes/story/story_book.gd:1005
+111	뿡!	scenes/story/story_book.gd:1013
+112	으윽, 무거워!	scenes/story/story_book.gd:1014
+113	어라?	scenes/story/story_book.gd:1019
+114	콰지직!	scenes/story/story_book.gd:1046
+115	아야!	scenes/story/story_book.gd:1074
+116	뾰이잉!	scenes/story/story_book.gd:1152
+117	반짝!	scenes/story/story_book.gd:1159
+118	쿵!	scenes/story/story_book.gd:1172
+119	뾰잉?!	scenes/story/story_book.gd:1172
+120	아야야!	scenes/story/story_book.gd:1284
+121	휴~ 피했다!	scenes/story/story_book.gd:1286
+122	반짝일 때!	scenes/story/story_book.gd:1303
+123	탁!	scenes/story/story_book.gd:1318
+124	툭!	scenes/story/story_book.gd:1318
+125	콰콰콰쾅!	scenes/story/story_book.gd:1351
+126	%d장 '%s' 끝!	scenes/story/story_book.gd:1440
+127	\n실수를 줄이면 별 3개!	scenes/story/story_book.gd:1442
+128	\n\n스토리 완성 선물!\n서바이버에서 돌 똥을 쓸 수 있어요!	scenes/story/story_book.gd:1444
+129	%d장으로 ▶	scenes/story/story_book.gd:1452
+130	Btn_다음장	scenes/story/story_book.gd:1453
+131	처음 화면으로	scenes/story/story_book.gd:1457
+132	Btn_끝	scenes/story/story_book.gd:1458
+133	%s의 부적	scenes/survivor/charm_ui.gd:53
+134	닫기	scenes/survivor/charm_ui.gd:78
+135	Btn_닫기	scenes/survivor/charm_ui.gd:79
+136	미션 완료: 	scenes/survivor/charm_ui.gd:166
+137	빼기	scenes/survivor/charm_ui.gd:168
+138	끼우기	scenes/survivor/charm_ui.gd:168
+139	미션: %s (%s/%s)	scenes/survivor/charm_ui.gd:172
+140	잠김	scenes/survivor/charm_ui.gd:174
+141	미션을 깨면 부적이 열려요. 한 캐릭터에 하나만 끼워요	scenes/survivor/charm_ui.gd:179
+142	넘어져 봐야 휴지 한 칸의 고마움을 알아요	scenes/survivor/charms.gd:16
+143	휴지 한 칸 부적	scenes/survivor/charms.gd:16
+144	위기 모면	scenes/survivor/charms.gd:16
+145	쓰러질 때 한 번, 체력 30%로 다시 일어나고 둘레 적을 밀쳐내요	scenes/survivor/charms.gd:17
+146	막힌 길은 뚫어뻥으로 뻥!	scenes/survivor/charms.gd:18
+147	황금 뚫어뻥 부적	scenes/survivor/charms.gd:18
+148	자석 파밍	scenes/survivor/charms.gd:18
+149	구슬 끌어당기는 거리가 50% 넓어져요	scenes/survivor/charms.gd:19
+150	폭풍 속에서도 속이 시원하게	scenes/survivor/charms.gd:20
+151	쾌변 신호 부적	scenes/survivor/charms.gd:20
+152	폭풍 폭발	scenes/survivor/charms.gd:20
+153	똥 폭풍이 시작되는 순간 황금 후광이 터지고, 15초 동안 공격력·공격 속도 30% UP	scenes/survivor/charms.gd:21
+154	큰일을 치른 뒤엔 비데가 최고!	scenes/survivor/charms.gd:22
+155	비데 물줄기 부적	scenes/survivor/charms.gd:22
+156	밀치기	scenes/survivor/charms.gd:22
+157	7초마다 앞으로 물줄기를 쏴서 적을 멀리 밀고 느려지게 해요	scenes/survivor/charms.gd:23
+158	뀐 방귀는 향기로 덮어요	scenes/survivor/charms.gd:24
+159	방향제 부적	scenes/survivor/charms.gd:24
+160	보호막	scenes/survivor/charms.gd:24
+161	7초마다 향기 보호막이 생겨 공격 한 번을 막고, 있는 동안 체력이 천천히 차올라요	scenes/survivor/charms.gd:25
+162	꾸준한 똥에게 행운이 와요	scenes/survivor/charms.gd:26
+163	네잎클로버 똥 부적	scenes/survivor/charms.gd:26
+164	똥전 UP	scenes/survivor/charms.gd:26
+165	한 판이 끝나고 받는 똥전이 20% 늘어요	scenes/survivor/charms.gd:27
+166	쓰러질 때 한 번, 체력 %d%%로 다시 일어나고 둘레 적을 밀쳐내요	scenes/survivor/charms.gd:99
+167	구슬 끌어당기는 거리가 %d%% 넓어져요	scenes/survivor/charms.gd:101
+168	똥 폭풍이 시작되는 순간 황금 후광이 터지고, %d초 동안 공격력·공격 속도 %d%% UP	scenes/survivor/charms.gd:103
+169	%d초마다 앞으로 물줄기를 쏴서 적을 멀리 밀고 느려지게 해요	scenes/survivor/charms.gd:105
+170	%d초마다 향기 보호막이 생겨 공격 한 번을 막고, 있는 동안 체력이 천천히 차올라요	scenes/survivor/charms.gd:107
+171	한 판이 끝나고 받는 똥전이 %d%% 늘어요	scenes/survivor/charms.gd:109
+172	똥 대장간	scenes/survivor/forge.gd:36
+173	모은 똥전으로 똥 왕자를 영원히 강하게!	scenes/survivor/forge.gd:43
+174	서바이버 시작!	scenes/survivor/forge.gd:59
+175	Btn_시작	scenes/survivor/forge.gd:60
+176	장 고르기	scenes/survivor/forge.gd:64
+177	Btn_장고르기	scenes/survivor/forge.gd:65
+178	똥전 %d	scenes/survivor/forge.gd:90
+179	다 샀어요	scenes/survivor/forge.gd:99
+180	%d 똥전	scenes/survivor/forge.gd:103
+181	단계마다 	scenes/survivor/forge.gd:152
+182	뿌지직!	scenes/survivor/hero_models.gd:1245
+183	사각사각!	scenes/survivor/hero_models.gd:1250
+184	꼬르륵~	scenes/survivor/hero_models.gd:1297
+185	흐으읍...!	scenes/survivor/hero_models.gd:1300
+186	펑펑 눈이다!	scenes/survivor/hero_models.gd:1303
+187	아~~	scenes/survivor/hero_models.gd:1305
+188	외계 파워!	scenes/survivor/hero_models.gd:1308
+189	데굴!	scenes/survivor/hero_models.gd:1335
+190	뿌우웅~ 붕!	scenes/survivor/hero_models.gd:1429
+191	어? 내려간다~	scenes/survivor/hero_models.gd:1437
+192	어어어? 미끄덩~	scenes/survivor/hero_models.gd:1446
+193	쿠당!	scenes/survivor/hero_models.gd:1449
+194	붕붕붕~	scenes/survivor/hero_models.gd:1461
+195	쿵! 아야~	scenes/survivor/hero_models.gd:1477
+196	급해 급해!	scenes/survivor/hero_models.gd:1485
+197	부끄부끄...	scenes/survivor/hero_models.gd:1504
+198	딱딱딱	scenes/survivor/hero_models.gd:1515
+199	에... 에...	scenes/survivor/hero_models.gd:1520
+200	휘잉~ 휘잉~	scenes/survivor/hero_models.gd:1533
+201	브이!	scenes/survivor/hero_models.gd:1539
+202	끄으응~	scenes/survivor/hero_models.gd:1550
+203	딱!	scenes/survivor/hero_models.gd:1558
+204	휴우~	scenes/survivor/hero_models.gd:1562
+205	윙윙? 요 녀석!	scenes/survivor/hero_models.gd:1585
+206	어질어질~	scenes/survivor/hero_models.gd:1590
+207	에헴! 위대한 왕자다!	scenes/survivor/hero_models.gd:1613
+208	앞이 안 보여!	scenes/survivor/hero_models.gd:1630
+209	왕똥이다!!	scenes/survivor/hero_models.gd:1737
+210	검	scenes/survivor/hero_select.gd:17
+211	철퇴	scenes/survivor/hero_select.gd:17
+212	주먹	scenes/survivor/hero_select.gd:17
+213	폭탄	scenes/survivor/hero_select.gd:17
+214	파리	scenes/survivor/hero_select.gd:17
+215	광선	scenes/survivor/hero_select.gd:17
+216	부메랑	scenes/survivor/hero_select.gd:17
+217	방귀	scenes/survivor/hero_select.gd:17
+218	번개	scenes/survivor/hero_select.gd:17
+219	가시	scenes/survivor/hero_select.gd:17
+220	웅덩이	scenes/survivor/hero_select.gd:17
+221	얼음	scenes/survivor/hero_select.gd:17
+222	박치기	scenes/survivor/hero_select.gd:17
+223	캐릭터 고르기	scenes/survivor/hero_select.gd:57
+224	룬 주머니	scenes/survivor/hero_select.gd:78
+225	Btn_룬주머니	scenes/survivor/hero_select.gd:79
+226	뒤로	scenes/survivor/hero_select.gd:107
+227	Btn_뒤로	scenes/survivor/hero_select.gd:108
+228	똥 대장간이 없어져서 똥전 %d을 돌려받았어요!	scenes/survivor/hero_select.gd:119
+229	똥전으로 캐릭터마다 따로 강하게 할 수 있어요	scenes/survivor/hero_select.gd:121
+230	스킬 강화	scenes/survivor/hero_select.gd:155
+231	옷장	scenes/survivor/hero_select.gd:162
+232	부적	scenes/survivor/hero_select.gd:169
+233	시험용: 똥전과 룬을 가득 채웠어요!	scenes/survivor/hero_select.gd:227
+234	Lv %d 최고!	scenes/survivor/hero_select.gd:253
+235	강하게 Lv%d\n%d 똥전	scenes/survivor/hero_select.gd:256
+236	무대 %d 클리어\n+ %d 똥전	scenes/survivor/hero_select.gd:265
+237	골랐어요	scenes/survivor/hero_select.gd:268
+238	고르기	scenes/survivor/hero_select.gd:271
+239	%s 스킬 강화	scenes/survivor/hero_select.gd:318
+240	룬 확률	scenes/survivor/hero_select.gd:372
+241	Btn_룬확률	scenes/survivor/hero_select.gd:373
+242	스킬마다 똥전으로 강화해요	scenes/survivor/hero_select.gd:393
+243	똥전 %d   (강화 Lv마다 그 스킬 피해 +%d%%)	scenes/survivor/hero_select.gd:401
+244	한 방 피해 %d (+%d%%)	scenes/survivor/hero_select.gd:408
+245	\n룬 전투력 +%d%%	scenes/survivor/hero_select.gd:410
+246	Lv%d 열림	scenes/survivor/hero_select.gd:415
+247	룬 +	scenes/survivor/hero_select.gd:418
+248	%s  Lv %d/%d\n★ 전투력 %s\n%s	scenes/survivor/hero_select.gd:425
+249	최고!	scenes/survivor/hero_select.gd:428
+250	강화\n%s 똥전	scenes/survivor/hero_select.gd:431
+251	%d번째 룬 칸은 그 스킬 강화 Lv%d에 열려요	scenes/survivor/hero_select.gd:439
+252	%s 강화! 전투력 %s → %s	scenes/survivor/hero_select.gd:485
+253	무대 %d의 대마왕을 물리쳐야 열려요!	scenes/survivor/hero_select.gd:493
+254	체력 %d   이동 %d%%	scenes/survivor/hero_select.gd:537
+255	무기: %s · 각성: %s	scenes/survivor/hero_select.gd:538
+256	잠겨 있어요	scenes/survivor/hero_select.gd:549
+257	큰 동그라미 1개	scenes/survivor/raid_select.gd:17
+258	먹물 동그라미 5개	scenes/survivor/raid_select.gd:17
+259	혼자 하는 레이드	scenes/survivor/raid_select.gd:46
+260	Btn_이전보스	scenes/survivor/raid_select.gd:72
+261	Btn_다음보스	scenes/survivor/raid_select.gd:72
+262	아직 없어요	scenes/survivor/raid_select.gd:122
+263	클리어했어요!	scenes/survivor/raid_select.gd:124
+264	체력 %d%% 깎음	scenes/survivor/raid_select.gd:126
+265	보스 체력	scenes/survivor/raid_select.gd:130
+266	큰 공격	scenes/survivor/raid_select.gd:131
+267	%d초마다	scenes/survivor/raid_select.gd:132
+268	피해 %d	scenes/survivor/raid_select.gd:132
+269	제한 시간	scenes/survivor/raid_select.gd:133
+270	%d분 %02d초	scenes/survivor/raid_select.gd:133
+271	도전 횟수	scenes/survivor/raid_select.gd:136
+272	오늘 %d / %d 남음	scenes/survivor/raid_select.gd:136
+273	무료 기회	scenes/survivor/raid_select.gd:137
+274	하루 %d번	scenes/survivor/raid_select.gd:137
+275	오늘 무료는 썼어요	scenes/survivor/raid_select.gd:137
+276	클리어 보상	scenes/survivor/raid_select.gd:138
+277	랜덤 %s 룬 1개	scenes/survivor/raid_select.gd:138
+278	내 최고 기록	scenes/survivor/raid_select.gd:139
+279	팁: 룬 등급은 일정하지만, 종류는 무작위예요!\n지면 도전 기회는 소모되니 신중하게 도전하세요!	scenes/survivor/raid_select.gd:183
+280	지면 도전 기회는 소모되니 신중하게 도전하세요!	scenes/survivor/raid_select.gd:188
+281	무료로 도전하기	scenes/survivor/raid_select.gd:191
+282	Btn_도전	scenes/survivor/raid_select.gd:192
+283	Btn_캐릭터	scenes/survivor/raid_select.gd:207
+284	지금은 레이드를 쉬어요	scenes/survivor/raid_select.gd:233
+285	오늘 도전은 다 했어요. 내일 또 와요!	scenes/survivor/raid_select.gd:237
+286	지금은 광고를 볼 수 없어요	scenes/survivor/raid_select.gd:239
+287	광고 보고 도전하기	scenes/survivor/raid_select.gd:251
+288	나갈 똥: %s	scenes/survivor/raid_select.gd:259
+289	광고를 보고\n도전할까요?	scenes/survivor/raid_select.gd:279
+290	무료로\n도전할까요?	scenes/survivor/raid_select.gd:279
+291	이기면 %s 룬을 받아요	scenes/survivor/raid_select.gd:286
+292	도전!	scenes/survivor/raid_select.gd:292
+293	Btn_확인	scenes/survivor/raid_select.gd:293
+294	아니요	scenes/survivor/raid_select.gd:297
+295	Btn_아니요	scenes/survivor/raid_select.gd:298
+296	생명력	scenes/survivor/result_items.gd:12
+297	자석	scenes/survivor/result_items.gd:12
+298	썩은 빵	scenes/survivor/result_items.gd:12
+299	방귀 로켓	scenes/survivor/result_items.gd:12
+300	방귀 콩	scenes/survivor/result_items.gd:12
+301	이번 판에 주운 것 (%d가지)	scenes/survivor/result_items.gd:56
+302	어려움 전용	scenes/survivor/result_items.gd:123
+303	%s 룬 칸 %d	scenes/survivor/rune_ui.gd:97
+304	같은 룬 3개를 눌러 한 등급 위로 합쳐요 (영웅까지)\n룬은 스킬 강화 창의 룬 칸에서 끼워요	scenes/survivor/rune_ui.gd:128
+305	%s %d개%s	scenes/survivor/rune_ui.gd:144
+306	\n합치기	scenes/survivor/rune_ui.gd:144
+307	전투력 +%d%%\n%s	scenes/survivor/rune_ui.gd:149
+308	전설 룬 (스킬 하나 전용, 합쳐서는 못 만들어요)\n끼우면 그 스킬 전투력 +%d%%, 피해도 +30%%	scenes/survivor/rune_ui.gd:152
+309	%s  %d개	scenes/survivor/rune_ui.gd:165
+310	아직 없어요. 마지막 보스가 아주 가끔 떨어뜨려요!	scenes/survivor/rune_ui.gd:169
+311	어려움 전용 룬 (합칠 수 없어요)\n어려움 난이도에서만 아주 가끔 나와요	scenes/survivor/rune_ui.gd:173
+312	%s %s  %d개	scenes/survivor/rune_ui.gd:187
+313	스킬 전투력 +%d%%	scenes/survivor/rune_ui.gd:196
+314	같은 룬, 같은 등급 3개가 있어야 합쳐요	scenes/survivor/rune_ui.gd:209
+315	영웅 룬은 더 합칠 수 없어요	scenes/survivor/rune_ui.gd:209
+316	뿅! %s %s이(가) 생겼어요	scenes/survivor/rune_ui.gd:213
+317	게임 안 확률을 그대로 보여 줘요. 룬은 플레이로만 얻어요	scenes/survivor/rune_ui.gd:220
+318	얻는 곳: %s\n끼우면 전투력 +%d%%	scenes/survivor/rune_ui.gd:239
+319	무대마다 전설 확률 (무대가 오를수록 올라요)	scenes/survivor/rune_ui.gd:243
+320	무대%d\n%s	scenes/survivor/rune_ui.gd:250
+321	- 판을 시작할 때 등급마다 따로 뽑아요. 룬이 0개인 판도 있어요\n- 같은 등급은 한 판에 1개, 모두 합쳐 최대 %d개예요\n- 일반·고급은 보통 적, 희귀·영웅은 중간 보스, 전설은 마지막 보스가 들고 있어요\n- 어려움 전용 룬은 어려움 중간 보스만 (희귀급 %s·영웅급 %s)	scenes/survivor/rune_ui.gd:257
+322	지금: %s %s	scenes/survivor/rune_ui.gd:272
+323	Btn_빼기	scenes/survivor/rune_ui.gd:275
+324	룬을 뺐어요. 주머니로 돌아갔어요	scenes/survivor/rune_ui.gd:280
+325	끼우면 이 스킬이 이렇게 바뀌어요. 빼면 주머니로 돌아와요	scenes/survivor/rune_ui.gd:284
+326	주머니에 룬이 없어요. 서바이버에서 적이 떨어뜨린 룬을 주워 와요!	scenes/survivor/rune_ui.gd:312
+327	일반	scenes/survivor/runes.gd:17
+328	보통 적	scenes/survivor/runes.gd:17
+329	고급	scenes/survivor/runes.gd:18
+330	희귀	scenes/survivor/runes.gd:19
+331	중간 보스	scenes/survivor/runes.gd:19
+332	영웅	scenes/survivor/runes.gd:20
+333	전설	scenes/survivor/runes.gd:21
+334	마지막 보스	scenes/survivor/runes.gd:21
+335	갈래 룬	scenes/survivor/runes.gd:32
+336	갈래	scenes/survivor/runes.gd:32
+337	하나 나가던 것이 여러 갈래로	scenes/survivor/runes.gd:32
+338	관통 룬	scenes/survivor/runes.gd:33
+339	관통	scenes/survivor/runes.gd:33
+340	맞힌 적을 뚫고 다음 적까지	scenes/survivor/runes.gd:33
+341	끈적 룬	scenes/survivor/runes.gd:34
+342	끈적	scenes/survivor/runes.gd:34
+343	맞은 적이 느려져요	scenes/survivor/runes.gd:34
+344	메아리 룬	scenes/survivor/runes.gd:35
+345	메아리	scenes/survivor/runes.gd:35
+346	조금 뒤 같은 공격이 한 번 더	scenes/survivor/runes.gd:35
+347	거대 룬	scenes/survivor/runes.gd:36
+348	거대	scenes/survivor/runes.gd:36
+349	공격이 커져요	scenes/survivor/runes.gd:36
+350	연쇄 룬	scenes/survivor/runes.gd:37
+351	연쇄	scenes/survivor/runes.gd:37
+352	가까운 적에게 번개처럼 튀어요	scenes/survivor/runes.gd:37
+353	자석 룬	scenes/survivor/runes.gd:38
+354	둘레 적을 맞은 곳으로 끌어당겨요	scenes/survivor/runes.gd:38
+355	꽁꽁 룬	scenes/survivor/runes.gd:39
+356	꽁꽁	scenes/survivor/runes.gd:39
+357	가끔 맞은 적이 꽁꽁 얼어요	scenes/survivor/runes.gd:39
+358	불꽃 	scenes/survivor/runes.gd:54
+359	지옥 	scenes/survivor/runes.gd:54
+360	무지개 핑볼	scenes/survivor/runes.gd:73
+361	끝없이 튕기며 돌아다녀요	scenes/survivor/runes.gd:73
+362	왕구슬	scenes/survivor/runes.gd:73
+363	큰 구슬 하나가 다 꿰뚫어요	scenes/survivor/runes.gd:73
+364	구슬 분수	scenes/survivor/runes.gd:73
+365	작은 구슬로 와르르 갈라져요	scenes/survivor/runes.gd:73
+366	저격 새총	scenes/survivor/runes.gd:74
+367	한 방이 아주 세요	scenes/survivor/runes.gd:74
+368	연발 새총	scenes/survivor/runes.gd:74
+369	작은 똥이 다닥다닥	scenes/survivor/runes.gd:74
+370	터지는 똥탄	scenes/survivor/runes.gd:74
+371	맞으면 옆 적까지 튀어요	scenes/survivor/runes.gd:74
+372	종이학	scenes/survivor/runes.gd:75
+373	끝까지 쫓아가 꿰뚫어요	scenes/survivor/runes.gd:75
+374	종이 폭격기	scenes/survivor/runes.gd:75
+375	여러 갈래로 날며 한 번 더 때려요	scenes/survivor/runes.gd:75
+376	돌아오는 비행기	scenes/survivor/runes.gd:75
+377	꽂힌 뒤 다시 날아와 때려요	scenes/survivor/runes.gd:75
+378	물바가지	scenes/survivor/runes.gd:76
+379	사방으로 빙글 뿌려요	scenes/survivor/runes.gd:76
+380	물풍선 총	scenes/survivor/runes.gd:76
+381	물풍선이 넓게 적셔요	scenes/survivor/runes.gd:76
+382	무지개 물줄기	scenes/survivor/runes.gd:76
+383	맞은 적이 느려지고 더 아파요	scenes/survivor/runes.gd:76
+384	롤리팝 폭탄	scenes/survivor/runes.gd:77
+385	터진 자리가 한 번 더 아파요	scenes/survivor/runes.gd:77
+386	팝콘 사탕	scenes/survivor/runes.gd:77
+387	작은 사탕이 톡톡 튀어요	scenes/survivor/runes.gd:77
+388	왕왕사탕	scenes/survivor/runes.gd:77
+389	느리지만 크고 아주 세게 평	scenes/survivor/runes.gd:77
+390	올가미	scenes/survivor/runes.gd:78
+391	줄에 걸린 적을 끌어와요	scenes/survivor/runes.gd:78
+392	불꽃 줄넘기	scenes/survivor/runes.gd:78
+393	줄이 지나간 자리가 또 아파요	scenes/survivor/runes.gd:78
+394	두 줄 돌리기	scenes/survivor/runes.gd:78
+395	줄이 하나 더 돌아요	scenes/survivor/runes.gd:78
+396	설사 파리 떼	scenes/survivor/runes.gd:80
+397	문 적 옆으로 설사가 튀어요	scenes/survivor/runes.gd:80
+398	왕파리	scenes/survivor/runes.gd:80
+399	한 번 물면 아주 세게, 미끌미끌	scenes/survivor/runes.gd:80
+400	윙윙 메아리	scenes/survivor/runes.gd:80
+401	문 자리를 한 번 더 물어요	scenes/survivor/runes.gd:80
+402	바나나 리모콘	scenes/survivor/runes.gd:81
+403	꽈당한 적이 다음 적에게 미끄러져요	scenes/survivor/runes.gd:81
+404	황금 바나나	scenes/survivor/runes.gd:81
+405	껍질이 더 많이, 더 세게	scenes/survivor/runes.gd:81
+406	바나나 나무	scenes/survivor/runes.gd:81
+407	껍질을 계속 떨궈요	scenes/survivor/runes.gd:81
+408	설사 제트	scenes/survivor/runes.gd:82
+409	굵게 뿜어 쭉 뚫어요	scenes/survivor/runes.gd:82
+410	끌어당기는 물줄기	scenes/survivor/runes.gd:82
+411	맞은 적을 끌어와요	scenes/survivor/runes.gd:82
+412	설사 우물	scenes/survivor/runes.gd:82
+413	사방으로 콸콸	scenes/survivor/runes.gd:82
+414	블랙홀 변기	scenes/survivor/runes.gd:83
+415	빨아들인 적을 한꺼번에 쾅	scenes/survivor/runes.gd:83
+416	두 변기	scenes/survivor/runes.gd:83
+417	소용돌이가 둘	scenes/survivor/runes.gd:83
+418	거꾸로 변기	scenes/survivor/runes.gd:83
+419	빨아들인 뒤 넓게 뿜어내요	scenes/survivor/runes.gd:83
+420	설사 파도	scenes/survivor/runes.gd:84
+421	길이 넓어지고 세져요	scenes/survivor/runes.gd:84
+422	불붙는 설사길	scenes/survivor/runes.gd:84
+423	아픔이 두 배	scenes/survivor/runes.gd:84
+424	미끄럼 길	scenes/survivor/runes.gd:84
+425	밟은 적이 미끄러져 서로 부딪혀요	scenes/survivor/runes.gd:84
+426	연쇄 뚫어뻥	scenes/survivor/runes.gd:85
+427	적 여러 마리를 줄줄이 끌어와요	scenes/survivor/runes.gd:85
+428	뚫어뻥 덫	scenes/survivor/runes.gd:85
+429	여러 개가 날아가 꽁꽁 붙잡아요	scenes/survivor/runes.gd:85
+430	뚫어뻥 새총	scenes/survivor/runes.gd:85
+431	멀리 꿰뚫어요	scenes/survivor/runes.gd:85
+432	분수대 길	scenes/survivor/runes.gd:86
+433	여러 곳에서 쭈욱 솟아요	scenes/survivor/runes.gd:86
+434	따라오는 간헐천	scenes/survivor/runes.gd:86
+435	더 자주, 더 크게 솟아요	scenes/survivor/runes.gd:86
+436	하늘 설사	scenes/survivor/runes.gd:86
+437	솟은 설사가 다시 떨어져요	scenes/survivor/runes.gd:86
+438	연속 방귀	scenes/survivor/runes.gd:88
+439	뿌웅이 연달아 터져요	scenes/survivor/runes.gd:88
+440	더 크고 세게 터져요	scenes/survivor/runes.gd:88
+441	냄새 자국	scenes/survivor/runes.gd:88
+442	터진 자리에 냄새가 남아요	scenes/survivor/runes.gd:88
+443	따라가는 지뢰	scenes/survivor/runes.gd:89
+444	둘레 적을 지뢰로 끌어와요	scenes/survivor/runes.gd:89
+445	연쇄 지뢰	scenes/survivor/runes.gd:89
+446	하나 터지면 옆 적도 펑펑	scenes/survivor/runes.gd:89
+447	왕지뢰	scenes/survivor/runes.gd:89
+448	느리게 깔리지만 아주 크게 펑	scenes/survivor/runes.gd:89
+449	풍선 새끼	scenes/survivor/runes.gd:90
+450	작은 풍선이 여러 개	scenes/survivor/runes.gd:90
+451	끌어당기는 풍선	scenes/survivor/runes.gd:90
+452	터지기 전에 적을 모아요	scenes/survivor/runes.gd:90
+453	방패 풍선	scenes/survivor/runes.gd:90
+454	커다랗게 다 뚫고 지나가요	scenes/survivor/runes.gd:90
+455	따라다니는 회오리	scenes/survivor/runes.gd:91
+456	더 크고 자주 불어요	scenes/survivor/runes.gd:91
+457	빨대 회오리	scenes/survivor/runes.gd:91
+458	적을 가운데로 빨아들여요	scenes/survivor/runes.gd:91
+459	쪼개지는 회오리	scenes/survivor/runes.gd:91
+460	여러 갈래로 나뉘어요	scenes/survivor/runes.gd:91
+461	줄지어 폭격	scenes/survivor/runes.gd:92
+462	주르륵 많이 떨어져요	scenes/survivor/runes.gd:92
+463	큰 방귀탄	scenes/survivor/runes.gd:92
+464	아주 크게 쾅	scenes/survivor/runes.gd:92
+465	유도 방귀탄	scenes/survivor/runes.gd:92
+466	센 적을 쫓아 튀어요	scenes/survivor/runes.gd:92
+467	튀는 콩	scenes/survivor/runes.gd:93
+468	적에 톡톡 튀어요	scenes/survivor/runes.gd:93
+469	콩나무	scenes/survivor/runes.gd:93
+470	떨어진 콩이 다시 때려요	scenes/survivor/runes.gd:93
+471	사방 콩폭탄	scenes/survivor/runes.gd:93
+472	둘레 전부로 와르르	scenes/survivor/runes.gd:93
+473	눈사람	scenes/survivor/runes.gd:95
+474	맞은 적을 자주 얼려요	scenes/survivor/runes.gd:95
+475	터지는 눈덩이	scenes/survivor/runes.gd:95
+476	크게 굴러가 튀어요	scenes/survivor/runes.gd:95
+477	눈덩이 행렬	scenes/survivor/runes.gd:95
+478	작은 눈덩이가 줄줄이	scenes/survivor/runes.gd:95
+479	얼음 감옥	scenes/survivor/runes.gd:96
+480	얼린 적이 더 아파요	scenes/survivor/runes.gd:96
+481	두 번 파동	scenes/survivor/runes.gd:96
+482	파동이 한 번 더	scenes/survivor/runes.gd:96
+483	얼음 갑옷	scenes/survivor/runes.gd:96
+484	더 넓게 느리게 해요	scenes/survivor/runes.gd:96
+485	대왕 고드름	scenes/survivor/runes.gd:97
+486	큰 고드름이 쾅	scenes/survivor/runes.gd:97
+487	고드름 울타리	scenes/survivor/runes.gd:97
+488	꽂힌 자리 적이 꽁꽁	scenes/survivor/runes.gd:97
+489	번개 고드름	scenes/survivor/runes.gd:97
+490	옆 적에게 얼음 번개가 튀어요	scenes/survivor/runes.gd:97
+491	돌아오는 송곳	scenes/survivor/runes.gd:98
+492	끝까지 갔다가 다시 때려요	scenes/survivor/runes.gd:98
+493	별빛 송곳	scenes/survivor/runes.gd:98
+494	작은 송곳으로 쪼개져요	scenes/survivor/runes.gd:98
+495	회전 송곳	scenes/survivor/runes.gd:98
+496	빙글빙글 더 자주 쏴요	scenes/survivor/runes.gd:98
+497	눈송이 칼날	scenes/survivor/runes.gd:99
+498	눈송이가 칼날처럼 꿰뚫어요	scenes/survivor/runes.gd:99
+499	큰 눈송이	scenes/survivor/runes.gd:99
+500	크고 느리게 돌아요	scenes/survivor/runes.gd:99
+501	눈구름	scenes/survivor/runes.gd:99
+502	눈이 한 번 더 내리고 얼려요	scenes/survivor/runes.gd:99
+503	미끄럼틀	scenes/survivor/runes.gd:100
+504	밟은 적이 주르륵 부딪혀요	scenes/survivor/runes.gd:100
+505	얼음 성벽	scenes/survivor/runes.gd:100
+506	넓은 빙판이 꽁꽁	scenes/survivor/runes.gd:100
+507	빙판 스케이트	scenes/survivor/runes.gd:100
+508	더 자주, 더 세게	scenes/survivor/runes.gd:100
+509	점점 커지는 바위	scenes/survivor/runes.gd:102
+510	아주 커다랗게 굴러요	scenes/survivor/runes.gd:102
+511	튀는 바위	scenes/survivor/runes.gd:102
+512	다시 튀어 와 또 때려요	scenes/survivor/runes.gd:102
+513	부서지는 바위	scenes/survivor/runes.gd:102
+514	작은 돌로 와르르	scenes/survivor/runes.gd:102
+515	지진 길	scenes/survivor/runes.gd:103
+516	여러 곳이 쿵쿵쿵	scenes/survivor/runes.gd:103
+517	내 발밑 지진	scenes/survivor/runes.gd:103
+518	더 자주 쿵	scenes/survivor/runes.gd:103
+519	땅 갈라지기	scenes/survivor/runes.gd:103
+520	적이 빠져서 꼼짝 못해요	scenes/survivor/runes.gd:103
+521	산탄 자갈	scenes/survivor/runes.gd:104
+522	한 움큼 부채꼴로	scenes/survivor/runes.gd:104
+523	물수제비 자갈	scenes/survivor/runes.gd:104
+524	통통 튀며 여러 번	scenes/survivor/runes.gd:104
+525	보석 자갈	scenes/survivor/runes.gd:104
+526	더 아프고 한 번 더	scenes/survivor/runes.gd:104
+527	거인의 한 발	scenes/survivor/runes.gd:105
+528	느리지만 아주 큰 쿵쾅	scenes/survivor/runes.gd:105
+529	연속 발구르기	scenes/survivor/runes.gd:105
+530	쿵쾅쿵쾅 또 쿵쾅	scenes/survivor/runes.gd:105
+531	튀어 오르기	scenes/survivor/runes.gd:105
+532	넓게 내려찍어 꽁꽁	scenes/survivor/runes.gd:105
+533	돌가시 원	scenes/survivor/runes.gd:106
+534	여러 곳에 솟아요	scenes/survivor/runes.gd:106
+535	남는 돌가시	scenes/survivor/runes.gd:106
+536	솟은 자리가 또 아파요	scenes/survivor/runes.gd:106
+537	쫓아가는 돌가시	scenes/survivor/runes.gd:106
+538	적을 끌어와 튀어요	scenes/survivor/runes.gd:106
+539	작은 운석들	scenes/survivor/runes.gd:107
+540	운석이 여러 개	scenes/survivor/runes.gd:107
+541	불타는 자국	scenes/survivor/runes.gd:107
+542	떨어진 자리가 또 아파요	scenes/survivor/runes.gd:107
+543	왕운석	scenes/survivor/runes.gd:107
+544	화면만 한 운석 쾅	scenes/survivor/runes.gd:107
+545	빛 칼날 부채	scenes/survivor/runes.gd:109
+546	칼날이 세 갈래로 날아가요	scenes/survivor/runes.gd:109
+547	연속 베기	scenes/survivor/runes.gd:109
+548	한 번 더 휙	scenes/survivor/runes.gd:109
+549	큰 광선검	scenes/survivor/runes.gd:109
+550	더 크고 세게	scenes/survivor/runes.gd:109
+551	UFO 편대	scenes/survivor/runes.gd:110
+552	UFO가 여러 대	scenes/survivor/runes.gd:110
+553	오래 남는 광선	scenes/survivor/runes.gd:110
+554	내려온 자리가 또 아파요	scenes/survivor/runes.gd:110
+555	큰 접시	scenes/survivor/runes.gd:110
+556	더 넓게 쏴요	scenes/survivor/runes.gd:110
+557	넓은 궤도	scenes/survivor/runes.gd:111
+558	더 멀리 돌아요	scenes/survivor/runes.gd:111
+559	꼬마 혜성	scenes/survivor/runes.gd:111
+560	한 번 맞으면 아주 세게	scenes/survivor/runes.gd:111
+561	별빛 메아리	scenes/survivor/runes.gd:111
+562	맞힌 자리를 한 번 더	scenes/survivor/runes.gd:111
+563	별가루 폭죽	scenes/survivor/runes.gd:112
+564	사방으로 퍼져요	scenes/survivor/runes.gd:112
+565	꿰뚫는 별	scenes/survivor/runes.gd:112
+566	별이 여러 마리를 꿰뚫어요	scenes/survivor/runes.gd:112
+567	별 메아리	scenes/survivor/runes.gd:112
+568	한 번 더 쏴요	scenes/survivor/runes.gd:112
+569	큰 파동	scenes/survivor/runes.gd:113
+570	더 넓게 퍼져요	scenes/survivor/runes.gd:113
+571	한 번 더 찌릿	scenes/survivor/runes.gd:113
+572	얼어붙는 생각	scenes/survivor/runes.gd:113
+573	맞은 적이 더 오래 멈춰요	scenes/survivor/runes.gd:113
+574	커다란 구슬	scenes/survivor/runes.gd:114
+575	더 넓게 끌어당겨요	scenes/survivor/runes.gd:114
+576	구슬 둘	scenes/survivor/runes.gd:114
+577	구슬이 여러 개	scenes/survivor/runes.gd:114
+578	남는 중력	scenes/survivor/runes.gd:114
+579	자리가 또 아파요	scenes/survivor/runes.gd:114
+580	돌머리	scenes/survivor/runes.gd:116
+581	더 넓게 쾅! 더 세게	scenes/survivor/runes.gd:116
+582	연속 박치기	scenes/survivor/runes.gd:116
+583	쾅쾅 한 번 더	scenes/survivor/runes.gd:116
+584	별이 번쩍	scenes/survivor/runes.gd:116
+585	맞은 적이 잠깐 멈춰요	scenes/survivor/runes.gd:116
+586	여러 갈래 돌진	scenes/survivor/runes.gd:117
+587	세 갈래로 쓸어요	scenes/survivor/runes.gd:117
+588	길게 쓸기	scenes/survivor/runes.gd:117
+589	더 멀리까지	scenes/survivor/runes.gd:117
+590	메아리 돌진	scenes/survivor/runes.gd:117
+591	한 번 더 쓸어요	scenes/survivor/runes.gd:117
+592	거인의 팔굽혀	scenes/survivor/runes.gd:118
+593	아주 크게 쿵	scenes/survivor/runes.gd:118
+594	연속 쿵	scenes/survivor/runes.gd:118
+595	쿵쿵 또 쿵	scenes/survivor/runes.gd:118
+596	땅 갈라짐	scenes/survivor/runes.gd:118
+597	적이 꼼짝 못해요	scenes/survivor/runes.gd:118
+598	쌍아령	scenes/survivor/runes.gd:119
+599	한 번에 여러 개 날려요	scenes/survivor/runes.gd:119
+600	관통 아령	scenes/survivor/runes.gd:119
+601	여러 마리를 꿰뚫어요	scenes/survivor/runes.gd:119
+602	메아리 아령	scenes/survivor/runes.gd:119
+603	한 번 더 날아가요	scenes/survivor/runes.gd:119
+604	파리 떼 확장	scenes/survivor/runes.gd:120
+605	한 번 물면 아주 세게	scenes/survivor/runes.gd:120
+606	문 자리를 한 번 더	scenes/survivor/runes.gd:120
+607	넓은 응원	scenes/survivor/runes.gd:121
+608	무리가 더 넓게	scenes/survivor/runes.gd:121
+609	여러 무리	scenes/survivor/runes.gd:121
+610	여러 곳에 서요	scenes/survivor/runes.gd:121
+611	남는 응원	scenes/survivor/runes.gd:121
+612	튕겨 내기	scenes/survivor/runes.gd:122
+613	더 세게 튕겨요	scenes/survivor/runes.gd:122
+614	가시 근육	scenes/survivor/runes.gd:122
+615	더 자주 찔러요	scenes/survivor/runes.gd:122
+616	메아리 갑옷	scenes/survivor/runes.gd:122
+617	한 번 더	scenes/survivor/runes.gd:122
+618	검기	scenes/survivor/runes.gd:124
+619	빛 칼날이 날아가 꿰뚫어요	scenes/survivor/runes.gd:124
+620	회전 베기	scenes/survivor/runes.gd:124
+621	크게 한 번 더 베어요	scenes/survivor/runes.gd:124
+622	두 자루 검	scenes/survivor/runes.gd:124
+623	두 번씩 베어요	scenes/survivor/runes.gd:124
+624	늘어나는 사슬	scenes/survivor/runes.gd:125
+625	철퇴가 크게 돌아요	scenes/survivor/runes.gd:125
+626	철퇴 던지기	scenes/survivor/runes.gd:125
+627	철퇴가 여러 갈래로 날아가요	scenes/survivor/runes.gd:125
+628	불꽃 철퇴	scenes/survivor/runes.gd:125
+629	지나간 자리가 또 아파요	scenes/survivor/runes.gd:125
+630	로켓 주먹	scenes/survivor/runes.gd:126
+631	주먹이 날아가 꿰뚫어요	scenes/survivor/runes.gd:126
+632	연타 주먹	scenes/survivor/runes.gd:126
+633	쾅이 연달아	scenes/survivor/runes.gd:126
+634	하늘 주먹	scenes/survivor/runes.gd:126
+635	하늘에서 큰 주먹이 쾅	scenes/survivor/runes.gd:126
+636	분열 폭탄	scenes/survivor/runes.gd:127
+637	작은 폭탄으로 갈라져요	scenes/survivor/runes.gd:127
+638	시한 폭탄	scenes/survivor/runes.gd:127
+639	늦게 터지지만 아주 크게	scenes/survivor/runes.gd:127
+640	통통 폭탄	scenes/survivor/runes.gd:127
+641	튀며 또 터져요	scenes/survivor/runes.gd:127
+642	굴절 광선	scenes/survivor/runes.gd:128
+643	맞으면 꺾여 다음 적으로	scenes/survivor/runes.gd:128
+644	두 갈래 광선	scenes/survivor/runes.gd:128
+645	광선이 여러 줄	scenes/survivor/runes.gd:128
+646	따라가는 광선	scenes/survivor/runes.gd:128
+647	더 자주 쏘고 적을 모아요	scenes/survivor/runes.gd:128
+648	연쇄 번개	scenes/survivor/runes.gd:129
+649	번개가 여러 마리로 튀어요	scenes/survivor/runes.gd:129
+650	번개 구름	scenes/survivor/runes.gd:129
+651	더 자주, 한 번 더	scenes/survivor/runes.gd:129
+652	대번개	scenes/survivor/runes.gd:129
+653	아주 크고 세게 번쩍	scenes/survivor/runes.gd:129
+654	 (어려움 전용)	scenes/survivor/runes.gd:182
+655	%d갈래, 한 갈래 피해 %d%%	scenes/survivor/runes.gd:190
+656	%d마리 더	scenes/survivor/runes.gd:192
+657	%d%% 느림 %s초	scenes/survivor/runes.gd:194
+658	피해 %d%%	scenes/survivor/runes.gd:196
+659	%s배	scenes/survivor/runes.gd:198
+660	%d번 튀어요	scenes/survivor/runes.gd:200
+661	약하게	scenes/survivor/runes.gd:202
+662	조금 약하게	scenes/survivor/runes.gd:202
+663	조금 세게	scenes/survivor/runes.gd:202
+664	세게	scenes/survivor/runes.gd:202
+665	%d%%로 %s초	scenes/survivor/runes.gd:204
+666	%d갈래	scenes/survivor/runes.gd:276
+667	%d마리 더 뚫음	scenes/survivor/runes.gd:278
+668	%d%% 느림	scenes/survivor/runes.gd:280
+669	메아리 %d%%	scenes/survivor/runes.gd:282
+670	크기 %s배	scenes/survivor/runes.gd:284
+671	%d번 튐	scenes/survivor/runes.gd:286
+672	끌어당김	scenes/survivor/runes.gd:288
+673	%d%% 꽁꽁	scenes/survivor/runes.gd:290
+674	피해 +%d%%	scenes/survivor/runes.gd:292
+675	공격 속도 +%d%%	scenes/survivor/runes.gd:294
+676	느리게 쏨	scenes/survivor/runes.gd:294
+677	그 룬이 없어요	scenes/survivor/runes.gd:467
+678	강화 Lv%d에 열려요	scenes/survivor/runes.gd:469
+679	이 스킬 전용 전설 룬이 아니에요	scenes/survivor/runes.gd:472
+680	전설 룬은 한 캐릭터에 하나만 끼워요	scenes/survivor/runes.gd:477
+681	같은 룬을 한 스킬에 두 개 끼울 수 없어요	scenes/survivor/runes.gd:485
+682	진화	scenes/survivor/skill_card.gd:130
+683	새 무기	scenes/survivor/skill_card.gd:130
+684	무기 강화	scenes/survivor/skill_card.gd:130
+685	능력치	scenes/survivor/skill_card.gd:130
+686	똥 특성	scenes/survivor/skill_card.gd:130
+687	보너스	scenes/survivor/skill_card.gd:130
+688	뽀직!	scenes/survivor/survivor.gd:44
+689	으악 냄새!	scenes/survivor/survivor.gd:44
+690	엄마~!	scenes/survivor/survivor.gd:44
+691	꾸에엑	scenes/survivor/survivor.gd:44
+692	내 똥꼬!	scenes/survivor/survivor.gd:44
+693	퐁!	scenes/survivor/survivor.gd:44
+694	변기로 돌아갈래!	scenes/survivor/survivor.gd:44
+695	물 내려줘~	scenes/survivor/survivor.gd:44
+696	아야 내 엉덩이!	scenes/survivor/survivor.gd:45
+697	냄새나!	scenes/survivor/survivor.gd:45
+698	반칙이야!	scenes/survivor/survivor.gd:45
+699	똥꼬에 힘이 빠졌어요...	scenes/survivor/survivor.gd:46
+700	변기로 휘리릭~	scenes/survivor/survivor.gd:46
+701	잠깐 화장실 다녀올게요!	scenes/survivor/survivor.gd:46
+702	으앙, 물 내려가요~	scenes/survivor/survivor.gd:46
+703	빨간 동그라미가 떠요	scenes/survivor/survivor.gd:133
+704	빨간 먹물 동그라미가 여러 개 떠요	scenes/survivor/survivor.gd:133
+705	혼자 하는 레이드\n\n%s이 나타났어요!\n%d분 안에 체력을 다 깎아요.	scenes/survivor/survivor.gd:134
+706	어떻게 할까요?\n\n• 손가락으로 끌어서 걸어요, 공격은 알아서!\n• %d초마다 %s\n  2초 뒤 쾅! 동그라미 밖으로 피해요\n• 졸개를 잡아 레벨 업, 카드로 더 강해져요\n• 쓰러지거나 시간이 끝나면 실패예요	scenes/survivor/survivor.gd:135
+707	똥제국 서바이버\n\n%s에 똥 무사들이 끝없이 몰려와요!\n1분 40초마다 중간 보스, 5분을 버티면 %s이 나타나요.	scenes/survivor/survivor.gd:137
+708	어떻게 할까요?\n\n• 손가락으로 화면을 끌면 그쪽으로 걸어요\n• 공격은 내 똥이 알아서 해요\n• 적이 떨어뜨린 똥 구슬을 모으면 레벨 업!\n  카드 3장 중 하나를 골라 강해져요\n• 빨간 생명력 똥은 체력, 파란 자석 똥은 구슬을 몽땅 끌어와요\n• 게이지가 차면 '각성!' 버튼: 5초 동안 각성\n  공격력과 공격 속도 UP, 이동 속도 UP, 안 아파요!	scenes/survivor/survivor.gd:138
+709	각성!	scenes/survivor/survivor.gd:206
+710	Btn_각성	scenes/survivor/survivor.gd:207
+711	★ 똥의 신 5초 ★\n공격력 2배, 공격 속도 UP, 이동 속도 UP, 안 아파요!	scenes/survivor/survivor.gd:215
+712	근육 +%d%%%s	scenes/survivor/survivor.gd:306
+713	 최대	scenes/survivor/survivor.gd:306
+714	보스!	scenes/survivor/survivor.gd:318
+715	똥폭풍 %d단계	scenes/survivor/survivor.gd:323
+716	최고 %s	scenes/survivor/survivor.gd:327
+717	신기록 도전 중!	scenes/survivor/survivor.gd:327
+718	신기록! 계속 버텨요!	scenes/survivor/survivor.gd:330
+719	Lv %d   물리친 적 %d	scenes/survivor/survivor.gd:332
+720	각성	scenes/survivor/survivor.gd:359
+721	버텨라!	scenes/survivor/survivor.gd:434
+722	콰앙!!	scenes/survivor/survivor.gd:533
+723	뿌웅~	scenes/survivor/survivor.gd:553
+724	꽈당!	scenes/survivor/survivor.gd:587
+725	미끌!	scenes/survivor/survivor.gd:587
+726	으앗!	scenes/survivor/survivor.gd:587
+727	뿌우우웅!!	scenes/survivor/survivor.gd:607
+728	뿡뿡뿡!	scenes/survivor/survivor.gd:607
+729	푸와앙!	scenes/survivor/survivor.gd:607
+730	방귀 콩! 방귀 꼬리가 길~게	scenes/survivor/survivor.gd:620
+731	방귀 로켓! 뿌우우웅~	scenes/survivor/survivor.gd:623
+732	썩은 빵! 배가 꾸르륵~	scenes/survivor/survivor.gd:627
+733	자석 똥! 구슬이 몽땅 와요	scenes/survivor/survivor.gd:631
+734	무한 모드!	scenes/survivor/survivor.gd:674
+735	어려움 새 무대 열림: 	scenes/survivor/survivor.gd:677
+736	새 무대 열림: 	scenes/survivor/survivor.gd:679
+737	적이 점점 세져요! 	scenes/survivor/survivor.gd:681
+738	부터 똥 폭풍!	scenes/survivor/survivor.gd:681
+739	휴지 한 칸! 다시 일어나요	scenes/survivor/survivor.gd:684
+740	쾌변 신호! %d초 폭증	scenes/survivor/survivor.gd:689
+741	향기 보호막!	scenes/survivor/survivor.gd:699
+742	톡! 막았어요	scenes/survivor/survivor.gd:703
+743	똥 폭풍 %d단계!	scenes/survivor/survivor.gd:707
+744	가만히 있으면 체력이 줄어요!	scenes/survivor/survivor.gd:711
+745	폭풍이 더 세져요!	scenes/survivor/survivor.gd:711
+746	포위됐어요! 뚫고 나가요!	scenes/survivor/survivor.gd:715
+747	똥 드래곤을 완전히 물리쳤어요!\n똥의 신으로 각성해요!	scenes/survivor/survivor.gd:718
+748	생명력 똥!	scenes/survivor/survivor.gd:725
+749	퉁!	scenes/survivor/survivor.gd:746
+750	빨간 동그라미 밖으로 피해요!	scenes/survivor/survivor.gd:757
+751	%s! 빨간 곳을 피해요	scenes/survivor/survivor.gd:769
+752	★ %s %d초 ★\n%s, 안 아파요!	scenes/survivor/survivor.gd:922
+753	레벨 업! (Lv %d) 하나 골라요	scenes/survivor/survivor.gd:948
+754	보스를 물리쳤어요! 똥 특성을 골라요	scenes/survivor/survivor.gd:950
+755	Btn_다시뽑기	scenes/survivor/survivor.gd:1009
+756	다시 뽑기 (무료 %d번)	scenes/survivor/survivor.gd:1012
+757	광고 보고 다시 뽑기 (%d번)	scenes/survivor/survivor.gd:1014
+758	다시 뽑기 다 썼어요	scenes/survivor/survivor.gd:1017
+759	쓰러졌어요!	scenes/survivor/survivor.gd:1123
+760	광고를 보면 이 자리에서 한 번 더 일어날 수 있어요.\n(체력 가득, 잠깐 무적, 주변 적을 날려 버리고 더 세져요!)	scenes/survivor/survivor.gd:1123
+761	광고 보고 이어하기	scenes/survivor/survivor.gd:1124
+762	그만하기	scenes/survivor/survivor.gd:1125
+763	다시 일어났다!	scenes/survivor/survivor.gd:1139
+764	공격력 +%d%%!	scenes/survivor/survivor.gd:1144
+765	%s을 물리쳤어요!\n남은 시간 %s\n보상 룬: %s	scenes/survivor/survivor.gd:1174
+766	쓰러졌어요...	scenes/survivor/survivor.gd:1176
+767	시간이 끝났어요...	scenes/survivor/survivor.gd:1176
+768	%s\n보스 체력이 %d%% 남았어요\n(그 도전 기회는 돌아오지 않아요)	scenes/survivor/survivor.gd:1177
+769	레이드 성공!	scenes/survivor/survivor.gd:1180
+770	레이드 실패	scenes/survivor/survivor.gd:1180
+771	레이드 창으로	scenes/survivor/survivor.gd:1181
+772	캐릭터 강하게	scenes/survivor/survivor.gd:1182
+773	멈춤	scenes/survivor/survivor.gd:1206
+774	잠깐 쉬어요.\n포기하면 그 도전 기회는 돌아오지 않아요.	scenes/survivor/survivor.gd:1206
+775	계속	scenes/survivor/survivor.gd:1207
+776	포기하기	scenes/survivor/survivor.gd:1208
+777	%d배	scenes/survivor/survivor.gd:1232
+778	%.1f배	scenes/survivor/survivor.gd:1232
+779	버틴 시간 %s   레벨 %d   물리친 적 %d\n똥전 +%d%s (모은 똥전 %d)	scenes/survivor/survivor.gd:1297
+780	 (광고 %s!)	scenes/survivor/survivor.gd:1297
+781	\n순위 %d위!%s	scenes/survivor/survivor.gd:1302
+782	 새 기록!	scenes/survivor/survivor.gd:1302
+783	[어려움 난이도]\n	scenes/survivor/survivor.gd:1306
+784	무한 모드에서 쓰러졌어요!	scenes/survivor/survivor.gd:1308
+785	칭호: 	scenes/survivor/survivor.gd:1313
+786	새 칭호·부적 얻음! 	scenes/survivor/survivor.gd:1315
+787	\n팁: 멈추지 말고 빙글빙글 돌면서 구슬을 모아요	scenes/survivor/survivor.gd:1317
+788	광고 보고 똥전 %s 받기	scenes/survivor/survivor.gd:1322
+789	스킬별 피해 (모두 %s)	scenes/survivor/survivor.gd:1373
+790	아직 아무도 못 때렸어요	scenes/survivor/survivor.gd:1377
+791	%s%s 순위표	scenes/survivor/survivor.gd:1393
+792	 (어려움)	scenes/survivor/survivor.gd:1393
+793	%s%d위  %s  %s  %s%s	scenes/survivor/survivor.gd:1397
+794	쏴아~	scenes/survivor/survivor.gd:1449
+795	새 옷 획득! %s	scenes/survivor/survivor.gd:1479
+796	룬 획득! %s %s%s	scenes/survivor/survivor.gd:1491
+797	룬 획득! 전설 	scenes/survivor/survivor.gd:1495
+798	%d분	scenes/survivor/survivor_rules.gd:59
+799	%d분 %d초	scenes/survivor/survivor_rules.gd:59
+800	똥 박쥐 왕	scenes/survivor/survivor_rules.gd:73
+801	똥 박쥐 왕: 킁킁, 냄새 맡고 왔다!	scenes/survivor/survivor_rules.gd:73
+802	바위 똥 골렘	scenes/survivor/survivor_rules.gd:74
+803	바위 똥 골렘: 쿵... 나 변비야...	scenes/survivor/survivor_rules.gd:74
+804	꼬마 보라 드래곤	scenes/survivor/survivor_rules.gd:75
+805	꼬마 보라 드래곤: 화장실 어디야!!	scenes/survivor/survivor_rules.gd:75
+806	똥 무사 대장	scenes/survivor/survivor_rules.gd:76
+807	똥 무사 대장: 성문은 내가 지킨다!	scenes/survivor/survivor_rules.gd:76
+808	방귀 나방	scenes/survivor/survivor_rules.gd:77
+809	방귀 나방: 팔랑팔랑~ 뿡!	scenes/survivor/survivor_rules.gd:77
+810	이끼 그루터기	scenes/survivor/survivor_rules.gd:78
+811	이끼 그루터기: 뿌리째 뽑혀 왔다!	scenes/survivor/survivor_rules.gd:78
+812	독버섯 지렁이	scenes/survivor/survivor_rules.gd:79
+813	독버섯 지렁이: 꿈틀꿈틀 냄새 공격!	scenes/survivor/survivor_rules.gd:79
+814	숲 도깨비 대장	scenes/survivor/survivor_rules.gd:80
+815	숲 도깨비 대장: 내 숲에서 뀌지 마!	scenes/survivor/survivor_rules.gd:80
+816	고드름 박쥐	scenes/survivor/survivor_rules.gd:81
+817	고드름 박쥐: 에취! 이빨이 시려!	scenes/survivor/survivor_rules.gd:81
+818	얼음 똥 골렘	scenes/survivor/survivor_rules.gd:82
+819	얼음 똥 골렘: 꽁꽁... 엉덩이가 붙었어...	scenes/survivor/survivor_rules.gd:82
+820	눈보라 드래곤	scenes/survivor/survivor_rules.gd:83
+821	눈보라 드래곤: 후우우~ 얼려 주마!	scenes/survivor/survivor_rules.gd:83
+822	눈사람 대장	scenes/survivor/survivor_rules.gd:84
+823	눈사람 대장: 내 코 당근 내놔!	scenes/survivor/survivor_rules.gd:84
+824	불똥 박쥐	scenes/survivor/survivor_rules.gd:85
+825	불똥 박쥐: 앗 뜨거, 앗 뜨거!	scenes/survivor/survivor_rules.gd:85
+826	용암 똥 골렘	scenes/survivor/survivor_rules.gd:86
+827	용암 똥 골렘: 부글부글 화났다!	scenes/survivor/survivor_rules.gd:86
+828	불꽃 드래곤	scenes/survivor/survivor_rules.gd:87
+829	불꽃 드래곤: 매운 거 먹었다! 화르르!	scenes/survivor/survivor_rules.gd:87
+830	화산 무사 대장	scenes/survivor/survivor_rules.gd:88
+831	화산 무사 대장: 뜨거운 맛을 보여 주마!	scenes/survivor/survivor_rules.gd:88
+832	보라 가시 박쥐	scenes/survivor/survivor_rules.gd:89
+833	보라 가시 박쥐: 끼익! 보물 냄새다!	scenes/survivor/survivor_rules.gd:89
+834	보석 똥 골렘	scenes/survivor/survivor_rules.gd:90
+835	보석 똥 골렘: 반짝반짝... 내 보석 건드리지 마!	scenes/survivor/survivor_rules.gd:90
+836	아기 가시 드래곤	scenes/survivor/survivor_rules.gd:91
+837	아기 가시 드래곤: 엄마 드래곤한테 이를 거야!	scenes/survivor/survivor_rules.gd:91
+838	드래곤 기사 대장	scenes/survivor/survivor_rules.gd:92
+839	드래곤 기사 대장: 본거지는 한 발짝도 못 들어온다!	scenes/survivor/survivor_rules.gd:92
+840	둥지 지킴이 박쥐	scenes/survivor/survivor_rules.gd:95
+841	둥지 지킴이 박쥐: 드래곤 님 둥지에 오지 마!	scenes/survivor/survivor_rules.gd:95
+842	나뭇가지 똥 골렘	scenes/survivor/survivor_rules.gd:96
+843	나뭇가지 똥 골렘: 우지끈... 둥지 수리 중이야!	scenes/survivor/survivor_rules.gd:96
+844	꼬마 드래곤 형님	scenes/survivor/survivor_rules.gd:97
+845	꼬마 드래곤 형님: 동생 울린 게 너지!	scenes/survivor/survivor_rules.gd:97
+846	드래곤 근위대장	scenes/survivor/survivor_rules.gd:98
+847	드래곤 근위대장: 일주일 동안 나도 연습했다!	scenes/survivor/survivor_rules.gd:98
+848	더 세진 똥 드래곤	scenes/survivor/survivor_rules.gd:99
+849	황금 박쥐	scenes/survivor/survivor_rules.gd:101
+850	황금 박쥐: 반짝반짝 눈부셔!	scenes/survivor/survivor_rules.gd:101
+851	황금 똥 골렘	scenes/survivor/survivor_rules.gd:102
+852	황금 똥 골렘: 나는 제단을 지키는 똥이다!	scenes/survivor/survivor_rules.gd:102
+853	그림자 드래곤	scenes/survivor/survivor_rules.gd:103
+854	그림자 드래곤: 빛이 너무 밝아! 눈부셔!	scenes/survivor/survivor_rules.gd:103
+855	제단 수호 대장	scenes/survivor/survivor_rules.gd:104
+856	제단 수호 대장: 똥의 신이 되려면 나를 넘어라!	scenes/survivor/survivor_rules.gd:104
+857	마지막 똥 드래곤	scenes/survivor/survivor_rules.gd:105
+858	번개 박쥐	scenes/survivor/survivor_rules.gd:108
+859	번개 박쥐: 찌릿찌릿! 머리카락 다 선다!	scenes/survivor/survivor_rules.gd:108
+860	솜사탕 구름 골렘	scenes/survivor/survivor_rules.gd:109
+861	솜사탕 구름 골렘: 폭신폭신... 먹지 마!	scenes/survivor/survivor_rules.gd:109
+862	무지개 드래곤	scenes/survivor/survivor_rules.gd:110
+863	무지개 드래곤: 일곱 빛깔 방귀 받아라!	scenes/survivor/survivor_rules.gd:110
+864	바람 무사 대장	scenes/survivor/survivor_rules.gd:111
+865	바람 무사 대장: 휘이잉~ 날려 버리겠다!	scenes/survivor/survivor_rules.gd:111
+866	천둥 방귀 대마왕	scenes/survivor/survivor_rules.gd:112
+867	별똥별 박쥐	scenes/survivor/survivor_rules.gd:114
+868	별똥별 박쥐: 슈웅~ 소원 들어줄까? 아니 안 들어줘!	scenes/survivor/survivor_rules.gd:114
+869	운석 똥 골렘	scenes/survivor/survivor_rules.gd:115
+870	운석 똥 골렘: 쿠웅! 하늘에서 떨어졌다!	scenes/survivor/survivor_rules.gd:115
+871	은하수 드래곤	scenes/survivor/survivor_rules.gd:116
+872	은하수 드래곤: 반짝반짝 별가루 브레스!	scenes/survivor/survivor_rules.gd:116
+873	외계 무사 대장	scenes/survivor/survivor_rules.gd:117
+874	외계 무사 대장: 삐빅! 지구 똥 발견!	scenes/survivor/survivor_rules.gd:117
+875	외계 똥 대마왕	scenes/survivor/survivor_rules.gd:118
+876	그림자 박쥐	scenes/survivor/survivor_rules.gd:120
+877	그림자 박쥐: 깜깜한 게 좋아~ 불 꺼!	scenes/survivor/survivor_rules.gd:120
+878	거울 똥 골렘	scenes/survivor/survivor_rules.gd:121
+879	거울 똥 골렘: 너랑 똑같이 생겼지? 메롱!	scenes/survivor/survivor_rules.gd:121
+880	그림자 꼬마 드래곤	scenes/survivor/survivor_rules.gd:122
+881	그림자 꼬마 드래곤: 형님 오시기 전에 혼내 줄게!	scenes/survivor/survivor_rules.gd:122
+882	그림자 무사 대장	scenes/survivor/survivor_rules.gd:123
+883	그림자 무사 대장: 거꾸로 제국에 온 걸 환영한다!	scenes/survivor/survivor_rules.gd:123
+884	그림자 똥 드래곤	scenes/survivor/survivor_rules.gd:124
+885	똥 대마왕	scenes/survivor/survivor_rules.gd:126
+886	돌연변이 똥드래곤	scenes/survivor/survivor_rules.gd:126
+887	먹물 똥문어	scenes/survivor/survivor_rules.gd:126
+888	보스	scenes/survivor/survivor_rules.gd:136
+889	앞을 반달 모양으로 베어요	scenes/survivor/survivor_rules.gd:158
+890	천둥 대검	scenes/survivor/survivor_rules.gd:158
+891	사방을 크게 베고 번개가 쳐요	scenes/survivor/survivor_rules.gd:158
+892	사슬 철퇴	scenes/survivor/survivor_rules.gd:159
+893	왕자 둘레를 철퇴가 빙글빙글 돌아요. 닿은 적에게 피해를 줘요	scenes/survivor/survivor_rules.gd:159
+894	회오리 철퇴	scenes/survivor/survivor_rules.gd:159
+895	철퇴 5개가 아주 빠르게 돌아요	scenes/survivor/survivor_rules.gd:159
+896	근육 주먹	scenes/survivor/survivor_rules.gd:160
+897	가끔 땅을 쾅! 둘레를 밀어내요	scenes/survivor/survivor_rules.gd:160
+898	거인 주먹	scenes/survivor/survivor_rules.gd:160
+899	더 넓게 쾅! 적이 잠깐 멈춰요	scenes/survivor/survivor_rules.gd:160
+900	똥폭탄	scenes/survivor/survivor_rules.gd:161
+901	가까운 적에게 던지면 펑!	scenes/survivor/survivor_rules.gd:161
+902	똥화산	scenes/survivor/survivor_rules.gd:161
+903	폭탄이 비처럼 쏟아져요	scenes/survivor/survivor_rules.gd:161
+904	똥파리 떼	scenes/survivor/survivor_rules.gd:162
+905	알아서 적을 찾아가 물어요	scenes/survivor/survivor_rules.gd:162
+906	말벌 군단	scenes/survivor/survivor_rules.gd:162
+907	파리 16마리가 세게 쏘아요	scenes/survivor/survivor_rules.gd:162
+908	보라 광선	scenes/survivor/survivor_rules.gd:163
+909	가까운 적 쪽으로 쭉 뻗어 꿰뚫어요	scenes/survivor/survivor_rules.gd:163
+910	무지개 광선	scenes/survivor/survivor_rules.gd:163
+911	광선이 빙글 돌며 사방을 쏴요	scenes/survivor/survivor_rules.gd:163
+912	똥 부메랑	scenes/survivor/survivor_rules.gd:164
+913	던지면 날아갔다 돌아와요	scenes/survivor/survivor_rules.gd:164
+914	황금 부메랑	scenes/survivor/survivor_rules.gd:164
+915	커다란 부메랑 여러 개	scenes/survivor/survivor_rules.gd:164
+916	방귀 구름	scenes/survivor/survivor_rules.gd:165
+917	둘레의 적이 계속 아파하고 느려져요	scenes/survivor/survivor_rules.gd:165
+918	방귀 폭풍	scenes/survivor/survivor_rules.gd:165
+919	구름이 훨씬 크고 독해져요	scenes/survivor/survivor_rules.gd:165
+920	번개 똥	scenes/survivor/survivor_rules.gd:166
+921	하늘에서 번개가 적에게 떨어져요	scenes/survivor/survivor_rules.gd:166
+922	천둥 폭풍	scenes/survivor/survivor_rules.gd:166
+923	번개가 한꺼번에 우르르	scenes/survivor/survivor_rules.gd:166
+924	가시 갑옷	scenes/survivor/survivor_rules.gd:167
+925	부딪힌 적을 찌르고, 맞으면 가시가 튀어요	scenes/survivor/survivor_rules.gd:167
+926	드래곤 비늘	scenes/survivor/survivor_rules.gd:167
+927	가시가 두 배, 받는 피해 줄어요	scenes/survivor/survivor_rules.gd:167
+928	똥 웅덩이	scenes/survivor/survivor_rules.gd:168
+929	웅덩이에 들어온 적이 느려지고 아파요	scenes/survivor/survivor_rules.gd:168
+930	똥 늪	scenes/survivor/survivor_rules.gd:168
+931	커다란 늪이 왕자를 따라와요	scenes/survivor/survivor_rules.gd:168
+932	얼음 똥	scenes/survivor/survivor_rules.gd:169
+933	사방으로 얼음 조각을 쏴서 얼려요	scenes/survivor/survivor_rules.gd:169
+934	눈보라	scenes/survivor/survivor_rules.gd:169
+935	얼음 조각이 많아지고 꽁꽁 얼려요	scenes/survivor/survivor_rules.gd:169
+936	알록달록 구슬	scenes/survivor/survivor_rules.gd:171
+937	구슬을 사방으로 튕겨요, 적을 뚫고 지나가요	scenes/survivor/survivor_rules.gd:171
+938	무지개 구슬비	scenes/survivor/survivor_rules.gd:171
+939	구슬이 두 배, 더 세게 튕겨요	scenes/survivor/survivor_rules.gd:171
+940	똥 새총	scenes/survivor/survivor_rules.gd:172
+941	가장 가까운 적을 딱! 아주 세게 맞혀요	scenes/survivor/survivor_rules.gd:172
+942	황금 새총	scenes/survivor/survivor_rules.gd:172
+943	한 번에 세 발씩, 맞으면 펑!	scenes/survivor/survivor_rules.gd:172
+944	바나나 껍질	scenes/survivor/survivor_rules.gd:173
+945	적 발밑에 휙! 밟으면 꽈당 뒤로 날아가요	scenes/survivor/survivor_rules.gd:173
+946	바나나 폭풍	scenes/survivor/survivor_rules.gd:173
+947	껍질이 잔뜩, 꽈당한 적이 옆 적까지 쾅	scenes/survivor/survivor_rules.gd:173
+948	설사 분수	scenes/survivor/survivor_rules.gd:174
+949	뒤로 주르륵 뿜어서 쫓아오는 적을 맞혀요	scenes/survivor/survivor_rules.gd:174
+950	설사 대폭포	scenes/survivor/survivor_rules.gd:174
+951	사방으로 콸콸 뿜어요	scenes/survivor/survivor_rules.gd:174
+952	방귀 폭발	scenes/survivor/survivor_rules.gd:175
+953	몸에서 뿌웅! 둘레 적을 멀리 날려요	scenes/survivor/survivor_rules.gd:175
+954	방귀 화산	scenes/survivor/survivor_rules.gd:175
+955	더 크고 더 자주 터져요	scenes/survivor/survivor_rules.gd:175
+956	냄새 지뢰	scenes/survivor/survivor_rules.gd:176
+957	땅에 냄새 지뢰, 밟으면 뻥!	scenes/survivor/survivor_rules.gd:176
+958	똥 지뢰밭	scenes/survivor/survivor_rules.gd:176
+959	지뢰가 잔뜩, 크게 터져요	scenes/survivor/survivor_rules.gd:176
+960	눈덩이 굴리기	scenes/survivor/survivor_rules.gd:177
+961	눈덩이가 굴러가며 점점 커져요	scenes/survivor/survivor_rules.gd:177
+962	눈사태	scenes/survivor/survivor_rules.gd:177
+963	커다란 눈덩이가 여러 개	scenes/survivor/survivor_rules.gd:177
+964	꽁꽁 파동	scenes/survivor/survivor_rules.gd:178
+965	둘레 적을 잠깐 꽁꽁 얼려요	scenes/survivor/survivor_rules.gd:178
+966	얼음 왕국	scenes/survivor/survivor_rules.gd:178
+967	더 넓게, 더 오래 얼려요	scenes/survivor/survivor_rules.gd:178
+968	굴러가는 바위	scenes/survivor/survivor_rules.gd:179
+969	커다란 바위가 데굴데굴 다 밀어버려요	scenes/survivor/survivor_rules.gd:179
+970	산사태	scenes/survivor/survivor_rules.gd:179
+971	바위가 세 개씩 굴러가요	scenes/survivor/survivor_rules.gd:179
+972	쿵쿵 지진	scenes/survivor/survivor_rules.gd:180
+973	적 밑에서 땅이 쿵! 솟아올라요	scenes/survivor/survivor_rules.gd:180
+974	대지진	scenes/survivor/survivor_rules.gd:180
+975	더 많이, 더 세게 쿵쿵	scenes/survivor/survivor_rules.gd:180
+976	종이비행기	scenes/survivor/survivor_rules.gd:183
+977	여러 적에게 슝슝 날아가 꽂혀요	scenes/survivor/survivor_rules.gd:183
+978	종이 편대	scenes/survivor/survivor_rules.gd:183
+979	비행기가 잔뜩, 꿰뚫고 날아가요	scenes/survivor/survivor_rules.gd:183
+980	물총 놀이	scenes/survivor/survivor_rules.gd:184
+981	앞으로 물을 쏴쏴 빠르게 쏴요	scenes/survivor/survivor_rules.gd:184
+982	소방차 물대포	scenes/survivor/survivor_rules.gd:184
+983	물줄기가 굵고 길어져요	scenes/survivor/survivor_rules.gd:184
+984	사탕 폭탄	scenes/survivor/survivor_rules.gd:185
+985	알록달록 사탕이 적 위에서 팡!	scenes/survivor/survivor_rules.gd:185
+986	사탕 비	scenes/survivor/survivor_rules.gd:185
+987	사탕이 비처럼 팡팡팡	scenes/survivor/survivor_rules.gd:185
+988	줄넘기	scenes/survivor/survivor_rules.gd:186
+989	휙휙! 둘레를 줄로 후려쳐요	scenes/survivor/survivor_rules.gd:186
+990	쌩쌩 이단뛰기	scenes/survivor/survivor_rules.gd:186
+991	두 번씩 넓게 휙휙	scenes/survivor/survivor_rules.gd:186
+992	변기 물 내림	scenes/survivor/survivor_rules.gd:188
+993	쏴아! 적들을 소용돌이로 빨아들여요	scenes/survivor/survivor_rules.gd:188
+994	대왕 변기	scenes/survivor/survivor_rules.gd:188
+995	더 넓게 빨아들이고 세게 쏴아	scenes/survivor/survivor_rules.gd:188
+996	부글 설사길	scenes/survivor/survivor_rules.gd:189
+997	지나간 길에 설사, 밟은 적은 설사가 묻어 계속 아파요	scenes/survivor/survivor_rules.gd:189
+998	설사 늪	scenes/survivor/survivor_rules.gd:189
+999	길이 넓고 오래, 묻은 설사가 더 아파요	scenes/survivor/survivor_rules.gd:189
+1000	뚫어뻥 발사	scenes/survivor/survivor_rules.gd:190
+1001	뽁! 맞은 적을 내 쪽으로 끌어와요	scenes/survivor/survivor_rules.gd:190
+1002	황금 뚫어뻥	scenes/survivor/survivor_rules.gd:190
+1003	세 발씩, 맞으면 쾅	scenes/survivor/survivor_rules.gd:190
+1004	설사 간헐천	scenes/survivor/survivor_rules.gd:191
+1005	적 밑에서 설사가 철퍽! 솟아요	scenes/survivor/survivor_rules.gd:191
+1006	설사 대분출	scenes/survivor/survivor_rules.gd:191
+1007	여러 곳에서 크게 솟아요	scenes/survivor/survivor_rules.gd:191
+1008	방귀 풍선	scenes/survivor/survivor_rules.gd:193
+1009	둥둥 떠가다 닿으면 뻥 터져요	scenes/survivor/survivor_rules.gd:193
+1010	방귀 열기구	scenes/survivor/survivor_rules.gd:193
+1011	커다란 풍선이 여러 개	scenes/survivor/survivor_rules.gd:193
+1012	방귀 회오리	scenes/survivor/survivor_rules.gd:194
+1013	커다란 회오리가 천천히 쓸고 가요	scenes/survivor/survivor_rules.gd:194
+1014	냄새 태풍	scenes/survivor/survivor_rules.gd:194
+1015	회오리가 커지고 여러 개	scenes/survivor/survivor_rules.gd:194
+1016	냄새 폭격	scenes/survivor/survivor_rules.gd:195
+1017	하늘에서 방귀탄이 뿡뿡 떨어져요	scenes/survivor/survivor_rules.gd:195
+1018	방귀 융단폭격	scenes/survivor/survivor_rules.gd:195
+1019	더 많이 떨어져요	scenes/survivor/survivor_rules.gd:195
+1020	콩알탄	scenes/survivor/survivor_rules.gd:196
+1021	콩알을 부채꼴로 와르르 쏴요	scenes/survivor/survivor_rules.gd:196
+1022	콩 기관총	scenes/survivor/survivor_rules.gd:196
+1023	콩알이 두 배	scenes/survivor/survivor_rules.gd:196
+1024	고드름 비	scenes/survivor/survivor_rules.gd:198
+1025	하늘에서 고드름이 쨍! 꽂혀 얼려요	scenes/survivor/survivor_rules.gd:198
+1026	고드름 폭풍	scenes/survivor/survivor_rules.gd:198
+1027	고드름이 잔뜩, 꽁꽁	scenes/survivor/survivor_rules.gd:198
+1028	얼음 송곳	scenes/survivor/survivor_rules.gd:199
+1029	네 방향으로 얼음 송곳이 꿰뚫어요	scenes/survivor/survivor_rules.gd:199
+1030	얼음 별	scenes/survivor/survivor_rules.gd:199
+1031	여덟 방향으로 쏴요	scenes/survivor/survivor_rules.gd:199
+1032	눈송이가 빙글빙글 퍼져 나가요	scenes/survivor/survivor_rules.gd:200
+1033	대설	scenes/survivor/survivor_rules.gd:200
+1034	눈송이가 두 배	scenes/survivor/survivor_rules.gd:200
+1035	꽁꽁 빙판길	scenes/survivor/survivor_rules.gd:201
+1036	지나간 길이 얼어서 적이 꽁꽁	scenes/survivor/survivor_rules.gd:201
+1037	얼음 궁전	scenes/survivor/survivor_rules.gd:201
+1038	빙판이 넓고 오래 남아요	scenes/survivor/survivor_rules.gd:201
+1039	자갈 던지기	scenes/survivor/survivor_rules.gd:203
+1040	가까운 적에게 자갈을 퍽퍽	scenes/survivor/survivor_rules.gd:203
+1041	자갈 폭풍	scenes/survivor/survivor_rules.gd:203
+1042	자갈이 다섯 개씩	scenes/survivor/survivor_rules.gd:203
+1043	쿵쾅 발구르기	scenes/survivor/survivor_rules.gd:204
+1044	쿵쾅! 둘레 적을 멀리 밀어내요	scenes/survivor/survivor_rules.gd:204
+1045	거인 발구르기	scenes/survivor/survivor_rules.gd:204
+1046	더 넓게, 잠깐 기절	scenes/survivor/survivor_rules.gd:204
+1047	돌가시 길	scenes/survivor/survivor_rules.gd:205
+1048	앞으로 돌가시가 뾰족뾰족 솟아요	scenes/survivor/survivor_rules.gd:205
+1049	돌가시 산맥	scenes/survivor/survivor_rules.gd:205
+1050	세 줄로 솟아요	scenes/survivor/survivor_rules.gd:205
+1051	6팩 박치기	scenes/survivor/survivor_rules.gd:207
+1052	머리로 쾅! 몸 바로 둘레의 적을 밀어내요	scenes/survivor/survivor_rules.gd:207
+1053	돌머리 박치기	scenes/survivor/survivor_rules.gd:207
+1054	더 넓게, 더 세게 쾅!	scenes/survivor/survivor_rules.gd:207
+1055	돌진 어깨치기	scenes/survivor/survivor_rules.gd:208
+1056	몸을 날려 어깨로 쿵! 앞 길의 적을 쓸어요	scenes/survivor/survivor_rules.gd:208
+1057	불도저 돌진	scenes/survivor/survivor_rules.gd:208
+1058	사방으로 길게 쓸어요	scenes/survivor/survivor_rules.gd:208
+1059	팔굽혀 쿵	scenes/survivor/survivor_rules.gd:209
+1060	팔굽혀 쿵! 땅이 울려 둘레 적을 밀어내요	scenes/survivor/survivor_rules.gd:209
+1061	지진 쿵	scenes/survivor/survivor_rules.gd:209
+1062	충격파가 더 넓게, 적이 잠깐 멈춰요	scenes/survivor/survivor_rules.gd:209
+1063	똥파리	scenes/survivor/survivor_rules.gd:210
+1064	몸 둘레를 도는 똥파리가 닿는 적을 물어요	scenes/survivor/survivor_rules.gd:210
+1065	똥파리 대군	scenes/survivor/survivor_rules.gd:210
+1066	8마리, 더 넓게, 물린 적이 멈칫해요	scenes/survivor/survivor_rules.gd:210
+1067	아령 던지기	scenes/survivor/survivor_rules.gd:211
+1068	가까운 적에게 묵직한 아령을 휙! 맞은 적은 쾅 밀려나요	scenes/survivor/survivor_rules.gd:211
+1069	쇠 아령 폭풍	scenes/survivor/survivor_rules.gd:211
+1070	아령이 세 개 더, 맞은 자리가 펑 터져요	scenes/survivor/survivor_rules.gd:211
+1071	똥 무리 응원	scenes/survivor/survivor_rules.gd:212
+1072	졸개 똥 무리가 서 있는 자리가 적을 아프게 해요	scenes/survivor/survivor_rules.gd:212
+1073	똥 군단	scenes/survivor/survivor_rules.gd:212
+1074	무리가 훨씬 넓게 따라와요	scenes/survivor/survivor_rules.gd:212
+1075	근육 갑옷	scenes/survivor/survivor_rules.gd:213
+1076	방어력이 오르고 부딪힌 적을 튕겨 내요	scenes/survivor/survivor_rules.gd:213
+1077	강철 근육	scenes/survivor/survivor_rules.gd:213
+1078	튕겨 내는 힘이 두 배	scenes/survivor/survivor_rules.gd:213
+1079	광선검 베기	scenes/survivor/survivor_rules.gd:215
+1080	광선검을 휙! 분홍 빛 칼날이 날아가 줄줄이 꿰뚫어요	scenes/survivor/survivor_rules.gd:215
+1081	빛의 대검	scenes/survivor/survivor_rules.gd:215
+1082	세 갈래 큰 빛 칼날이 날아가요	scenes/survivor/survivor_rules.gd:215
+1083	UFO 납치 광선	scenes/survivor/survivor_rules.gd:216
+1084	작은 UFO가 적 위에 나타나 광선을 쏴요	scenes/survivor/survivor_rules.gd:216
+1085	마더쉽	scenes/survivor/survivor_rules.gd:216
+1086	더 크고 많이, 맞은 적이 잠깐 멈춰요	scenes/survivor/survivor_rules.gd:216
+1087	별 위성	scenes/survivor/survivor_rules.gd:217
+1088	몸 둘레를 도는 별 위성이 닿는 적을 쏘아요	scenes/survivor/survivor_rules.gd:217
+1089	별무리 위성	scenes/survivor/survivor_rules.gd:217
+1090	8개, 더 넓게, 맞은 적이 멈칫해요	scenes/survivor/survivor_rules.gd:217
+1091	별가루 총	scenes/survivor/survivor_rules.gd:218
+1092	별 모양 가루를 앞쪽 부채꼴로 와르르 쏴요	scenes/survivor/survivor_rules.gd:218
+1093	은하수 총	scenes/survivor/survivor_rules.gd:218
+1094	별이 두 배, 하나씩 두 마리를 꿰뚫어요	scenes/survivor/survivor_rules.gd:218
+1095	염력 파동	scenes/survivor/survivor_rules.gd:219
+1096	몸 둘레로 보랏빛 파동이 퍼져 적이 잠깐 멈춰요	scenes/survivor/survivor_rules.gd:219
+1097	대염력	scenes/survivor/survivor_rules.gd:219
+1098	더 넓게, 더 오래 멈춰요	scenes/survivor/survivor_rules.gd:219
+1099	중력 구슬	scenes/survivor/survivor_rules.gd:220
+1100	작은 블랙홀을 놓아 둘레 적을 끌어당기고 계속 아프게 해요	scenes/survivor/survivor_rules.gd:220
+1101	큰 블랙홀	scenes/survivor/survivor_rules.gd:220
+1102	더 넓고 세게 끌어당겨요	scenes/survivor/survivor_rules.gd:220
+1103	운석 떨구기	scenes/survivor/survivor_rules.gd:221
+1104	가끔 커다란 운석이 콰광!	scenes/survivor/survivor_rules.gd:221
+1105	운석 비	scenes/survivor/survivor_rules.gd:221
+1106	운석이 세 개씩	scenes/survivor/survivor_rules.gd:221
+1107	힘	scenes/survivor/survivor_rules.gd:226
+1108	공격력 +12%	scenes/survivor/survivor_rules.gd:226
+1109	민첩	scenes/survivor/survivor_rules.gd:227
+1110	이동 속도 +10%	scenes/survivor/survivor_rules.gd:227
+1111	체력	scenes/survivor/survivor_rules.gd:228
+1112	최대 체력 +25, 바로 회복	scenes/survivor/survivor_rules.gd:228
+1113	구슬 줍는 거리 +30%	scenes/survivor/survivor_rules.gd:229
+1114	아령	scenes/survivor/survivor_rules.gd:230
+1115	공격 속도 +8%	scenes/survivor/survivor_rules.gd:230
+1116	왕 망토	scenes/survivor/survivor_rules.gd:231
+1117	공격 범위 +12%	scenes/survivor/survivor_rules.gd:231
+1118	금왕관	scenes/survivor/survivor_rules.gd:232
+1119	던지고 쏘는 개수 +1	scenes/survivor/survivor_rules.gd:232
+1120	갑옷	scenes/survivor/survivor_rules.gd:233
+1121	방어력 +8%	scenes/survivor/survivor_rules.gd:233
+1122	행운 네잎	scenes/survivor/survivor_rules.gd:234
+1123	큰 구슬, 아이템 똥, 크리티컬이 더 자주	scenes/survivor/survivor_rules.gd:234
+1124	똥우유	scenes/survivor/survivor_rules.gd:235
+1125	체력이 더 빨리 차요	scenes/survivor/survivor_rules.gd:235
+1126	지혜의 책	scenes/survivor/survivor_rules.gd:236
+1127	구슬 경험치 +12%	scenes/survivor/survivor_rules.gd:236
+1128	쪼꼬미 (꼬마 똥)	scenes/survivor/survivor_rules.gd:305
+1129	왕똥	scenes/survivor/survivor_rules.gd:305
+1130	무럭무럭: 경험치 +10%	scenes/survivor/survivor_rules.gd:306
+1131	작고 약하지만 쑥쑥 자라요	scenes/survivor/survivor_rules.gd:306
+1132	쌩쌩이 (설사 똥)	scenes/survivor/survivor_rules.gd:307
+1133	폭주	scenes/survivor/survivor_rules.gd:307
+1134	설사 묻히기: 때린 적이 4초 동안 계속 아파요	scenes/survivor/survivor_rules.gd:308
+1135	빠르고, 스킬마다 설사가 따로 묻어 쌓여요	scenes/survivor/survivor_rules.gd:308
+1136	뿌웅이 (방귀 똥)	scenes/survivor/survivor_rules.gd:309
+1137	냄새 배기: 냄새 밴 적은 모든 공격에 더 아파요	scenes/survivor/survivor_rules.gd:310
+1138	방귀로 적을 약하게 만들어요 (공격 범위 +10%)	scenes/survivor/survivor_rules.gd:310
+1139	꽁꽁이 (얼음 똥)	scenes/survivor/survivor_rules.gd:311
+1140	꽁꽁: 공격 속도 +6%, 공격력 +12%	scenes/survivor/survivor_rules.gd:312
+1141	얼음 조각으로 적을 얼려요	scenes/survivor/survivor_rules.gd:312
+1142	우직돌 (돌 똥)	scenes/survivor/survivor_rules.gd:313
+1143	거인	scenes/survivor/survivor_rules.gd:313
+1144	단단: 방어력 +8%, 공격력 +8%	scenes/survivor/survivor_rules.gd:314
+1145	튼튼해요! 스토리를 끝까지 깨도 열려요	scenes/survivor/survivor_rules.gd:314
+1146	금똥왕 (똥 왕자)	scenes/survivor/survivor_rules.gd:315
+1147	신	scenes/survivor/survivor_rules.gd:315
+1148	왕의 힘: 공격력 +15%, 크리티컬 +4%, 각성 빨리	scenes/survivor/survivor_rules.gd:316
+1149	철퇴도 들고 시작! 똥 제국에서 가장 강해요	scenes/survivor/survivor_rules.gd:316
+1150	똥건 (근육 똥)	scenes/survivor/survivor_rules.gd:318
+1151	근육	scenes/survivor/survivor_rules.gd:318
+1152	근육 게이지: 잡을수록 공격력 +20%·범위 +10%까지 UP, 100마리마다 체력 2% 회복. 맞으면 3%씩 줄고 각성 땐 꽉 차요	scenes/survivor/survivor_rules.gd:319
+1153	근육질 몸으로 부딪쳐요! 똥파리가 따라다녀요	scenes/survivor/survivor_rules.gd:319
+1154	똥연 (외계 똥)	scenes/survivor/survivor_rules.gd:321
+1155	외계	scenes/survivor/survivor_rules.gd:321
+1156	외계 두뇌: 크리티컬 +6%, 공격 속도 +5%	scenes/survivor/survivor_rules.gd:322
+1157	광선검과 UFO로 싸우는 외계 똥! 별 위성이 따라다녀요	scenes/survivor/survivor_rules.gd:322
+1158	물풍선	scenes/survivor/survivor_rules.gd:350
+1159	던지면 퐁! 터져요	scenes/survivor/survivor_rules.gd:350
+1160	종이 부메랑	scenes/survivor/survivor_rules.gd:350
+1161	슝 날아갔다 돌아와요	scenes/survivor/survivor_rules.gd:350
+1162	꼬마 주먹	scenes/survivor/survivor_rules.gd:351
+1163	가끔 땅을 콩! 둘레를 밀어요	scenes/survivor/survivor_rules.gd:351
+1164	똥파리 친구	scenes/survivor/survivor_rules.gd:351
+1165	친구 파리가 적을 물어요	scenes/survivor/survivor_rules.gd:351
+1166	찌릿 번개	scenes/survivor/survivor_rules.gd:352
+1167	하늘에서 찌릿! 번개가 떨어져요	scenes/survivor/survivor_rules.gd:352
+1168	흙탕물	scenes/survivor/survivor_rules.gd:352
+1169	첨벙! 들어온 적이 느려져요	scenes/survivor/survivor_rules.gd:352
+1170	설사 파리	scenes/survivor/survivor_rules.gd:353
+1171	파리가 쫓아가 물고 미끌미끌	scenes/survivor/survivor_rules.gd:353
+1172	주르륵 웅덩이	scenes/survivor/survivor_rules.gd:353
+1173	미끄러운 설사 웅덩이	scenes/survivor/survivor_rules.gd:353
+1174	휴지 부메랑	scenes/survivor/survivor_rules.gd:354
+1175	두루마리 휴지가 날아갔다 와요	scenes/survivor/survivor_rules.gd:354
+1176	설사 물총	scenes/survivor/survivor_rules.gd:354
+1177	쭉 뿜어서 꿰뚫어요	scenes/survivor/survivor_rules.gd:354
+1178	설사 안개	scenes/survivor/survivor_rules.gd:355
+1179	둘레에 냄새나는 안개	scenes/survivor/survivor_rules.gd:355
+1180	설사 소나기	scenes/survivor/survivor_rules.gd:355
+1181	하늘에서 철퍽! 떨어져요	scenes/survivor/survivor_rules.gd:355
+1182	방귀 광선	scenes/survivor/survivor_rules.gd:356
+1183	뿌우웅~ 길게 뿜어 꿰뚫어요	scenes/survivor/survivor_rules.gd:356
+1184	던지면 뻥! 냄새 폭발	scenes/survivor/survivor_rules.gd:357
+1185	냄새 파리	scenes/survivor/survivor_rules.gd:357
+1186	냄새 맡은 파리가 몰려가요	scenes/survivor/survivor_rules.gd:357
+1187	방귀 늪	scenes/survivor/survivor_rules.gd:358
+1188	부글부글 냄새나는 늪	scenes/survivor/survivor_rules.gd:358
+1189	방귀 번개	scenes/survivor/survivor_rules.gd:358
+1190	하늘에서 뿡! 번쩍	scenes/survivor/survivor_rules.gd:358
+1191	사방으로 얼음 조각을 쏴요	scenes/survivor/survivor_rules.gd:359
+1192	얼음 광선	scenes/survivor/survivor_rules.gd:359
+1193	차가운 빛줄기로 꿰뚫어요	scenes/survivor/survivor_rules.gd:359
+1194	우박	scenes/survivor/survivor_rules.gd:360
+1195	하늘에서 얼음덩이가 쿵!	scenes/survivor/survivor_rules.gd:360
+1196	눈꽃 부메랑	scenes/survivor/survivor_rules.gd:360
+1197	눈꽃이 날아갔다 돌아와요	scenes/survivor/survivor_rules.gd:360
+1198	고드름 칼	scenes/survivor/survivor_rules.gd:361
+1199	앞을 고드름으로 베어요	scenes/survivor/survivor_rules.gd:361
+1200	얼음 가시	scenes/survivor/survivor_rules.gd:361
+1201	부딪힌 적을 얼음 가시로 찔러요	scenes/survivor/survivor_rules.gd:361
+1202	바위 주먹	scenes/survivor/survivor_rules.gd:362
+1203	땅을 쾅! 크게 밀어내요	scenes/survivor/survivor_rules.gd:362
+1204	돌 가시	scenes/survivor/survivor_rules.gd:362
+1205	부딪힌 적을 돌 가시로 찔러요	scenes/survivor/survivor_rules.gd:362
+1206	바위 던지기	scenes/survivor/survivor_rules.gd:363
+1207	커다란 돌을 던져 쿵!	scenes/survivor/survivor_rules.gd:363
+1208	돌칼	scenes/survivor/survivor_rules.gd:363
+1209	앞을 돌칼로 베어요	scenes/survivor/survivor_rules.gd:363
+1210	돌 철퇴	scenes/survivor/survivor_rules.gd:364
+1211	둘레를 돌덩이가 빙글빙글	scenes/survivor/survivor_rules.gd:364
+1212	모래 늪	scenes/survivor/survivor_rules.gd:364
+1213	빠지면 느려지는 모래 늪	scenes/survivor/survivor_rules.gd:364
+1214	미끌	scenes/survivor/survivor_rules.gd:366
+1215	비틀	scenes/survivor/survivor_rules.gd:366
+1216	쾅	scenes/survivor/survivor_rules.gd:366
+1217	각성: 	scenes/survivor/survivor_rules.gd:389
+1218	장난 방귀	scenes/survivor/survivor_rules.gd:391
+1219	고유 특성	scenes/survivor/survivor_rules.gd:393
+1220	아이템	scenes/survivor/survivor_rules.gd:395
+1221	그 밖의 공격	scenes/survivor/survivor_rules.gd:397
+1222	 (맞으면 미끌미끌 느려져요)	scenes/survivor/survivor_rules.gd:417
+1223	 (가끔 냄새로 비틀비틀)	scenes/survivor/survivor_rules.gd:419
+1224	 (맞으면 꽁꽁 느려져요)	scenes/survivor/survivor_rules.gd:421
+1225	 (세게 밀쳐내요)	scenes/survivor/survivor_rules.gd:423
+1226	왕똥 변신!	scenes/survivor/survivor_rules.gd:580
+1227	몸이 커져요, 구슬이 날아와요	scenes/survivor/survivor_rules.gd:580
+1228	설사 폭주!	scenes/survivor/survivor_rules.gd:581
+1229	엄청 빨라지고, 지나간 자리에 웅덩이	scenes/survivor/survivor_rules.gd:581
+1230	방귀 핵폭탄!	scenes/survivor/survivor_rules.gd:582
+1231	1초마다 큰 방귀가 터져 적을 날려요	scenes/survivor/survivor_rules.gd:582
+1232	꽁꽁 얼음 왕국!	scenes/survivor/survivor_rules.gd:583
+1233	화면의 적이 전부 얼어서 못 움직여요	scenes/survivor/survivor_rules.gd:583
+1234	돌 거인!	scenes/survivor/survivor_rules.gd:584
+1235	몸이 커지고, 부딪힌 적이 튕겨 나가요	scenes/survivor/survivor_rules.gd:584
+1236	똥의 신!	scenes/survivor/survivor_rules.gd:585
+1237	공격력 2배, 공격 속도 UP, 이동 속도 UP	scenes/survivor/survivor_rules.gd:585
+1238	외계 대폭발!	scenes/survivor/survivor_rules.gd:586
+1239	몸이 분홍빛으로 빛나고, 1초마다 UFO 광선이 적들 위에 떨어져요	scenes/survivor/survivor_rules.gd:586
+1240	슈퍼 똥건!	scenes/survivor/survivor_rules.gd:587
+1241	근육이 터질 듯 부풀고, 0.8초마다 쾅! 박치기가 저절로 나가요	scenes/survivor/survivor_rules.gd:587
+1242	슈우웅!	scenes/survivor/survivor_rules.gd:669
+1243	돌연변이 똥드래곤: 부글부글! 내 거품을 건드리지 마!	scenes/survivor/survivor_rules.gd:1006
+1244	먹물 똥문어: 먹물 비 나가신다! 빨간 동그라미를 피해라!	scenes/survivor/survivor_rules.gd:1006
+1245	초음파 링	scenes/survivor/survivor_rules.gd:1057
+1246	바위 쿵	scenes/survivor/survivor_rules.gd:1058
+1247	세 갈래 숨결	scenes/survivor/survivor_rules.gd:1059
+1248	돌격 베기	scenes/survivor/survivor_rules.gd:1060
+1249	어둠 십자 폭발	scenes/survivor/survivor_rules.gd:1061
+1250	불꽃 별	scenes/survivor/survivor_rules.gd:1062
+1251	성 안 마당	scenes/survivor/survivor_rules.gd:1182
+1252	처음 가는 기본 무대	scenes/survivor/survivor_rules.gd:1182
+1253	똥 대마왕: 내 황금 변기를 지켜라!	scenes/survivor/survivor_rules.gd:1183
+1254	방귀 숲	scenes/survivor/survivor_rules.gd:1184
+1255	적이 조금 세요	scenes/survivor/survivor_rules.gd:1184
+1256	똥 대마왕: 숲속 화장실은 내 거다!	scenes/survivor/survivor_rules.gd:1185
+1257	꽁꽁 얼음 동굴	scenes/survivor/survivor_rules.gd:1186
+1258	적도 세고 똥전도 더 많아요	scenes/survivor/survivor_rules.gd:1186
+1259	똥 대마왕: 에취! 엉덩이가 꽁꽁 얼었다!	scenes/survivor/survivor_rules.gd:1187
+1260	부글부글 똥 화산	scenes/survivor/survivor_rules.gd:1188
+1261	더 세지고 똥전도 더 많아요	scenes/survivor/survivor_rules.gd:1188
+1262	똥 대마왕: 앗 뜨거! 내 엉덩이 불났다!	scenes/survivor/survivor_rules.gd:1189
+1263	드래곤 본거지	scenes/survivor/survivor_rules.gd:1191
+1264	보라 드래곤의 보물 동굴, 제일 세요	scenes/survivor/survivor_rules.gd:1191
+1265	똥 대마왕: 드래곤아! 내 황금 똥 보물을 지켜라!	scenes/survivor/survivor_rules.gd:1192
+1266	드래곤 재도전 둥지	scenes/survivor/survivor_rules.gd:1195
+1267	일주일 뒤, 더 세진 똥 드래곤이 기다려요	scenes/survivor/survivor_rules.gd:1195
+1268	똥 드래곤: 일주일 기다렸다! 이번엔 안 진다!	scenes/survivor/survivor_rules.gd:1196
+1269	똥의 신 제단	scenes/survivor/survivor_rules.gd:1197
+1270	똥 드래곤을 물리치고 똥의 신으로 각성해요	scenes/survivor/survivor_rules.gd:1197
+1271	똥 드래곤: 마지막 싸움이다! 크아아앙!	scenes/survivor/survivor_rules.gd:1199
+1272	뭉게뭉게 구름 왕국	scenes/survivor/survivor_rules.gd:1202
+1273	하늘 위 구름 나라, 천둥 방귀 대마왕	scenes/survivor/survivor_rules.gd:1202
+1274	천둥 방귀 대마왕: 우르르 쾅! 구름 위 변기는 내 거다!	scenes/survivor/survivor_rules.gd:1203
+1275	반짝반짝 우주 똥별	scenes/survivor/survivor_rules.gd:1204
+1276	별이 반짝이는 우주, 외계 똥들이 와요	scenes/survivor/survivor_rules.gd:1204
+1277	외계 똥 대마왕: 삐빅! 똥 제국 변기는 이제 우주 거다!	scenes/survivor/survivor_rules.gd:1205
+1278	거꾸로 그림자 제국	scenes/survivor/survivor_rules.gd:1206
+1279	가장 센 무대, 그림자 똥 드래곤	scenes/survivor/survivor_rules.gd:1206
+1280	그림자 똥 드래곤: 빛이 있으면 그림자도 있지! 크르르!	scenes/survivor/survivor_rules.gd:1208
+1281	뻥!	scenes/survivor/survivor_rules.gd:1892
+1282	통!	scenes/survivor/survivor_rules.gd:1965
+1283	찰싹!	scenes/survivor/survivor_rules.gd:1993
+1284	뿌웅!	scenes/survivor/survivor_rules.gd:2004
+1285	꽁꽁!	scenes/survivor/survivor_rules.gd:2032
+1286	슝!	scenes/survivor/survivor_rules.gd:2070
+1287	철썩!	scenes/survivor/survivor_rules.gd:2075
+1288	팡!	scenes/survivor/survivor_rules.gd:2085
+1289	휙휙!	scenes/survivor/survivor_rules.gd:2093
+1290	쏴아!	scenes/survivor/survivor_rules.gd:2108
+1291	뽁!	scenes/survivor/survivor_rules.gd:2121
+1292	철퍽!	scenes/survivor/survivor_rules.gd:2133
+1293	푸슉!	scenes/survivor/survivor_rules.gd:2139
+1294	휘잉!	scenes/survivor/survivor_rules.gd:2144
+1295	따닥!	scenes/survivor/survivor_rules.gd:2156
+1296	쨍!	scenes/survivor/survivor_rules.gd:2164
+1297	사각!	scenes/survivor/survivor_rules.gd:2178
+1298	쿵쾅!	scenes/survivor/survivor_rules.gd:2201
+1299	슈웅!	scenes/survivor/survivor_rules.gd:2267
+1300	찌릿!	scenes/survivor/survivor_rules.gd:2288
+1301	뾰족!	scenes/survivor/survivor_rules.gd:2302
+1302	콰광!	scenes/survivor/survivor_rules.gd:2309
+1303	철퇴 %d개가 왕자 둘레를 빙글빙글 돌아요 (레벨 %d)\n닿은 적에게 피해 %d씩 (레벨마다 +4)\n레벨 2, 4에서 철퇴가 1개씩 늘어요. 금왕관이 있으면 1개 더	scenes/survivor/survivor_rules.gd:2436
+1304	\n레벨이 오를수록 더 세게 아파요	scenes/survivor/survivor_rules.gd:2474
+1305	%s\n피해 %d (레벨 %d), 레벨마다 +%d	scenes/survivor/survivor_rules.gd:2476
+1306	튼튼한 똥	scenes/survivor/survivor_rules.gd:2521
+1307	최대 체력 +30, 방어력 +4%, 체력 회복 UP	scenes/survivor/survivor_rules.gd:2521
+1308	매운 똥	scenes/survivor/survivor_rules.gd:2522
+1309	공격력 +15%, 크리티컬 +3%, 공격 속도 +5%	scenes/survivor/survivor_rules.gd:2522
+1310	쑥쑥 똥	scenes/survivor/survivor_rules.gd:2523
+1311	경험치 +12%, 구슬 줍는 거리 +20%, 체력 +15	scenes/survivor/survivor_rules.gd:2523
+1312	주르륵 똥	scenes/survivor/survivor_rules.gd:2524
+1313	이동 속도 +8%, 지나간 자리에 설사 웅덩이	scenes/survivor/survivor_rules.gd:2524
+1314	독가스 똥	scenes/survivor/survivor_rules.gd:2525
+1315	뿡! 방귀가 더 자주, 1.5배 세게 (한 번 더 고를 때마다 한 칸씩 더)	scenes/survivor/survivor_rules.gd:2525
+1316	냉동 똥	scenes/survivor/survivor_rules.gd:2526
+1317	때린 적이 꽁꽁 느려져요, 크리티컬 +3%	scenes/survivor/survivor_rules.gd:2526
+1318	바위 똥	scenes/survivor/survivor_rules.gd:2527
+1319	방어력 +6%, 부딪힌 적이 아파하고 튕겨 나가요	scenes/survivor/survivor_rules.gd:2527
+1320	황금 똥	scenes/survivor/survivor_rules.gd:2528
+1321	공격력 +10%, 각성 게이지 1.3배 빨리	scenes/survivor/survivor_rules.gd:2528
+1322	근육 똥	scenes/survivor/survivor_rules.gd:2529
+1323	근육 게이지 최대치 +12%, 방어력 +3%	scenes/survivor/survivor_rules.gd:2529
+1324	외계 똥	scenes/survivor/survivor_rules.gd:2530
+1325	크리티컬 +4%, 이동 속도 +5%, 공격 속도 +4%	scenes/survivor/survivor_rules.gd:2530
+1326	공격력	scenes/survivor/survivor_rules.gd:2606
+1327	경험치	scenes/survivor/survivor_rules.gd:2606
+1328	이동 속도	scenes/survivor/survivor_rules.gd:2606
+1329	공격 범위	scenes/survivor/survivor_rules.gd:2606
+1330	크리티컬	scenes/survivor/survivor_rules.gd:2606
+1331	방어력	scenes/survivor/survivor_rules.gd:2606
+1332	공격 속도	scenes/survivor/survivor_rules.gd:2606
+1333	튼튼 심장	scenes/survivor/survivor_rules.gd:2678
+1334	최대 체력 +12	scenes/survivor/survivor_rules.gd:2678
+1335	단단한 주먹	scenes/survivor/survivor_rules.gd:2679
+1336	공격력 +6%	scenes/survivor/survivor_rules.gd:2679
+1337	똥 갑옷	scenes/survivor/survivor_rules.gd:2680
+1338	방어력 +4%	scenes/survivor/survivor_rules.gd:2680
+1339	빠른 신발	scenes/survivor/survivor_rules.gd:2681
+1340	이동 속도 +5%	scenes/survivor/survivor_rules.gd:2681
+1341	자석 반지	scenes/survivor/survivor_rules.gd:2682
+1342	줍는 거리 +15%	scenes/survivor/survivor_rules.gd:2682
+1343	행운 +10% (아이템·크리티컬)	scenes/survivor/survivor_rules.gd:2683
+1344	공부 책	scenes/survivor/survivor_rules.gd:2684
+1345	경험치 +6%	scenes/survivor/survivor_rules.gd:2684
+1346	아령 연습	scenes/survivor/survivor_rules.gd:2685
+1347	공격 속도 +4%	scenes/survivor/survivor_rules.gd:2685
+1348	모자	scenes/survivor/survivor_rules.gd:2695
+1349	장갑	scenes/survivor/survivor_rules.gd:2695
+1350	신발	scenes/survivor/survivor_rules.gd:2695
+1351	목걸이	scenes/survivor/survivor_rules.gd:2695
+1352	밀짚모자	scenes/survivor/survivor_rules.gd:2699
+1353	최대 체력 +8	scenes/survivor/survivor_rules.gd:2699
+1354	해적 모자	scenes/survivor/survivor_rules.gd:2700
+1355	크리티컬 +3%	scenes/survivor/survivor_rules.gd:2700
+1356	프로펠러 모자	scenes/survivor/survivor_rules.gd:2701
+1357	변기 뚜껑 투구	scenes/survivor/survivor_rules.gd:2702
+1358	방어력 +5%	scenes/survivor/survivor_rules.gd:2702
+1359	꼬마 야구 모자	scenes/survivor/survivor_rules.gd:2703
+1360	졸졸 양동이	scenes/survivor/survivor_rules.gd:2704
+1361	공격 범위 +5%	scenes/survivor/survivor_rules.gd:2704
+1362	뿡뿡 방독면	scenes/survivor/survivor_rules.gd:2705
+1363	방어력 +4%, 체력 +5	scenes/survivor/survivor_rules.gd:2705
+1364	꽁꽁 털방울	scenes/survivor/survivor_rules.gd:2706
+1365	크리티컬 +4%	scenes/survivor/survivor_rules.gd:2706
+1366	돌 광부 헬멧	scenes/survivor/survivor_rules.gd:2707
+1367	방어력 +6%	scenes/survivor/survivor_rules.gd:2707
+1368	왕관 깃털	scenes/survivor/survivor_rules.gd:2708
+1369	공격력 +5%	scenes/survivor/survivor_rules.gd:2708
+1370	삼선 슬리퍼	scenes/survivor/survivor_rules.gd:2709
+1371	이동 속도 +3%	scenes/survivor/survivor_rules.gd:2709
+1372	번쩍 운동화	scenes/survivor/survivor_rules.gd:2710
+1373	이동 +4%, 줍는 거리 +8%	scenes/survivor/survivor_rules.gd:2710
+1374	스프링 신발	scenes/survivor/survivor_rules.gd:2711
+1375	이동 +3%, 공격 속도 +3%	scenes/survivor/survivor_rules.gd:2711
+1376	풍덩 장화	scenes/survivor/survivor_rules.gd:2712
+1377	이동 +4%, 체력 +5	scenes/survivor/survivor_rules.gd:2712
+1378	첨벙 오리발	scenes/survivor/survivor_rules.gd:2713
+1379	이동 속도 +6%	scenes/survivor/survivor_rules.gd:2713
+1380	뿡뿡 고무신	scenes/survivor/survivor_rules.gd:2714
+1381	쌩쌩 스케이트	scenes/survivor/survivor_rules.gd:2715
+1382	이동 속도 +7%	scenes/survivor/survivor_rules.gd:2715
+1383	쿵쿵 쇠 장화	scenes/survivor/survivor_rules.gd:2716
+1384	체력 +12	scenes/survivor/survivor_rules.gd:2716
+1385	반짝 금장화	scenes/survivor/survivor_rules.gd:2717
+1386	이동 +4%, 공격 속도 +3%	scenes/survivor/survivor_rules.gd:2717
+1387	고무 오리	scenes/survivor/survivor_rules.gd:2718
+1388	행운 +10%	scenes/survivor/survivor_rules.gd:2718
+1389	휴지 목도리	scenes/survivor/survivor_rules.gd:2719
+1390	체력 회복 +0.2/초	scenes/survivor/survivor_rules.gd:2719
+1391	무지개 사탕	scenes/survivor/survivor_rules.gd:2721
+1392	체력 회복 +0.25/초	scenes/survivor/survivor_rules.gd:2721
+1393	줄줄 휴지	scenes/survivor/survivor_rules.gd:2722
+1394	행운 +12%	scenes/survivor/survivor_rules.gd:2722
+1395	빵빵 풍선	scenes/survivor/survivor_rules.gd:2723
+1396	공격 범위 +6%	scenes/survivor/survivor_rules.gd:2723
+1397	반짝 고드름	scenes/survivor/survivor_rules.gd:2724
+1398	쩍쩍 곡괭이	scenes/survivor/survivor_rules.gd:2725
+1399	황금 훈장	scenes/survivor/survivor_rules.gd:2726
+1400	땀 머리띠	scenes/survivor/survivor_rules.gd:2727
+1401	쿵쿵 헬스화	scenes/survivor/survivor_rules.gd:2728
+1402	단백질 쉐이커	scenes/survivor/survivor_rules.gd:2729
+1403	반짝 안테나	scenes/survivor/survivor_rules.gd:2730
+1404	둥실 UFO 신발	scenes/survivor/survivor_rules.gd:2731
+1405	별빛 구슬	scenes/survivor/survivor_rules.gd:2732
+1406	새싹 꽃 화관	scenes/survivor/survivor_rules.gd:2734
+1407	폴짝 개구리 신발	scenes/survivor/survivor_rules.gd:2735
+1408	이동 +3%, 줍는 거리 +10%	scenes/survivor/survivor_rules.gd:2735
+1409	꼬마 새총	scenes/survivor/survivor_rules.gd:2736
+1410	공격력 +4%	scenes/survivor/survivor_rules.gd:2736
+1411	첨벙 물안경	scenes/survivor/survivor_rules.gd:2737
+1412	로켓 분사 신발	scenes/survivor/survivor_rules.gd:2738
+1413	빙글 튜브	scenes/survivor/survivor_rules.gd:2739
+1414	최대 체력 +10	scenes/survivor/survivor_rules.gd:2739
+1415	뭉게 방귀 구름	scenes/survivor/survivor_rules.gd:2740
+1416	퐁퐁 연기 신발	scenes/survivor/survivor_rules.gd:2741
+1417	콩 주머니	scenes/survivor/survivor_rules.gd:2742
+1418	눈사람 높은 모자	scenes/survivor/survivor_rules.gd:2743
+1419	뽀드득 눈신	scenes/survivor/survivor_rules.gd:2744
+1420	눈꽃 목걸이	scenes/survivor/survivor_rules.gd:2745
+1421	뿔 달린 바위 투구	scenes/survivor/survivor_rules.gd:2746
+1422	자갈 덩이 신발	scenes/survivor/survivor_rules.gd:2747
+1423	이끼 돌 방패	scenes/survivor/survivor_rules.gd:2748
+1424	금빛 월계관	scenes/survivor/survivor_rules.gd:2749
+1425	경험치 +8%	scenes/survivor/survivor_rules.gd:2749
+1426	벨벳 왕실 신발	scenes/survivor/survivor_rules.gd:2750
+1427	줍는 거리 +10%, 체력 +8	scenes/survivor/survivor_rules.gd:2750
+1428	보석 왕홀	scenes/survivor/survivor_rules.gd:2751
+1429	머리 위 바벨	scenes/survivor/survivor_rules.gd:2752
+1430	발목 모래주머니	scenes/survivor/survivor_rules.gd:2753
+1431	방어력 +4%, 체력 +6	scenes/survivor/survivor_rules.gd:2753
+1432	쇠 아령	scenes/survivor/survivor_rules.gd:2754
+1433	토성 고리 왕관	scenes/survivor/survivor_rules.gd:2755
+1434	푸른 제트 부츠	scenes/survivor/survivor_rules.gd:2756
+1435	별빛 광선총	scenes/survivor/survivor_rules.gd:2757
+1436	졸업 사각모	scenes/survivor/survivor_rules.gd:2759
+1437	경험치 +7%	scenes/survivor/survivor_rules.gd:2759
+1438	쑥쑥 키높이 신발	scenes/survivor/survivor_rules.gd:2760
+1439	꼬마 책가방	scenes/survivor/survivor_rules.gd:2761
+1440	줍는 거리 +12%	scenes/survivor/survivor_rules.gd:2761
+1441	보송 샤워 캡	scenes/survivor/survivor_rules.gd:2762
+1442	파도타기 서핑 신발	scenes/survivor/survivor_rules.gd:2763
+1443	이동 +5%, 공격 속도 +3%	scenes/survivor/survivor_rules.gd:2763
+1444	콸콸 물총	scenes/survivor/survivor_rules.gd:2764
+1445	고약한 파리 모자	scenes/survivor/survivor_rules.gd:2765
+1446	뽀글 방귀 버블 신발	scenes/survivor/survivor_rules.gd:2766
+1447	뿌우 방귀 나팔	scenes/survivor/survivor_rules.gd:2767
+1448	공격 속도 +5%	scenes/survivor/survivor_rules.gd:2767
+1449	얼음 성 왕관	scenes/survivor/survivor_rules.gd:2768
+1450	꽁꽁 얼음 블록 신발	scenes/survivor/survivor_rules.gd:2769
+1451	눈보라 스노볼	scenes/survivor/survivor_rules.gd:2770
+1452	반짝 수정 투구	scenes/survivor/survivor_rules.gd:2771
+1453	이끼 낀 바위 신발	scenes/survivor/survivor_rules.gd:2772
+1454	묵직 돌 망치	scenes/survivor/survivor_rules.gd:2773
+1455	금빛 큰 왕관	scenes/survivor/survivor_rules.gd:2774
+1456	보석 박힌 장화	scenes/survivor/survivor_rules.gd:2775
+1457	붉은 망토 브로치	scenes/survivor/survivor_rules.gd:2776
+1458	체력 회복 +0.3/초	scenes/survivor/survivor_rules.gd:2776
+1459	땀 닦는 목수건 두건	scenes/survivor/survivor_rules.gd:2777
+1460	줄넘기 운동화	scenes/survivor/survivor_rules.gd:2778
+1461	챔피언 벨트	scenes/survivor/survivor_rules.gd:2779
+1462	최대 체력 +12, 방어력 +3%	scenes/survivor/survivor_rules.gd:2779
+1463	별빛 우주 헬멧	scenes/survivor/survivor_rules.gd:2780
+1464	둥실 무중력 신발	scenes/survivor/survivor_rules.gd:2781
+1465	이동 +5%, 줍는 거리 +8%	scenes/survivor/survivor_rules.gd:2781
+1466	꼬마 UFO 드론	scenes/survivor/survivor_rules.gd:2782
+1467	줍는 거리 +12%, 행운 +6%	scenes/survivor/survivor_rules.gd:2782
+1468	꼬마 털장갑	scenes/survivor/survivor_rules.gd:2784
+1469	무지개 장갑	scenes/survivor/survivor_rules.gd:2785
+1470	쑥쑥 새싹 조끼	scenes/survivor/survivor_rules.gd:2786
+1471	왕똥 황금 갑옷	scenes/survivor/survivor_rules.gd:2787
+1472	공격력 +6%, 체력 +10	scenes/survivor/survivor_rules.gd:2787
+1473	첨벙 고무장갑	scenes/survivor/survivor_rules.gd:2788
+1474	폭포 물살 장갑	scenes/survivor/survivor_rules.gd:2789
+1475	물방울 비옷	scenes/survivor/survivor_rules.gd:2790
+1476	쌩쌩 수영복 갑옷	scenes/survivor/survivor_rules.gd:2791
+1477	이동 +5%, 공격 속도 +4%	scenes/survivor/survivor_rules.gd:2791
+1478	뿡뿡 고무장갑	scenes/survivor/survivor_rules.gd:2792
+1479	방귀 폭탄 장갑	scenes/survivor/survivor_rules.gd:2793
+1480	구름 쿠션 조끼	scenes/survivor/survivor_rules.gd:2794
+1481	방독 방귀 갑옷	scenes/survivor/survivor_rules.gd:2795
+1482	방어력 +6%, 공격 속도 +4%	scenes/survivor/survivor_rules.gd:2795
+1483	꽁꽁 벙어리장갑	scenes/survivor/survivor_rules.gd:2796
+1484	눈꽃 수정 장갑	scenes/survivor/survivor_rules.gd:2797
+1485	크리티컬 +5%	scenes/survivor/survivor_rules.gd:2797
+1486	얼음 비늘 조끼	scenes/survivor/survivor_rules.gd:2798
+1487	빙하 수정 갑옷	scenes/survivor/survivor_rules.gd:2799
+1488	방어력 +6%, 크리티컬 +4%	scenes/survivor/survivor_rules.gd:2799
+1489	자갈 장갑	scenes/survivor/survivor_rules.gd:2800
+1490	묵직 바위 주먹	scenes/survivor/survivor_rules.gd:2801
+1491	공격력 +7%	scenes/survivor/survivor_rules.gd:2801
+1492	돌 조각 흉갑	scenes/survivor/survivor_rules.gd:2802
+1493	화강암 대갑옷	scenes/survivor/survivor_rules.gd:2803
+1494	방어력 +8%, 체력 +12	scenes/survivor/survivor_rules.gd:2803
+1495	금실 하얀 장갑	scenes/survivor/survivor_rules.gd:2804
+1496	보석 왕실 장갑	scenes/survivor/survivor_rules.gd:2805
+1497	붉은 왕실 조끼	scenes/survivor/survivor_rules.gd:2806
+1498	황금 왕의 갑옷	scenes/survivor/survivor_rules.gd:2807
+1499	공격력 +7%, 방어력 +6%	scenes/survivor/survivor_rules.gd:2807
+1500	근육 보호 장갑	scenes/survivor/survivor_rules.gd:2808
+1501	챔피언 복싱 글러브	scenes/survivor/survivor_rules.gd:2809
+1502	땀복 조끼	scenes/survivor/survivor_rules.gd:2810
+1503	철벽 근육 갑옷	scenes/survivor/survivor_rules.gd:2811
+1504	방어력 +7%, 체력 +12	scenes/survivor/survivor_rules.gd:2811
+1505	은하 광택 장갑	scenes/survivor/survivor_rules.gd:2812
+1506	별빛 파워 글러브	scenes/survivor/survivor_rules.gd:2813
+1507	공격 범위 +7%	scenes/survivor/survivor_rules.gd:2813
+1508	불꽃 새싹 모자	scenes/survivor/survivor_rules.gd:2815
+1509	용암 털장갑	scenes/survivor/survivor_rules.gd:2816
+1510	불똥 장화	scenes/survivor/survivor_rules.gd:2817
+1511	이동 +6%, 체력 +8	scenes/survivor/survivor_rules.gd:2817
+1512	화염 새싹 조끼	scenes/survivor/survivor_rules.gd:2818
+1513	공격력 +8%, 체력 +12	scenes/survivor/survivor_rules.gd:2818
+1514	불씨 사탕 목걸이	scenes/survivor/survivor_rules.gd:2819
+1515	체력 회복 +0.35/초	scenes/survivor/survivor_rules.gd:2819
+1516	용암 양동이	scenes/survivor/survivor_rules.gd:2820
+1517	마그마 고무장갑	scenes/survivor/survivor_rules.gd:2821
+1518	불꽃 오리발	scenes/survivor/survivor_rules.gd:2822
+1519	이동 속도 +8%	scenes/survivor/survivor_rules.gd:2822
+1520	붉은 물살 비옷	scenes/survivor/survivor_rules.gd:2823
+1521	체력 +14, 공격 속도 +5%	scenes/survivor/survivor_rules.gd:2823
+1522	끓는 휴지 목걸이	scenes/survivor/survivor_rules.gd:2824
+1523	행운 +15%	scenes/survivor/survivor_rules.gd:2824
+1524	지옥 방독면	scenes/survivor/survivor_rules.gd:2825
+1525	방어력 +7%, 체력 +6	scenes/survivor/survivor_rules.gd:2825
+1526	불방귀 폭탄 장갑	scenes/survivor/survivor_rules.gd:2826
+1527	폭죽 고무신	scenes/survivor/survivor_rules.gd:2827
+1528	공격 속도 +6%	scenes/survivor/survivor_rules.gd:2827
+1529	화염 쿠션 갑옷	scenes/survivor/survivor_rules.gd:2828
+1530	방어력 +8%, 공격 속도 +5%	scenes/survivor/survivor_rules.gd:2828
+1531	불꽃 풍선 목걸이	scenes/survivor/survivor_rules.gd:2829
+1532	공격 범위 +8%	scenes/survivor/survivor_rules.gd:2829
+1533	불타는 얼음 왕관	scenes/survivor/survivor_rules.gd:2830
+1534	크리티컬 +6%	scenes/survivor/survivor_rules.gd:2830
+1535	녹는 불꽃 장갑	scenes/survivor/survivor_rules.gd:2831
+1536	불꽃 스케이트	scenes/survivor/survivor_rules.gd:2832
+1537	용암 빙하 갑옷	scenes/survivor/survivor_rules.gd:2833
+1538	방어력 +8%, 크리티컬 +5%	scenes/survivor/survivor_rules.gd:2833
+1539	붉은 고드름 목걸이	scenes/survivor/survivor_rules.gd:2834
+1540	용암 광부 헬멧	scenes/survivor/survivor_rules.gd:2835
+1541	불주먹 바위장갑	scenes/survivor/survivor_rules.gd:2836
+1542	공격력 +8%	scenes/survivor/survivor_rules.gd:2836
+1543	활화산 쇠장화	scenes/survivor/survivor_rules.gd:2837
+1544	체력 +16	scenes/survivor/survivor_rules.gd:2837
+1545	마그마 대갑옷	scenes/survivor/survivor_rules.gd:2838
+1546	방어력 +9%, 체력 +14	scenes/survivor/survivor_rules.gd:2838
+1547	불꽃 곡괭이 목걸이	scenes/survivor/survivor_rules.gd:2839
+1548	불꽃 왕관	scenes/survivor/survivor_rules.gd:2840
+1549	검붉은 왕실 장갑	scenes/survivor/survivor_rules.gd:2841
+1550	지옥 금장화	scenes/survivor/survivor_rules.gd:2842
+1551	마왕 왕의 갑옷	scenes/survivor/survivor_rules.gd:2843
+1552	공격력 +8%, 방어력 +7%	scenes/survivor/survivor_rules.gd:2843
+1553	붉은 훈장	scenes/survivor/survivor_rules.gd:2844
+1554	크리티컬 +6%, 공격력 +4%	scenes/survivor/survivor_rules.gd:2844
+1555	지옥 헬스 머리띠	scenes/survivor/survivor_rules.gd:2845
+1556	용암 복싱 글러브	scenes/survivor/survivor_rules.gd:2846
+1557	불꽃 런닝화	scenes/survivor/survivor_rules.gd:2847
+1558	지옥 근육 갑옷	scenes/survivor/survivor_rules.gd:2848
+1559	방어력 +8%, 체력 +14	scenes/survivor/survivor_rules.gd:2848
+1560	불타는 금메달	scenes/survivor/survivor_rules.gd:2849
+1561	불꽃 우주 헬멧	scenes/survivor/survivor_rules.gd:2850
+1562	붉은 은하 장갑	scenes/survivor/survivor_rules.gd:2851
+1563	혜성 부스터 신발	scenes/survivor/survivor_rules.gd:2852
+1564	블랙홀 갑옷	scenes/survivor/survivor_rules.gd:2853
+1565	붉은 토성 목걸이	scenes/survivor/survivor_rules.gd:2854
+1566	공격 범위 +8%, 공격 속도 +4%	scenes/survivor/survivor_rules.gd:2854
+1567	우주 비행복	scenes/survivor/survivor_rules.gd:2855
+1568	은하 수호 갑옷	scenes/survivor/survivor_rules.gd:2856
+1569	방어력 +6%, 행운 +10%	scenes/survivor/survivor_rules.gd:2856
+1570	새싹 쑥쑥 세트	scenes/survivor/survivor_rules.gd:2864
+1571	머리에서 꽃이 활짝!	scenes/survivor/survivor_rules.gd:2865
+1572	나 이제 화단이야!	scenes/survivor/survivor_rules.gd:2865
+1573	화장실 대탈출 세트	scenes/survivor/survivor_rules.gd:2866
+1574	휴지 꼬리가 줄줄~	scenes/survivor/survivor_rules.gd:2867
+1575	급해! 급해! 비켜~	scenes/survivor/survivor_rules.gd:2867
+1576	방독 뿡뿡 세트	scenes/survivor/survivor_rules.gd:2868
+1577	내 냄새에 내가 기절!	scenes/survivor/survivor_rules.gd:2869
+1578	마스크 썼으니 안심 뿡!	scenes/survivor/survivor_rules.gd:2869
+1579	꽁꽁 눈사람 세트	scenes/survivor/survivor_rules.gd:2870
+1580	당근 코가 쏙!	scenes/survivor/survivor_rules.gd:2871
+1581	난 눈사람이야! 안 녹아!	scenes/survivor/survivor_rules.gd:2871
+1582	돌머리 석공 세트	scenes/survivor/survivor_rules.gd:2872
+1583	돌머리가 반짝반짝!	scenes/survivor/survivor_rules.gd:2873
+1584	땅땅! 바위도 일한다!	scenes/survivor/survivor_rules.gd:2873
+1585	에헴 왕실 세트	scenes/survivor/survivor_rules.gd:2874
+1586	레드카펫이 쫙~	scenes/survivor/survivor_rules.gd:2875
+1587	짐이 납신다! 에헴!	scenes/survivor/survivor_rules.gd:2875
+1588	득근 헬스장 세트	scenes/survivor/survivor_rules.gd:2876
+1589	근육이 번쩍번쩍!	scenes/survivor/survivor_rules.gd:2877
+1590	오늘도 득근! 하나 더!	scenes/survivor/survivor_rules.gd:2877
+1591	UFO 외계인 세트	scenes/survivor/survivor_rules.gd:2878
+1592	UFO가 머리 위를 빙글!	scenes/survivor/survivor_rules.gd:2879
+1593	지구인, 반갑습니다!	scenes/survivor/survivor_rules.gd:2879
+1594	줍는 거리	scenes/survivor/survivor_rules.gd:2916
+1595	행운	scenes/survivor/survivor_rules.gd:2916
+1596	체력 회복	scenes/survivor/survivor_rules.gd:2916
+1597	%s +%s/초	scenes/survivor/survivor_rules.gd:2924
+1598	진화! 	scenes/survivor/survivor_rules.gd:3169
+1599	새 무기: 	scenes/survivor/survivor_rules.gd:3177
+1600	똥전 주머니	scenes/survivor/survivor_rules.gd:3205
+1601	똥전 +25	scenes/survivor/survivor_rules.gd:3205
+1602	쌍둥이 똥	scenes/survivor/survivor_rules.gd:3213
+1603	망토	scenes/survivor/survivor_rules.gd:3215
+1604	무대 6부터 마지막 보스	scenes/survivor/survivor_rules.gd:3566
+1605	어려움의 	scenes/survivor/survivor_rules.gd:3642
+1606	쭈욱!	scenes/survivor/view3d_survivor.gd:29
+1607	쭈와악!	scenes/survivor/view3d_survivor.gd:30
+1608	뿌우웅!	scenes/survivor/view3d_survivor.gd:31
+1609	꽁!	scenes/survivor/view3d_survivor.gd:32
+1610	새 옷	scenes/survivor/view3d_survivor.gd:1584
+1611	펑!	scenes/survivor/view3d_survivor.gd:1766
+1612	크리티컬! %d	scenes/survivor/view3d_survivor.gd:1928
+1613	얼음!	scenes/survivor/view3d_survivor.gd:1946
+1614	우박!	scenes/survivor/view3d_survivor.gd:2088
+1615	뽀옹!	scenes/survivor/view3d_survivor.gd:2392
+1616	부륵!	scenes/survivor/view3d_survivor.gd:2393
+1617	철퍽 뿡!	scenes/survivor/view3d_survivor.gd:2393
+1618	부와앙!	scenes/survivor/view3d_survivor.gd:2394
+1619	푸쉬이익!	scenes/survivor/view3d_survivor.gd:2394
+1620	뽀드득 뿡!	scenes/survivor/view3d_survivor.gd:2395
+1621	쌩~ 뿡!	scenes/survivor/view3d_survivor.gd:2395
+1622	후우웅~	scenes/survivor/view3d_survivor.gd:2395
+1623	쿠르릉 뿡!	scenes/survivor/view3d_survivor.gd:2396
+1624	덜컹 뿡!	scenes/survivor/view3d_survivor.gd:2396
+1625	뿌앙~!	scenes/survivor/view3d_survivor.gd:2397
+1626	왕방귀!	scenes/survivor/view3d_survivor.gd:2397
+1627	뿡빠라밤!	scenes/survivor/view3d_survivor.gd:2397
+1628	우주 뿡!	scenes/survivor/view3d_survivor.gd:2398
+1629	슈웅 뿡!	scenes/survivor/view3d_survivor.gd:2398
+1630	뿌우웅~	scenes/survivor/view3d_survivor.gd:2398
+1631	펑! 상자가 터졌다!	scenes/survivor/view3d_survivor.gd:2782
+1632	뿅! 상자가 열려요	scenes/survivor/view3d_survivor.gd:2782
+1633	푸와아앙!!	scenes/survivor/view3d_survivor.gd:2808
+1634	코 막아!	scenes/survivor/view3d_survivor.gd:3018
+1635	도망가!	scenes/survivor/view3d_survivor.gd:3018
+1636	웩!	scenes/survivor/view3d_survivor.gd:3018
+1637	어려움 	scenes/survivor/view3d_survivor.gd:3380
+1638	%s 룬	scenes/survivor/view3d_survivor.gd:3380
+1639	6무대 보스	scenes/survivor/wardrobe.gd:24
+1640	어려움에서	scenes/survivor/wardrobe.gd:24
+1641	똥 옷장	scenes/survivor/wardrobe.gd:51
+1642	옷 확률	scenes/survivor/wardrobe.gd:64
+1643	Btn_옷확률	scenes/survivor/wardrobe.gd:65
+1644	%s 옷장	scenes/survivor/wardrobe.gd:78
+1645	앞	scenes/survivor/wardrobe.gd:90
+1646	뒤	scenes/survivor/wardrobe.gd:90
+1647	%s: %s를 물리치면 가끔 나와요	scenes/survivor/wardrobe.gd:179
+1648	똥전이 모자라요 (%d 필요)	scenes/survivor/wardrobe.gd:200
+1649	옷은 살 수 없고 보스를 물리치면 땅에 떨어져요 (주워야 해요)\n아직 못 가진 이 똥의 옷만 나와요\n\n중간 보스 한 마리: %d%%\n   일반·고급 옷\n마지막 보스(대마왕·드래곤): %d%%\n   희귀·영웅 옷\n무대 6번부터 마지막 보스: %d%%\n   전설 옷\n\n어려움 전용 옷 (어려움에서만):\n중간 보스 %s%%: 모자·장갑·신발\n마지막 보스 %s%%: 갑옷·목걸이\n\n칸: 모자·장갑·신발·갑옷·목걸이 / 레이드에서는 안 나와요	scenes/survivor/wardrobe.gd:227
+1650	똥전 %d  ·  옷은 보스에게서 나와요	scenes/survivor/wardrobe.gd:252
+1651	끼는 중	scenes/survivor/wardrobe.gd:260
+1652	강화 %d	scenes/survivor/wardrobe.gd:277
+1653	%s  %d/5벌	scenes/survivor/wardrobe.gd:345
+1654	3벌: 	scenes/survivor/wardrobe.gd:350
+1655	5벌: 	scenes/survivor/wardrobe.gd:351
+1656	필요한 옷: 	scenes/survivor/wardrobe.gd:357
+1657	30일 출석 똥통	scenes/title/attendance_ui.gd:53
+1658	빠진 날이 있어도 괜찮아요. 오는 날마다 한 칸씩!	scenes/title/attendance_ui.gd:68
+1659	똥통 열기!	scenes/title/attendance_ui.gd:117
+1660	Btn_똥통열기	scenes/title/attendance_ui.gd:118
+1661	  큰 똥통이에요!	scenes/title/attendance_ui.gd:136
+1662	오늘은 %d일째 똥통%s	scenes/title/attendance_ui.gd:137
+1663	오늘 똥통은 열었어요. 내일 또 만나요!	scenes/title/attendance_ui.gd:141
+1664	내일 또 열어요	scenes/title/attendance_ui.gd:142
+1665	열리는 중...	scenes/title/attendance_ui.gd:153
+1666	+%d 똥전!	scenes/title/attendance_ui.gd:163
+1667	%d일째 출석 완료! 내일 또 만나요	scenes/title/attendance_ui.gd:177
+1668	Btn_출석	scenes/title/attendance_ui.gd:185
+1669	출석	scenes/title/attendance_ui.gd:209
+1670	%d일	scenes/title/attendance_ui.gd:307
+1671	[어려움 모드]	scenes/title/chapter_select.gd:34
+1672	무대 고르기	scenes/title/chapter_select.gd:34
+1673	(최고 %d:%02d, 똥전 %d)	scenes/title/chapter_select.gd:72
+1674	[어려움] 무대 %d: %s\n체력 ×%s · 공격 ×%s · 똥전 ×%s	scenes/title/chapter_select.gd:75
+1675	무대 %d: %s\n똥전 ×%.1f · 적 세기 ×%.2f	scenes/title/chapter_select.gd:77
+1676	[어려움] 무대 %d: %s\n[잠김]\n앞 무대를 클리어하세요	scenes/title/chapter_select.gd:81
+1677	전투 시작!	scenes/title/chapter_select.gd:94
+1678	Btn_서바이버	scenes/title/chapter_select.gd:95
+1679	어려움	scenes/title/chapter_select.gd:114
+1680	Btn_어려움	scenes/title/chapter_select.gd:115
+1681	Btn_일반	scenes/title/chapter_select.gd:115
+1682	 · 지금	scenes/title/chapter_select.gd:120
+1683	어려움 (잠김)	scenes/title/chapter_select.gd:125
+1684	일반 난이도 전 무대를 클리어하면 열려요	scenes/title/chapter_select.gd:126
+1685	Btn_무대	scenes/title/chapter_select.gd:136
+1686	Btn_캐릭터2	scenes/title/chapter_select.gd:146
+1687	캐릭터 고르기 · 강하게	scenes/title/chapter_select.gd:146
+1688	Btn_옷장	scenes/title/chapter_select.gd:146
+1689	Btn_레이드	scenes/title/chapter_select.gd:147
+1690	Btn_미션	scenes/title/chapter_select.gd:147
+1691	미션	scenes/title/chapter_select.gd:147
+1692	뒤로가기	scenes/title/chapter_select.gd:164
+1693	Btn_내이름	scenes/title/chapter_select.gd:171
+1694	쿠폰	scenes/title/coupon_ui.gd:13
+1695	Btn_쿠폰	scenes/title/coupon_ui.gd:14
+1696	쿠폰 입력	scenes/title/coupon_ui.gd:37
+1697	받은 코드 12글자를 넣어 주세요	scenes/title/coupon_ui.gd:42
+1698	받기	scenes/title/coupon_ui.gd:71
+1699	Btn_받기	scenes/title/coupon_ui.gd:72
+1700	코드는 12글자예요 (예: ABCD-EFGH-JKLM)	scenes/title/coupon_ui.gd:81
+1701	확인하는 중...	scenes/title/coupon_ui.gd:84
+1702	똥전 %s개	scenes/title/coupon_ui.gd:104
+1703	룬 %s	scenes/title/coupon_ui.gd:106
+1704	하루 3개, 날마다 새로 나와요!	scenes/title/daily_ui.gd:25
+1705	지금은 쉬는 중이에요	scenes/title/daily_ui.gd:58
+1706	받음	scenes/title/daily_ui.gd:79
+1707	똥전 %d 받기	scenes/title/daily_ui.gd:79
+1708	사용자 경험치 +%d   Lv.%d	scenes/title/level_ui.gd:56
+1709	 (최고 레벨!)	scenes/title/level_ui.gd:60
+1710	\n레벨 업! Lv.%d → Lv.%d   똥전 +%d	scenes/title/level_ui.gd:62
+1711	레벨 업!	scenes/title/level_ui.gd:116
+1712	똥전 +%d	scenes/title/level_ui.gd:117
+1713	공격력·방어력 +%d%%	scenes/title/level_ui.gd:117
+1714	손가락으로 화면을 끌면\n똥 왕자가 그쪽으로 걸어요	scenes/title/loading_screen.gd:24
+1715	공격은 내 똥이 알아서 해요\n피하는 데만 집중해요	scenes/title/loading_screen.gd:25
+1716	똥 구슬을 모으면 레벨 업!\n카드 3장 중 하나를 골라요	scenes/title/loading_screen.gd:26
+1717	파란 자석 똥을 먹으면\n똥 구슬이 몽땅 날아와요	scenes/title/loading_screen.gd:27
+1718	게이지가 꽉 차면 각성!\n5초 동안 아주 세져요	scenes/title/loading_screen.gd:28
+1719	매일 똥통을 열면\n똥전이 쏟아져요	scenes/title/loading_screen.gd:29
+1720	대장간에서 똥전으로\n왕자를 더 세게 만들어요	scenes/title/loading_screen.gd:30
+1721	룬을 끼우면\n스킬이 더 세져요	scenes/title/loading_screen.gd:31
+1722	레벨업 카드가 마음에 안 들면\n다시 뽑을 수 있어요	scenes/title/loading_screen.gd:32
+1723	꿀팁	scenes/title/loading_screen.gd:97
+1724	준비 완료!	scenes/title/loading_screen.gd:181
+1725	똥 제국으로 가는 중	scenes/title/loading_screen.gd:183
+1726	매일 미션	scenes/title/mission_tabs.gd:22
+1727	칭호 미션	scenes/title/mission_tabs.gd:22
+1728	내 이름과 나라	scenes/title/profile.gd:31
+1729	이름 (8글자까지)	scenes/title/profile.gd:43
+1730	Lv.%d   공격력 +%d%%	scenes/title/profile.gd:80
+1731	경험치 %d/%d	scenes/title/profile.gd:86
+1732	최고 레벨!	scenes/title/profile.gd:86
+1733	저장하고 돌아가기	scenes/title/profile.gd:112
+1734	Btn_저장	scenes/title/profile.gd:113
+1735	순위표	scenes/title/ranking.gd:43
+1736	Btn_이전무대	scenes/title/ranking.gd:51
+1737	Btn_다음무대	scenes/title/ranking.gd:56
+1738	난이도: 일반	scenes/title/ranking.gd:69
+1739	Btn_난이도	scenes/title/ranking.gd:70
+1740	난이도: 어려움	scenes/title/ranking.gd:74
+1741	올리기 성공 (%s)	scenes/title/ranking.gd:134
+1742	올리기 실패 (%s)	scenes/title/ranking.gd:134
+1743	로그인됨	scenes/title/ranking.gd:143
+1744	로그인 안 됨	scenes/title/ranking.gd:143
+1745	순위표 꺼짐(플러그인·ID 없음) · 	scenes/title/ranking.gd:144
+1746	%s구글 %s · %s · %s	scenes/title/ranking.gd:145
+1747	올린 적 없음	scenes/title/ranking.gd:145
+1748	[어려움] 	scenes/title/ranking.gd:157
+1749	전 세계에서 가장 오래 버틴 기록	scenes/title/ranking.gd:162
+1750	불러오는 중...	scenes/title/ranking.gd:167
+1751	구글 연동을 하면 세계 순위도 함께 보여요	scenes/title/ranking.gd:171
+1752	캐릭터마다 가장 오래 버틴 기록	scenes/title/ranking.gd:176
+1753	아직 기록이 없어요.\n서바이버 모드에서 버텨 봐요!	scenes/title/ranking.gd:182
+1754	불러옴 %d명%s	scenes/title/ranking.gd:216
+1755	, 내 순위 %d	scenes/title/ranking.gd:216
+1756	, 내 기록 없음	scenes/title/ranking.gd:216
+1757	불러오기 실패 (%s)	scenes/title/ranking.gd:230
+1758	세계 순위를 못 불러와서 이 기기 기록이에요	scenes/title/ranking.gd:233
+1759	아직 아무도 기록이 없어요.\n첫 번째가 되어 봐요!	scenes/title/ranking.gd:249
+1760	드래곤	scenes/title/ranking.gd:327
+1761	 처치 ★	scenes/title/ranking.gd:327
+1762	똥전 꾸러미	scenes/title/shop.gd:15
+1763	똥전을 한 번에 많이 받아요	scenes/title/shop.gd:15
+1764	광고 없애기	scenes/title/shop.gd:16
+1765	광고 없이 이어하기와 똥전 2배	scenes/title/shop.gd:16
+1766	반짝 옷 세트	scenes/title/shop.gd:17
+1767	똥 옷장에 특별한 옷이 생겨요	scenes/title/shop.gd:17
+1768	새 똥 친구	scenes/title/shop.gd:18
+1769	새로운 똥 캐릭터를 데려와요	scenes/title/shop.gd:18
+1770	똥 상점	scenes/title/shop.gd:31
+1771	내 똥전 %d	scenes/title/shop.gd:39
+1772	곧 문을 열어요!	scenes/title/shop.gd:46
+1773	준비 중	scenes/title/shop.gd:97
+1774	처음부터	scenes/title/title_screen.gd:85
+1775	상점	scenes/title/title_screen.gd:91
+1776	Btn_순위표	scenes/title/title_screen.gd:160
+1777	설정	scenes/title/title_screen.gd:168
+1778	Btn_설정	scenes/title/title_screen.gd:169
+1779	소리 설정	scenes/title/title_screen.gd:194
+1780	구글 연동	scenes/title/title_screen.gd:201
+1781	Btn_구글저장	scenes/title/title_screen.gd:202
+1782	구글 연동됨	scenes/title/title_screen.gd:272
+1783	배경음	scenes/title/title_screen.gd:347
+1784	효과음	scenes/title/title_screen.gd:347
+1785	Check_절전	scenes/title/title_screen.gd:393
+1786	절전 모드 (30프레임)	scenes/title/title_screen.gd:394
+1787	폰이 뜨거우면 켜 보세요. 조금 덜 부드러워요.	scenes/title/title_screen.gd:404
+1788	%d장부터 이어하기	scenes/title/title_screen.gd:426
+1789	1장부터 시작	scenes/title/title_screen.gd:426
+1790	스토리 모드\n	scenes/title/title_screen.gd:427
+1791	서바이버 모드\n	scenes/title/title_screen.gd:433
+1792	무료 도전 %d번 남음!	scenes/title/title_screen.gd:449
+1793	오늘 남은 도전 %d번	scenes/title/title_screen.gd:449
+1794	오늘 도전 끝, 내일 또!	scenes/title/title_screen.gd:449
+1795	혼자 하는 레이드\n	scenes/title/title_screen.gd:450
+1796	스토리 모드	scenes/title/title_screen.gd:499
+1797	Btn_이어하기	scenes/title/title_screen.gd:504
+1798	Btn_처음부터	scenes/title/title_screen.gd:508
+1799	똥	scenes/title/title_screen.gd:557
+1800	제	scenes/title/title_screen.gd:557
+1801	국	scenes/title/title_screen.gd:557
+1802	의	scenes/title/title_screen.gd:557
+1803	위	scenes/title/title_screen.gd:557
+1804	기	scenes/title/title_screen.gd:557
+1805	새 업데이트가 있어요 (안드로이드가 아니라 안내 창은 안 띄워요)	scenes/title/title_screen.gd:711
+1806	새 업데이트가 나왔어요!	scenes/title/title_screen.gd:741
+1807	플레이 스토어에서 업데이트하고\n새 버전으로 놀아요	scenes/title/title_screen.gd:746
+1808	업데이트하기	scenes/title/title_screen.gd:750
+1809	Btn_업데이트	scenes/title/title_screen.gd:751
+1810	나중에	scenes/title/title_screen.gd:757
+1811	Btn_나중에	scenes/title/title_screen.gd:758
+1812	플레이 스토어 열기 (안드로이드가 아니라 안 열어요)	scenes/title/title_screen.gd:772
+1813	테스터 감사 선물	scenes/title/title_screen.gd:833
+1814	먼저 놀아 줘서 고마워요!\n똥전 %s개를 드려요.	scenes/title/title_screen.gd:838
+1815	고마워요	scenes/title/title_screen.gd:842
+1816	Btn_선물받기	scenes/title/title_screen.gd:843
+1817	단 칭호 없음\n미션을 채워 칭호를 얻어요!	scenes/title/titles_ui.gd:77
+1818	[%s] 달았어요!\n%s	scenes/title/titles_ui.gd:80
+1819	벗기	scenes/title/titles_ui.gd:85
+1820	달기	scenes/title/titles_ui.gd:85
+1821	미션: %s %s/%s	scenes/title/titles_ui.gd:106
+1822	효과: 	scenes/title/titles_ui.gd:108
+1823	이어하기	scripts/ads.gd:23
+1824	똥전 2배	scripts/ads.gd:23
+1825	카드 다시 뽑기	scripts/ads.gd:23
+1826	레이드 도전	scripts/ads.gd:23
+1827	스테미나 충전	scripts/ads.gd:23
+1828	광고를 불러오고 있어요...	scripts/ads.gd:103
+1829	지금은 광고가 없어요.\n조금 뒤에 다시 해 봐요!	scripts/ads.gd:158
+1830	광고 자리\n(%s)\n\n%d	scripts/ads.gd:200
+1831	한국	scripts/art/flag_icon.gd:5
+1832	미국	scripts/art/flag_icon.gd:5
+1833	일본	scripts/art/flag_icon.gd:5
+1834	중국	scripts/art/flag_icon.gd:5
+1835	베트남	scripts/art/flag_icon.gd:6
+1836	프랑스	scripts/art/flag_icon.gd:6
+1837	독일	scripts/art/flag_icon.gd:6
+1838	영국	scripts/art/flag_icon.gd:6
+1839	또	scripts/art/title_logo.gd:84
+1840	제국	scripts/art/title_logo.gd:86
+1841	위기	scripts/art/title_logo.gd:88
+1842	서바이버	scripts/art/title_logo.gd:90
+1843	으윽	scripts/audio/sound.gd:103
+1844	아야	scripts/audio/sound.gd:103
+1845	으악	scripts/audio/sound.gd:103
+1846	앗	scripts/audio/sound.gd:103
+1847	번쩍	scripts/audio/sound.gd:106
+1848	뚝딱	scripts/audio/sound.gd:109
+1849	짠	scripts/audio/sound.gd:112
+1850	불끈	scripts/audio/sound.gd:115
+1851	탁	scripts/audio/sound.gd:118
+1852	챙	scripts/audio/sound.gd:118
+1853	퍽	scripts/audio/sound.gd:118
+1854	슉	scripts/audio/sound.gd:118
+1855	팅	scripts/audio/sound.gd:130
+1856	놓쳤	scripts/audio/sound.gd:132
+1857	빗나	scripts/audio/sound.gd:132
+1858	막다른	scripts/audio/sound.gd:132
+1859	힘을 더	scripts/audio/sound.gd:132
+1860	먼저	scripts/audio/sound.gd:132
+1861	좋아요	scripts/audio/sound.gd:134
+1862	잡았다	scripts/audio/sound.gd:134
+1863	반짝	scripts/audio/sound.gd:134
+1864	피했	scripts/audio/sound.gd:134
+1865	아슬아슬	scripts/audio/sound.gd:134
+1866	맞는 길	scripts/audio/sound.gd:134
+1867	성공	scripts/audio/sound.gd:134
+1868	막았	scripts/audio/sound.gd:134
+1869	고쳤	scripts/audio/sound.gd:134
+1870	우리 집	scripts/audio/sound.gd:134
+1871	이쪽	scripts/audio/sound.gd:134
+1872	중간 저장	scripts/audio/sound.gd:134
+1873	비밀	scripts/audio/sound.gd:134
+1874	나타났	scripts/audio/sound.gd:136
+1875	화가 났	scripts/audio/sound.gd:136
+1876	날아올라	scripts/audio/sound.gd:136
+1877	나와라	scripts/audio/sound.gd:136
+1878	처음 화면·메뉴: 영웅 팡파르	scripts/audio/sound.gd:508
+1879	서바이버 1 똥 마을: 씩씩한 행진곡	scripts/audio/sound.gd:509
+1880	서바이버 2 방귀 숲: 달리는 모험	scripts/audio/sound.gd:510
+1881	서바이버 3 얼음 동굴: 반짝이는 합창	scripts/audio/sound.gd:511
+1882	서바이버 4 똥 화산: 빠른 단조 모험	scripts/audio/sound.gd:512
+1883	서바이버 5 드래곤 본거지: 묵직한 금관	scripts/audio/sound.gd:513
+1884	서바이버 6 재도전 둥지: 가장 빠른 싸움	scripts/audio/sound.gd:514
+1885	서바이버 7 똥의 신 제단: 합창과 금관	scripts/audio/sound.gd:515
+1886	서바이버 8 구름 왕국: 시원하게 나는 금관	scripts/audio/sound.gd:516
+1887	서바이버 9 우주 똥별: 반짝이는 신비	scripts/audio/sound.gd:517
+1888	서바이버 10 그림자 제국: 어둡고 빠른 싸움	scripts/audio/sound.gd:518
+1889	혼자 하는 레이드: 돌연변이 똥드래곤, 묵직한 금관	scripts/audio/sound.gd:519
+1890	중간 보스: 긴장감	scripts/audio/sound.gd:520
+1891	똥 대마왕: 쿵쿵 무겁게	scripts/audio/sound.gd:521
+1892	똥 드래곤: 가장 웅장하게	scripts/audio/sound.gd:522
+1893	평화: 크고 따뜻한 찬가	scripts/audio/sound.gd:523
+1894	똥 무사	scripts/battle/battle_rules.gd:69
+1895	칼 휘두르기	scripts/battle/battle_rules.gd:124
+1896	무사 부르기	scripts/battle/battle_rules.gd:127
+1897	뿔 박치기	scripts/battle/battle_rules.gd:129
+1898	내려찍기	scripts/battle/battle_rules.gd:130
+1899	%s %d번	scripts/battle/battle_rules.gd:472
+1900	없음	scripts/battle/battle_rules.gd:473
+1901	각성 게이지	scripts/battle/battle_stage.gd:61
+1902	근육 주먹!	scripts/battle/battle_stage.gd:62
+1903	으윽!	scripts/battle/battle_stage.gd:156
+1904	아슬아슬!	scripts/battle/battle_stage.gd:158
+1905	무사들아, 나와라!	scripts/battle/battle_stage.gd:160
+1906	대마왕이 화가 났어요!	scripts/battle/battle_stage.gd:172
+1907	드래곤이 날아올라요!	scripts/battle/battle_stage.gd:174
+1908	가슴 비늘이 빛나요! 사슬 무기로!	scripts/battle/battle_stage.gd:176
+1909	팅! 틈을 노려요	scripts/battle/battle_stage.gd:213
+1910	슉!	scripts/battle/battle_stage.gd:217
+1911	힘을 더 모아요	scripts/battle/battle_stage.gd:232
+1912	꼬리를 막았어요!	scripts/battle/battle_stage.gd:241
+1913	근육 주먹!!	scripts/battle/battle_stage.gd:267
+1914	쾅!!	scripts/battle/battle_stage.gd:275
+1915	똥 왕자 %d / %d	scripts/battle/battle_stage.gd:296
+1916	남은 무사 %d	scripts/battle/battle_stage.gd:303
+1917	지금이야!	scripts/battle/battle_stage.gd:338
+1918	등장	scripts/chapters.gd:5
+1919	준비	scripts/chapters.gd:5
+1920	구멍 탐험	scripts/chapters.gd:5
+1921	성벽 돌파	scripts/chapters.gd:5
+1922	무사들과 대마왕	scripts/chapters.gd:5
+1923	재도전	scripts/chapters.gd:5
+1924	각성과 결말	scripts/chapters.gd:5
+1925	평화	scripts/chapters.gd:5
+1926	클라우드 꺼짐 (이 기기에서는 쓸 수 없어요)	scripts/cloud_save.gd:44
+1927	구글 로그인 확인 중	scripts/cloud_save.gd:86
+1928	구글 로그인 창을 여는 중	scripts/cloud_save.gd:119
+1929	똥제국의 위기 저장	scripts/cloud_save.gd:187
+1930	구글 로그인 됨, 클라우드 확인 중	scripts/cloud_save.gd:203
+1931	구글 연동 안 됨 (위의 구글 연동 버튼)	scripts/cloud_save.gd:203
+1932	클라우드 맞춤 (%s)	scripts/cloud_save.gd:252
+1933	클라우드 기록을 받음	scripts/cloud_save.gd:252
+1934	이 기기 기록을 씀	scripts/cloud_save.gd:252
+1935	구글 계정에서 기록을 불러왔어요	scripts/cloud_save.gd:256
+1936	구글 연동됨! 기록이 구글 계정에 저장돼요	scripts/cloud_save.gd:258
+1937	클라우드에 저장함 (%s)	scripts/cloud_save.gd:266
+1938	구글 연동 실패: %s	scripts/cloud_save.gd:274
+1939	클라우드 %s 실패: %s	scripts/cloud_save.gd:278
+1940	읽기	scripts/cloud_save.gd:278
+1941	저장	scripts/cloud_save.gd:278
+1942	잠깐 쉬었다 다시 해 주세요 (%d초)	scripts/coupon.gd:58
+1943	지금은 쿠폰을 쓸 수 없어요	scripts/coupon.gd:66
+1944	쿠폰을 불러오지 못했어요.\n인터넷을 확인해 주세요	scripts/coupon.gd:74
+1945	쿠폰 서버가 이상해요. 잠시 뒤에 다시 해 주세요	scripts/coupon.gd:87
+1946	없는 코드예요	scripts/coupon.gd:91
+1947	쓸 수 없는 쿠폰이에요	scripts/coupon.gd:92
+1948	\n여러 번 틀려서 %d초 쉬어요	scripts/coupon.gd:102
+1949	쿠폰을 받았어요!	scripts/coupon.gd:117
+1950	방귀 400번 뀌기	scripts/daily_missions.gd:14
+1951	방귀 800번 뀌기	scripts/daily_missions.gd:15
+1952	적 3,000마리 물리치기	scripts/daily_missions.gd:16
+1953	적 6,000마리 물리치기	scripts/daily_missions.gd:17
+1954	보스 10마리 쓰러뜨리기	scripts/daily_missions.gd:18
+1955	서바이버 5판 하기	scripts/daily_missions.gd:19
+1956	서바이버 8판 하기	scripts/daily_missions.gd:20
+1957	합쳐서 25분 버티기	scripts/daily_missions.gd:21
+1958	엉엉, 엄마~!	scripts/gags.gd:14
+1959	새싹이 시들었어요...	scripts/gags.gd:14
+1960	미끄러져 간다~!	scripts/gags.gd:15
+1961	화장실이 급해서 간다~	scripts/gags.gd:15
+1962	뿌웅~ 날아간다~	scripts/gags.gd:16
+1963	방귀 힘이 다 빠졌어요...	scripts/gags.gd:16
+1964	와장창! 녹는다~	scripts/gags.gd:17
+1965	팥빙수가 되었어요...	scripts/gags.gd:17
+1966	쿠웅... 변비야...	scripts/gags.gd:18
+1967	조각상이 되었어요...	scripts/gags.gd:18
+1968	왕관아, 어디 가니~	scripts/gags.gd:19
+1969	짐은... 잠깐 쉰다...	scripts/gags.gd:19
+1970	팔굽혀펴기... 하나 더...	scripts/gags.gd:20
+1971	근육이... 쥐 났어...	scripts/gags.gd:20
+1972	외계 본부, 응답하라~	scripts/gags.gd:21
+1973	UFO가 나를 부른다~	scripts/gags.gd:21
+1974	쑥쑥 자란다!	scripts/gags.gd:26
+1975	나 좀 컸나?	scripts/gags.gd:26
+1976	새싹이 간질간질!	scripts/gags.gd:26
+1977	힘이 콸콸 난다!	scripts/gags.gd:27
+1978	더 빨리 달려야지!	scripts/gags.gd:27
+1979	급한 일은 없어요!	scripts/gags.gd:27
+1980	힘이 뿡뿡 솟는다!	scripts/gags.gd:28
+1981	방귀 파워 업!	scripts/gags.gd:28
+1982	뿡, 뭘 고를까?	scripts/gags.gd:28
+1983	얼음처럼 쿨하게!	scripts/gags.gd:29
+1984	꽁꽁 힘을 모아요!	scripts/gags.gd:29
+1985	머리가 띵~ 차가워!	scripts/gags.gd:29
+1986	단단해지는 중이야.	scripts/gags.gd:30
+1987	굴러서 고민 중...	scripts/gags.gd:30
+1988	돌머리도 생각을 해요!	scripts/gags.gd:30
+1989	에헴! 짐이 고르겠다!	scripts/gags.gd:31
+1990	왕은 신중하다!	scripts/gags.gd:31
+1991	왕관이 반짝반짝!	scripts/gags.gd:31
+1992	근육이 좋아한다!	scripts/gags.gd:32
+1993	이건 득근이다!	scripts/gags.gd:32
+1994	하나, 둘, 고른다!	scripts/gags.gd:32
+1995	외계 두뇌 가동!	scripts/gags.gd:33
+1996	삐리빅, 분석 중!	scripts/gags.gd:33
+1997	별이 알려 주네!	scripts/gags.gd:33
+1998	삐이이~ 초음파 간다!	scripts/gags.gd:38
+1999	내 귀는 코보다 예민해!	scripts/gags.gd:38
+2000	쿵! 바위 한 판 갈까?	scripts/gags.gd:39
+2001	변비 때문에 화났다!	scripts/gags.gd:39
+2002	불 세 갈래, 주문하셨죠?	scripts/gags.gd:40
+2003	화장실 줄 서는 중이야!	scripts/gags.gd:40
+2004	돌격이다! 앞으로~!	scripts/gags.gd:41
+2005	내 칼은 빠르다... 방귀보다!	scripts/gags.gd:41
+2006	어둠의 십자가 간다!	scripts/gags.gd:42
+2007	무서워서 방귀 뀌지 마라!	scripts/gags.gd:42
+2008	불꽃 별이 쏟아진다!	scripts/gags.gd:43
+2009	이 몸이 똥 드래곤이다!	scripts/gags.gd:43
+2010	부글부글 거품 폭탄!	scripts/gags.gd:44
+2011	내 거품을 건드리지 마!	scripts/gags.gd:44
+2012	먹물 비가 내려요~	scripts/gags.gd:45
+2013	다리가 여덟이라 바빠!	scripts/gags.gd:45
+2014	으앗! 이게 뭐야?!	scripts/gags.gd:49
+2015	깜짝이야!	scripts/gags.gd:49
+2016	상자가 터졌다!	scripts/gags.gd:49
+2017	와아~ 번쩍번쩍!	scripts/gags.gd:49
+2018	내 모자!	scripts/gags.gd:52
+2019	모자야~	scripts/gags.gd:52
+2020	머리 시려워!	scripts/gags.gd:52
+2021	똥 제국을 구한 위대한 똥	scripts/gags.gd:93
+2022	한 대도 안 맞은 깔끔쟁이	scripts/gags.gd:95
+2023	방귀 %s번 뀐 자	scripts/gags.gd:97
+2024	똥 %s마리 쓸어버린 청소부	scripts/gags.gd:99
+2025	똥 %s마리 물리친 사냥꾼	scripts/gags.gd:101
+2026	엉덩이로 %s 아픔 받은 맷집왕	scripts/gags.gd:103
+2027	레벨 %d까지 쑥쑥 큰 똥나무	scripts/gags.gd:105
+2028	화장실 가다 쓰러진 급똥이	scripts/gags.gd:107
+2029	끝까지 안 놓친 참을성 대장	scripts/gags.gd:109
+2030	방귀 %d번 뀐 수줍은 똥	scripts/gags.gd:111
+2031	씩씩한 똥 모험가	scripts/gags.gd:113
+2032	올리는 중	scripts/leaderboard.gd:71
+2033	원격 설정: 받지 못해서 	scripts/remote_config.gd:278
+2034	 값을 써요 (result=%d, code=%d)	scripts/remote_config.gd:278
+2035	똥 용사	scripts/save_data.gd:331
+2036	\n\n%d장 '%s'이(가) 열렸어요!	scripts/stage_base.gd:208
+2037	\n\n스토리 완성 선물! 서바이버에서 돌 똥을 쓸 수 있어요!	scripts/stage_base.gd:210
+2038	다음 이야기	scripts/stage_base.gd:217
+2039	아쉬워요!	scripts/stage_base.gd:232
+2040	%s\n\n팁: %s	scripts/stage_base.gd:232
+2041	잠깐 쉬어요.	scripts/stage_base.gd:280
+2042	화면을 톡 누르면 %s (%d/%d)	scripts/stage_base.gd:448
+2043	시작해요	scripts/stage_base.gd:448
+2044	넘어가요	scripts/stage_base.gd:448
+2045	스테미나가 부족해요	scripts/stamina.gd:145
+2046	광고 보고 +%d 충전	scripts/stamina.gd:159
+2047	Btn_광고충전	scripts/stamina.gd:160
+2048	기다릴게요	scripts/stamina.gd:163
+2049	Btn_기다리기	scripts/stamina.gd:164
+2050	한 판에 %d 필요해요 (지금 %d/%d)\n다음 +1까지 %s	scripts/stamina.gd:172
+2051	광고 보고 +%d 충전 (오늘 %d번 남음)	scripts/stamina.gd:174
+2052	가득 찼어요	scripts/stamina_badge.gd:78
+2053	+1까지 	scripts/stamina_badge.gd:78
+2054	물리친 적	scripts/titles.gd:15
+2055	보스 처치	scripts/titles.gd:15
+2056	대마왕 처치	scripts/titles.gd:15
+2057	거의 안 맞은 판	scripts/titles.gd:15
+2058	받은 피해	scripts/titles.gd:16
+2059	도전한 판	scripts/titles.gd:16
+2060	쓰러진 횟수	scripts/titles.gd:16
+2061	버틴 시간(분)	scripts/titles.gd:16
+2062	똥 폭풍 만난 판	scripts/titles.gd:16
+2063	방귀 꿈나무	scripts/titles.gd:21
+2064	뿌웅~ 연습 중!	scripts/titles.gd:21
+2065	방귀 대장	scripts/titles.gd:22
+2066	내 방귀는 우렁차다!	scripts/titles.gd:22
+2067	방귀 폭격기	scripts/titles.gd:23
+2068	지구가 흔들린다, 뿡!	scripts/titles.gd:23
+2069	똥 청소부	scripts/titles.gd:24
+2070	빗자루 들고 출동!	scripts/titles.gd:24
+2071	파리대왕	scripts/titles.gd:25
+2072	파리들아, 짐을 따르라!	scripts/titles.gd:25
+2073	보스 사냥꾼	scripts/titles.gd:26
+2074	보스? 간식이지!	scripts/titles.gd:26
+2075	똥제국의 구세주	scripts/titles.gd:27
+2076	제국이 나를 부른다!	scripts/titles.gd:27
+2077	거의 안 맞은 깔끔쟁이	scripts/titles.gd:28
+2078	옷에 흙 묻히기 싫어!	scripts/titles.gd:28
+2079	엉덩이 맷집왕	scripts/titles.gd:29
+2080	아야! 안 아파요!	scripts/titles.gd:29
+2081	개근상 똥	scripts/titles.gd:30
+2082	오늘도 출석 완료!	scripts/titles.gd:30
+2083	넘어지기 달인	scripts/titles.gd:31
+2084	괜찮아, 또 일어나면 돼!	scripts/titles.gd:31
+2085	화장실 단골손님	scripts/titles.gd:32
+2086	여기가 우리 집이야~	scripts/titles.gd:32
+2087	\nshader_type spatial;\nrender_mode diffuse_toon, specular_toon;\nuniform vec4 albedo : source_color = vec4(1.0);\nuniform float emission_energy = 0.0;\nuniform float grain = 0.3;\nuniform float rim_amount = 0.3;\n\nfloat h21(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }\nvarying vec3 wp;\n\nvoid vertex() {\n\twp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;\n}\n\nvoid fragment() {\n\t// 크레용 결은 물건(세상)에 붙어 있어요. 화면에 붙어 있으면 움직일 때 어지러워요.\n\t// (2026-11-28 사용자: 바닥 무늬가 고정이라 어지럽다)\n\tvec2 s = vec2(wp.x + wp.z * 0.55, wp.y - wp.z * 0.8) * 80.0;\n\tfloat stroke = h21(vec2(floor((s.x * 0.8 + s.y * 0.6) / 2.6), floor((s.y * 0.8 - s.x * 0.6) / 30.0)));\n\tfloat stroke2 = h21(vec2(floor((s.x * 0.5 - s.y * 0.86) / 3.4), floor((s.y * 0.5 + s.x * 0.86) / 22.0)) + 7.0);\n\tfloat paper = h21(floor(s / 1.6));\n\tfloat g = (stroke * 0.5 + stroke2 * 0.2 + paper * 0.3) - 0.5;\n\tALBEDO = albedo.rgb * (1.0 + g * grain);\n\tROUGHNESS = 0.85;\n\tSPECULAR = 0.25;\n\tRIM = rim_amount;\n\tRIM_TINT = 0.4;\n\tEMISSION = albedo.rgb * emission_energy;\n}\n	scripts/view3d/kit3d.gd:21

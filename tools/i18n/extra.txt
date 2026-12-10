@@ -1,0 +1,14 @@
+# 한국어 글|영어 (코드 글 목록(ko_list)에 없는 것: tscn 글·새로 고친 문장). 줄바꿈은 \n
+똥 제국의 위기 서바이버|Poop Empire in Peril: Survivor
+시작하기|Start
+어려움 모드|Hard Mode
+장 고르기|Choose Stage
+적이 점점 세져요! %s부터 똥 폭풍!|Enemies are getting stronger! Poop storm from %s!
+쪼꼬미|Tiny
+쌩쌩이|Zippy
+뿌웅이|Puffy
+꽁꽁이|Frosty
+우직돌|Rocky
+금똥왕|Goldpoo King
+똥건|Mighty
+똥연|Cosmo

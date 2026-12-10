@@ -1,0 +1,206 @@
+1606|Stretch!
+1607|Stretchhh!
+1608|Poooof!
+1609|Freeze!
+1610|New Outfit
+1611|Pow!
+1612|Critical! %d
+1613|Ice!
+1614|Hail!
+1615|Poof!
+1616|Gurgle!
+1617|Splat toot!
+1618|Whoooosh!
+1619|Pssshhh!
+1620|Squeak toot!
+1621|Zoom~ toot!
+1622|Whooosh~
+1623|Rumble toot!
+1624|Clunk toot!
+1625|Pwaaang~!
+1626|Giant Fart!
+1627|Toot-ta-ra-ra!
+1628|Space toot!
+1629|Zoom toot!
+1630|Pooooof~
+1631|Pop! The box burst open!
+1632|Poof! The box opens
+1633|Kaboooom!!
+1634|Hold your nose!
+1635|Run away!
+1636|Yuck!
+1637|Hard Mode 
+1638|%s Rune
+1639|Stage 6 boss
+1640|In Hard Mode
+1641|Poop Wardrobe
+1642|Outfit Odds
+1644|%s Wardrobe
+1645|Front
+1646|Back
+1647|%s: sometimes dropped when you defeat %s
+1648|Not enough Poop Coins (%d needed)
+1649|Outfits can't be bought, they drop on the ground when you defeat bosses (pick them up!)\nOnly outfits for this poop that you don't have yet drop\n\nOne mid-boss: %d%%\n   Common/Uncommon outfits\nFinal boss (Demon King/Dragon): %d%%\n   Rare/Hero outfits\nFinal boss from Stage 6: %d%%\n   Legendary outfits\n\nHard Mode-only outfits (Hard Mode only):\nMid-boss %s%%: hat, gloves, shoes\nFinal boss %s%%: armor, necklace\n\nSlots: hat, gloves, shoes, armor, necklace / They don't drop in Raids
+1650|Poop Coins %d  ·  Outfits drop from bosses
+1651|Wearing
+1652|Upgrade %d
+1653|%s  %d/5 pieces
+1654|3 pieces: 
+1655|5 pieces: 
+1656|Outfits needed: 
+1657|30-Day Attendance Poop Bin
+1658|Missed days are fine. One square per visit!
+1659|Open the Poop Bin!
+1661|  It's a big poop bin!
+1662|Today's poop bin, day %d%s
+1663|You opened today's poop bin. See you tomorrow!
+1664|Open again tomorrow
+1665|Opening...
+1666|+%d Poop Coins!
+1667|Day %d attendance done! See you tomorrow
+1669|Daily
+1670|Day %d
+1671|[Hard Mode]
+1672|Choose Stage
+1673|(Best %d:%02d, Poop Coins %d)
+1674|[Hard] Stage %d: %s\nHP ×%s · Attack ×%s · Poop Coins ×%s
+1675|Stage %d: %s\nPoop Coins ×%.1f · Enemy strength ×%.2f
+1676|[Hard] Stage %d: %s\n[Locked]\nClear the previous stage
+1677|Start Battle!
+1679|Hard
+1682| · Now
+1683|Hard (Locked)
+1684|Unlocks when you clear every stage on Normal difficulty
+1687|Choose Character · Power Up
+1691|Missions
+1692|Back
+1694|Coupon
+1696|Enter Coupon
+1697|Enter the 12-character code you received
+1698|Claim
+1700|Codes are 12 characters (e.g. ABCD-EFGH-JKLM)
+1701|Checking...
+1702|%s Poop Coins
+1703|Rune %s
+1704|3 a day, new ones every day!
+1705|Resting right now
+1706|Claimed
+1707|Claim %d Poop Coins
+1708|User XP +%d   Lv.%d
+1709| (Max level!)
+1710|\nLevel up! Lv.%d → Lv.%d   Poop Coins +%d
+1711|Level up!
+1712|Poop Coins +%d
+1713|Attack and defense +%d%%
+1714|Drag your finger on the screen\nand the Poop Prince walks that way
+1715|Your poop attacks on its own\nJust focus on dodging
+1716|Collect poop orbs to level up!\nPick 1 of 3 cards
+1717|Eat the blue magnet poop and\nall the poop orbs fly to you
+1718|When the gauge is full, awaken!\nYou get super strong for 5 seconds
+1719|Open the poop bin every day\nand Poop Coins pour out
+1720|At the forge, use Poop Coins to\nmake your prince stronger
+1721|Equip runes and\nyour skills get stronger
+1722|If you don't like the level-up cards,\nyou can reroll them
+1723|Pro Tip
+1724|Ready!
+1725|Heading to the Poop Empire
+1726|Daily Missions
+1727|Title Missions
+1728|My Name and Country
+1729|Name (up to 8 characters)
+1730|Lv.%d   Attack +%d%%
+1731|XP %d/%d
+1732|Max level!
+1733|Save and Go Back
+1735|Leaderboard
+1738|Difficulty: Normal
+1740|Difficulty: Hard
+1741|Upload succeeded (%s)
+1742|Upload failed (%s)
+1743|Signed in
+1744|Not signed in
+1745|Leaderboard off (no plugin/ID) · 
+1746|%sGoogle %s · %s · %s
+1747|Never uploaded
+1748|[Hard] 
+1749|Longest survival records in the whole world
+1750|Loading...
+1751|Link Google to also see world rankings
+1752|Longest survival record for each character
+1753|No records yet.\nTry surviving in Survivor mode!
+1754|Loaded %d players%s
+1755|, my rank %d
+1756|, no record for me
+1757|Load failed (%s)
+1758|Couldn't load the world ranking, so these are this device's records
+1759|Nobody has a record yet.\nBe the first!
+1760|Dragon
+1761| Kills ★
+1762|Poop Coin Bundle
+1763|Get lots of Poop Coins at once
+1764|Remove Ads
+1765|Continue without ads and double Poop Coins
+1766|Sparkly Outfit Set
+1767|Special outfits appear in the poop wardrobe
+1768|New Poop Friend
+1769|Bring in a new poop character
+1770|Poop Shop
+1771|My Poop Coins %d
+1772|Opening soon!
+1773|Coming soon
+1774|From the Start
+1775|Shop
+1777|Settings
+1779|Sound Settings
+1780|Link Google
+1782|Google Linked
+1783|Music
+1784|Sound Effects
+1786|Power Saver (30 fps)
+1787|Try it if your phone gets hot. A little less smooth.
+1788|Continue from Stage %d
+1789|Start from Stage 1
+1790|Story Mode\n
+1791|Survivor Mode\n
+1792|%d free tries left!
+1793|%d tries left today
+1794|Done for today, see you tomorrow!
+1795|Solo Raid\n
+1796|Story Mode
+1805|A new update is available (not Android, so no prompt is shown)
+1806|A new update is out!
+1807|Update on the Play Store\nand play the new version
+1808|Update
+1810|Later
+1812|Open Play Store (not Android, so it won't open)
+1813|Tester Thank-You Gift
+1814|Thank you for playing early!\nHere are %s Poop Coins.
+1815|Thank you
+1817|No title equipped\nComplete missions to earn titles!
+1818|[%s] equipped!\n%s
+1819|Remove
+1820|Equip
+1821|Mission: %s %s/%s
+1822|Effect: 
+1823|Continue
+1824|Double Poop Coins
+1825|Reroll Cards
+1826|Raid Challenge
+1827|Stamina Refill
+1828|Loading the ad...
+1829|No ad available right now.\nTry again in a moment!
+1830|Ad space\n(%s)\n\n%d
+1831|Korea
+1832|USA
+1833|Japan
+1834|China
+1835|Vietnam
+1836|France
+1837|Germany
+1838|UK
+1842|Survivor
+1843|Ugh
+1844|Ouch
+1845|Argh
+1846|Oh
+1847|Flash

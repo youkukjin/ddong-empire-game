@@ -226,6 +226,8 @@ func _show_odds() -> void:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.text = "옷은 살 수 없고 보스를 물리치면 땅에 떨어져요 (주워야 해요)\n아직 못 가진 이 똥의 옷만 나와요\n\n중간 보스 한 마리: %d%%\n   일반·고급 옷\n마지막 보스(대마왕·드래곤): %d%%\n   희귀·영웅 옷\n무대 6번부터 마지막 보스: %d%%\n   전설 옷\n\n어려움 전용 옷 (어려움에서만):\n중간 보스 %s%%: 모자·장갑·신발\n마지막 보스 %s%%: 갑옷·목걸이\n\n칸: 모자·장갑·신발·갑옷·목걸이 / 레이드에서는 안 나와요" % [roundi(Remote.num("outfit_p_mid") * 100.0), roundi(Remote.num("outfit_p_final") * 100.0), roundi(Remote.num("outfit_p_high") * 100.0), _pct1(Remote.num("outfit_p_hard_mid") * Remote.num("hard_drop_mult")), _pct1(Remote.num("outfit_p_hard_final") * Remote.num("hard_drop_mult"))]
 	Cute.style_label(l, 28, CREAM)
+	Cute.fit_wrap(l, 600.0)    # 영어는 길어서 창 안에 들어갈 때까지 줄여요
+	l.size = Vector2(588, 600)
 	box.add_child(l)
 	var ok := Cute.button("닫기", Vector2(240, 80), 30, Cute.CARAMEL)
 	ok.position = Vector2(210, 676)
@@ -343,19 +345,19 @@ class SetBox extends Control:
 		sb.set_border_width_all(3)
 		draw_style_box(sb, Rect2(Vector2.ZERO, size))
 		var head := "%s  %d/5벌" % [String(st.name), count]
-		draw_string_outline(FONT, Vector2(14, 34), head, HORIZONTAL_ALIGNMENT_LEFT, 650, 30, 6, Color(1, 1, 1))
-		draw_string(FONT, Vector2(14, 34), head, HORIZONTAL_ALIGNMENT_LEFT, 650, 30, Color(0.85, 0.4, 0.15))
+		draw_string_outline(FONT, Vector2(14, 34), Cute.t(head), HORIZONTAL_ALIGNMENT_LEFT, 650, 30, 6, Color(1, 1, 1))
+		draw_string(FONT, Vector2(14, 34), Cute.t(head), HORIZONTAL_ALIGNMENT_LEFT, 650, 30, Color(0.85, 0.4, 0.15))
 		var c3 := Color(0.15, 0.55, 0.3) if count >= 3 else Color(0.55, 0.45, 0.4)
 		var c5 := Color(0.15, 0.55, 0.3) if count >= 5 else Color(0.55, 0.45, 0.4)
 		var t3 := "3벌: " + Rules.fx_text(st.fx3)
 		var t5 := "5벌: " + Rules.fx_text(st.fx5) + "  (" + String(st.gag) + ")"
-		draw_string(FONT, Vector2(14, 66), t3, HORIZONTAL_ALIGNMENT_LEFT, 650, Cute.fit_size(FONT, t3, 24, 650, 16), c3)
-		draw_string(FONT, Vector2(14, 96), t5, HORIZONTAL_ALIGNMENT_LEFT, 650, Cute.fit_size(FONT, t5, 24, 650, 14), c5)
+		draw_string(FONT, Vector2(14, 66), Cute.t(t3), HORIZONTAL_ALIGNMENT_LEFT, 650, Cute.fit_size(FONT, t3, 24, 650, 16), c3)
+		draw_string(FONT, Vector2(14, 96), Cute.t(t5), HORIZONTAL_ALIGNMENT_LEFT, 650, Cute.fit_size(FONT, t5, 24, 650, 14), c5)
 		var names: Array = []
 		for pc in st.pieces:
 			names.append(String(Rules.EQUIP[pc].name))
 		var t6 := "필요한 옷: " + ", ".join(names)
-		draw_string(FONT, Vector2(14, 120), t6, HORIZONTAL_ALIGNMENT_LEFT, 655, Cute.fit_size(FONT, t6, 18, 655, 11), Color(0.5, 0.4, 0.35))
+		draw_string(FONT, Vector2(14, 120), Cute.t(t6), HORIZONTAL_ALIGNMENT_LEFT, 655, Cute.fit_size(FONT, t6, 18, 655, 11), Color(0.5, 0.4, 0.35))
 
 
 class EquipRow extends Control:
@@ -378,8 +380,8 @@ class EquipRow extends Control:
 		# 2026-11-30 주인님 "글씨가 너무 작다": 이름 28, 효과 글씨 24 안팎 (칸에 맞게 조금 줄어들 수 있어요)
 		var label := String(e.name) + (" +%d" % lv if lv > 0 else "")    # 강화한 옷은 이름 뒤에 단계
 		var ns := Cute.fit_size(FONT, label, 28, 176, 20)
-		draw_string_outline(FONT, Vector2(14, 34), label, HORIZONTAL_ALIGNMENT_LEFT, -1, ns, 5, Color(1, 1, 1))
-		draw_string(FONT, Vector2(14, 34), label, HORIZONTAL_ALIGNMENT_LEFT, -1, ns, nc)
+		draw_string_outline(FONT, Vector2(14, 34), Cute.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, ns, 5, Color(1, 1, 1))
+		draw_string(FONT, Vector2(14, 34), Cute.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, ns, nc)
 		var dtxt := Rules.outfit_desc(id, lv)    # 지금 단계의 효과
 		var ds := Cute.fit_size(FONT, dtxt, 24, 220, 16)
-		draw_string(FONT, Vector2(198, 33), dtxt, HORIZONTAL_ALIGNMENT_LEFT, -1, ds, Color(0.2, 0.55, 0.5))
+		draw_string(FONT, Vector2(198, 33), Cute.t(dtxt), HORIZONTAL_ALIGNMENT_LEFT, -1, ds, Color(0.2, 0.55, 0.5))

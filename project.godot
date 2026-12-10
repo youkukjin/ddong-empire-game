@@ -11,6 +11,10 @@ config_version=5
 [application]
 
 config/name="똥 제국의 위기 서바이버"
+config/name_localized={
+"en": "Poop Empire Survivor",
+"ko": "똥제국 서바이버"
+}
 config/description="동화책을 바탕으로 한 어린이용 모바일 게임"
 config/version="0.1.0"
 run/main_scene="res://scenes/title/loading_screen.tscn"
@@ -20,6 +24,7 @@ config/icon="res://icon.png"
 
 [autoload]
 
+LangBoot="*res://scripts/lang_boot.gd"
 CloudSave="*res://scripts/cloud_save.gd"
 PlayUpdate="*res://scripts/play_update.gd"
 
@@ -40,6 +45,10 @@ enabled=PackedStringArray("res://addons/ddong_admob/plugin.cfg", "res://addons/d
 [gui]
 
 theme/custom_font="res://assets/fonts/Jua-Regular.ttf"
+
+[internationalization]
+
+locale/fallback="ko"
 
 [input_devices]
 

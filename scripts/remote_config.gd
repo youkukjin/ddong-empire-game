@@ -10,6 +10,7 @@ extends RefCounted
 ## 쓰는 법: const Remote := preload("res://scripts/remote_config.gd")
 ##   Remote.num("enemy_hp_mult")  /  Remote.on("ads")  /  Remote.boss_hp_mult("golem")
 
+const I18n := preload("res://scripts/i18n.gd")
 const URL := "https://raw.githubusercontent.com/youkukjin/ddong-empire-game/main/config/remote_config.json"
 const TIMEOUT := 10.0    # 폰이 막 켜져 그림 준비로 바쁠 때나 느린 모바일 데이터에서도 받을 수 있게 (예전 4초는 짧았어요)
 const FORMAT := 1    # 파일의 "format" 이 이 숫자와 다르면 (앞으로 크게 바뀐 파일이면) 이 버전은 무시해요
@@ -247,8 +248,11 @@ static func coupon_url() -> String:
 	return String(_data.get("coupon_url", ""))
 
 
+## 알림 글. 영어일 때는 notice_en 이 있으면 그걸 보여 줘요 (없으면 notice 그대로).
 static func notice() -> String:
 	_ensure_cache()
+	if I18n.is_en() and String(_data.get("notice_en", "")) != "":
+		return String(_data.get("notice_en", ""))
 	return String(_data.get("notice", ""))
 
 
@@ -405,6 +409,10 @@ static func parse(text: String) -> Variant:
 		if typeof(raw.notice) != TYPE_STRING:
 			return null
 		out["notice"] = String(raw.notice).strip_edges().left(NOTICE_MAX)
+	if raw.has("notice_en"):
+		if typeof(raw.notice_en) != TYPE_STRING:
+			return null
+		out["notice_en"] = String(raw.notice_en).strip_edges().left(NOTICE_MAX)
 	return out
 
 

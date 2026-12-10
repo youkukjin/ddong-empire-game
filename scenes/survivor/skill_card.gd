@@ -4,6 +4,7 @@ extends Button
 ## 먹빛 바탕 + 크레용 빗금 + 삐뚤빼뚤 크레용 테두리, 탁한 색 메달 안에 스킬 그림, 크림색 글자.
 ## 그림은 그림 파일 없이 도형으로 그려요.
 
+const Cute := preload("res://scripts/art/cute.gd")
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
 const INK := Color(0.16, 0.08, 0.06)
 const Icon3D := preload("res://scenes/survivor/icon3d.gd")
@@ -128,10 +129,11 @@ func _draw() -> void:
 	var tx := mc.x + mr + 26
 	var right := r.end.x - 20
 	var tag: String = {"evolve": "진화", "weapon": "새 무기" if level <= 1 else "무기 강화", "passive": "능력치", "trait": "똥 특성", "coins": "보너스"}.get(card.kind, "")
-	draw_string(FONT, Vector2(tx, r.position.y + 46), "◆ " + tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, kc.lightened(0.25))
-	var title_text := String(card.get("name", card.title))
-	draw_string_outline(FONT, Vector2(tx, r.position.y + 94), title_text, HORIZONTAL_ALIGNMENT_LEFT, right - tx, 40, 8, Color(0.08, 0.05, 0.07))
-	draw_string(FONT, Vector2(tx, r.position.y + 94), title_text, HORIZONTAL_ALIGNMENT_LEFT, right - tx, 40, CREAM)
+	draw_string(FONT, Vector2(tx, r.position.y + 46), Cute.t("◆ " + tag), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, kc.lightened(0.25))
+	var title_text := Cute.t(String(card.get("name", card.title)))
+	var title_fs := Cute.fit_size(FONT, title_text, 40, right - tx, 30)    # 영어는 길어서 줄여요
+	draw_string_outline(FONT, Vector2(tx, r.position.y + 94), title_text, HORIZONTAL_ALIGNMENT_LEFT, right - tx, title_fs, 8, Color(0.08, 0.05, 0.07))
+	draw_string(FONT, Vector2(tx, r.position.y + 94), title_text, HORIZONTAL_ALIGNMENT_LEFT, right - tx, title_fs, CREAM)
 	# 레벨 칸: 마름모
 	if card.kind == "weapon" or card.kind == "passive":
 		for i in max_level:
@@ -148,9 +150,13 @@ func _draw() -> void:
 	draw_line(Vector2(tx, r.position.y + 146), Vector2(right, r.position.y + 147), Color(CREAM.r, CREAM.g, CREAM.b, 0.18), 2.0)
 	# 설명 (두 줄까지)
 	# 2026-11-30 주인님 "글씨가 너무 작다": 설명 24 -> 26, 세 줄까지 (줄바꿈도 지켜요)
-	var lines := _wrap(String(card.desc), right - tx, 26)
+	var desc_fs := 26
+	var lines := _wrap(Cute.t(String(card.desc)), right - tx, desc_fs)
+	while lines.size() > 3 and desc_fs > 17:    # 영어는 길어서 세 줄에 들어갈 때까지 줄여요
+		desc_fs -= 2
+		lines = _wrap(Cute.t(String(card.desc)), right - tx, desc_fs)
 	for i in mini(lines.size(), 3):
-		draw_string(FONT, Vector2(tx, r.position.y + 180 + i * 31), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(CREAM.r, CREAM.g, CREAM.b, 0.85))
+		draw_string(FONT, Vector2(tx, r.position.y + 180 + i * (desc_fs + 5)), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, desc_fs, Color(CREAM.r, CREAM.g, CREAM.b, 0.85))
 	# 테두리: 크림색 크레용 두 번 그은 선
 	_stroke(body, CREAM.darkened(0.3), 3.0)
 	_stroke(_rough_rect(r.grow(-6), 2.5, seed_i + 7), Color(kc.r, kc.g, kc.b, 0.55), 2.0)

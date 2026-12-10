@@ -678,7 +678,7 @@ func _on_event(ev: Dictionary) -> void:
 			elif Save.clear_survivor_stage(rules.stage, Rules.STAGES.size()) and view3d:
 				view3d.comic(CENTER + Vector2(0, 60), "새 무대 열림: " + String(Rules.STAGES[rules.stage + 1].name), Color(0.6, 1, 0.6), 0.9)
 			if view3d:
-				view3d.comic(CENTER + Vector2(0, -100), "적이 점점 세져요! " + Rules.storm_label() + "부터 똥 폭풍!", Color(1, 0.85, 0.4), 0.7)
+				view3d.comic(CENTER + Vector2(0, -100), "적이 점점 세져요! %s부터 똥 폭풍!" % Rules.storm_label(), Color(1, 0.85, 0.4), 0.7)
 		"charm_tissue":
 			_sfx("power", 0.7, -2.0)
 			impact(CENTER + Vector2(0, -160), "휴지 한 칸! 다시 일어나요", Color(1, 1, 1), 1.2)

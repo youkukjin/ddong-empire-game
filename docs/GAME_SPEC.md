@@ -245,3 +245,8 @@
 - 원격 설정: switches.user_level, user_level_max/coins/bonus/xp_base/xp_mult/xp_cap/migrate_run/migrate_cap/xp_run/xp_kill/xp_sec/xp_hard.
 
 - 첫 화면 단순화(2026-12-07 주인님 "첫화면에 너무 많다"): 큰 모드 단추 3개와 제목만 크게, 아래에 작은 단추 한 줄(미션·순위표·쿠폰·설정). 설정 창 안에 소리 설정·구글 연동·저장 안내 글씨. 스테미나는 레벨 알약 옆, 출석 똥통은 오른쪽 그대로. 미션 빨간 점·출석 빨간 점 유지, 기능은 그대로 위치만 이동. 캡처 screens/title-simple
+
+## 언어: 한국어 / English (2026-12-10 주인님 "오픈 때 영어 번역도")
+- 기기 언어가 한국어면 한국어, 그 밖엔 영어로 시작해요. 설정 창의 "Language / 언어" 단추로 바꿔요(저장은 기기에만).
+- 영어 앱 이름: Poop Empire Survivor (한국어 "똥제국 서바이버"). 처음 화면 로고도 영어(POOP / EMPIRE IN PERIL / SURVIVOR).
+- 영어 글은 [제안]. 스토어 영어 설명 초안: docs/play-store-listing-en.md. 만드는 법은 CODE_MAP.md "영어 번역".

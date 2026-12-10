@@ -1,0 +1,419 @@
+798|%d min
+799|%d min %d sec
+800|Poop Bat King
+801|Poop Bat King: Sniff sniff, I smelled you!
+802|Rock Poop Golem
+803|Rock Poop Golem: Thud... I'm constipated...
+804|Baby Purple Dragon
+805|Baby Purple Dragon: Where's the bathroom!!
+806|Poop Warrior Captain
+807|Poop Warrior Captain: I guard this gate!
+808|Fart Moth
+809|Fart Moth: Flutter flutter~ toot!
+810|Mossy Stump
+811|Mossy Stump: I got pulled up by the roots!
+812|Toadstool Worm
+813|Toadstool Worm: Wiggle wiggle, stink attack!
+814|Forest Goblin Captain
+815|Forest Goblin Captain: No farting in my forest!
+816|Icicle Bat
+817|Icicle Bat: Achoo! My teeth are freezing!
+818|Ice Poop Golem
+819|Ice Poop Golem: Brrr... my bum is stuck...
+820|Blizzard Dragon
+821|Blizzard Dragon: Whooosh~ I'll freeze you!
+822|Snowman Captain
+823|Snowman Captain: Give me back my carrot nose!
+824|Spark Bat
+825|Spark Bat: Ouch hot, ouch hot!
+826|Lava Poop Golem
+827|Lava Poop Golem: Bubble bubble, I'm angry!
+828|Flame Dragon
+829|Flame Dragon: I ate something spicy! Whoosh!
+830|Volcano Warrior Captain
+831|Volcano Warrior Captain: Taste the heat!
+832|Purple Spike Bat
+833|Purple Spike Bat: Eek! I smell treasure!
+834|Gem Poop Golem
+835|Gem Poop Golem: Sparkle sparkle... don't touch my gems!
+836|Baby Spike Dragon
+837|Baby Spike Dragon: I'm telling Mama Dragon!
+838|Dragon Knight Captain
+839|Dragon Knight Captain: Not one step into the lair!
+840|Nest Guard Bat
+841|Nest Guard Bat: Stay away from Lord Dragon's nest!
+842|Twig Poop Golem
+843|Twig Poop Golem: Creak... I'm repairing the nest!
+844|Big Brother Dragon
+845|Big Brother Dragon: You're the one who made my little brother cry!
+846|Dragon Guard Captain
+847|Dragon Guard Captain: I trained for a whole week too!
+848|Stronger Poop Dragon
+849|Golden Bat
+850|Golden Bat: Sparkle sparkle, so dazzling!
+851|Golden Poop Golem
+852|Golden Poop Golem: I am the poop that guards the altar!
+853|Shadow Dragon
+854|Shadow Dragon: The light is too bright! I'm dazzled!
+855|Altar Guardian Captain
+856|Altar Guardian Captain: To become the Poop God, defeat me first!
+857|Final Poop Dragon
+858|Lightning Bat
+859|Lightning Bat: Zzzzap! My hair is standing on end!
+860|Cotton Candy Cloud Golem
+861|Cotton Candy Cloud Golem: Fluffy fluffy... don't eat me!
+862|Rainbow Dragon
+863|Rainbow Dragon: Take my seven-colored farts!
+864|Wind Warrior Captain
+865|Wind Warrior Captain: Whooosh~ I'll blow you away!
+866|Thunder Fart Demon King
+867|Shooting Star Bat
+868|Shooting Star Bat: Zoom~ Want me to grant a wish? No way!
+869|Meteor Poop Golem
+870|Meteor Poop Golem: Boom! I fell from the sky!
+871|Milky Way Dragon
+872|Milky Way Dragon: Sparkly stardust breath!
+873|Alien Warrior Captain
+874|Alien Warrior Captain: Beep! Earth poop detected!
+875|Alien Poop Demon King
+876|Shadow Bat
+877|Shadow Bat: I love the dark~ Lights out!
+878|Mirror Poop Golem
+879|Mirror Poop Golem: Looks just like you, right? Nyah!
+880|Shadow Baby Dragon
+881|Shadow Baby Dragon: I'll punish you before Big Brother arrives!
+882|Shadow Warrior Captain
+883|Shadow Warrior Captain: Welcome to the upside-down empire!
+884|Shadow Poop Dragon
+885|Poop Demon King
+886|Mutant Poop Dragon
+887|Ink Poop Octopus
+888|Boss
+889|Slashes ahead in a half-moon shape
+890|Thunder Greatsword
+891|Slashes wide all around and lightning strikes
+892|Chain Mace
+893|A mace spins around the prince. Damages enemies it touches
+894|Whirlwind Mace
+895|5 maces spin very fast
+896|Muscle Fist
+897|Sometimes pounds the ground! Pushes back everything around
+898|Giant Fist
+899|Pounds wider! Enemies freeze for a moment
+900|Poop Bomb
+901|Throw it at a nearby enemy and boom!
+902|Poop Volcano
+903|Bombs pour down like rain
+904|Poop Fly Swarm
+905|Finds enemies on its own and bites
+906|Hornet Legion
+907|16 flies sting hard
+908|Purple Beam
+909|Stretches toward the nearest enemy and pierces
+910|Rainbow Beam
+911|The beam spins around and fires in all directions
+912|Poop Boomerang
+913|Thrown, it flies out and comes back
+914|Golden Boomerang
+915|Several big boomerangs
+916|Fart Cloud
+917|Nearby enemies keep hurting and slow down
+918|Fart Storm
+919|The cloud gets much bigger and nastier
+920|Lightning Poop
+921|Lightning strikes enemies from the sky
+922|Thunderstorm
+923|Lightning strikes all at once
+924|Spiky Armor
+925|Stabs enemies that bump you, and spikes fly out when you're hit
+926|Dragon Scales
+927|Double the spikes, less damage taken
+928|Poop Puddle
+929|Enemies in the puddle slow down and get hurt
+930|Poop Swamp
+931|A huge swamp follows the prince
+932|Ice Poop
+933|Shoots ice shards all around and freezes
+934|Blizzard
+935|More ice shards, freezes solid
+936|Colorful Marbles
+937|Bounces marbles around, passing through enemies
+938|Rainbow Marble Rain
+939|Double the marbles, bouncing harder
+940|Poop Slingshot
+941|Snaps the nearest enemy, very hard
+942|Golden Slingshot
+943|Three shots at a time, boom on hit!
+944|Banana Peel
+945|Tossed at an enemy's feet! Step on it and fly backward
+946|Banana Storm
+947|Tons of peels, and a slipped enemy booms into nearby ones
+948|Runny Fountain
+949|Sprays out behind you to hit chasing enemies
+950|Runny Waterfall
+951|Gushes in every direction
+952|Fart Blast
+953|Toot from your body! Blasts nearby enemies far away
+954|Fart Volcano
+955|Bigger and bursts more often
+956|Stink Mine
+957|A stink mine on the ground, step on it and pop!
+958|Poop Minefield
+959|Tons of mines, big explosions
+960|Snowball Roll
+961|The snowball rolls and keeps growing
+962|Avalanche
+963|Several huge snowballs
+964|Freezing Pulse
+965|Briefly freezes nearby enemies
+966|Ice Kingdom
+967|Freezes wider and longer
+968|Rolling Boulder
+969|A huge boulder rolls and pushes everything away
+970|Landslide
+971|Three boulders roll at a time
+972|Thump Quake
+973|The ground thumps up under enemies
+974|Great Earthquake
+975|More, and thumps harder
+976|Paper Plane
+977|Zooms into many enemies and sticks
+978|Paper Squadron
+979|Tons of planes, flying straight through
+980|Water Gun Fun
+981|Fires water fast straight ahead
+982|Fire Truck Cannon
+983|The water stream gets thick and long
+984|Candy Bomb
+985|Colorful candy pops above enemies!
+986|Candy Rain
+987|Candy pops like rain, pop pop pop!
+988|Jump Rope
+989|Whip! Lashes around you with a rope
+990|Speedy Double Unders
+991|Whips wide, twice each time
+992|Toilet Flush
+993|Whoosh! Sucks enemies into a whirlpool
+994|Giant Toilet
+995|Sucks in wider and whooshes harder
+996|Bubbling Runny Trail
+997|Leaves runny poop on the path; enemies who step on it keep hurting
+998|Runny Swamp
+999|A wide, lasting path, and the runny poop hurts more
+1000|Plunger Shot
+1001|Pop! Pulls the enemy you hit toward you
+1002|Golden Plunger
+1003|Three at a time, boom on hit
+1004|Runny Geyser
+1005|Runny poop splatters up under enemies!
+1006|Runny Eruption
+1007|Erupts big in many places
+1008|Fart Balloon
+1009|Floats along and pops when touched
+1010|Fart Hot-Air Balloon
+1011|Several huge balloons
+1012|Fart Whirlwind
+1013|A huge whirlwind slowly sweeps by
+1014|Stink Typhoon
+1015|The whirlwind gets bigger and there are several
+1016|Stink Bombing
+1017|Fart bombs toot down from the sky
+1018|Fart Carpet Bombing
+1019|More fall down
+1020|Bean Shot
+1021|Fires beans in a fan shape
+1022|Bean Machine Gun
+1023|Double the beans
+1024|Icicle Rain
+1025|Icicles clang down from the sky and freeze
+1026|Icicle Storm
+1027|Tons of icicles, frozen solid
+1028|Ice Awl
+1029|Ice awls pierce in four directions
+1030|Ice Star
+1031|Fires in eight directions
+1032|Snowflakes spin and spread out
+1033|Heavy Snow
+1034|Double the snowflakes
+1035|Frozen Ice Road
+1036|The path you take freezes and enemies freeze solid
+1037|Ice Palace
+1038|The ice sheet is wide and lasts long
+1039|Gravel Toss
+1040|Thwacks nearby enemies with gravel
+1041|Gravel Storm
+1042|Five gravel at a time
+1043|Stomp Stomp
+1044|Stomp! Pushes nearby enemies far away
+1045|Giant Stomp
+1046|Wider, and briefly stuns
+1047|Stone Spike Path
+1048|Stone spikes jut up ahead
+1049|Stone Spike Mountains
+1050|Rises in three rows
+1051|Six-Pack Headbutt
+1052|Headbutt! Pushes back enemies right around you
+1053|Stone Head Headbutt
+1054|Wider and harder boom!
+1055|Charging Shoulder Bash
+1056|Leaps and shoulder-slams! Sweeps enemies in your path
+1057|Bulldozer Charge
+1058|Sweeps long in all directions
+1059|Push-Up Thump
+1060|Push-up thump! The ground shakes and pushes nearby enemies away
+1061|Quake Thump
+1062|Wider shockwave, enemies stop briefly
+1063|Poop Fly
+1064|A poop fly circles you and bites enemies it touches
+1065|Poop Fly Army
+1066|8 flies, wider, bitten enemies flinch
+1067|Dumbbell Throw
+1068|Throws a heavy dumbbell at a nearby enemy! Hit enemies are knocked back hard
+1069|Iron Dumbbell Storm
+1070|3 more dumbbells, and the hit spot bursts
+1071|Poop Crowd Cheer
+1072|The spot where the minion poops stand hurts enemies
+1073|Poop Legion
+1074|The crowd follows much wider
+1075|Muscle Armor
+1076|Defense goes up and bounces back enemies that bump you
+1077|Steel Muscle
+1078|Double the bounce-back force
+1079|Lightsaber Slash
+1080|Swoosh! Pink blades fly out and pierce one after another
+1081|Great Blade of Light
+1082|Three big light blades fly out
+1083|UFO Abduction Beam
+1084|A small UFO appears above enemies and fires a beam
+1085|Mothership
+1086|Bigger and more, hit enemies stop briefly
+1087|Star Satellite
+1088|Star satellites circle you and zap enemies they touch
+1089|Star Cluster Satellites
+1090|8 of them, wider, hit enemies flinch
+1091|Stardust Gun
+1092|Fires star-shaped dust in a fan shape ahead
+1093|Milky Way Gun
+1094|Double the stars, each pierces two enemies
+1095|Psychic Pulse
+1096|A purple pulse spreads around you and enemies stop briefly
+1097|Great Psychic Pulse
+1098|Wider, and stops them longer
+1099|Gravity Orb
+1100|Places a small black hole that pulls in nearby enemies and keeps hurting them
+1101|Big Black Hole
+1102|Pulls in wider and harder
+1103|Meteor Drop
+1104|Sometimes a huge meteor crashes down!
+1105|Meteor Shower
+1106|Three meteors at a time
+1107|Strength
+1108|Attack power +12%
+1109|Agility
+1110|Move speed +10%
+1111|HP
+1112|Max HP +25, instant heal
+1113|Orb pickup range +30%
+1114|Dumbbell
+1115|Attack speed +8%
+1116|Royal Cape
+1117|Attack range +12%
+1118|Golden Crown
+1119|Throw/shoot count +1
+1120|Armor
+1121|Defense +8%
+1122|Lucky Clover
+1123|Big orbs, item poops and crits appear more often
+1124|Poop Milk
+1125|HP refills faster
+1126|Book of Wisdom
+1127|Orb XP +12%
+1128|Tiny (Kid Poop)
+1129|King Poop
+1130|Growing Up: XP +10%
+1131|Small and weak, but grows fast
+1132|Zippy (Runny Poop)
+1133|Rampage
+1134|Runny Coating: enemies you hit keep hurting for 4 seconds
+1135|Fast, and runny poop stacks separately for each skill
+1136|Puffy (Fart Poop)
+1137|Stink Soak: stinky enemies take more damage from all attacks
+1138|Weakens enemies with farts (attack range +10%)
+1139|Frosty (Ice Poop)
+1140|Deep Freeze: attack speed +6%, attack power +12%
+1141|Freezes enemies with ice shards
+1142|Rocky (Rock Poop)
+1143|Giant
+1144|Tough: defense +8%, attack power +8%
+1145|Sturdy! Also unlocks when you finish the story
+1146|Goldpoo King (Poop Prince)
+1147|God
+1148|Royal Power: attack power +15%, crit +4%, awakens faster
+1149|Starts with a mace too! The strongest in the Poop Empire
+1150|Mighty (Muscle Poop)
+1151|Muscle
+1152|Muscle Gauge: the more you defeat, up to +20% attack power and +10% range; every 100 kills heals 2% HP. Drops 3% when hit and fills up when awakened
+1153|Charges in with a muscular body! Poop flies follow you
+1154|Cosmo (Alien Poop)
+1155|Alien
+1156|Alien Brain: crit +6%, attack speed +5%
+1157|An alien poop that fights with a lightsaber and UFOs! Star satellites follow you
+1158|Water Balloon
+1159|Throw it and pop!
+1160|Paper Boomerang
+1161|Zooms out and comes back
+1162|Little Fist
+1163|Sometimes taps the ground! Pushes back what's around
+1164|Poop Fly Friend
+1165|A friendly fly bites enemies
+1166|Zappy Lightning
+1167|Zap from the sky! Lightning strikes
+1168|Muddy Water
+1169|Splash! Enemies that enter slow down
+1170|Runny Fly
+1171|The fly chases and bites, slippery
+1172|Dripping Puddle
+1173|A slippery runny puddle
+1174|Tissue Boomerang
+1175|A toilet paper roll flies out and returns
+1176|Runny Water Gun
+1177|Sprays straight and pierces
+1178|Runny Mist
+1179|A stinky mist all around you
+1180|Runny Shower
+1181|Splat! Falls from the sky
+1182|Fart Beam
+1183|Pooooof~ sprays long and pierces
+1184|Throw it and boom! Stink explosion
+1185|Stink Fly
+1186|Flies that smell the stink swarm in
+1187|Fart Swamp
+1188|A bubbling stinky swamp
+1189|Fart Lightning
+1190|Toot from the sky! Flash
+1191|Shoots ice shards all around
+1192|Ice Beam
+1193|Pierces with a cold ray of light
+1194|Hail
+1195|Ice chunks thud down from the sky!
+1196|Snowflower Boomerang
+1197|A snowflower flies out and returns
+1198|Icicle Blade
+1199|Slashes ahead with an icicle
+1200|Ice Spikes
+1201|Stabs enemies that bump you with ice spikes
+1202|Rock Fist
+1203|Pounds the ground! Pushes back big
+1204|Stone Spikes
+1205|Stabs enemies that bump you with stone spikes
+1206|Rock Throw
+1207|Throws a big stone, thud!
+1208|Stone Blade
+1209|Slashes ahead with a stone blade
+1210|Stone Mace
+1211|Rocks spin around you
+1212|Quicksand
+1213|Quicksand that slows you when you sink in
+1214|Slip
+1215|Wobble
+1216|Boom
