@@ -117,16 +117,16 @@ class ItemCard extends Control:
 				_item(mid, String(e.id))
 		var nm := String(e.name)
 		var ns := Cute.fit_size(FONT, nm, 22, size.x - 10.0, 14)
-		draw_string_outline(FONT, Vector2(5, 106), nm, HORIZONTAL_ALIGNMENT_CENTER, size.x - 10.0, ns, 5, Color(1, 1, 1))
-		draw_string(FONT, Vector2(5, 106), nm, HORIZONTAL_ALIGNMENT_CENTER, size.x - 10.0, ns, Color(0.43, 0.26, 0.17))
+		draw_string_outline(FONT, Vector2(5, 106), Cute.t(nm), HORIZONTAL_ALIGNMENT_CENTER, size.x - 10.0, ns, 5, Color(1, 1, 1))
+		draw_string(FONT, Vector2(5, 106), Cute.t(nm), HORIZONTAL_ALIGNMENT_CENTER, size.x - 10.0, ns, Color(0.43, 0.26, 0.17))
 		if e.kind != "rune":
 			var gl := "어려움 전용" if e.hard else ("" if e.kind == "item" else String(Rules.OUTFIT_GRADES[int(e.grade)].name))
 			if gl != "":
-				draw_string(FONT, Vector2(5, 124), gl, HORIZONTAL_ALIGNMENT_CENTER, size.x - 10.0, 17, Color(0.85, 0.15, 0.1) if e.hard else col.darkened(0.2))
+				draw_string(FONT, Vector2(5, 124), Cute.t(gl), HORIZONTAL_ALIGNMENT_CENTER, size.x - 10.0, 17, Color(0.85, 0.15, 0.1) if e.hard else col.darkened(0.2))
 		elif e.hard:
-			draw_string(FONT, Vector2(5, 124), "어려움 전용", HORIZONTAL_ALIGNMENT_CENTER, size.x - 10.0, 17, Color(0.85, 0.15, 0.1))
+			draw_string(FONT, Vector2(5, 124), Cute.t("어려움 전용"), HORIZONTAL_ALIGNMENT_CENTER, size.x - 10.0, 17, Color(0.85, 0.15, 0.1))
 		else:
-			draw_string(FONT, Vector2(5, 124), Runes.grade_name(String(e.id)), HORIZONTAL_ALIGNMENT_CENTER, size.x - 10.0, 17, col.darkened(0.25))
+			draw_string(FONT, Vector2(5, 124), Cute.t(Runes.grade_name(String(e.id))), HORIZONTAL_ALIGNMENT_CENTER, size.x - 10.0, 17, col.darkened(0.25))
 
 	func _outfit(c: Vector2, id: String, col: Color) -> void:
 		var base: Color = Rules.EQUIP[id].get("col", col)
@@ -193,8 +193,8 @@ class Tags extends Control:
 			var t := "x%d" % int(e.count)
 			var r := Rect2(Vector2(size.x - 52, 4), Vector2(48, 30))
 			draw_rect(r, Color(0.25, 0.12, 0.1, 0.9))
-			draw_string(FONT, r.position + Vector2(0, 24), t, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24, Color.WHITE)
+			draw_string(FONT, r.position + Vector2(0, 24), Cute.t(t), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 24, Color.WHITE)
 		if e.new:    # 처음 얻음 (왼쪽 위)
 			var r2 := Rect2(Vector2(4, 4), Vector2(54, 26))
 			draw_rect(r2, Color(0.95, 0.2, 0.25))
-			draw_string(FONT, r2.position + Vector2(0, 21), "NEW", HORIZONTAL_ALIGNMENT_CENTER, r2.size.x, 21, Color.WHITE)
+			draw_string(FONT, r2.position + Vector2(0, 21), Cute.t("NEW"), HORIZONTAL_ALIGNMENT_CENTER, r2.size.x, 21, Color.WHITE)

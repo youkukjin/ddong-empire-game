@@ -160,3 +160,14 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 
 - 처음 화면 아래 작은 단추 줄 `_small_row`(title_screen.gd): `Btn_미션`·`Btn_순위표`·`Btn_쿠폰`·`Btn_설정`. `_open_settings()`가 소리 설정·`Btn_구글저장`·`CloudNote`를 담은 `SettingsPanel` 창을 열어요. 캡처 도우미 tests/title_simple_shots.gd
 - 무대 고르기 위쪽 칸: scripts/art/stage_backdrop3d.gd 가 무대(1~10)마다 3D 배경(땅·먼 풍경·무대 장식·하늘 꾸밈)을 그려요 (chapter_select._story_hero_view). 확인 tests/stage_backdrop_shots.gd
+
+## 영어 번역 (2026-12-10 주인님 "영어 번역도 같이")
+- 방식: 코드에는 한국어 글을 그대로 두고, 실행 중에 영어로 바꿔 보여줘요. 한국어 글 → 영어는 `assets/i18n/en.json` (약 2,000줄).
+- `scripts/i18n.gd` (I18n): `t(s)` 번역, `lang()`/`set_lang()`, 통째로 찾기 → `%d`/`%s` 틀 맞추기 → 조각 찾기 → 줄별 순서. 결과는 캐시.
+- `scripts/i18n_translation.gd`: Godot 번역 서버에 "en"으로 등록. Label/Button/RichTextLabel 글은 저절로 번역되고 `label.text`는 한국어 그대로 읽혀요.
+- `scripts/lang_boot.gd` (자동 불러오기 `LangBoot`): 켤 때 I18n 준비, 영어면 버튼·한 줄 글씨가 칸보다 길 때 글씨를 줄여 줘요(최소 50%).
+- 직접 번역해야 하는 곳(Label이 아닌 곳): `draw_string`·`get_string_size`·Label3D → `Cute.t(...)` / `I18n.t(...)`. 칸 고정 글은 `Cute.fit_width`, `Cute.fit_wrap`, `Cute.fit_size`(영어는 최소 크기 60%).
+- 언어 저장: `user://lang.cfg` (클라우드 저장과 별개). 기본은 기기 언어가 한국어면 한국어, 아니면 영어. 설정 창의 `Btn_언어`로 바꾸면 장면을 다시 불러와요.
+- 원격 공지: `notice_en`(영어 기기용, 없으면 `notice`).
+- 새 글을 넣을 때: 한국어 글을 코드에 쓰고 `tools/i18n/extra.txt`(`한국어|English`) 또는 en_parts에 영어를 더한 뒤 `python3 tools/i18n/build.py`. 확인은 `tests/i18n_test.gd`(한국어 섞임 0, 자리표시자 수 같음)와 `tests/i18n_shots.gd`·`i18n_popups.gd`·`i18n_more_shots.gd`(남은 한국어를 `==> [..]`로 찍음).
+- 용어: 똥=Poop, 똥전=Poop Coins, 똥 왕자=Poop Prince. 영웅: Tiny, Zippy, Puffy, Frosty, Rocky, Goldpoo King, Mighty, Cosmo.

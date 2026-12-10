@@ -1,0 +1,192 @@
+1894|Poop Warrior
+1895|Sword Swing
+1896|Call Warriors
+1897|Horn Butt
+1898|Slam Down
+1899|%s x%d
+1900|None
+1901|Awaken Gauge
+1902|Muscle Fist!
+1903|Ugh!
+1904|Close call!
+1905|Warriors, come out!
+1906|The Demon King is angry!
+1907|The dragon takes flight!
+1908|The chest scale glows! Use the chain weapon!
+1909|Ping! Look for the opening
+1910|Swoosh!
+1911|Build up more power
+1912|You blocked the tail!
+1913|Muscle Fist!!
+1914|Boom!!
+1915|Poop Prince %d / %d
+1916|Warriors left %d
+1917|Now!
+1918|Appearance
+1919|Preparation
+1920|Hole Exploration
+1921|Breaking the Wall
+1922|Warriors and the Demon King
+1923|Rematch
+1924|Awakening and Ending
+1925|Peace
+1926|Cloud save is off (can't be used on this device)
+1927|Checking Google sign-in
+1928|Opening the Google sign-in window
+1929|Poop Empire in Peril save
+1930|Signed in to Google, checking the cloud
+1931|Google not linked (use the Link Google button above)
+1932|Cloud synced (%s)
+1933|Received the cloud save
+1934|Wrote this device's save
+1935|Loaded your save from your Google account
+1936|Google linked! Your progress is saved to your Google account
+1937|Saved to the cloud (%s)
+1938|Google link failed: %s
+1939|Cloud %s failed: %s
+1940|read
+1941|save
+1942|Please wait a moment and try again (%d sec)
+1943|Coupons can't be used right now
+1944|Couldn't load the coupon.\nPlease check your internet
+1945|The coupon server is acting up. Please try again later
+1946|That code doesn't exist
+1947|This coupon can't be used
+1948|\nToo many wrong tries, wait %d sec
+1949|Coupon received!
+1950|Fart 400 times
+1951|Fart 800 times
+1952|Defeat 3,000 enemies
+1953|Defeat 6,000 enemies
+1954|Defeat 10 bosses
+1955|Play 5 Survivor runs
+1956|Play 8 Survivor runs
+1957|Survive 25 minutes in total
+1958|Waaah, Mommy~!
+1959|The sprout wilted...
+1960|Sliiiiding away~!
+1961|Gotta go to the bathroom~
+1962|Tooting away~
+1963|My fart power ran out...
+1964|Crash! I'm melting~
+1965|I turned into shaved ice...
+1966|Thud... I'm constipated...
+1967|I turned into a statue...
+1968|Crown, where are you going~
+1969|The king... is taking a little break...
+1970|Push-ups... one more...
+1971|My muscles... have a cramp...
+1972|Alien HQ, come in~
+1973|The UFO is calling me~
+1974|Growing up fast!
+1975|Did I get bigger?
+1976|My sprout tickles!
+1977|Power is gushing in!
+1978|I need to run faster!
+1979|Nothing urgent!
+1980|Power is toot-ing up!
+1981|Fart power up!
+1982|Toot, what should I pick?
+1983|Stay cool like ice!
+1984|Gathering frozen power!
+1985|My head is freezing~
+1986|I'm getting harder.
+1987|Rolling around thinking...
+1988|Even a stone head can think!
+1989|Ahem! The king will choose!
+1990|A king is careful!
+1991|The crown sparkles!
+1992|My muscles like it!
+1993|This is gains!
+1994|One, two, pick!
+1995|Alien brain online!
+1996|Beep boop, analyzing!
+1997|The stars are telling me!
+1998|Beeeep~ Ultrasound incoming!
+1999|My ears are sharper than my nose!
+2000|Thud! Up for a round of rock?
+2001|I'm angry because I'm constipated!
+2002|Three flames, did you order?
+2003|I'm waiting in line for the toilet!
+2004|Charge! Forward~!
+2005|My sword is fast... faster than a fart!
+2006|The cross of darkness is coming!
+2007|Too scared to fart!
+2008|Flame stars are pouring down!
+2009|I am the Poop Dragon!
+2010|Bubble bubble bubble bomb!
+2011|Don't touch my bubbles!
+2012|Ink rain is falling~
+2013|I have eight legs so I'm busy!
+2014|Whoa! What is this?!
+2015|You startled me!
+2016|The box burst open!
+2017|Wow~ so shiny!
+2018|My hat!
+2019|Hat~
+2020|My head is cold!
+2021|The Great Poop Who Saved the Poop Empire
+2022|Neat Freak Who Never Got Hit
+2023|One Who Farted %s Times
+2024|Cleaner Who Swept Away %s Poops
+2025|Hunter Who Defeated %s Poops
+2026|Tough Guy Who Took %s Pain on the Butt
+2027|Poop Tree That Grew to Level %d
+2028|Rushing to the Toilet and Fell
+2029|Patient Captain Who Never Let Go
+2030|Shy Poop Who Farted %d Times
+2031|Brave Poop Adventurer
+2032|Uploading
+2033|Remote config: couldn't download, using 
+2034| values (result=%d, code=%d)
+2035|Poop Hero
+2036|\n\nStage %d '%s' is open!
+2037|\n\nStory complete bonus! You can use the rock poop in Survivor!
+2038|Next Story
+2039|Too bad!
+2040|%s\n\nTip: %s
+2041|Taking a break.
+2042|Tap the screen to %s (%d/%d)
+2043|Start
+2044|Skip
+2045|Not enough stamina
+2046|Watch an ad for +%d
+2047|Not now
+2048|I'll wait
+2050|One run needs %d (now %d/%d)\n+1 in %s
+2051|Watch an ad for +%d (%d left today)
+2052|Full
+2053|+1 in 
+2054|Enemies defeated
+2055|Bosses defeated
+2056|Demon Kings defeated
+2057|Runs with almost no hits
+2058|Damage taken
+2059|Runs played
+2060|Times fallen
+2061|Time survived (min)
+2062|Runs with a poop storm
+2063|Fart Sprout
+2064|Practicing toot~!
+2065|Fart Captain
+2066|My farts are thunderous!
+2067|Fart Bomber
+2068|The earth shakes, toot!
+2069|Poop Cleaner
+2070|Dispatched with a broom!
+2071|Lord of the Flies
+2072|Flies, follow your king!
+2073|Boss Hunter
+2074|Boss? It's a snack!
+2075|Savior of the Poop Empire
+2076|The empire is calling me!
+2077|Neat Freak Who Rarely Gets Hit
+2078|I don't want to get dirt on my clothes!
+2079|Butt Tough Guy
+2080|Ouch! It doesn't hurt!
+2081|Perfect Attendance Poop
+2082|Checked in again today!
+2083|Master of Falling
+2084|It's okay, just get up again!
+2085|Bathroom Regular
+2086|This is my home~

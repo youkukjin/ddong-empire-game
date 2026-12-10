@@ -1,4 +1,5 @@
 extends "res://scripts/view3d/stage_view.gd"
+const I18n := preload("res://scripts/i18n.gd")
 ## 서바이버 3D 무대 (제안): 5장 성 안 마당을 위에서 비스듬히 내려다봐요.
 ## 카메라가 왕자를 따라가요. 마당 1픽셀 = 3D K 단위.
 ## 적은 많아서 MultiMesh로 한꺼번에 그려요 (휴대폰에서도 가볍게).
@@ -3384,7 +3385,7 @@ static func make_rune(n: Node3D, rid: String) -> Node3D:
 ## 떨어진 아이템 위에 이름표가 떠요 (뭔지 몰라서 버그로 오해하던 것 방지)
 static func _item_label(n: Node3D, text: String, col: Color, y: float) -> void:
 	var l := Label3D.new()
-	l.text = text
+	l.text = I18n.t(text)
 	l.font_size = 40
 	l.outline_size = 14
 	l.modulate = col

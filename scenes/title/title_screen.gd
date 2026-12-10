@@ -4,6 +4,7 @@ extends Control
 ## "상점"은 나중에 물건을 팔 자리예요 (지금은 준비 중).
 ## 배경은 로딩 화면과 같은 맑은 낮 똥 제국 마을이에요 (scripts/view3d/village_scene.gd).
 
+const I18n := preload("res://scripts/i18n.gd")
 const Sound := preload("res://scripts/audio/sound.gd")
 const STAGE_SCENE := "res://scenes/chapter1/stage1.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
@@ -156,7 +157,7 @@ func _add_mission_button() -> void:
 
 
 func _add_rank_button() -> void:
-	var rank_btn := Cute.button("순위표", Vector2(148, 60), 24, Color(1, 0.72, 0.3))
+	var rank_btn := Cute.button("Ranks" if I18n.is_en() else "순위표", Vector2(148, 60), 24, Color(1, 0.72, 0.3))
 	rank_btn.name = "Btn_순위표"
 	rank_btn.pressed.connect(func() -> void: get_tree().change_scene_to_file(RANK_SCENE))
 	_small_row.add_child(rank_btn)
@@ -196,6 +197,13 @@ func _open_settings() -> void:
 		shade.queue_free()
 		_open_sound_settings())
 	vb.add_child(snd)
+	# 말 고르기 (2026-12-10 영어 번역): 한국어 <-> English. 바꾸면 처음 화면을 다시 만들어요.
+	var lang := Cute.button("Language: English" if I18n.is_en() else "언어: 한국어", Vector2(420, 72), 30, Color(0.95, 0.72, 0.4))
+	lang.name = "Btn_언어"
+	lang.pressed.connect(func() -> void:
+		I18n.set_lang("ko" if I18n.is_en() else "en")
+		get_tree().reload_current_scene())
+	vb.add_child(lang)
 	var cloud := get_node_or_null("/root/CloudSave")
 	if cloud and cloud.available():
 		_cloud_btn = Cute.button("구글 연동", Vector2(420, 72), 30, Color(0.55, 0.85, 0.6))
@@ -402,6 +410,8 @@ func _open_sound_settings() -> void:
 	col.add_child(saver)
 	var hint := Label.new()
 	hint.text = "폰이 뜨거우면 켜 보세요. 조금 덜 부드러워요."
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART    # 영어는 길어서 줄을 바꿔요
+	hint.custom_minimum_size = Vector2(480, 0)
 	Cute.style_label(hint, 24, Color(0.5, 0.35, 0.25))
 	col.add_child(hint)
 	var close := Cute.button("닫기", Vector2(220, 70), 30, Cute.PINK)

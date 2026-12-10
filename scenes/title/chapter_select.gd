@@ -111,13 +111,13 @@ func _ready() -> void:
 		Cute.style_label(toast, 25, Color(0.8, 0.2, 0.18), Color.WHITE, 6)
 		add_child(toast)
 		for is_hard in [false, true]:
-			var d := Cute.button("어려움" if is_hard else "일반", Vector2(250, 62), 34, (Color(0.86, 0.22, 0.2) if is_hard else Cute.MINT) if (unlocked or not is_hard) else Color(0.6, 0.55, 0.55))
+			var d := Cute.button("어려움" if is_hard else ("Normal" if Cute.I18n.is_en() else "일반"), Vector2(250, 62), 34, (Color(0.86, 0.22, 0.2) if is_hard else Cute.MINT) if (unlocked or not is_hard) else Color(0.6, 0.55, 0.55))
 			d.name = "Btn_어려움" if is_hard else "Btn_일반"
 			d.position = Vector2(360 if is_hard else 110, 438)
 			d.custom_minimum_size = Vector2(250, 62)
 			d.size = Vector2(250, 62)
 			if hard == is_hard and (unlocked or not is_hard):
-				d.text = ("어려움" if is_hard else "일반") + " · 지금"
+				d.text = ("어려움" if is_hard else ("Normal" if Cute.I18n.is_en() else "일반")) + " · 지금"
 				d.modulate = Color(1, 1, 1)
 			elif unlocked or not is_hard:
 				d.modulate = Color(1, 1, 1, 0.6)

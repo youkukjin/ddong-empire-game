@@ -99,6 +99,7 @@ func _row(id: String, y: float) -> void:
 	nm.size = Vector2(340, 36)
 	Cute.style_label(nm, 27, COCOA, Color(1, 1, 1), 5)
 	nm.text = String(d.name)
+	Cute.fit_width(nm, 340.0)
 	row.add_child(nm)
 	var ds := Label.new()
 	ds.name = "Desc"
@@ -160,7 +161,9 @@ func _refresh() -> void:
 		var row: Control = _btns[id]
 		var got := Charms.owned(id)
 		var b: Button = row.get_node("Wear_" + id)
-		(row.get_node("Desc") as Label).text = Charms.desc(id)
+		var dsl := row.get_node("Desc") as Label
+		dsl.text = Charms.desc(id)
+		Cute.fit_wrap(dsl, 92.0)    # 영어는 길어서 칸 높이 안에 들어갈 때까지 줄여요
 		var ms: Label = row.get_node("Mission")
 		if got:
 			ms.text = "미션 완료: " + Charms.mission_text(id)
@@ -174,6 +177,7 @@ func _refresh() -> void:
 			b.text = "잠김"
 			Cute.style_button(b, Color(0.7, 0.7, 0.72), 25)
 			b.disabled = true
+		Cute.fit_width(ms, 490.0)
 		(row.get_child(0) as Control).modulate = Color(1, 1, 1) if got else Color(0.35, 0.35, 0.4)
 	if cur == "":
 		_note.text = "미션을 깨면 부적이 열려요. 한 캐릭터에 하나만 끼워요"

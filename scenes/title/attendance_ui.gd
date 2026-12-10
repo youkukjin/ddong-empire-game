@@ -248,7 +248,7 @@ class Badge extends Control:
 		draw_circle(c + Vector2(0, 2), r, Color(0.5, 0.05, 0.1, 0.5))
 		draw_circle(c, r, Color(0.95, 0.2, 0.25))
 		draw_arc(c, r, 0, TAU, 32, Color.WHITE, 3.5, true)
-		draw_string(font, c + Vector2(-20, 11), "!", HORIZONTAL_ALIGNMENT_CENTER, 40, 30, Color.WHITE)
+		draw_string(font, c + Vector2(-20, 11), Cute.t("!"), HORIZONTAL_ALIGNMENT_CENTER, 40, 30, Color.WHITE)
 
 
 func close_ui() -> void:
@@ -304,7 +304,7 @@ class DayGrid extends Control:
 		draw_style_box(sb, rr)
 		var ink := Cute.COCOA
 		# 날짜
-		draw_string(font, r.position + Vector2(10, 26), "%d일" % n, HORIZONTAL_ALIGNMENT_LEFT, -1, 23, ink.lightened(0.15))
+		draw_string(font, r.position + Vector2(10, 26), Cute.t("%d일" % n), HORIZONTAL_ALIGNMENT_LEFT, -1, Cute.fit_size(font, "%d일" % n, 23, r.size.x - 64.0, 15), ink.lightened(0.15))
 		# 작은 그림: 큰 날은 금 똥통, 다른 날은 똥전 하나
 		if got:
 			pass
@@ -313,7 +313,7 @@ class DayGrid extends Control:
 		else:
 			_coin(r.position + Vector2(r.size.x - 24, 22), 11.0)
 		# 똥전 수
-		draw_string(font, r.position + Vector2(0, r.size.y - 14), str(Attendance.reward(n)), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28 if big else 26, Color(0.75, 0.45, 0.05) if big else ink)
+		draw_string(font, r.position + Vector2(0, r.size.y - 14), Cute.t(str(Attendance.reward(n))), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 28 if big else 26, Color(0.75, 0.45, 0.05) if big else ink)
 		if got:
 			var s := 1.0
 			if n == stamp_day:

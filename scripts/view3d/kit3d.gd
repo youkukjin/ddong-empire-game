@@ -1,4 +1,5 @@
 extends RefCounted
+const I18n := preload("res://scripts/i18n.gd")
 ## 3D 모양 만들기 도우미예요 (제안: 3D 화면).
 ## 그림 파일 없이 공·상자·원기둥 같은 기본 도형과 색으로 인물과 장소를 만들어요.
 ## 나중에 3D 모델(.glb)이 생기면 그 모델로 바꾸면 돼요.
@@ -317,7 +318,7 @@ static func torch(parent: Node3D, pos: Vector3, s := 1.0) -> Node3D:
 
 static func label(parent: Node3D, text: String, pos: Vector3, size := 64, color := Color.WHITE) -> Label3D:
 	var l := Label3D.new()
-	l.text = text
+	l.text = I18n.t(text)
 	l.position = pos
 	l.font_size = size
 	l.outline_size = 18

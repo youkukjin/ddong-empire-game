@@ -1,0 +1,307 @@
+0|Morning
+1|Day
+2|Evening
+3|Training Ground
+4|Adventure
+5|Help the Villagers
+6|Forge
+7|War Council
+8|Claw Swipe
+9|Purple Beam
+10|Tail Whip
+11|Chain Beam
+12|Day 7
+13|Day %d %s
+14|%d Sparkle Stones
+15|%d Golden Poop Beads
+16|Leftover materials: %s (Materials are only used in Stage 6. Visit the forge!)
+17|Big trouble in the Poop Empire!
+18|A Poop Dragon full of sharp teeth\nis about to gobble up the villagers!
+19|It was a pitch-dark night with a crescent moon.\nA purple Poop Dragon with a spiky head appeared.
+20|The dragon puffed a purple breath, whoosh,\nand the houses burst into flames!
+21|The villagers hiding under the round dome cried out.\n"Eeeek!"
+22|Then the Poop Prince in his crown came running.\n"I'll stop you!"
+23|Tap tap! Put out the fire\nHurry before it spreads!
+24|Psst!
+25|Tap when the nose glows!\nDodge the purple breath with ◀ ▶
+26|Achoo!
+27|The dragon was so startled that it flew away.\nThe Poop Prince made a vow. "I'll defeat it for sure!"
+28|The Poop Prince began getting ready\nto defeat the dragon.
+29|By the roadside he lifted a heavy dumbbell,\nswung his sword, and spun his chain weapon.
+30|Tap when it hits the yellow box!\nLift the dumbbell high
+31|He hung a picture of a dragon with an X on the wall.\n"I'll win for sure!"
+32|When the dragon picture pops up,\ntap! Hit it with the sword
+33|Clang!
+34|He trained so hard.\nNow let's go find the dragon!
+35|In the middle of a black road\nthere was a round hole.
+36|The Poop Prince took his sword\nand jumped right into the hole!
+37|Then something round and purple popped out of the next hole.\n"Boing!!"
+38|Dodge the rocks with ◀ ▶ and\ncollect 8 sparkling stones
+39|At the end of the dark cave he saw the dragon's lair.\nBut a solid wall blocked the way.
+40|At the end of the cave stood a tall brick wall.\nRound black bugs buzzed around the sky.
+41|Tap tap!\nCatch the buzzing black bugs
+42|Thwack!
+43|The Poop Prince stretched out his arm weapon\nand a green whirlwind shot out.
+44|Tap when it hits the yellow box!\nFire the green whirlwind!
+45|Crash! The wall came tumbling down.
+46|Beyond the broken wall,\nthe Poop Demon King in a purple cape and his warriors were waiting.
+47|A big hole opened in the wall!\nNow it's time to fight the Demon King.
+48|Beneath a star-shaped magic circle,\nthe Poop Demon King in a purple cape appeared.
+49|Poop warriors with shields blocked the way.\n"You shall not pass!"
+50|Tap when the shield is down!\nHit a shield and it goes ping! and bounces
+51|The Poop Prince charged in, swinging his chain weapon.\nBang!
+52|Tap tap the Demon King!\nHit glowing spots harder!\nDodge cape attacks with ◀ ▶
+53|Then purple beams poured down from the sky!
+54|"Aaaaargh!!"\nThe Poop Prince was caught in the dragon's beam.
+55|The Poop Prince barely escaped.\n"I'll come back stronger!"
+56|The Poop Prince decided to get stronger for a whole week.
+57|Heavier dumbbells, harder training!
+58|Tap when it hits the yellow box!\nThe more you lift, the bigger the arms
+59|At last, the day of the rematch!\nA dragon with a blue spiky head appeared.
+60|Flapping red wings, the Demon King attacked too.\nA star-shaped magic circle glowed in the sky.
+61|Tap tap the dragon with your fist!\nHit harder when its face glows!\nDodge the beams with ◀ ▶
+62|Boom!
+63|The Poop Prince's huge arm\nthrew a punch at the dragon. Boom!
+64|The final battle with the dragon!
+65|Brown fists, one, two, three!\nThey pounded the purple dragon. Swoosh!
+66|The glowing scale on its chest is its weak spot.
+67|Tap when the chest scale glows!\nDodge the beams with ◀ ▶
+68|Kaboom!
+69|The dragon fell.\nThe Poop Prince's crown lay on the ground.
+70|At that moment a huge figure with red crescent horns\nsoared into the sky.
+71|The Poop Prince had awakened as the Poop God!
+72|Tap tap tap the screen like crazy!\nGather the Poop God's power
+73|The Poop God defeated the dragon for good.
+74|The dragon vanished and morning came.
+75|Let's fix the broken houses together!
+76|Tap the dangling planks\nand hammer them back in place!
+77|Bang bang!
+78|The villagers went back home.\nThe Poop Empire found peace again!
+79|The End\n\nThank you for reading "Poop Empire in Peril" to the end!
+80|Stage %d  %s
+81|Next ▶
+83|Try Again
+87|Home
+89|Tap!
+90|Poop God's Power
+91|Go!
+92|Well done!
+93|You did it! You won with %d hearts left!
+94|You collected all the sparkling stones!
+95|The Poop God's power bursts out!
+96|Well done! Awesome!
+97|Waaah!
+98|Ouch! You ran out of hearts.\nWant to try once more?
+99|%s     Sparkle %d / %d
+100|Demon King
+101|Poop Dragon
+102|Tap tap tap tap!
+103|Splurt!
+104|Ugh!
+105|Whoosh!
+106|Missed!
+107|Ping!
+108|Heave-ho!
+109|Heave!
+110|Flash!
+111|Toot!
+112|Ugh, so heavy!
+113|Huh?
+114|Crash!
+115|Ouch!
+116|Boing!
+117|Sparkle!
+118|Thud!
+119|Boing?!
+120|Ouchie!
+121|Phew~ Dodged it!
+122|When it glows!
+123|Tap!
+124|Thump!
+125|Ka-ka-ka-boom!
+126|Stage %d '%s' complete!
+127|\nMake fewer mistakes for 3 stars!
+128|\n\nStory complete bonus!\nYou can use the rock poop in Survivor!
+129|On to Stage %d ▶
+131|Home
+133|%s's Charm
+134|Close
+136|Mission complete: 
+137|Remove
+138|Equip
+139|Mission: %s (%s/%s)
+140|Locked
+141|Complete missions to unlock charms. Equip only one per character
+142|You only learn to appreciate one square of tissue after you slip
+143|One-Square Tissue Charm
+144|Close Call
+145|Once when you fall, you get back up with 30% HP and blast nearby enemies away
+146|Clear a blocked path with a plunger!
+147|Golden Plunger Charm
+148|Magnet Farming
+149|Orb pickup range grows by 50%
+150|Feel refreshed even in the storm
+151|Smooth Signal Charm
+152|Storm Burst
+153|When the poop storm starts, a golden halo bursts out and gives +30% attack and attack speed for 15 seconds
+154|After the big job, a bidet is the best!
+155|Bidet Stream Charm
+156|Knockback
+157|Every 7 seconds, shoots a water stream forward that pushes enemies far away and slows them
+158|Cover a fart with a nice smell
+159|Air Freshener Charm
+160|Shield
+161|Every 7 seconds, a fragrant shield blocks one hit, and your HP slowly refills while it lasts
+162|Luck comes to steady poops
+163|Four-Leaf Clover Poop Charm
+164|Poop Coins UP
+165|Poop Coins earned after a run increase by 20%
+166|Once when you fall, you get back up with %d%% HP and blast nearby enemies away
+167|Orb pickup range grows by %d%%
+168|When the poop storm starts, a golden halo bursts out and gives +%d%% attack and attack speed for %d seconds
+169|Every %d seconds, shoots a water stream forward that pushes enemies far away and slows them
+170|Every %d seconds, a fragrant shield blocks one hit, and your HP slowly refills while it lasts
+171|Poop Coins earned after a run increase by %d%%
+172|Poop Forge
+173|Use the Poop Coins you collected to make the Poop Prince stronger forever!
+174|Start Survivor!
+176|Choose Stage
+178|Poop Coins %d
+179|Sold out
+180|%d Poop Coins
+181|Every step 
+182|Splurt!
+183|Crunch crunch!
+184|Grumble~
+185|Hnnnng...!
+186|Snow! Snow!
+187|Ahh~~
+188|Alien power!
+189|Roll!
+190|Pooo~ boom!
+191|Huh? Going down~
+192|Whoaaa? Slippery~
+193|Crash!
+194|Zoom zoom~
+195|Thud! Ouch~
+196|Hurry hurry!
+197|So shy...
+198|Clack clack clack
+199|Um... um...
+200|Whoosh~ whoosh~
+201|Peace!
+202|Nnngh~
+203|Clack!
+204|Phew~
+205|Buzz buzz? You little pest!
+206|Dizzy~
+207|Ahem! I am the great prince!
+208|I can't see!
+209|I'm the Poop King!!
+210|Sword
+211|Mace
+212|Fist
+213|Bomb
+214|Fly
+215|Beam
+216|Boomerang
+217|Fart
+218|Lightning
+219|Spike
+220|Puddle
+221|Ice
+222|Headbutt
+223|Choose Character
+224|Rune Pouch
+226|Back
+228|The Poop Forge is gone, so you got back %d Poop Coins!
+229|Use Poop Coins to power up each character separately
+230|Skill Upgrades
+231|Outfits
+232|Charm
+233|Test mode: Poop Coins and runes filled up!
+234|Lv %d Max!
+235|Upgrade Lv%d\n%d Poop Coins
+236|Stage %d cleared\n+ %d Poop Coins
+237|Chosen
+238|Choose
+239|%s Skill Upgrades
+240|Rune Odds
+242|Upgrade each skill with Poop Coins
+243|Poop Coins %d   (+%d%% damage per Lv)
+244|Damage per hit %d (+%d%%)
+245|\nRune power +%d%%
+246|At Lv%d
+247|Rune +
+248|%s  Lv %d/%d\n★ Power %s\n%s
+249|Max!
+250|Upgrade\n%s coins
+251|Rune slot %d opens at skill upgrade Lv%d
+252|%s upgraded! Power %s → %s
+253|Defeat the Demon King of Stage %d to unlock!
+254|HP %d   Speed %d%%
+255|Weapon: %s · Awaken: %s
+256|Locked
+257|1 big circle
+258|5 ink circles
+259|Solo Raid
+262|None yet
+263|Cleared!
+264|Boss HP down %d%%
+265|Boss HP
+266|Big Attack
+267|Every %d sec
+268|Damage %d
+269|Time Limit
+270|%d min %02d sec
+271|Attempts
+272|Today %d / %d left
+273|Free Try
+274|%d per day
+275|You used today's free try
+276|Clear Reward
+277|1 random %s rune
+278|My Best Record
+279|Tip: Rune grade is fixed, but the type is random!\nA loss uses up an attempt, so choose wisely!
+280|A loss uses up an attempt, so choose wisely!
+281|Play for Free
+284|Raids are resting right now
+285|You've used all of today's attempts. Come back tomorrow!
+286|No ads available right now
+287|Watch an Ad to Play
+288|Poop to send: %s
+289|Watch an ad\nand take the challenge?
+290|Take the challenge\nfor free?
+291|Win to get a %s rune
+292|Challenge!
+294|No
+296|Vitality
+297|Magnet
+298|Rotten Bread
+299|Fart Rocket
+300|Fart Bean
+301|Found this run (%d kinds)
+302|Hard Mode only
+303|%s Rune Slot %d
+304|Tap 3 of the same rune to merge them into the next grade (up to Hero)\nEquip runes in the rune slots of the skill upgrade window
+305|%s x%d%s
+306|\nMerge
+307|Power +%d%%\n%s
+308|Legendary Rune (for one skill only, can't be made by merging)\nWhen equipped, that skill's power +%d%%, damage also +30%%
+309|%s  x%d
+310|None yet. The final boss drops one very rarely!
+311|Hard Mode-only rune (can't be merged)\nVery rarely drops only on Hard difficulty
+312|%s %s  x%d
+313|Skill power +%d%%
+314|You need 3 of the same rune and same grade to merge
+315|Hero runes can't be merged any further
+316|Poof! A %s %s was made
+317|Shows the same odds used in the game. Runes can only be earned by playing
+318|Where to get: %s\nWhen equipped, power +%d%%
+319|Legendary odds per stage (rising with each stage)
+320|Stage %d\n%s
+321|- Each grade is rolled separately at the start of a run. Some runs have 0 runes\n- Max 1 per grade per run, up to %d in total\n- Common and Uncommon come from normal enemies, Rare and Hero from mid-bosses, Legendary from the final boss\n- Hard Mode-only runes come only from Hard mid-bosses (Rare-grade %s, Hero-grade %s)
+322|Equipped: %s %s
+324|You removed the rune. It went back to the pouch
+325|Equipping it changes this skill like this. Remove it and it returns to the pouch
+326|No runes in the pouch. Pick up runes dropped by enemies in Survivor!

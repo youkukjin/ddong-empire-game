@@ -1,0 +1,389 @@
+1217|Awaken: 
+1218|Prank Fart
+1219|Unique Trait
+1220|Item
+1221|Other Attacks
+1222| (hit enemies slip and slow down)
+1223| (sometimes wobbles from the smell)
+1224| (hit enemies freeze and slow down)
+1225| (pushes back hard)
+1226|King Poop Transformation!
+1227|Your body grows and orbs fly to you
+1228|Runny Rampage!
+1229|Super fast, leaves puddles behind
+1230|Fart Nuke!
+1231|Every second a big fart blasts enemies away
+1232|Frozen Ice Kingdom!
+1233|All enemies on screen freeze and can't move
+1234|Stone Giant!
+1235|Your body grows and enemies you bump are knocked away
+1236|Poop God!
+1237|Double attack power, attack speed UP, move speed UP
+1238|Alien Mega Blast!
+1239|Your body glows pink and every second a UFO beam falls on enemies
+1240|Super Ddonggun!
+1241|Muscles bulge, and every 0.8 sec a headbutt boom fires on its own
+1242|Whoosh!
+1243|Mutant Poop Dragon: Bubble bubble! Don't touch my bubbles!
+1244|Ink Poop Octopus: Ink rain coming through! Dodge the red circles!
+1245|Sonic Ring
+1246|Rock Thump
+1247|Three-Way Breath
+1248|Charging Slash
+1249|Dark Cross Blast
+1250|Flame Star
+1251|Castle Courtyard
+1252|The basic first stage
+1253|Poop Demon King: Guard my golden toilet!
+1254|Fart Forest
+1255|Enemies are a little tougher
+1256|Poop Demon King: The forest toilet is mine!
+1257|Frozen Ice Cave
+1258|Tough enemies and more Poop Coins
+1259|Poop Demon King: Achoo! My bum is frozen solid!
+1260|Bubbling Poop Volcano
+1261|Tougher, and more Poop Coins
+1262|Poop Demon King: Ouch hot! My bum is on fire!
+1263|Dragon Lair
+1264|The purple dragon's treasure cave, the toughest
+1265|Poop Demon King: Dragon! Guard my golden poop treasure!
+1266|Dragon Rematch Nest
+1267|A week later, a stronger Poop Dragon awaits
+1268|Poop Dragon: I waited a whole week! I won't lose this time!
+1269|Poop God Altar
+1270|Defeat the Poop Dragon and awaken as the Poop God
+1271|Poop Dragon: This is the final battle! Roaaar!
+1272|Fluffy Cloud Kingdom
+1273|The kingdom above the clouds, Thunder Fart Demon King
+1274|Thunder Fart Demon King: Rumble boom! The toilet above the clouds is mine!
+1275|Sparkling Space Poop Star
+1276|Space full of twinkling stars, alien poops are coming
+1277|Alien Poop Demon King: Beep! The Poop Empire toilet belongs to space now!
+1278|Upside-Down Shadow Empire
+1279|The toughest stage, Shadow Poop Dragon
+1280|Shadow Poop Dragon: Where there's light, there's shadow! Grrr!
+1281|Pow!
+1282|Thunk!
+1283|Smack!
+1284|Toot!
+1285|Freeze!
+1286|Zoom!
+1287|Splash!
+1288|Pop!
+1289|Swish swish!
+1290|Whoosh!
+1291|Pop!
+1292|Splat!
+1293|Psssh!
+1294|Whoosh!
+1295|Clack!
+1296|Clang!
+1297|Crunch!
+1298|Boom boom!
+1299|Zoom!
+1300|Zap!
+1301|Spiky!
+1302|Kaboom!
+1303|%d maces spin around the prince (Lv %d)\n%d damage to enemies touched (+4 per level)\nAt Lv 2 and 4, one more mace is added. One more with the Golden Crown
+1304|\nHurts harder as the level rises
+1305|%s\nDamage %d (Lv %d), +%d per level
+1306|Sturdy Poop
+1307|Max HP +30, defense +4%, HP regen UP
+1308|Spicy Poop
+1309|Attack power +15%, crit +3%, attack speed +5%
+1310|Growing Poop
+1311|XP +12%, orb pickup range +20%, HP +15
+1312|Runny Poop
+1313|Move speed +8%, leaves runny puddles behind
+1314|Poison Gas Poop
+1315|Toot! Farts come more often and 1.5x stronger (one more step each time you pick it again)
+1316|Frozen Poop
+1317|Hit enemies freeze and slow down, crit +3%
+1318|Rock Poop
+1319|Defense +6%, enemies you bump get hurt and knocked away
+1320|Golden Poop
+1321|Attack power +10%, awakening gauge fills 1.3x faster
+1322|Muscle Poop
+1323|Muscle gauge max +12%, defense +3%
+1324|Alien Poop
+1325|Crit +4%, move speed +5%, attack speed +4%
+1326|Attack power
+1327|XP
+1328|Move speed
+1329|Attack range
+1330|Crit
+1331|Defense
+1332|Attack speed
+1333|Sturdy Heart
+1334|Max HP +12
+1335|Hard Fist
+1336|Attack power +6%
+1337|Poop Armor
+1338|Defense +4%
+1339|Fast Shoes
+1340|Move speed +5%
+1341|Magnet Ring
+1342|Pickup range +15%
+1343|Luck +10% (items, crit)
+1344|Study Book
+1345|XP +6%
+1346|Dumbbell Practice
+1347|Attack speed +4%
+1348|Hat
+1349|Gloves
+1350|Shoes
+1351|Necklace
+1352|Straw Hat
+1353|Max HP +8
+1354|Pirate Hat
+1355|Crit +3%
+1356|Propeller Hat
+1357|Toilet Lid Helmet
+1358|Defense +5%
+1359|Little Baseball Cap
+1360|Trickling Bucket
+1361|Attack range +5%
+1362|Toot Gas Mask
+1363|Defense +4%, HP +5
+1364|Frosty Pom-Pom
+1365|Crit +4%
+1366|Stone Miner Helmet
+1367|Defense +6%
+1368|Crown Feather
+1369|Attack power +5%
+1370|Striped Slippers
+1371|Move speed +3%
+1372|Flashy Sneakers
+1373|Move +4%, pickup range +8%
+1374|Spring Shoes
+1375|Move +3%, attack speed +3%
+1376|Splash Boots
+1377|Move +4%, HP +5
+1378|Splash Flippers
+1379|Move speed +6%
+1380|Toot Rubber Shoes
+1381|Zippy Skates
+1382|Move speed +7%
+1383|Stomping Iron Boots
+1384|HP +12
+1385|Shiny Golden Boots
+1386|Move +4%, attack speed +3%
+1387|Rubber Duck
+1388|Luck +10%
+1389|Tissue Scarf
+1390|HP regen +0.2/sec
+1391|Rainbow Candy
+1392|HP regen +0.25/sec
+1393|Trailing Tissue
+1394|Luck +12%
+1395|Puffy Balloon
+1396|Attack range +6%
+1397|Shiny Icicle
+1398|Chopping Pickaxe
+1399|Golden Medal
+1400|Sweat Headband
+1401|Stomping Gym Shoes
+1402|Protein Shaker
+1403|Shiny Antenna
+1404|Floating UFO Shoes
+1405|Starlight Orb
+1406|Sprout Flower Wreath
+1407|Hopping Frog Shoes
+1408|Move +3%, pickup range +10%
+1409|Little Slingshot
+1410|Attack power +4%
+1411|Splash Goggles
+1412|Rocket Jet Shoes
+1413|Spinning Tube
+1414|Max HP +10
+1415|Fluffy Fart Cloud
+1416|Puff Smoke Shoes
+1417|Bean Pouch
+1418|Snowman Tall Hat
+1419|Crunchy Snowshoes
+1420|Snowflake Necklace
+1421|Horned Rock Helmet
+1422|Gravel Lump Shoes
+1423|Mossy Stone Shield
+1424|Golden Laurel Wreath
+1425|XP +8%
+1426|Velvet Royal Shoes
+1427|Pickup range +10%, HP +8
+1428|Jeweled Scepter
+1429|Barbell Overhead
+1430|Ankle Sandbags
+1431|Defense +4%, HP +6
+1432|Iron Dumbbell
+1433|Saturn Ring Crown
+1434|Blue Jet Boots
+1435|Starlight Ray Gun
+1436|Graduation Cap
+1437|XP +7%
+1438|Growing Platform Shoes
+1439|Little Backpack
+1440|Pickup range +12%
+1441|Fluffy Shower Cap
+1442|Surfing Shoes
+1443|Move +5%, attack speed +3%
+1444|Gushing Water Gun
+1445|Stinky Fly Hat
+1446|Bubbly Fart Bubble Shoes
+1447|Toot Fart Horn
+1448|Attack speed +5%
+1449|Ice Castle Crown
+1450|Frozen Ice Block Shoes
+1451|Blizzard Snow Globe
+1452|Shiny Crystal Helmet
+1453|Mossy Rock Shoes
+1454|Heavy Stone Hammer
+1455|Big Golden Crown
+1456|Jeweled Boots
+1457|Red Cape Brooch
+1458|HP regen +0.3/sec
+1459|Sweat Towel Bandana
+1460|Jump Rope Sneakers
+1461|Champion Belt
+1462|Max HP +12, defense +3%
+1463|Starlight Space Helmet
+1464|Floating Zero-G Shoes
+1465|Move +5%, pickup range +8%
+1466|Little UFO Drone
+1467|Pickup range +12%, luck +6%
+1468|Little Fur Gloves
+1469|Rainbow Gloves
+1470|Growing Sprout Vest
+1471|King Poop Golden Armor
+1472|Attack power +6%, HP +10
+1473|Splash Rubber Gloves
+1474|Waterfall Gloves
+1475|Water Drop Raincoat
+1476|Zippy Swimsuit Armor
+1477|Move +5%, attack speed +4%
+1478|Toot Rubber Gloves
+1479|Fart Bomb Gloves
+1480|Cloud Cushion Vest
+1481|Gas Mask Fart Armor
+1482|Defense +6%, attack speed +4%
+1483|Frosty Mittens
+1484|Snowflake Crystal Gloves
+1485|Crit +5%
+1486|Ice Scale Vest
+1487|Glacier Crystal Armor
+1488|Defense +6%, crit +4%
+1489|Gravel Gloves
+1490|Heavy Rock Fists
+1491|Attack power +7%
+1492|Stone Chip Breastplate
+1493|Granite Great Armor
+1494|Defense +8%, HP +12
+1495|Gold-Thread White Gloves
+1496|Jeweled Royal Gloves
+1497|Red Royal Vest
+1498|Golden King's Armor
+1499|Attack power +7%, defense +6%
+1500|Muscle Guard Gloves
+1501|Champion Boxing Gloves
+1502|Sweat Suit Vest
+1503|Iron Wall Muscle Armor
+1504|Defense +7%, HP +12
+1505|Galaxy Shine Gloves
+1506|Starlight Power Gloves
+1507|Attack range +7%
+1508|Flame Sprout Hat
+1509|Lava Fur Gloves
+1510|Ember Boots
+1511|Move +6%, HP +8
+1512|Flame Sprout Vest
+1513|Attack power +8%, HP +12
+1514|Ember Candy Necklace
+1515|HP regen +0.35/sec
+1516|Lava Bucket
+1517|Magma Rubber Gloves
+1518|Flame Flippers
+1519|Move speed +8%
+1520|Red Current Raincoat
+1521|HP +14, attack speed +5%
+1522|Boiling Tissue Necklace
+1523|Luck +15%
+1524|Hellfire Gas Mask
+1525|Defense +7%, HP +6
+1526|Fire Fart Bomb Gloves
+1527|Firecracker Rubber Shoes
+1528|Attack speed +6%
+1529|Flame Cushion Armor
+1530|Defense +8%, attack speed +5%
+1531|Flame Balloon Necklace
+1532|Attack range +8%
+1533|Burning Ice Crown
+1534|Crit +6%
+1535|Melting Flame Gloves
+1536|Flame Skates
+1537|Lava Glacier Armor
+1538|Defense +8%, crit +5%
+1539|Red Icicle Necklace
+1540|Lava Miner Helmet
+1541|Fire Fist Rock Gloves
+1542|Attack power +8%
+1543|Volcano Iron Boots
+1544|HP +16
+1545|Magma Great Armor
+1546|Defense +9%, HP +14
+1547|Flame Pickaxe Necklace
+1548|Flame Crown
+1549|Dark Red Royal Gloves
+1550|Hellfire Golden Boots
+1551|Demon King's Armor
+1552|Attack power +8%, defense +7%
+1553|Red Medal
+1554|Crit +6%, attack power +4%
+1555|Hellfire Gym Headband
+1556|Lava Boxing Gloves
+1557|Flame Running Shoes
+1558|Hellfire Muscle Armor
+1559|Defense +8%, HP +14
+1560|Burning Gold Medal
+1561|Flame Space Helmet
+1562|Red Galaxy Gloves
+1563|Comet Booster Shoes
+1564|Black Hole Armor
+1565|Red Saturn Necklace
+1566|Attack range +8%, attack speed +4%
+1567|Space Flight Suit
+1568|Galaxy Guardian Armor
+1569|Defense +6%, luck +10%
+1570|Growing Sprout Set
+1571|Flowers bloom on your head!
+1572|I'm a flower bed now!
+1573|Great Bathroom Escape Set
+1574|A tissue tail trails behind~
+1575|Hurry! Hurry! Make way~
+1576|Gas Mask Toot Set
+1577|I fainted from my own smell!
+1578|I'm wearing a mask, so toot safely!
+1579|Frosty Snowman Set
+1580|The carrot nose pops out!
+1581|I'm a snowman! I won't melt!
+1582|Stone Head Mason Set
+1583|My stone head sparkles!
+1584|Clink clank! Even rocks work!
+1585|Ahem Royal Set
+1586|The red carpet rolls out~
+1587|The king arrives! Ahem!
+1588|Gains Gym Set
+1589|Muscles shining!
+1590|Gains again today! One more!
+1591|UFO Alien Set
+1592|A UFO spins over my head!
+1593|Greetings, Earthling!
+1594|Pickup range
+1595|Luck
+1596|HP regen
+1597|%s +%s/sec
+1598|Evolve! 
+1599|New weapon: 
+1600|Poop Coin Pouch
+1601|Poop Coins +25
+1602|Twin Poops
+1603|Cape
+1604|Final boss from Stage 6
+1605|Hard Mode's 

@@ -1,0 +1,469 @@
+327|Common
+328|Normal enemies
+329|Uncommon
+330|Rare
+331|Mid-boss
+332|Hero
+333|Legendary
+334|Final boss
+335|Fork Rune
+336|Fork
+337|One shot splits into many
+338|Pierce Rune
+339|Pierce
+340|Pass through a hit enemy to the next one
+341|Sticky Rune
+342|Sticky
+343|Hit enemies slow down
+344|Echo Rune
+345|Echo
+346|The same attack strikes once more shortly after
+347|Giant Rune
+348|Giant
+349|Attacks get bigger
+350|Chain Rune
+351|Chain
+352|Jumps to nearby enemies like lightning
+353|Magnet Rune
+354|Pulls nearby enemies to where it hit
+355|Freeze Rune
+356|Freeze
+357|Sometimes freezes the enemy it hits solid
+358|Flame 
+359|Hellfire 
+360|Rainbow Pinball
+361|Bounces around endlessly
+362|Giant Marble
+363|One big marble pierces everything
+364|Marble Fountain
+365|Bursts into lots of small marbles
+366|Sniper Slingshot
+367|One shot hits very hard
+368|Rapid Slingshot
+369|Lots of tiny poops
+370|Exploding Poop Shot
+371|On hit, it splashes onto nearby enemies
+372|Paper Crane
+373|Chases and pierces to the end
+374|Paper Bomber
+375|Flies in many directions and hits once more
+376|Boomerang Plane
+377|After sticking in, it flies back and hits again
+378|Water Bucket
+379|Splashes all around in a spin
+380|Water Balloon Gun
+381|Water balloons soak a wide area
+382|Rainbow Water Stream
+383|Hit enemies slow down and take more damage
+384|Lollipop Bomb
+385|The blast spot hurts one more time
+386|Popcorn Candy
+387|Small candies pop around
+388|Mega Candy
+389|Slow, but big and blows up very hard
+390|Lasso
+391|Pulls in enemies caught on the rope
+392|Flaming Jump Rope
+393|Where the rope passed hurts again
+394|Double Dutch
+395|One more rope spins
+396|Runny Fly Swarm
+397|Runny poop splashes next to bitten enemies
+398|Giant Fly
+399|One bite hits very hard, and it's slippery
+400|Buzzing Echo
+401|Bites the same spot once more
+402|Banana Remote
+403|A slipped enemy slides into the next one
+404|Golden Banana
+405|More peels, and stronger
+406|Banana Tree
+407|Keeps dropping peels
+408|Runny Jet
+409|Sprays thick and pierces straight through
+410|Pulling Stream
+411|Pulls in the enemies it hits
+412|Runny Well
+413|Gushes in every direction
+414|Black Hole Toilet
+415|Everything sucked in goes boom at once
+416|Twin Toilets
+417|Two whirlpools
+418|Upside-Down Toilet
+419|Sucks in, then sprays out wide
+420|Runny Wave
+421|The path gets wider and stronger
+422|Burning Runny Trail
+423|Double the pain
+424|Slippery Road
+425|Enemies that step on it slip and crash into each other
+426|Chain Plunger
+427|Drags in several enemies one after another
+428|Plunger Trap
+429|Several fly out and grab enemies tight
+430|Plunger Slingshot
+431|Pierces far
+432|Fountain Path
+433|Spouts up in many places
+434|Following Geyser
+435|Erupts more often and bigger
+436|Sky Runny
+437|The sprayed runny poop falls back down
+438|Rapid Farts
+439|Toots burst one after another
+440|Burst bigger and stronger
+441|Stink Trail
+442|A smell lingers where it burst
+443|Following Mine
+444|Pulls nearby enemies onto the mine
+445|Chain Mine
+446|One blows up and nearby enemies go boom too
+447|Giant Mine
+448|Laid slowly, but a very big boom
+449|Baby Balloons
+450|Lots of small balloons
+451|Pulling Balloon
+452|Gathers enemies before it pops
+453|Shield Balloon
+454|Huge, passes through everything
+455|Following Whirlwind
+456|Bigger and blows more often
+457|Straw Whirlwind
+458|Sucks enemies into the middle
+459|Splitting Whirlwind
+460|Splits into several branches
+461|Bombing Run
+462|Lots rain down in a row
+463|Big Fart Bomb
+464|A very big boom
+465|Homing Fart Bomb
+466|Chases and bounces to strong enemies
+467|Bouncing Bean
+468|Bounces off enemies
+469|Beanstalk
+470|Fallen beans hit again
+471|All-Around Bean Bomb
+472|Bursts out all around you
+473|Snowman
+474|Often freezes enemies it hits
+475|Exploding Snowball
+476|Rolls big and bounces
+477|Snowball Parade
+478|Small snowballs one after another
+479|Ice Prison
+480|Frozen enemies take more damage
+481|Double Pulse
+482|One more pulse
+483|Ice Armor
+484|Slows a wider area
+485|Giant Icicle
+486|A big icicle goes boom
+487|Icicle Fence
+488|Enemies at the stuck spot freeze solid
+489|Lightning Icicle
+490|Ice lightning jumps to nearby enemies
+491|Returning Awl
+492|Goes all the way, then hits again
+493|Starlight Awl
+494|Splits into small awls
+495|Spinning Awl
+496|Spins around and fires more often
+497|Snowflake Blade
+498|Snowflakes pierce like blades
+499|Big Snowflake
+500|Big and spins slowly
+501|Snow Cloud
+502|Snows once more and freezes
+503|Slide
+504|Enemies that step on it slide and crash
+505|Ice Wall
+506|A wide ice sheet freezes solid
+507|Ice Skating
+508|More often, harder
+509|Growing Boulder
+510|Rolls very big
+511|Bouncing Boulder
+512|Bounces back and hits again
+513|Breaking Boulder
+514|Crumbles into small stones
+515|Quake Road
+516|Thump thump thump in many places
+517|Quake Underfoot
+518|Thumps more often
+519|Ground Crack
+520|Enemies fall in and can't move
+521|Shotgun Gravel
+522|A handful in a fan shape
+523|Skipping Gravel
+524|Skips and hits many times
+525|Gem Gravel
+526|Hurts more and hits once more
+527|Giant's Step
+528|Slow, but a huge stomp
+529|Rapid Stomping
+530|Stomp stomp, and stomp again
+531|Jump Slam
+532|Slams a wide area and freezes
+533|Stone Spike Circle
+534|Rises in many places
+535|Lingering Stone Spikes
+536|The risen spot hurts again
+537|Chasing Stone Spikes
+538|Pulls in enemies and bounces
+539|Little Meteors
+540|Several meteors
+541|Burning Mark
+542|Where it fell hurts again
+543|Giant Meteor
+544|A screen-sized meteor goes boom
+545|Light Blade Fan
+546|Blades fly out in three directions
+547|Rapid Slash
+548|One more swoosh
+549|Big Lightsaber
+550|Bigger and stronger
+551|UFO Squadron
+552|Several UFOs
+553|Lasting Beam
+554|Where it landed hurts again
+555|Big Saucer
+556|Fires wider
+557|Wide Orbit
+558|Orbits farther
+559|Little Comet
+560|One hit lands very hard
+561|Starlight Echo
+562|Hits the same spot once more
+563|Stardust Firework
+564|Spreads in every direction
+565|Piercing Star
+566|The star pierces many enemies
+567|Star Echo
+568|Fires once more
+569|Big Pulse
+570|Spreads wider
+571|One more zap
+572|Freezing Thoughts
+573|Hit enemies stay stopped longer
+574|Giant Orb
+575|Pulls in a wider area
+576|Twin Orbs
+577|Several orbs
+578|Lingering Gravity
+579|The spot hurts again
+580|Stone Head
+581|Wider boom! Harder
+582|Rapid Headbutt
+583|Boom boom, one more time
+584|Seeing Stars
+585|Hit enemies stop for a moment
+586|Multi-Way Charge
+587|Sweeps in three directions
+588|Long Sweep
+589|Reaches farther
+590|Echo Charge
+591|Sweeps once more
+592|Giant's Push-Up
+593|A very big thump
+594|Rapid Thump
+595|Thump thump, and again
+596|Ground Crack
+597|Enemies can't move
+598|Twin Dumbbells
+599|Throws several at once
+600|Piercing Dumbbell
+601|Pierces many enemies
+602|Echo Dumbbell
+603|Flies once more
+604|Bigger Fly Swarm
+605|One bite hits very hard
+606|Bites the same spot once more
+607|Wide Cheer
+608|The group spreads wider
+609|Many Groups
+610|Stand in many places
+611|Lingering Cheer
+612|Bounce Back
+613|Bounces harder
+614|Spiky Muscle
+615|Stabs more often
+616|Echo Armor
+617|One more time
+618|Sword Aura
+619|A light blade flies out and pierces
+620|Spin Slash
+621|Slashes big, once more
+622|Two Swords
+623|Slashes twice each time
+624|Stretching Chain
+625|The mace swings wide
+626|Mace Throw
+627|Mace flies out in many directions
+628|Flaming Mace
+629|Where it passed hurts again
+630|Rocket Fist
+631|The fist flies out and pierces
+632|Combo Fist
+633|Boom after boom
+634|Sky Fist
+635|A big fist booms down from the sky
+636|Splitting Bomb
+637|Splits into small bombs
+638|Time Bomb
+639|Slow to blow, but very big
+640|Bouncy Bomb
+641|Bounces and explodes again
+642|Refracting Beam
+643|Bends on hit to the next enemy
+644|Twin Beam
+645|Several lines of beam
+646|Following Beam
+647|Fires more often and gathers enemies
+648|Chain Lightning
+649|Lightning jumps to many enemies
+650|Thunder Cloud
+651|More often, one more time
+652|Great Lightning
+653|Flashes very big and hard
+654| (Hard Mode only)
+655|%d branches, %d%% damage per branch
+656|%d more
+657|Slow %d%% for %s sec
+658|Damage %d%%
+659|x%s
+660|Bounces %d times
+661|Weak
+662|A bit weak
+663|A bit strong
+664|Strong
+665|%d%% for %s sec
+666|%d branches
+667|Pierces %d more
+668|Slow %d%%
+669|Echo %d%%
+670|Size x%s
+671|Bounces %d times
+672|Pulls in
+673|%d%% freeze
+674|Damage +%d%%
+675|Attack speed +%d%%
+676|Fires slowly
+677|You don't have that rune
+678|Opens at upgrade Lv%d
+679|This isn't a Legendary rune for this skill
+680|Only one Legendary rune per character
+681|You can't equip two of the same rune on one skill
+682|Evolve
+683|New Weapon
+684|Weapon Upgrade
+685|Stats
+686|Poop Trait
+687|Bonus
+688|Splurt!
+689|Ew, the smell!
+690|Mommy~!
+691|Squeeeak
+692|My bum!
+693|Pop!
+694|I'm going back to the toilet!
+695|Flush me~
+696|Ouch, my butt!
+697|It stinks!
+698|Foul play!
+699|My bum has no strength left...
+700|Whoosh to the toilet~
+701|I'll be right back from the bathroom!
+702|Waaah, I'm going down the drain~
+703|Red circles appear
+704|Several red ink circles appear
+705|Solo Raid\n\n%s appeared!\nDrain its HP within %d minutes.
+706|How to play\n\n• Drag with your finger to walk, attacks are automatic!\n• Every %d sec: %s\n  Boom after 2 sec! Dodge outside the circle\n• Defeat minions to level up and get stronger with cards\n• You fail if you fall or time runs out
+707|Poop Survivor\n\nPoop warriors keep swarming in at %s!\nA mid-boss every 1 min 40 sec; survive 5 minutes and %s appears.
+708|How to play\n\n• Drag your finger on the screen to walk that way\n• Your poop attacks on its own\n• Collect poop orbs dropped by enemies to level up!\n  Pick 1 of 3 cards to get stronger\n• Red vitality poop restores HP, blue magnet poop pulls in all orbs\n• When the gauge fills, press 'Awaken!': awakened for 5 seconds\n  Attack power, attack speed and move speed UP, and you take no damage!
+709|Awaken!
+711|★ Poop God 5 sec ★\nDouble attack power, attack speed UP, move speed UP, no damage!
+712|Muscle +%d%%%s
+713| Max
+714|Boss!
+715|Poop Storm Lv %d
+716|Best %s
+717|Chasing a new record!
+718|New record! Keep surviving!
+719|Lv %d   Kills %d
+720|Awaken
+721|Hang in there!
+722|Kaboom!!
+723|Toot~
+724|Thud!
+725|Slip!
+726|Whoa!
+727|Toooooot!!
+728|Toot toot toot!
+729|Kaboooom!
+730|Fart Bean! A long, long fart tail
+731|Fart Rocket! Pooooof~
+732|Rotten Bread! Tummy rumbles~
+733|Magnet poop! All orbs come to you
+734|Endless Mode!
+735|New Hard stage unlocked: 
+736|New stage unlocked: 
+737|Enemies are getting stronger! 
+738| Poop storm starts!
+739|One tissue square! Back on your feet
+740|Smooth signal! Power surge for %d sec
+741|Fragrant shield!
+742|Tap! Blocked
+743|Poop Storm Lv %d!
+744|Stand still and your HP drops!
+745|The storm gets stronger!
+746|You're surrounded! Break through!
+747|You completely defeated the Poop Dragon!\nAwaken as the Poop God!
+748|Vitality poop!
+749|Thunk!
+750|Dodge outside the red circle!
+751|%s! Avoid the red area
+752|★ %s %d sec ★\n%s, no damage!
+753|Level up! (Lv %d) Pick one
+754|You defeated the boss! Pick a Poop Trait
+756|Reroll (%d free)
+757|Watch an ad to reroll (%d)
+758|No rerolls left
+759|You fell!
+760|Watch an ad to get back up once right here.\n(Full HP, brief invincibility, blasts nearby enemies away and makes you stronger!)
+761|Ad: Continue
+762|Quit
+763|Back on my feet!
+764|Attack power +%d%%!
+765|You defeated %s!\nTime left %s\nReward rune: %s
+766|You fell...
+767|Time's up...
+768|%s\nBoss has %d%% HP left\n(That attempt won't come back)
+769|Raid Success!
+770|Raid Failed
+771|To Raid Window
+772|Power Up
+773|Paused
+774|Take a break.\nIf you give up, that attempt won't come back.
+775|Resume
+776|Give Up
+777|x%d
+778|x%.1f
+779|Time survived %s   Level %d   Enemies defeated %d\nPoop Coins +%d%s (collected Poop Coins %d)
+780| (ad %s!)
+781|\nRank #%d!%s
+782| New record!
+783|[Hard Mode]\n
+784|You fell in Endless Mode!
+785|Title: 
+786|New title/charm earned! 
+787|\nTip: Keep moving in circles and gather orbs
+788|Ad: get %s Poop Coins
+789|Damage by skill (all %s)
+790|Nobody has been hit yet
+791|%s%s Leaderboard
+792| (Hard)
+793|%s#%d  %s  %s  %s%s
+794|Splash~
+795|New outfit! %s
+796|Rune found! %s %s%s
+797|Rune found! Legendary 
