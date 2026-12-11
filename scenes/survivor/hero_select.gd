@@ -22,7 +22,7 @@ const WARDROBE_SCENE := "res://scenes/survivor/wardrobe.tscn"
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
 const TOP_H := 198.0    # 줄 윗부분(그림·이름·단추). 그 아래는 능력치 칸
 const STAT_H := 184.0
-const BTN_H := 336.0    # 맨 아래 큰 단추 줄 (스킬 강화·옷장·부적, 2026-12-11 주인님 "크기를 키우고")
+const BTN_H := 366.0    # 맨 아래 큰 단추 줄 (스킬 강화·옷장·부적, 2026-12-11 주인님 "크기를 키우고")
 const ROW_H := TOP_H + STAT_H + BTN_H
 const HeroStats := preload("res://scenes/survivor/hero_stats.gd")
 
@@ -36,6 +36,7 @@ var coin_label: Label
 var buttons: Dictionary = {}
 var lv_buttons: Dictionary = {}
 var skill_buttons: Dictionary = {}
+var rune_buttons: Dictionary = {}    # {영웅 id: {"스킬_칸": Button}}
 var chip_buttons: Dictionary = {}    # 카드 위에서 바로 스킬 레벨업 (2026-12-11 주인님 "스킬레벨업도 넣어"): {영웅 id: {스킬 id: Button}}
 var _panel: Control = null
 var _panel_hero := ""
@@ -48,7 +49,7 @@ var _list: Control
 var _scroll: ScrollContainer
 var _ring: Node3D    # 뒤에서 빙 둘러선 영웅들 (2026-12-11 주인님 "뒤쪽에 다른 캐릭들이 원형 3D로 대기")
 const RING_R := 3.3
-const RING_H := 250.0    # 위쪽 원형 무대 높이 (2026-12-11 주인님 "둥글게 서 있는 캐릭터들이 위쪽으로")
+const RING_H := 210.0    # 위쪽 원형 무대 높이 (2026-12-11 주인님 "둥글게 서 있는 캐릭터들이 위쪽으로")
 var _page_label: Label
 
 
@@ -188,38 +189,50 @@ func _row(id: String, pos: Vector2) -> void:
 	row.add_child(b)
 	buttons[id] = b
 	# 강하게: 이 캐릭터만 Lv이 올라요
-	var up := Cute.button("", Vector2(664, 84), 30, Color(0.55, 0.8, 0.45))
+	var up := Cute.button("", Vector2(664, 76), 30, Color(0.55, 0.8, 0.45))
 	up.name = "Up_" + id
-	up.position = Vector2(12, TOP_H + STAT_H + 148.0)
+	up.position = Vector2(12, TOP_H + STAT_H + 202.0)
 	up.pressed.connect(_level_up.bind(id))
 	row.add_child(up)
 	lv_buttons[id] = up
 	# 스킬 강화: 이 캐릭터 스킬마다 따로 (2026-11-29 사용자)
-	var by := TOP_H + STAT_H + 238.0
+	var by := TOP_H + STAT_H + 284.0
 	var kit: Array = Rules.kit_of(id)
 	chip_buttons[id] = {}
+	rune_buttons[id] = {}
 	for ci in mini(kit.size(), 6):
-		var cbn := Cute.button("", Vector2(212, 64), 24, Color(0.62, 0.78, 0.55))
+		var cx := 12.0 + (ci % 3) * 226.0
+		var cy := TOP_H + STAT_H + 2.0 + (ci / 3) * 98.0
+		var cbn := Cute.button("", Vector2(212, 58), 24, Color(0.62, 0.78, 0.55))
 		cbn.name = "Chip_%s_%s" % [id, String(kit[ci])]
-		cbn.position = Vector2(12 + (ci % 3) * 226, TOP_H + STAT_H + 4.0 + (ci / 3) * 70.0)
+		cbn.position = Vector2(cx, cy)
 		cbn.pressed.connect(_chip_up.bind(id, String(kit[ci])))
 		row.add_child(cbn)
+		# 룬 칸 3개 (스킬 Lv10·20·30에 열려요): 카드에서 바로 끼워요 (2026-12-11 주인님 "룬 바로")
+		for k in Runes.SLOT_COUNT:
+			var rb := Cute.button("", Vector2(68, 34), 20, Color(0.72, 0.72, 0.78))
+			rb.name = "Rune_%s_%s_%d" % [id, String(kit[ci]), k]
+			rb.position = Vector2(cx + k * 72.0, cy + 60.0)
+			rb.size = Vector2(68, 34)
+			rb.pressed.connect(_chip_rune.bind(id, String(kit[ci]), k))
+			row.add_child(rb)
+			rune_buttons[id][String(kit[ci]) + "_" + str(k)] = rb
 		chip_buttons[id][String(kit[ci])] = cbn
-	var sk := Cute.button("스킬 강화", Vector2(212, 86), 28, Color(0.5, 0.7, 1.0))
+	var sk := Cute.button("스킬 강화", Vector2(212, 80), 28, Color(0.5, 0.7, 1.0))
 	sk.name = "Skill_" + id
 	sk.position = Vector2(12, by)
 	sk.pressed.connect(_open_skills.bind(id))
 	row.add_child(sk)
 	skill_buttons[id] = sk
 	# 옷장: 스킬 강화처럼 이 캐릭터마다 따로 (2026-11-29 사용자 "서로의 옷장 따로 스킬처럼")
-	var wd := Cute.button("옷장", Vector2(212, 86), 28, Color(0.75, 0.55, 0.85))
+	var wd := Cute.button("옷장", Vector2(212, 80), 28, Color(0.75, 0.55, 0.85))
 	wd.name = "Wardrobe_" + id
 	wd.position = Vector2(238, by)
 	wd.pressed.connect(_open_wardrobe.bind(id))
 	row.add_child(wd)
 	# 부적: 캐릭터마다 한 개 (2026-12-06 주인님). 미션을 깬 부적만 끼워요
 	if Remote.on("charms"):
-		var cb := Cute.button("부적", Vector2(212, 86), 28, Color(1.0, 0.75, 0.35))
+		var cb := Cute.button("부적", Vector2(212, 80), 28, Color(1.0, 0.75, 0.35))
 		cb.name = "Charm_" + id
 		cb.position = Vector2(464, by)
 		cb.pressed.connect(_open_charm.bind(id))
@@ -316,6 +329,19 @@ func _refresh() -> void:
 			cb.visible = open
 			cb.text = "%s\nLv%d  " % [Rules.weapon_name_for(id, String(sid)), slv] + ("최고!" if slv >= Rules.SKILL_LV_MAX else "+%s" % _comma(Rules.skill_cost_of(id, slv)))
 			cb.add_theme_font_size_override("font_size", Cute.fit_size(FONT, cb.text.split("\n")[0], 24, 190.0, 18))
+			for k in Runes.SLOT_COUNT:
+				var rb: Button = rune_buttons[id][String(sid) + "_" + str(k)]
+				var rid := Runes.equipped(id, String(sid), k)
+				rb.visible = open
+				if not Runes.is_open(id, String(sid), k):
+					rb.text = "Lv%d" % int(Runes.SLOT_LVS[k])
+					Cute.style_button(rb, Cute.LOCKED, 15)
+				elif rid == "":
+					rb.text = "룬+"
+					Cute.style_button(rb, Color(0.72, 0.72, 0.78), 20)
+				else:
+					rb.text = Runes.short_of(rid)
+					Cute.style_button(rb, Runes.color_of(rid), 18)
 			cb.disabled = slv >= Rules.SKILL_LV_MAX or Save.survivor_coins() < Rules.skill_cost_of(id, slv)
 		row.queue_redraw()
 		if not open:
@@ -553,6 +579,16 @@ func _chip_up(id: String, sid: String) -> void:
 	_panel_hero = id
 	_skill_up(sid)
 	_refresh()
+
+
+func _chip_rune(id: String, sid: String, k: int) -> void:
+	_panel_hero = id
+	if not Runes.is_open(id, sid, k):
+		Sound.play("hurt", 1.3, -6.0)
+		_note.text = "%d번째 룬 칸은 그 스킬 강화 Lv%d에 열려요" % [k + 1, int(Runes.SLOT_LVS[k])]
+		return
+	Sound.play("click", 1.1, -6.0)
+	RuneUI.open(self, "pick", id, sid, k).closed.connect(_refresh)
 
 
 func _pick(id: String) -> void:
