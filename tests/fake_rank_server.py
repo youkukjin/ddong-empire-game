@@ -19,7 +19,7 @@ class H(BaseHTTPRequestHandler):
             me = next((t for t, r in zip(top, rows) if r[1] == q["dev"]), None)
             out = {"ok": True, "days_left": 9, "total": len(top), "top": top, "me": me}
         elif a == "reward":
-            out = {"ok": True, "found": True, "season": "2026-11", "tier": "top10", "pct": 7.5}
+            out = {"ok": True, "found": True, "season": "2026-12-07", "tier": "top10", "pct": 7.5}
         else:
             out = {"ok": False}
         b = json.dumps(out).encode(); self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(b))); self.end_headers()

@@ -866,6 +866,7 @@ func _on_season_reward(r: Dictionary) -> void:
 		return
 	var month := String(r.season).trim_prefix("S")
 	var m := int(month.substr(5, 2)) if month.length() >= 7 else 0
+	var dd := int(month.substr(8, 2)) if month.length() >= 10 else 0
 	var shade := ColorRect.new()
 	shade.name = "SeasonReward"
 	shade.color = Color(0, 0, 0, 0.55)
@@ -887,7 +888,7 @@ func _on_season_reward(r: Dictionary) -> void:
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(col)
 	var head := Label.new()
-	head.text = "%d월 시즌 보상" % m
+	head.text = ("%d월 %d일 주 시즌 보상" % [m, dd]) if dd > 0 else "%d월 시즌 보상" % m
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(head, 40, Color(0.35, 0.2, 0.12))
 	col.add_child(head)
