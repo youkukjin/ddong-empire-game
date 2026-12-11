@@ -20,7 +20,10 @@ const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const WARDROBE_SCENE := "res://scenes/survivor/wardrobe.tscn"
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
-const ROW_H := 198.0
+const TOP_H := 198.0    # 줄 윗부분(그림·이름·단추). 그 아래는 능력치 칸
+const STAT_H := 184.0
+const ROW_H := TOP_H + STAT_H
+const HeroStats := preload("res://scenes/survivor/hero_stats.gd")
 
 const BG := Color(1.0, 0.969, 0.91)    # 2026-11-29 사용자 "UI 귀엽고 깔끔하게": 밝은 크림 바탕 (메뉴와 같게)
 const MenuBackdrop := preload("res://scripts/art/menu_backdrop.gd")
@@ -140,7 +143,7 @@ func _row(id: String, pos: Vector2) -> void:
 	row.add_child(_hero_view(id, Vector2(150, 128)))
 	var b := Cute.button("", Vector2(172, 58), 24, GOLD)
 	b.name = "Hero_" + id
-	b.position = Vector2(510, ROW_H - 62.0)
+	b.position = Vector2(510, TOP_H - 62.0)
 	b.pressed.connect(_pick.bind(id))
 	row.add_child(b)
 	buttons[id] = b
@@ -161,14 +164,14 @@ func _row(id: String, pos: Vector2) -> void:
 	# 옷장: 스킬 강화처럼 이 캐릭터마다 따로 (2026-11-29 사용자 "서로의 옷장 따로 스킬처럼")
 	var wd := Cute.button("옷장", Vector2(70, 46), 20, Color(0.75, 0.55, 0.85))
 	wd.name = "Wardrobe_" + id
-	wd.position = Vector2(4, ROW_H - 50.0)
+	wd.position = Vector2(4, TOP_H - 50.0)
 	wd.pressed.connect(_open_wardrobe.bind(id))
 	row.add_child(wd)
 	# 부적: 캐릭터마다 한 개 (2026-12-06 주인님). 미션을 깬 부적만 끼워요
 	if Remote.on("charms"):
 		var cb := Cute.button("부적", Vector2(70, 46), 20, Color(1.0, 0.75, 0.35))
 		cb.name = "Charm_" + id
-		cb.position = Vector2(78, ROW_H - 50.0)
+		cb.position = Vector2(78, TOP_H - 50.0)
 		cb.pressed.connect(_open_charm.bind(id))
 		row.add_child(cb)
 	rows[id] = row
@@ -256,6 +259,7 @@ func _refresh() -> void:
 			up.text = "강하게 Lv%d\n%d 똥전" % [lv + 1, Rules.hero_lv_cost(lv)]
 			up.disabled = Save.survivor_coins() < Rules.hero_lv_cost(lv)
 		row.chosen = id == cur
+		row.st = HeroStats.of(id)
 		row.queue_redraw()
 		if not open:
 			if _stage_ok(id):
@@ -508,6 +512,7 @@ class HeroRow extends Control:
 	var locked := false
 	var chosen := false
 	var level := 1
+	var st: Dictionary = {}
 
 	func _draw() -> void:
 		var sb := Cute.glass(28, SHELF if not chosen else SHELF.lerp(GOLD, 0.3), 0.92)
@@ -534,8 +539,8 @@ class HeroRow extends Control:
 		# 2026-11-30 주인님 "글씨가 너무 작다": 작은 줄은 25 안팎으로 키우고, 긴 글은 두 줄로 나눠요
 		var tw := 344.0
 		var wname: String = Rules.weapon_name_for(id, String(h.weapon))
-		var lv_hp := float(Rules.HERO_GROWTH.get(id, {}).get("hp", 0.0)) * (level - 1)
-		draw_string(FONT, Vector2(x, 76), Cute.t("체력 %d   이동 %d%%" % [int(float(h.hp) + lv_hp), int(float(h.speed) * 100.0)]), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, CREAM.darkened(0.2))
+		var mv := int(st.move) if not st.is_empty() else int(float(h.speed) * 100.0)
+		draw_string(FONT, Vector2(x, 76), Cute.t("이동 속도 %d%%" % mv), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, CREAM.darkened(0.2))
 		var wl := "무기: %s · 각성: %s" % [wname, Rules.GOD_INFO[id].name]
 		draw_string(FONT, Vector2(x, 108), Cute.t(wl), HORIZONTAL_ALIGNMENT_LEFT, -1, Cute.fit_size(FONT, wl, 25, tw, 21), Color(0.85, 0.45, 0.1))
 		var lines := Cute.wrap_lines(FONT, String(h.skill), 24, tw)
@@ -546,5 +551,37 @@ class HeroRow extends Control:
 		else:
 			for li in mini(lines.size(), 2):
 				draw_string(FONT, Vector2(x, 140 + li * 30), Cute.t(lines[li]), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(0.2, 0.55, 0.5))
+		_draw_stats(name_col)
 		if locked:
 			draw_string(FONT, Vector2(516, 56), Cute.t("잠겨 있어요"), HORIZONTAL_ALIGNMENT_CENTER, 166, 27, Color(0.88, 0.32, 0.32))
+
+	## 능력치 칸 (줄 아래쪽): 전투력 크게, 나머지는 2줄 x 3칸. 숫자는 HeroStats(= 실제 판 계산)
+	func _draw_stats(col: Color) -> void:
+		if st.is_empty():
+			return
+		var y0 := TOP_H + 2.0
+		draw_line(Vector2(16, y0), Vector2(size.x - 16, y0), Color(0.43, 0.26, 0.17, 0.18), 3.0)
+		var pw := "★ " + Cute.t("전투력") + "  " + _fmt(int(st.power))
+		draw_string_outline(FONT, Vector2(20, y0 + 46), pw, HORIZONTAL_ALIGNMENT_LEFT, size.x - 40, 38, 7, Color(1, 1, 1))
+		draw_string(FONT, Vector2(20, y0 + 46), pw, HORIZONTAL_ALIGNMENT_LEFT, size.x - 40, 38, Color(0.88, 0.5, 0.05) if not locked else col)
+		var items := [
+			["체력", str(int(st.hp)), Color(0.85, 0.3, 0.35)], ["공격력", "%d%%" % int(st.atk), Color(0.9, 0.45, 0.1)], ["방어력", "%d%%" % int(st.def), Color(0.25, 0.5, 0.85)],
+			["공격 범위", "%d%%" % int(st.area), Color(0.3, 0.6, 0.35)], ["공격 속도", "%d%%" % int(st.rate), Color(0.55, 0.4, 0.8)], ["크리티컬", "%d%%" % int(st.crit), Color(0.75, 0.5, 0.1)],
+		]
+		var cw := (size.x - 32.0) / 2.0
+		for i in items.size():
+			var cx := 20.0 + (i % 2) * cw
+			var cy := y0 + 92.0 + (i / 2) * 38.0
+			var lab := Cute.t(String(items[i][0]))
+			draw_string(FONT, Vector2(cx, cy), lab, HORIZONTAL_ALIGNMENT_LEFT, cw - 4.0, 25, CREAM.darkened(0.1))
+			var lw := FONT.get_string_size(lab, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
+			draw_string(FONT, Vector2(cx + lw + 8.0, cy), String(items[i][1]), HORIZONTAL_ALIGNMENT_LEFT, cw - lw - 12.0, 27, items[i][2])
+
+	static func _fmt(n: int) -> String:
+		var t := str(n)
+		var o := ""
+		for i in t.length():
+			if i > 0 and (t.length() - i) % 3 == 0:
+				o += ","
+			o += t[i]
+		return o
