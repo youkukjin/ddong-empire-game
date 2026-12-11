@@ -4,6 +4,7 @@ const Cute := preload("res://scripts/art/cute.gd")
 const Save := preload("res://scripts/save_data.gd")
 const UserLevel := preload("res://scripts/user_level.gd")
 const Remote := preload("res://scripts/remote_config.gd")
+const I18n := preload("res://scripts/i18n.gd")
 const Sound := preload("res://scripts/audio/sound.gd")
 
 
@@ -34,6 +35,18 @@ static func make_pill(width := 300.0) -> Control:
 	return pill
 
 
+## 레벨 L에서 받는 효과 {atk(공격 +%), def(받는 피해 -%)} (원격 설정 user_level_bonus 그대로)
+static func effect_of(level: int) -> Dictionary:
+	var b := Remote.num("user_level_bonus") * float(level)
+	return {"atk": int(round(b * 100.0)), "def": int(round((1.0 - 1.0 / (1.0 + b)) * 100.0))}
+
+
+## '공격 +12% · 받는 피해 -11%' 한 줄
+static func effect_text(level: int) -> String:
+	var e := effect_of(level)
+	return I18n.t("공격 +%d%% · 받는 피해 -%d%%") % [int(e.atk), int(e.def)]
+
+
 ## 경험치 바 (가득 차면 최고 레벨)
 static func bar(inf: Dictionary, w: float, h: float) -> Control:
 	var b := ProgressBar.new()
@@ -60,6 +73,7 @@ static func result_text(r: Dictionary) -> String:
 		s += " (최고 레벨!)"
 	if int(r.to) > int(r.from):
 		s += "\n레벨 업! Lv.%d → Lv.%d   똥전 +%d" % [int(r.from), int(r.to), int(r.coins)]
+	s += "\n" + effect_text(int(inf.level))
 	return s
 
 
@@ -102,9 +116,9 @@ static func celebrate(parent: Control, r: Dictionary) -> Control:
 	st.shadow_size = 24
 	st.shadow_offset = Vector2(0, 12)
 	badge.add_theme_stylebox_override("panel", st)
-	badge.custom_minimum_size = Vector2(380, 300)
-	badge.position = c - Vector2(190, 160)
-	badge.pivot_offset = Vector2(190, 150)
+	badge.custom_minimum_size = Vector2(560, 300)
+	badge.position = c - Vector2(280, 160)
+	badge.pivot_offset = Vector2(280, 150)
 	badge.scale = Vector2.ZERO
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(badge)
@@ -114,7 +128,7 @@ static func celebrate(parent: Control, r: Dictionary) -> Control:
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge.add_child(col)
 	for it in [["레벨 업!", 46, Color(1, 1, 1)], ["Lv.%d" % int(r.to), 96, Color(1, 1, 1)],
-			["똥전 +%d" % int(r.coins), 34, Color(0.45, 0.25, 0.1)], ["공격력·방어력 +%d%%" % int(round(float(r.to) * Remote.num("user_level_bonus") * 100.0)), 28, Color(0.45, 0.25, 0.1)]]:
+			["똥전 +%d" % int(r.coins), 34, Color(0.45, 0.25, 0.1)], [effect_text(int(r.to)), 28, Color(0.45, 0.25, 0.1)]]:
 		var l := Label.new()
 		l.text = it[0]
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

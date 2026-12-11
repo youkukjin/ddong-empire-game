@@ -1992,5 +1992,7 @@
 "힘": "Strength",
 "힘을 더 모아요": "Build up more power",
 "힘이 뿡뿡 솟는다!": "Power is toot-ing up!",
-"힘이 콸콸 난다!": "Power is gushing in!"
+"힘이 콸콸 난다!": "Power is gushing in!",
+"공격 +%d%% · 받는 피해 -%d%%": "Attack +%d%% · Damage taken -%d%%",
+"다음 레벨 보상 똥전 +%d": "Next level reward: Poop Coins +%d"
 }

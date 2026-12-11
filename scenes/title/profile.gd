@@ -4,6 +4,8 @@ const UserLevel := preload("res://scripts/user_level.gd")
 ## 내 이름과 나라 (2026-11-28 사용자: "닉네임을 만들고 순위에는 닉네임과 나라 국기").
 ## 지금은 이 기기의 순위표에 보여요. 다른 사람과 겨루는 세계 순위는 출시 때 붙여요.
 
+const I18n := preload("res://scripts/i18n.gd")
+const Remote := preload("res://scripts/remote_config.gd")
 const Sound := preload("res://scripts/audio/sound.gd")
 const Save := preload("res://scripts/save_data.gd")
 const Cute := preload("res://scripts/art/cute.gd")
@@ -77,7 +79,7 @@ func _ready() -> void:
 		cc.add_theme_constant_override("separation", 8)
 		card.add_child(cc)
 		var ll := Label.new()
-		ll.text = "Lv.%d   공격력 +%d%%" % [int(inf.level), int(round((UserLevel.atk_mult() - 1.0) * 100.0))]
+		ll.text = "Lv.%d" % int(inf.level)
 		ll.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		Cute.style_label(ll, 32, Color(1, 0.95, 0.75), Color(0.2, 0.1, 0.1), 5)
 		cc.add_child(ll)
@@ -87,6 +89,12 @@ func _ready() -> void:
 		xl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		Cute.style_label(xl, 24, Color(1, 0.95, 0.75), Color(0.2, 0.1, 0.1), 4)
 		cc.add_child(xl)
+		for ln in [[LevelUI.effect_text(int(inf.level)), 28], [I18n.t("다음 레벨 보상 똥전 +%d") % int(Remote.num("user_level_coins")), 26]]:
+			var el := Label.new()
+			el.text = ln[0]
+			el.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			Cute.style_label(el, int(ln[1]), Color(0.7, 1.0, 0.7) if int(ln[1]) == 28 else Color(1, 0.9, 0.5), Color(0.2, 0.1, 0.1), 4)
+			cc.add_child(el)
 		add_child(card)
 	var i := 0
 	for c in FlagIcon.COUNTRIES:
