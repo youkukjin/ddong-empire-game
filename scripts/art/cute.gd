@@ -40,6 +40,7 @@ const CHAPTER_COLORS := [PEACH, PINK, CARAMEL, SKY, LILAC, MINT, LEMON, PINK]
 ## 방패 위에서 시작한 누름은 방패가 사라진 뒤 손가락을 떼도 단추를 안 눌러요(단추는 '그 위에서 눌렀다 뗄 때'만 눌림).
 ## 2026-12-06 주인님 "레벨업 할때 바로 엉뚱한게 눌려". 방패는 창(dim) 맨 위 자식이에요.
 static func input_shield(window: Control, secs := -1.0) -> void:
+	pop_in(window)
 	if secs < 0.0:
 		secs = preload("res://scripts/remote_config.gd").num("ui_input_lock")
 	if secs <= 0.0 or not is_instance_valid(window):
@@ -55,6 +56,24 @@ static func input_shield(window: Control, secs := -1.0) -> void:
 	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tw.tween_interval(secs)
 	tw.tween_callback(sh.queue_free)
+
+
+## 창이 뿅 하고 부드럽게 떠요: 바탕은 서서히 어두워지고, 첫 번째 상자는 0.92배에서 말랑하게 커져요.
+static func pop_in(window: Control) -> void:
+	if not is_instance_valid(window) or window.has_meta("popped"):
+		return
+	window.set_meta("popped", true)
+	window.modulate.a = 0.0
+	var tw := window.create_tween().set_parallel(true)
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.tween_property(window, "modulate:a", 1.0, 0.16)
+	for c in window.get_children():
+		if c is Panel or c is PanelContainer:
+			var p := c as Control
+			p.pivot_offset = p.size * 0.5
+			p.scale = Vector2(0.92, 0.92)
+			tw.tween_property(p, "scale", Vector2.ONE, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			break
 
 
 static func input_locked(window: Node) -> bool:
