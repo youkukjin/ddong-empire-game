@@ -13,6 +13,7 @@ const StageView := preload("res://scripts/view3d/stage_view.gd")
 const TitleLogo := preload("res://scripts/art/title_logo.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const PowerSaver := preload("res://scripts/power_saver.gd")
+const Gags := preload("res://scripts/gags.gd")
 const Village := preload("res://scripts/view3d/village_scene.gd")
 
 const NEXT_SCENE := "res://scenes/title/title_screen.tscn"
@@ -139,7 +140,10 @@ func _build_ui() -> void:
 
 
 func _show_tip(anim := true) -> void:
-	_tip_label.text = TIPS[_tip_i]
+	var pool: Array = TIPS
+	if Gags.more() and _tip_i % 2 == 1:
+		pool = Gags.FUNNY_TIPS    # 웃긴 도움말이 번갈아 나와요 (2026-12-11)
+	_tip_label.text = String(pool[_tip_i % pool.size()])
 	if anim:
 		_tip_card.scale = Vector2(0.92, 0.92)
 		var tw := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

@@ -38,6 +38,10 @@ var _origin := Vector2.ZERO
 var _finger := Vector2.ZERO
 var _hit_sound_cd := 0.0
 var _gag_cd := 0.0
+var _more_cd := 0.0      # 새 개그(2026-12-11) 말풍선이 겹치지 않게 쉬는 시간
+var _low_cd := 0.0
+var _gem_quip_cd := 0.0
+var _min_said := 0
 var _fart_t := 8.0
 var _boss_n := 0        # 이번 판에 쓰러뜨린 보스 수 (칭호 미션용)
 var _fart_n := 0         # 이번 판에 뀐 방귀 수 (결과 칭호용)
@@ -435,9 +439,32 @@ func _on_play_started() -> void:
 		view3d.comic(CENTER + Vector2(0, -120), "버텨라!", Color(1, 0.85, 0.2), 1.2)
 
 
+## 새 개그: 판 시작 인사·1분마다 한마디·체력이 얼마 안 남았을 때 외침 (말풍선만, 계산엔 손대지 않아요)
+func _more_gags() -> void:
+	if not Gags.more() or not view3d or phase != Phase.PLAY or not rules.choices.is_empty():
+		return
+	if _min_said == 0 and rules.time > 1.5 and rules.time < 6.0:
+		_min_said = -1
+		view3d.comic(CENTER + Vector2(0, -230), Gags.pick(Gags.START_LINES), Color(1, 0.95, 0.65), 0.55)
+		return
+	var m := int(rules.time / 60.0)
+	if m >= 1 and m > _min_said and Gags.MINUTE_LINES.has(m) and _more_cd <= 0.0:
+		_min_said = m
+		_more_cd = 2.0
+		view3d.comic(CENTER + Vector2(0, -250), String(Gags.MINUTE_LINES[m]), Color(0.8, 0.95, 1), 0.55)
+	if rules.hp > 0.0 and rules.hp < rules.max_hp * 0.2 and _low_cd <= 0.0 and _more_cd <= 0.0:
+		_low_cd = 9.0
+		_more_cd = 2.0
+		view3d.comic(CENTER + Vector2(0, -200), Gags.pick(Gags.LOW_HP_LINES), Color(1, 0.6, 0.55), 0.6)
+
+
 func _play_process(delta: float) -> void:
 	_hit_sound_cd -= delta
 	_gag_cd -= delta
+	_more_cd -= delta
+	_low_cd -= delta
+	_gem_quip_cd -= delta
+	_more_gags()
 	# 개그: 가끔 뿡! 걸으면 더 자주, 서 있어도 뀌어요 (방귀 똥은 더 자주) (2026-11-28 사용자: "방귀를 어느 순간 안 뀌네")
 	_fart_t -= delta * (1.0 if move.length() > 0.1 or Input.is_anything_pressed() else 0.6)
 	if rules.choices.is_empty():    # 스킬 고르는 동안엔 방귀도 쉬어요 (2026-11-29 사용자)
@@ -448,6 +475,9 @@ func _play_process(delta: float) -> void:
 			if rules.tummy > 0.0:
 				_fart_t = randf_range(0.8, 1.6)    # 썩은 빵 배탈: 방귀가 마구 나와요
 			_fart_n += 1
+			if _fart_n % 5 == 0 and Gags.more() and view3d and _more_cd <= 0.0:
+				_more_cd = 2.0
+				view3d.comic(CENTER + Vector2(0, -210), Gags.fart_line(rules.hero_id), Color(1, 0.92, 0.6), 0.5)
 			Sound.play("fart", randf_range(0.85, 1.25), -5.0)
 			for fev in rules.fart_blast():
 				_on_event(fev)
@@ -531,6 +561,8 @@ func _on_event(ev: Dictionary) -> void:
 					view3d.comic(world_to_screen(ev.enemy.pos) + Vector2(0, -50), KILL_GAGS.pick_random(), Color(1, 0.9, 0.6), 0.55)
 			if ev.enemy.boss:
 				_boss_n += 1
+				if Gags.more() and view3d:
+					view3d.comic(world_to_screen(ev.enemy.pos) + Vector2(0, -150), Gags.boss_defeat_line(String(ev.enemy.kind)), Color(1, 0.85, 0.7), 0.55)
 				impact(world_to_screen(ev.enemy.pos), "콰앙!!", Color(1, 0.6, 0.2), 2.0)
 		"headbutt":
 			_sfx("clang", 0.55, -4.0, 0.3)
@@ -726,6 +758,10 @@ func _on_event(ev: Dictionary) -> void:
 				view3d.comic(CENTER + Vector2(0, -120), "생명력 똥!", Color(1, 0.5, 0.55), 0.6)
 		"gem":
 			_sfx("coin", randf_range(1.0, 1.3), -14.0)
+			if _gem_quip_cd <= 0.0 and randf() < 0.04 and Gags.more() and view3d and _more_cd <= 0.0:
+				_gem_quip_cd = 6.0
+				_more_cd = 1.5
+				view3d.comic(CENTER + Vector2(0, -190), Gags.pick(Gags.GEM_LINES), Color(0.7, 1, 0.8), 0.5)
 		"hurt":
 			_taken += float(ev.dmg)
 			_sfx("hurt", 1.0, -13.0, 0.6)    # 여럿에게 둘러싸여 맞아도 시끄럽지 않게

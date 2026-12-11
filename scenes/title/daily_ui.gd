@@ -5,6 +5,7 @@ extends Control
 const Sound := preload("res://scripts/audio/sound.gd")
 const Cute := preload("res://scripts/art/cute.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
+const Gags := preload("res://scripts/gags.gd")
 const Daily := preload("res://scripts/daily_missions.gd")
 const Save := preload("res://scripts/save_data.gd")
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
@@ -49,6 +50,7 @@ func _ready() -> void:
 			b.pressed.connect(func() -> void:
 				if Daily.claim(m) > 0:
 					Sound.play("click", 1.2, 0.0)
+					_claim_quip()
 				_refresh())
 			row.add_child(b)
 			_items[String(m.id)] = [b, m, row]
@@ -96,3 +98,21 @@ class DailyRow extends Control:
 		draw_string(FONT, Vector2(16, 48), Cute.t(t), HORIZONTAL_ALIGNMENT_LEFT, 420, Cute.fit_size(FONT, t, 32, 420, 18), Color(0.45, 0.3, 0.2))
 		var pr := "%d / %d" % [Daily.progress(m), int(m.need)]
 		draw_string(FONT, Vector2(16, 92), Cute.t(pr), HORIZONTAL_ALIGNMENT_LEFT, 460, 22, Color(0.2, 0.55, 0.5) if done else Color(0.55, 0.45, 0.4))
+
+
+## 새 개그: 미션을 받으면 한마디가 떠올라요 (2026-12-11)
+func _claim_quip() -> void:
+	if not Gags.more():
+		return
+	var l := Label.new()
+	l.text = Gags.pick(Gags.CLAIM_LINES)
+	l.position = Vector2(0, 330)
+	l.size = Vector2(720, 60)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Cute.style_label(l, 38, Color(1, 0.95, 0.6), Cute.COCOA, 10)
+	add_child(l)
+	var tw := l.create_tween().set_parallel(true)
+	tw.tween_property(l, "position:y", 270.0, 1.2)
+	tw.tween_property(l, "modulate:a", 0.0, 1.2).set_delay(0.5)
+	tw.chain().tween_callback(l.queue_free)
