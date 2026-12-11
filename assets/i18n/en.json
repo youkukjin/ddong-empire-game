@@ -1636,6 +1636,7 @@
 "전설 룬 (스킬 하나 전용, 합쳐서는 못 만들어요)\n끼우면 그 스킬 전투력 +%d%%, 피해도 +30%%": "Legendary Rune (for one skill only, can't be made by merging)\nWhen equipped, that skill's power +%d%%, damage also +30%%",
 "전설 룬은 한 캐릭터에 하나만 끼워요": "Only one Legendary rune per character",
 "전투 시작!": "Start Battle!",
+"전투력": "Power",
 "전투력 +%d%%\n%s": "Power +%d%%\n%s",
 "절전 모드 (30프레임)": "Power Saver (30 fps)",
 "점점 커지는 바위": "Growing Boulder",
