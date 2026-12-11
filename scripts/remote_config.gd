@@ -145,6 +145,13 @@ const NUMBERS := {
 	"stamina_ad_gain": [5.0, 0.0, 100.0],    # 광고 한 번 보면 채워 주는 양 (0 = 광고 충전 없음)
 	"stamina_ad_daily": [5.0, 0.0, 100.0],   # 하루 광고 충전 횟수
 	"leaderboard_season": [1.0, 1.0, 100.0],  # 순위표 시즌. 올리면 새 세계 순위표 10개(cloud_config BOARD_SETS)로 갈아타고 이 기기 기록도 비워요
+	# 서버 순위표(2026-12-11, 매달 새 시즌): rank_epoch 를 올리면 모두의 시즌이 새로 시작해요(오픈 때 초기화). 보상은 시즌이 끝난 뒤 한 번, 똥전 개수
+	"rank_epoch": [0.0, 0.0, 99.0],
+	"season_reward_top1": [3000.0, 0.0, 100000.0],    # 상위 1%
+	"season_reward_top10": [1500.0, 0.0, 100000.0],   # 상위 10%
+	"season_reward_top30": [800.0, 0.0, 100000.0],    # 상위 30%
+	"season_reward_top50": [400.0, 0.0, 100000.0],    # 상위 50%
+	"season_reward_join": [150.0, 0.0, 100000.0],     # 참여만 해도
 	"attendance_season": [1.0, 1.0, 100000.0],  # 출석 시즌 번호. 저장된 번호보다 커지면 모두의 출석 칸을 1일째로 되돌려요 (똥전은 그대로)
 }
 ## 보스별 체력 배수 (보스 이름: bat, captain, golem, wyrm, demon). 범위 0.2 ~ 5.0
@@ -155,6 +162,7 @@ const SWITCHES := {
 	"tester_gift": true,     # 테스터 감사 선물
 	"runes": true,           # 룬 떨어뜨리기 (끄면 판에서 룬이 안 나와요. 가진 룬과 끼운 룬은 그대로)
 	"stamina": true,         # 스테미나 (끄면 제한 없이 서바이버를 해요. 저장된 값은 그대로)
+	"rank_server": true,     # 서버 순위표(닉네임·시즌 보상). 끄면 구글 Play 게임즈 순위표를 써요. 주소 rank_url 이 있을 때만 켜져요
 	"coupon": true,          # 쿠폰 입력 (끄면 처음 화면에 쿠폰 단추가 안 나와요)
 	"attendance": true,      # 30일 출석 똥통 (끄면 처음 화면에 출석 버튼이 안 나와요. 받은 칸은 그대로)
 	"leaderboard_debug": true,  # 순위표 화면 아래에 점수 올리기·불러오기 결과 작은 글씨 (문제 찾을 때만, 끄면 안 보여요)
@@ -241,6 +249,11 @@ static func raid_name(kind: String, fallback: String) -> String:
 static func stats_url() -> String:
 	_ensure_cache()
 	return String(_data.get("stats_url", ""))
+
+
+static func rank_url() -> String:
+	_ensure_cache()
+	return String(_data.get("rank_url", ""))
 
 
 static func coupon_url() -> String:
@@ -398,6 +411,13 @@ static func parse(text: String) -> Variant:
 		if cu != "" and not (cu.begins_with(COUPON_URL_PREFIX) and cu.length() <= 300):
 			return null
 		out["coupon_url"] = cu
+	if raw.has("rank_url"):    # 순위표 서버 주소 (구글 Apps Script 웹앱만, 비우면 구글 순위표를 써요)
+		if typeof(raw.rank_url) != TYPE_STRING:
+			return null
+		var ru := String(raw.rank_url).strip_edges()
+		if ru != "" and not (ru.begins_with(COUPON_URL_PREFIX) and ru.length() <= 300):
+			return null
+		out["rank_url"] = ru
 	if raw.has("stats_url"):    # 통계 서버 주소 (구글 Apps Script 웹앱만, 비우면 통계를 안 보내요)
 		if typeof(raw.stats_url) != TYPE_STRING:
 			return null
