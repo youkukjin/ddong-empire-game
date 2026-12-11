@@ -59,8 +59,8 @@
 | `raid_free` | 1 | 0 ~ 50 | 하루 도전 중 **무료** 횟수. 나머지 도전은 광고를 끝까지 보고 시작해요 (`raid_daily_limit`이 하루 전체 횟수, **보스마다 따로** 셈) |
 | `raid_reward_grade` | 1 | 0 ~ 3 | 클리어하면 받는 **룬** 등급 (0 일반, 1 고급, 2 희귀, 3 영웅). 종류는 무작위 |
 | `raid_time` / `raid_daily_limit` | 300 / 3 | 60~900초 / 0~50 | 제한 시간, 보스마다 하루 도전 횟수 (0이면 막음) |
-| `switches.stamina` | true | true/false | 스테미나(서바이버 한 판에 5, 1분에 1 회복, 최대 30). false면 제한도 표시도 없어요 (저장된 값은 그대로) |
-| `stamina_max` / `stamina_regen_sec` | 30 / 60 | 5~999 / 5~3600초 | 최대 스테미나 / 1 회복에 걸리는 시간 |
+| `switches.stamina` | true | true/false | 스테미나(서바이버 한 판에 5, 2분에 1 회복, 최대 30). false면 제한도 표시도 없어요 (저장된 값은 그대로) |
+| `stamina_max` / `stamina_regen_sec` | 30 / 120 | 5~999 / 5~3600초 | 최대 스테미나 / 1 회복에 걸리는 시간 |
 | `stamina_cost` / `stamina_cost_hard` | 5 / 5 | 0~100 | 일반 / 어려움 한 판 비용 |
 | `stamina_ad_gain` / `stamina_ad_daily` | 5 / 5 | 0~100 | 광고 한 번에 채워 주는 양(0이면 광고 충전 없음) / 하루 광고 충전 횟수 |
 | `switches.raid` | true | true/false | 레이드 도전 막기 (`switches.ads`가 꺼지면 광고가 필요한 도전도 못 해요) |

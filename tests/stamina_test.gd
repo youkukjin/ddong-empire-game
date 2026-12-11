@@ -16,12 +16,12 @@ func _initialize() -> void:
 	Stamina.now_override = 1000000
 	check(Stamina.current() == 30, "저장이 없으면 가득 30")
 	check(Stamina.spend() and Stamina.current() == 25, "한 판에 5 씀")
-	Stamina.now_override += 59
-	check(Stamina.current() == 25 and Stamina.seconds_to_next() == 1, "59초엔 아직 25, 1초 남음")
+	Stamina.now_override += 119
+	check(Stamina.current() == 25 and Stamina.seconds_to_next() == 1, "119초엔 아직 25, 1초 남음")
 	Stamina.now_override += 1
-	check(Stamina.current() == 26, "1분에 +1")
-	Stamina.now_override += 600
-	check(Stamina.current() == 30, "오프라인 10분 지나면 가득, 최대 30 넘지 않음")
+	check(Stamina.current() == 26, "2분에 +1")
+	Stamina.now_override += 1200
+	check(Stamina.current() == 30, "오프라인 20분 지나면 가득, 최대 30 넘지 않음")
 	Stamina.now_override += 99999
 	check(Stamina.current() == 30 and Stamina.seconds_to_next() == 0, "오래 지나도 30")
 	for i in 6:

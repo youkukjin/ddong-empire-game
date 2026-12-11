@@ -16,6 +16,7 @@ const CharmUI := preload("res://scenes/survivor/charm_ui.gd")
 ## 캐릭터 칸에 보이는 짧은 무기 이름
 const SHORT := {"sword": "검", "chain": "철퇴", "fist": "주먹", "bomb": "폭탄", "flies": "파리", "beam": "광선", "boomerang": "부메랑", "cloud": "방귀", "lightning": "번개", "thorns": "가시", "puddle": "웅덩이", "ice": "얼음", "headbutt": "박치기"}
 const Stamina := preload("res://scripts/stamina.gd")
+const StaminaBadge := preload("res://scripts/stamina_badge.gd")
 const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const WARDROBE_SCENE := "res://scenes/survivor/wardrobe.tscn"
@@ -143,15 +144,16 @@ func _ready() -> void:
 		ab.pressed.connect(func() -> void: _go_page(_page() + d))
 		add_child(ab)
 	_go_page.call_deferred(Rules.HEROES.keys().find(Save.survivor_hero()), false)
-	var play := Cute.button("시작!", Vector2(400, 90), 36, Color(1, 0.72, 0.25))
+	var play := Cute.button("시작!", Vector2(250, 90), 36, Color(1, 0.72, 0.25))
 	play.name = "Btn_시작"
 	play.position = Vector2(16, 1110 + 60)
 	play.position.y = 1110 + 50
 	play.pressed.connect(func() -> void: Stamina.gate(self, func() -> void: get_tree().change_scene_to_file(SURVIVOR_SCENE)))
 	add_child(play)
-	var back := Cute.button("뒤로", Vector2(270, 90), 32, Cute.CARAMEL)
+	add_child(StaminaBadge.make(Vector2(274, 1168)))    # 스테미나 (2026-12-11 주인님 "다 안 보이네")
+	var back := Cute.button("뒤로", Vector2(190, 90), 32, Cute.CARAMEL)
 	back.name = "Btn_뒤로"
-	back.position = Vector2(434, 1160)
+	back.position = Vector2(514, 1160)
 	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(SELECT_SCENE))
 	add_child(back)
 	_note = Label.new()
