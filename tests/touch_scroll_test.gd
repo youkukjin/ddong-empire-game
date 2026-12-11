@@ -10,8 +10,8 @@ func _run() -> void:
 	Runes.cheat_fill("kid")
 	var sel = await open_scene("res://scenes/survivor/hero_select.tscn")
 	var list: ScrollContainer = sel.get_node("HeroList")
-	await _drag(Vector2(300, 900), Vector2(300, 400))
-	check(list.scroll_vertical > 50, "캐릭터 목록: 손가락으로 끌면 아래로 밀려요 (%d)" % list.scroll_vertical)
+	await _drag(Vector2(600, 900), Vector2(100, 900))
+	check(list.scroll_horizontal > 50, "캐릭터 목록: 손가락으로 옆으로 끌면 밀려요 (%d)" % list.scroll_horizontal)
 	# 끌기를 고쳐도 톡 누르기는 그대로: 목록 맨 위 룬 합치기 단추를 손가락으로 톡
 	RuneUI.open(sel, "bag")
 	await frames(3)
