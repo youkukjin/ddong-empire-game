@@ -155,7 +155,7 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 - 장갑·갑옷 위치(2026-12-06): `hero_models.gd` 의 `_hand_spots(hero)`(영웅별 손 자리, 장갑은 팔 노드에 매닮, hero meta glove_nodes 로 정리)·`_glove_on_hands`·`_armor_spot(hero)`. 새 영웅을 넣으면 `_hand_spots`·`_armor_spot` 에 한 줄 추가. 확인 도우미 tests/glove_shots.gd (인자: 폴더 [h|armor|acc0~2]).
 
 ## 사용자 레벨 (2026-12-06)
-- scripts/user_level.gd: 경험치→레벨(info), add_xp(똥전 지급), atk_mult/hurt_mult, 옛 기록 보정. 총 경험치는 [survivor] ulv_xp.
+- scripts/user_level.gd: 경험치→레벨(info), add_xp(똥전 지급), atk_mult/hurt_mult, 옛 기록 보정, 필요량 곡선 바뀔 때 레벨 유지용 한 번 재계산(_rescale). 총 경험치는 [survivor] ulv_xp.
 - survivor_rules.gd set_hero 에서 user_atk/user_hurt 를 한 번 읽어 damage_mult·피격 세 곳(일반 접촉, 레이드 링, 보스 스킬)에 곱해요.
 - survivor.gd _finish 가 add_xp, _show_result 가 결과 줄·축하(LevelUI). scenes/title/level_ui.gd = 알약·바·축하. 확인 tests/user_level_test.gd, 캡처 tests/user_level_shots.gd.
 

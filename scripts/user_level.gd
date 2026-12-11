@@ -32,6 +32,7 @@ static func gain_of_run(kills: int, seconds: float, hard := false) -> int:
 
 static func total_xp() -> int:
 	_migrate()
+	_rescale()
 	return int(Save.get_value("ulv_xp", 0, SECTION))
 
 
@@ -91,3 +92,26 @@ static func _migrate() -> void:
 	Save.set_meta_flag("ulv_migrated", true)
 	if runs > 0 and not has_xp:
 		Save.set_value("ulv_xp", mini(runs * int(Remote.num("user_level_migrate_run")), int(Remote.num("user_level_migrate_cap"))), SECTION)
+
+
+## 2026-12-11 필요량 상한을 1280 -> 4000으로 올림(레벨업 더디게). 이미 오른 레벨이 내려가지 않게, 옛 곡선의 레벨+진행도로 새 곡선 경험치를 한 번 다시 계산해요.
+static func _rescale() -> void:
+	if bool(Save.get_value("ulv_curve2", false, "meta")):
+		return
+	Save.set_meta_flag("ulv_curve2", true)
+	if not Save._load().has_section_key(SECTION, "ulv_xp"):
+		return
+	var old_cap := 1280.0
+	var left := int(Save.get_value("ulv_xp", 0, SECTION))
+	var lv := 0
+	var cap := max_level()
+	while lv < cap:
+		var n := int(round(minf(Remote.num("user_level_xp_base") * pow(Remote.num("user_level_xp_mult"), float(lv)), old_cap)))
+		if left < n:
+			break
+		left -= n
+		lv += 1
+	var total := left
+	for i in lv:
+		total += need(i + 1)
+	Save.set_value("ulv_xp", total, SECTION)

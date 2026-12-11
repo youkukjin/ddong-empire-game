@@ -12,7 +12,7 @@ func _run() -> void:
 	DirAccess.remove_absolute(Remote.cache_path)
 	Remote.reset()
 	check(UserLevel.level() == 0 and is_equal_approx(UserLevel.atk_mult(), 1.0) and is_equal_approx(UserLevel.hurt_mult(), 1.0), "처음엔 0레벨, 보너스 없음")
-	check(UserLevel.need(1) == 40 and UserLevel.need(2) == 80 and UserLevel.need(8) == 1280 and UserLevel.need(50) == 1280, "필요 경험치 40, 80, ... 1280 고정, ...")
+	check(UserLevel.need(1) == 40 and UserLevel.need(2) == 80 and UserLevel.need(7) == 2560 and UserLevel.need(8) == 4000 and UserLevel.need(50) == 4000, "필요 경험치 40, 80, ... 2560, 이후 4000 고정")
 	var g := UserLevel.gain_of_run(600, 300.0)
 	check(g > 100 and g < 200, "5분 600마리 한 판 경험치 %d" % g)
 	var r := UserLevel.add_xp(39)
