@@ -22,7 +22,8 @@ const WARDROBE_SCENE := "res://scenes/survivor/wardrobe.tscn"
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
 const TOP_H := 198.0    # 줄 윗부분(그림·이름·단추). 그 아래는 능력치 칸
 const STAT_H := 184.0
-const ROW_H := TOP_H + STAT_H
+const BTN_H := 104.0    # 맨 아래 큰 단추 줄 (스킬 강화·옷장·부적, 2026-12-11 주인님 "크기를 키우고")
+const ROW_H := TOP_H + STAT_H + BTN_H
 const HeroStats := preload("res://scenes/survivor/hero_stats.gd")
 
 const BG := Color(1.0, 0.969, 0.91)    # 2026-11-29 사용자 "UI 귀엽고 깔끔하게": 밝은 크림 바탕 (메뉴와 같게)
@@ -43,6 +44,25 @@ const NOTE_Y := 1110.0          # 알림 글자: 목록 아래, 시작 버튼 �
 const NOTE_Y_PANEL := 1168.0    # 스킬 강화 창이 열렸을 때
 var rows: Dictionary = {}
 var _list: Control
+var _scroll: ScrollContainer
+var _page_label: Label
+
+
+func _page() -> int:
+	return clampi(roundi(float(_scroll.scroll_horizontal) / 720.0), 0, Rules.HEROES.size() - 1)
+
+
+func _snap() -> void:
+	_go_page(_page())
+
+
+func _go_page(i: int, anim := true) -> void:
+	i = clampi(i, 0, Rules.HEROES.size() - 1)
+	if anim:
+		create_tween().tween_property(_scroll, "scroll_horizontal", i * 720, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	else:
+		_scroll.scroll_horizontal = i * 720
+	_page_label.text = "%d / %d" % [i + 1, Rules.HEROES.size()]
 
 
 func _ready() -> void:
@@ -90,17 +110,32 @@ func _ready() -> void:
 	scroll.name = "HeroList"
 	scroll.position = Vector2(0, 140)
 	scroll.size = Vector2(720, 966)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER    # 옆으로 한 장씩 넘겨요 (2026-12-11 주인님 "옆으로 해줘")
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll = scroll
 	add_child(scroll)
 	_list = Control.new()
-	_list.custom_minimum_size = Vector2(720, Rules.HEROES.size() * (ROW_H + 10.0) + 6.0)
+	_list.custom_minimum_size = Vector2(Rules.HEROES.size() * 720.0, ROW_H + 10.0)
 	scroll.add_child(_list)
-	var y := 4.0
+	var x := 16.0
 	for id in Rules.HEROES:
-		_row(String(id), Vector2(16, y))
-		y += ROW_H + 10.0
+		_row(String(id), Vector2(x, 4.0))
+		x += 720.0
 	_list.mouse_filter = Control.MOUSE_FILTER_PASS
 	Cute.touch_scroll(_list)    # 손가락으로 끌어 목록 밀기
+	scroll.scroll_ended.connect(_snap)
+	_page_label = Label.new()
+	_page_label.position = Vector2(16, 90)
+	_page_label.size = Vector2(200, 40)
+	Cute.style_label(_page_label, 26, Color(0.43, 0.26, 0.17), Color(1, 1, 1), 6)
+	add_child(_page_label)
+	for d in [-1, 1]:
+		var ab := Cute.button("◀" if d < 0 else "▶", Vector2(70, 56), 28, Color(0.55, 0.6, 0.95))
+		ab.name = "Page_%s" % ("prev" if d < 0 else "next")
+		ab.position = Vector2(16 if d < 0 else 634, 140.0 + ROW_H + 30.0)
+		ab.pressed.connect(func() -> void: _go_page(_page() + d))
+		add_child(ab)
+	_go_page.call_deferred(Rules.HEROES.keys().find(Save.survivor_hero()), false)
 	var play := Cute.button("시작!", Vector2(400, 90), 36, Color(1, 0.72, 0.25))
 	play.name = "Btn_시작"
 	play.position = Vector2(16, 1110 + 60)
@@ -155,23 +190,24 @@ func _row(id: String, pos: Vector2) -> void:
 	row.add_child(up)
 	lv_buttons[id] = up
 	# 스킬 강화: 이 캐릭터 스킬마다 따로 (2026-11-29 사용자)
-	var sk := Cute.button("스킬 강화", Vector2(172, 54), 22, Color(0.5, 0.7, 1.0))
+	var by := TOP_H + STAT_H + 8.0
+	var sk := Cute.button("스킬 강화", Vector2(212, 86), 28, Color(0.5, 0.7, 1.0))
 	sk.name = "Skill_" + id
-	sk.position = Vector2(510, 70)
+	sk.position = Vector2(12, by)
 	sk.pressed.connect(_open_skills.bind(id))
 	row.add_child(sk)
 	skill_buttons[id] = sk
 	# 옷장: 스킬 강화처럼 이 캐릭터마다 따로 (2026-11-29 사용자 "서로의 옷장 따로 스킬처럼")
-	var wd := Cute.button("옷장", Vector2(70, 46), 20, Color(0.75, 0.55, 0.85))
+	var wd := Cute.button("옷장", Vector2(212, 86), 28, Color(0.75, 0.55, 0.85))
 	wd.name = "Wardrobe_" + id
-	wd.position = Vector2(4, TOP_H - 50.0)
+	wd.position = Vector2(238, by)
 	wd.pressed.connect(_open_wardrobe.bind(id))
 	row.add_child(wd)
 	# 부적: 캐릭터마다 한 개 (2026-12-06 주인님). 미션을 깬 부적만 끼워요
 	if Remote.on("charms"):
-		var cb := Cute.button("부적", Vector2(70, 46), 20, Color(1.0, 0.75, 0.35))
+		var cb := Cute.button("부적", Vector2(212, 86), 28, Color(1.0, 0.75, 0.35))
 		cb.name = "Charm_" + id
-		cb.position = Vector2(78, TOP_H - 50.0)
+		cb.position = Vector2(464, by)
 		cb.pressed.connect(_open_charm.bind(id))
 		row.add_child(cb)
 	rows[id] = row
