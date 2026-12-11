@@ -23,6 +23,8 @@ const BOSS_TIME := 300.0
 ## 무대 1~5는 약간(1.15~1.35), 6부터 단계가 확 올라요. 원격 boss_stage_mult 로 한꺼번에 조절
 const STAGE_BOSS_HP := [1.15, 1.2, 1.25, 1.3, 1.35, 2.0, 2.4, 2.8, 3.2, 3.6]
 ## 보스 공격력 배수 (1~5는 +5~15%, 6부터 +30~70%) [제안]
+## 2026-12-11 주인님 "쪼꼬미 Lv23로 10장 깼네" : 무대 7~10 졸개(보스 아님) 체력·공격 추가 배수 [제안]. 원격 minion_stage_mult 가 (표값-1)에 곱해져요(0이면 끔, 1이면 표 그대로)
+const STAGE_MINION_MULT := [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.15, 1.25, 1.35, 1.5]
 const STAGE_BOSS_DMG := [1.05, 1.08, 1.1, 1.12, 1.15, 1.3, 1.4, 1.5, 1.6, 1.7]
 ## 똥 폭풍(가만히 있어도 체력이 줄어요)은 7분부터 (2026-11-30 사용자: "폭풍은 7분 부터 나오게 하고", 예전엔 8분)
 ## 시작 시각은 원격 설정 storm_start_min 으로도 바꿀 수 있어요 (기본 7분)
@@ -887,6 +889,10 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 	if e.boss and not raid:
 		e.hp *= STAGE_BOSS_HP[stage] * Remote.num("boss_stage_mult")
 		e.dmg *= STAGE_BOSS_DMG[stage] * Remote.num("boss_dmg_mult")
+	if not e.boss and not raid:
+		var mm: float = 1.0 + (float(STAGE_MINION_MULT[stage]) - 1.0) * Remote.num("minion_stage_mult")
+		e.hp *= mm
+		e.dmg *= mm
 	if not e.boss:
 		e.speed *= minf(1.0 + (pm - 1.0) * 0.25, 1.6)
 	e.max_hp = e.hp
