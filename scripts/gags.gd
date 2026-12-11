@@ -52,6 +52,67 @@ const SURPRISE_LINES := ["으앗! 이게 뭐야?!", "깜짝이야!", "상자가 
 const HAT_LINES := ["내 모자!", "모자야~", "머리 시려워!"]
 
 
+## ---- 새 개그 8가지 (2026-12-11 주인님 "더 추가해줘, 모든 사람들이 즐겁게") [제안]
+## 스위치 switches.gags_more (또는 gags)를 끄면 사라져요. 연출만이고 피해·보상 계산은 그대로예요.
+static func more() -> bool:
+	return Remote.on("gags") and Remote.on("gags_more")
+
+
+## 8. 똥 구슬을 먹을 때 가끔 영웅이 맛을 평가
+const GEM_LINES := ["냠냠!", "오독오독~", "이 구슬 맛있다!", "꿀꺽!", "구슬은 간식이죠~", "배불러요!"]
+
+## 9. 보스가 쓰러질 때 마지막 한마디
+const BOSS_DEFEAT := {
+	"bat": ["귀가... 윙윙...", "삐... 이... 이..."],
+	"golem": ["시원하게... 풀렸다...", "변비 끝! 고마워..."],
+	"wyrm": ["불이... 꺼진다...", "소화기 가져와..."],
+	"captain": ["내 칼이... 휘었네...", "오늘은 내가 졌다!"],
+	"demon": ["화장실... 갈 시간...", "다음엔 내가 이긴다!"],
+	"final": ["꾸웅... 배불러서 졌다...", "불꽃이 방귀 됐네..."],
+	"mutant": ["뽀글뽀글... 뻥!", "거품이 터졌다..."],
+	"octo": ["다리가 꼬였다~", "먹물이 다 떨어졌어..."],
+}
+const BOSS_DEFEAT_ANY := ["으악, 졌다!", "다음에 보자!", "제법이구나..."]
+
+## 10. 방귀 뀐 영웅의 변명 (방귀 다섯 번에 한 번)
+const FART_LINES := {
+	"kid": ["내가 안 그랬어요!", "새싹 비료예요!"],
+	"runny": ["급해서 그만~", "콸콸 나왔다!"],
+	"gassy": ["이건 작품이야!", "뿡뿡 연습 중!"],
+	"icy": ["차가운 바람이야~", "시원하지?"],
+	"rock": ["돌에서도 소리 나요.", "쿵... 아니, 뿡."],
+	"prince": ["짐의 예포이니라!", "에헴, 왕의 인사!"],
+	"ddonggun": ["단백질 방귀!", "근육이 뿡 했어!"],
+	"ddongyeon": ["외계 신호 송신!", "삐리빅, 가스 방출!"],
+}
+
+## 11. 체력이 얼마 안 남았을 때 외침
+const LOW_HP_LINES := ["화장실 급해요!", "살려 주세요~!", "아직 안 쓰러졌어!", "엉덩이가 위험해!", "조금만 더 버텨!"]
+
+## 12. 판 시작 인사 / 1분마다 시간 한마디
+const START_LINES := ["오늘도 똥 제국을 지킨다!", "자, 청소하러 가 볼까?", "준비됐다, 출발~!"]
+const MINUTE_LINES := {
+	1: "벌써 1분! 아직 쌩쌩해요",
+	2: "2분 돌파! 화장실은 참아요",
+	3: "3분! 반이 넘었어요",
+	4: "4분! 조금만 더 힘내요",
+}
+
+## 13. 미션을 받았을 때 한마디
+const CLAIM_LINES := ["짤랑짤랑~ 똥전이 쏟아져요!", "오늘도 해냈다!", "부자 똥이 되었어요!", "미션 성공, 박수~!"]
+
+## 14. 로딩 화면 웃긴 도움말
+const FUNNY_TIPS := [
+	"방귀는 참으면 몸에 안 좋아요\n(게임 속에서만요!)",
+	"똥 왕자의 왕관은\n목욕할 때도 안 벗어요",
+	"졸개의 모자가 날아가면\n맨머리가 시려워요",
+	"보스도 사실은\n화장실이 급할지 몰라요",
+	"뿌웅이는 방귀로\n하늘을 날고 싶대요",
+	"꽁꽁이는 더운 날\n팥빙수가 될까 걱정해요",
+	"똥연이는 UFO를\n주차한 곳을 자주 잊어요",
+]
+
+
 static func pick(arr: Array) -> String:
 	return String(arr[randi() % arr.size()])
 
@@ -112,3 +173,11 @@ static func titles(stats: Dictionary) -> Array:
 	if out.is_empty():
 		out.append("씩씩한 똥 모험가")
 	return out.slice(0, 2)
+
+
+static func boss_defeat_line(kind: String) -> String:
+	return pick(BOSS_DEFEAT.get(kind, BOSS_DEFEAT_ANY))
+
+
+static func fart_line(hero: String) -> String:
+	return pick(FART_LINES.get(hero, FART_LINES.kid))

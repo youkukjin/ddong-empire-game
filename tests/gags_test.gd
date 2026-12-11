@@ -32,5 +32,12 @@ func _initialize() -> void:
 	ok(e.hp < hp0, "방귀 피해는 그대로")
 	r.tick(0.5, Vector2.ZERO)
 	ok(float(e.get("spin_t", 1.0)) < Rules.SPIN_TIME, "뱅글 시간이 줄어요")
+	# 새 개그 8가지(2026-12-11)
+	ok(Gags.more(), "새 개그 스위치 기본 켜짐")
+	for h in Rules.HEROES:
+		ok(Gags.fart_line(h) != "", "방귀 변명 " + h)
+	for k in ["bat", "golem", "wyrm", "captain", "demon", "final", "mutant", "octo", "zzz"]:
+		ok(Gags.boss_defeat_line(k) != "", "보스 마지막 말 " + k)
+	ok(Gags.FUNNY_TIPS.size() >= 5 and Gags.MINUTE_LINES.size() == 4, "웃긴 도움말·1분 한마디")
 	print("gags_test: ", "OK" if fails == 0 else "FAILED %d" % fails)
 	quit(1 if fails > 0 else 0)
