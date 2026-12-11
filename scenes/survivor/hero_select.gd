@@ -22,7 +22,7 @@ const WARDROBE_SCENE := "res://scenes/survivor/wardrobe.tscn"
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
 const TOP_H := 198.0    # 줄 윗부분(그림·이름·단추). 그 아래는 능력치 칸
 const STAT_H := 152.0
-const BTN_H := 436.0    # 맨 아래 큰 단추 줄 (스킬 강화·옷장·부적, 2026-12-11 주인님 "크기를 키우고")
+const BTN_H := 362.0    # 맨 아래 큰 단추 줄 (스킬 강화·옷장·부적, 2026-12-11 주인님 "크기를 키우고")
 const ROW_H := TOP_H + STAT_H + BTN_H
 const HeroStats := preload("res://scenes/survivor/hero_stats.gd")
 
@@ -190,14 +190,14 @@ func _row(id: String, pos: Vector2) -> void:
 	row.add_child(b)
 	buttons[id] = b
 	# 강하게: 이 캐릭터만 Lv이 올라요
-	var up := Cute.button("", Vector2(664, 70), 30, Color(0.55, 0.8, 0.45))
+	var up := Cute.button("", Vector2(176, 78), 24, Color(0.45, 0.78, 0.4))
 	up.name = "Up_" + id
-	up.position = Vector2(12, TOP_H + STAT_H + 274.0)
+	up.position = Vector2(506, 6)    # 2026-12-11 주인님 "강하게는 위쪽 골랐어요 옆으로"
 	up.pressed.connect(_level_up.bind(id))
 	row.add_child(up)
 	lv_buttons[id] = up
 	# 스킬 강화: 이 캐릭터 스킬마다 따로 (2026-11-29 사용자)
-	var by := TOP_H + STAT_H + 350.0
+	var by := TOP_H + STAT_H + 274.0
 	var kit: Array = Rules.kit_of(id)
 	chip_buttons[id] = {}
 	rune_buttons[id] = {}
@@ -283,6 +283,7 @@ func _hero_view(id: String, size: Vector2) -> SubViewportContainer:
 	cam.look_at_from_position(Vector3(0, 1.6, 5.6), Vector3(0, 0.98, 0), Vector3.UP)
 	var hero := HeroModels.make_dressed(id)
 	hero.set_meta("spin", true)
+	_mute_bubbles(hero)
 	vp.add_child(hero)
 	var tw := hero.create_tween().set_loops()
 	tw.tween_property(hero, "rotation:y", 0.3, 1.8).set_trans(Tween.TRANS_SINE)
@@ -335,7 +336,7 @@ func _refresh() -> void:
 			up.text = "Lv %d 최고!" % lv
 			up.disabled = true
 		else:
-			up.text = "강하게 Lv%d   (%d 똥전)" % [lv + 1, Rules.hero_lv_cost(lv)]
+			up.text = "강하게 Lv%d\n%d 똥전" % [lv + 1, Rules.hero_lv_cost(lv)]
 			up.disabled = Save.survivor_coins() < Rules.hero_lv_cost(lv)
 		row.chosen = id == cur
 		row.st = HeroStats.of(id)
@@ -739,8 +740,7 @@ func _build_ring() -> void:
 		h.position = Vector3(sin(a), 0, cos(a)) * RING_R
 		h.rotation.y = a
 		h.scale = Vector3.ONE * 0.9
-		for l in h.find_children("*", "Label3D", true, false):    # 말풍선 글씨는 끔 (어지러워서)
-			(l as Label3D).visible = false
+		_mute_bubbles(h)
 		_ring.add_child(h)
 		i += 1
 	set_process(true)
@@ -840,3 +840,11 @@ class RuneGem extends Button:
 			draw_colored_polygon(pts, Color(0.93, 0.89, 1.0))
 			draw_polyline(pts + PackedVector2Array([pts[0]]), col, 3.5, true)
 			draw_string(FONT, c + Vector2(-20, 9), "+", HORIZONTAL_ALIGNMENT_CENTER, 40, 28, col)
+
+
+## 2026-12-11 주인님 "UI 겹치는 것들은 삭제": 이 화면에선 영웅 말풍선 글씨(쿵! 아야~ 등)를 안 띄워요
+static func _mute_bubbles(n: Node) -> void:
+	if "speak_3d" in n:
+		n.set("speak_3d", false)
+	for c in n.get_children():
+		_mute_bubbles(c)
