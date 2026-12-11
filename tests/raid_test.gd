@@ -6,7 +6,7 @@ const Remote := preload("res://scripts/remote_config.gd")
 
 func _run() -> void:
 	Remote.reset()
-	check(Remote.num("raid_boss_hp") == 30000.0 and int(Remote.num("raid_daily_limit")) == 3, "레이드 기본 숫자")
+	check(Remote.num("raid_boss_hp") == 36000.0 and int(Remote.num("raid_daily_limit")) == 3, "레이드 기본 숫자")
 	check(FileAccess.file_exists("res://config/remote_config.json") and Remote.parse(FileAccess.get_file_as_string("res://config/remote_config.json")) != null, "설정 파일 통과")
 	# 저장: 하루 횟수 (첫 도전 무료, 나머지는 광고)
 	check(Remote.num("raid_free") == 1.0 and Remote.num("raid_reward_grade") == 1.0, "무료 1번, 보상 고급 룬")
@@ -40,7 +40,7 @@ func _run() -> void:
 			r.choose(0)
 		t += 0.05
 	var b := r.raid_boss()
-	check(not b.is_empty() and b.max_hp == 30000.0 and b.kind == "mutant" and b.boss, "보스는 체력 30000 하나")
+	check(not b.is_empty() and b.max_hp == 36000.0 and b.kind == "mutant" and b.boss, "보스는 체력 36000 하나")
 	check(warned and slammed and r.raid_slams == 1, "60초에 예고 뒤 한 번 쾅")
 	check(r.outcome() == Rules.Outcome.ONGOING and not r.can_revive() and r.earned_coins() == 0, "레이드는 부활·똥전 없음")
 	b.hp = 0.0
@@ -79,7 +79,7 @@ func _run() -> void:
 	var rn := Rules.new(9)
 	check(not rn.raid and hp0 > 0.0, "평소 판은 레이드 아님")
 	# 두 번째 보스: 먹물 똥문어 (먹물 동그라미 5개 동시, 간격 20초)
-	check(Remote.num("raid2_boss_hp") == 34000.0 and Remote.num("raid2_reward_grade") == 2.0, "문어 기본 숫자 (체력 34000, 희귀 룬)")
+	check(Remote.num("raid2_boss_hp") == 40800.0 and Remote.num("raid2_reward_grade") == 2.0, "문어 기본 숫자 (체력 40800, 희귀 룬)")
 	Remote.apply_text(FileAccess.get_file_as_string("res://config/remote_config.json"))
 	check(Remote.raid_name("octo", "x") == "먹물 똥문어" and Remote.raid_name("none", "기본") == "기본", "보스 이름은 원격 설정")
 	Remote.reset()
@@ -100,7 +100,7 @@ func _run() -> void:
 			o.choose(0)
 		t2 += 0.05
 	var ob := o.raid_boss()
-	check(not ob.is_empty() and ob.kind == "octo" and ob.max_hp == 34000.0, "문어 보스 체력 34000")
+	check(not ob.is_empty() and ob.kind == "octo" and ob.max_hp == 40800.0, "문어 보스 체력 40800")
 	check(rings == 5 and slams == 5 and o.raid_slams == 1, "20초에 먹물 동그라미 5개가 한꺼번에 예고·쾅")
 	ob.hp = 0.0
 	o.tick(0.05, Vector2.ZERO)

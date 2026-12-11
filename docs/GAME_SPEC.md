@@ -104,8 +104,8 @@
 
 | 보스 | 체력 | 공격 패턴 | 클리어 보상 | 원격 설정 |
 |---|---|---|---|---|
-| 돌연변이 똥드래곤 | 30,000 | 60초마다 서 있던 곳에 큰 동그라미 1개(반지름 300), 피해 100 | 랜덤 고급 룬 | raid_boss_hp·dmg·attack_interval·reward_grade |
-| 먹물 똥문어([제안], 보라 몸+똥 모자+다리 8개) | 34,000 | 20초마다 먹물 동그라미 5개 동시(내 자리 1 + 둘레 4, 반지름 150), 피해 70, 한 번에 여러 개 맞아도 1번 | 랜덤 희귀 룬 | raid2_boss_hp·dmg·attack_interval·reward_grade |
+| 돌연변이 똥드래곤 | 36,000 | 60초마다 서 있던 곳에 큰 동그라미 1개(반지름 300), 피해 100 | 랜덤 고급 룬 | raid_boss_hp·dmg·attack_interval·reward_grade |
+| 먹물 똥문어([제안], 보라 몸+똥 모자+다리 8개) | 40,800 | 20초마다 먹물 동그라미 5개 동시(내 자리 1 + 둘레 4, 반지름 150), 피해 70, 한 번에 여러 개 맞아도 1번 | 랜덤 희귀 룬 | raid2_boss_hp·dmg·attack_interval·reward_grade |
 이름은 원격 설정 raid_names.
 
 ## 6. 재화·성장
@@ -148,7 +148,7 @@
 | storm_start_min / storm_step_min / storm_dmg1~3 | 6 / 1 / 0.3·0.5·0.8 | 똥 폭풍 1단계 시작(분)·단계 간격(분)·단계별 피해(%/초) |
 | ad_coin_mult | 2.0 | 광고 보상 배수 |
 | coin_stage_pow / coin_endless_frac | 0.7 / 0.25 | 무대 똥전 배수 지수, 무한 구간 똥전 비율 |
-| boss_stage_mult / boss_dmg_mult | 1.0 / 1.0 | 무대별 보스 체력표·보스 공격 배수 (STAGE_BOSS_HP/DMG, BALANCE.md §7) |
+| boss_stage_mult / boss_dmg_mult | 1.2 / 1.0 | 무대별 보스 체력표·보스 공격 배수 (STAGE_BOSS_HP/DMG, BALANCE.md §7) |
 | latest_version_code | 0 | 옛 폰(121 이하)용 업데이트 안내 백업. 새 버전이 플레이에 실제로 보인 뒤에만 올리기 |
 | reroll_free / reroll_ads | 1 / 2 | 카드 다시 뽑기 |
 | ui_input_lock | 0.5 | 카드·결과·부활·레이드·룬 창이 뜬 뒤 이 초 동안 터치·키 확정 무시 (0이면 끔). 창 뜰 때 누르고 있던 손가락은 창 뒤에도 조이스틱으로 이어짐 |
@@ -158,8 +158,8 @@
 | attendance_season, attend_rewards | 1, 30개 | 출석 |
 | leaderboard_season | 1 | 순위표 초기화: 올리면 새 세계 순위표 세트(BOARD_SETS)로 갈아타고 이 기기 무대별 기록도 비움 |
 | switches | stats·ads·tester_gift·runes·coupon·attendance·raid·force_update | 기능 끄기 |
-| raid_boss_hp/boss_dmg/attack_interval/time/daily_limit/free/reward_grade | 30000/100/60/300/3/1/1(고급 룬) | 레이드 |
-| raid2_boss_hp/boss_dmg/attack_interval/reward_grade, raid_names | 34000/70/20/2(희귀 룬), 보스 이름 | 두 번째 레이드 보스 먹물 똥문어 |
+| raid_boss_hp/boss_dmg/attack_interval/time/daily_limit/free/reward_grade | 36000/100/60/300/3/1/1(고급 룬) | 레이드 |
+| raid2_boss_hp/boss_dmg/attack_interval/reward_grade, raid_names | 40800/70/20/2(희귀 룬), 보스 이름 | 두 번째 레이드 보스 먹물 똥문어 |
 | notice | "" | 처음 화면 알림(120자) |
 - 틀린 칸 하나라도 있으면 파일 전체 무시, 마지막 성공 사본 → 기본값 순으로 대체.
 
