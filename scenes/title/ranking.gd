@@ -140,7 +140,7 @@ func _on_score_submitted(_id: String, ok: bool, message: String) -> void:
 
 ## 문제 찾기용 작은 글씨 (원격 설정 switches.leaderboard_debug 로 끌 수 있어요)
 func _refresh_debug() -> void:
-	debug_line.visible = Remote.on("leaderboard_debug")
+	debug_line.visible = Remote.on("leaderboard_debug") and not Rank.enabled()
 	var signed := "?"
 	if get_tree().root.has_node("CloudSave"):
 		signed = "로그인됨" if get_node("/root/CloudSave").signed_in else "로그인 안 됨"
