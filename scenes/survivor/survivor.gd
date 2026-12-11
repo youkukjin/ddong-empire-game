@@ -67,6 +67,7 @@ var _record_shown := true
 var info_label: Label
 var god_button: Button
 var god_info: Label
+var buff_label: Label    # 공격력·방어력 콩 남은 시간
 var boss_bar: ProgressBar
 var boss_label: Label
 var boss_labels: Array = []
@@ -219,6 +220,10 @@ func _build_hud() -> void:
 	god_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	god_info.text = "★ 똥의 신 5초 ★\n공격력 2배, 공격 속도 UP, 이동 속도 UP, 안 아파요!"
 	god_info.visible = false
+	buff_label = hud_label(Vector2(20, 290), 30, Color(1, 0.9, 0.5))
+	buff_label.size = Vector2(680, 44)
+	buff_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	buff_label.visible = false
 	dmg_label = hud_label(Vector2(20, 1010), 21, Color(1, 0.95, 0.8))
 	dmg_label.size = Vector2(420, 130)
 	dmg_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
@@ -354,6 +359,13 @@ func _refresh_hud() -> void:
 		for i in mini(rep.size(), 4):
 			lines.append("%s  %s (%d%%)" % [String(rep[i][0]), big_num(float(rep[i][1])), roundi(100.0 * float(rep[i][1]) / maxf(total, 1.0))])
 		dmg_label.text = "\n".join(lines)
+	var bl := ""
+	if rules.atk_bean > 0.0:
+		bl += "공격력 콩 %d초" % int(ceil(rules.atk_bean))
+	if rules.def_bean > 0.0:
+		bl += ("   " if bl != "" else "") + "방어력 콩 %d초" % int(ceil(rules.def_bean))
+	buff_label.text = bl
+	buff_label.visible = bl != "" and phase == Phase.PLAY
 	var ready: bool = rules.god_gauge >= 1.0 and rules.god_left <= 0.0
 	god_button.visible = phase == Phase.PLAY
 	god_button.disabled = not ready
@@ -486,8 +498,8 @@ func _play_process(delta: float) -> void:
 				view3d.on_fart(rules.fart_radius())    # 캐릭터마다 다른 방귀가 닿는 곳까지 퍼져요
 				var fc: Color = view3d.fart_color()
 				view3d.comic(CENTER + Vector2(-80, -40), view3d.fart_word(), fc.lightened(0.25), 0.55)
-	if (rules.rocket > 0.0 or rules.bean > 0.0 or rules.tummy > 0.0) and rules.choices.is_empty() and view3d and Engine.get_process_frames() % 6 == 0:
-		view3d.fart_puff(2.2 if rules.bean > 0.0 else 1.4)    # 아이템 방귀는 길게 남아요
+	if (rules.rocket > 0.0 or rules.tummy > 0.0) and rules.choices.is_empty() and view3d and Engine.get_process_frames() % 6 == 0:
+		view3d.fart_puff(1.4)    # 아이템 방귀는 길게 남아요
 	_crit_cd -= delta
 	_hurt_flash_cd -= delta
 	var keys := Vector2(
@@ -648,9 +660,12 @@ func _on_event(ev: Dictionary) -> void:
 			_sfx("boom", 0.7, 0.0)
 			if view3d:
 				view3d.on_god_wave(ev.r)
-		"bean":
-			_sfx("fart", 0.9, 0.0, 0.1)
-			impact(CENTER + Vector2(0, -150), "방귀 콩! 방귀 꼬리가 길~게", Color(0.7, 0.9, 0.4), 1.0)
+		"atkbean":
+			_sfx("boom", 0.5, 1.6)
+			impact(CENTER + Vector2(0, -150), "공격력 콩! 힘이 불끈!", Color(1.0, 0.45, 0.3), 1.0)
+		"defbean":
+			_sfx("boom", 0.5, 0.8)
+			impact(CENTER + Vector2(0, -150), "방어력 콩! 단단~해!", Color(0.45, 0.7, 1.0), 1.0)
 		"rocket":
 			_sfx("fart", 0.55, 2.0, 0.1)
 			impact(CENTER + Vector2(0, -150), "방귀 로켓! 뿌우우웅~", Color(0.7, 0.9, 0.4), 1.0)

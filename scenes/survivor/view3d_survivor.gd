@@ -1577,9 +1577,12 @@ func _make_item(kind: String) -> Node3D:
 	if kind == "rocket":
 		_item_label(n, "방귀 로켓", Color(0.7, 0.92, 0.5), 1.8)
 		return _make_rocket(n)
-	if kind == "bean":
-		_item_label(n, "방귀 콩", Color(0.7, 0.92, 0.5), 1.4)
-		return _make_bean(n)
+	if kind == "atkbean":
+		_item_label(n, "공격력 콩", Color(1.0, 0.55, 0.4), 1.4)
+		return _make_bean(n, true)
+	if kind == "defbean":
+		_item_label(n, "방어력 콩", Color(0.55, 0.75, 1.0), 1.4)
+		return _make_bean(n, false)
 	if kind.begins_with("outfit|"):    # 옷 선물 상자: 금빛 상자 + 빨간 리본 + 이름표
 		var oid := kind.get_slice("|", 1)
 		_item_label(n, String(Rules.EQUIP[oid].name) if Rules.EQUIP.has(oid) else "새 옷", Color(1.0, 0.85, 0.35), 1.5)
@@ -1611,17 +1614,26 @@ func _make_item(kind: String) -> Node3D:
 	return n
 
 
-## 방귀 콩: 초록 콩깍지에 동글동글 콩 세 알
-func _make_bean(n: Node3D) -> Node3D:
-	var pod := Kit.capsule(n, 0.2, 0.9, Color(0.4, 0.72, 0.25), Vector3(0, 0.35, 0))
-	pod.rotation.z = PI / 2
-	for k in 3:
-		Kit.sphere(n, 0.15, Color(0.6, 0.88, 0.35), Vector3(-0.25 + k * 0.25, 0.45, 0.08))
-	for k in 3:
-		var puff := Kit.sphere(n, 0.08 + k * 0.03, Color(0.7, 0.92, 0.4), Vector3(0.5 + k * 0.12, 0.5 + k * 0.15, 0), Vector3.ONE, 0.6, false)
-		puff.transparency = 0.45
-	var glow := Kit.sphere(n, 0.5, Color(0.5, 0.85, 0.3), Vector3(0, 0.02, 0), Vector3(1, 0.08, 1), 0.5, false)
-	glow.transparency = 0.6
+## 공격력 콩(빨강, 불끈 눈썹) / 방어력 콩(파랑, 하얀 방패): 통통 큰 콩에 눈, 둘레에 반짝 고리
+func _make_bean(n: Node3D, atk: bool) -> Node3D:
+	var base := Color(0.95, 0.28, 0.22) if atk else Color(0.28, 0.58, 1.0)
+	var dark := base.darkened(0.35)
+	var body := Kit.sphere(n, 0.34, base, Vector3(0, 0.4, 0), Vector3(1.0, 1.25, 0.9), 0.5)
+	body.rotation.z = -0.3
+	Kit.sphere(n, 0.12, Color(1, 1, 1, 1), Vector3(-0.12, 0.62, 0.22), Vector3(0.7, 1, 0.5), 0.8, false)    # 반짝
+	for sx in [-1.0, 1.0]:
+		Kit.sphere(n, 0.075, Color(1, 1, 1), Vector3(sx * 0.12, 0.42, 0.28))
+		Kit.sphere(n, 0.04, Color(0.1, 0.05, 0.05), Vector3(sx * 0.12, 0.42, 0.34))
+	if atk:
+		for sx in [-1.0, 1.0]:
+			var br := Kit.box(n, Vector3(0.16, 0.04, 0.04), dark, Vector3(sx * 0.12, 0.54, 0.3), 0.8, false)
+			br.rotation.z = -sx * 0.4
+		Kit.spike(n, 0.07, 0.2, Color(1.0, 0.85, 0.2), Vector3(0, 0.82, 0), Vector3(0, 1, 0))    # 불꽃 뿔
+	else:
+		Kit.box(n, Vector3(0.2, 0.22, 0.05), Color(1, 1, 1), Vector3(0, 0.22, 0.32), 0.8, false)    # 방패
+		Kit.box(n, Vector3(0.1, 0.12, 0.06), base, Vector3(0, 0.22, 0.34), 0.8, false)
+	var ring := Kit.sphere(n, 0.5, base.lightened(0.3), Vector3(0, 0.02, 0), Vector3(1, 0.08, 1), 0.5, false)
+	ring.transparency = 0.5
 	return n
 
 

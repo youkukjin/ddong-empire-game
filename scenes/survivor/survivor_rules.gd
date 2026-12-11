@@ -567,7 +567,7 @@ var user_hurt := 1.0
 
 
 func damage_mult() -> float:
-	return bonus.dmg * float(HERO_POWER.get(hero_id, 1.0)) * (god_dmg() if god_left > 0.0 else 1.0) * (1.0 + muscle) * charm_dmg() * user_atk
+	return bonus.dmg * float(HERO_POWER.get(hero_id, 1.0)) * (god_dmg() if god_left > 0.0 else 1.0) * (1.0 + muscle) * charm_dmg() * user_atk * bean_atk_mult()
 
 
 ## 캐릭터별 기본 피해 보정 (2026-12-03 균형 점검): 시작 스킬 모양 때문에 생기는 세기 차이를 맞춰요.
@@ -1041,7 +1041,7 @@ func _raid_slam(ev: Array) -> void:
 	raid_rings = []
 	if inside and invuln <= 0.0 and god_left <= 0.0 and not _charm_block(ev):
 		var guard: float = bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")
-		var taken: float = Remote.num(spec.dmg) * maxf(0.4, 1.0 - guard) * user_hurt
+		var taken: float = Remote.num(spec.dmg) * maxf(0.4, 1.0 - guard) * user_hurt * bean_def_mult()
 		hp -= taken
 		invuln = HURT_INVULN
 		ev.append({"type": "hurt", "dmg": taken, "pos": hero})
@@ -1141,7 +1141,7 @@ func _boss_skill_tick(delta: float, ev: Array) -> void:
 				ev.append({"type": "bskill_fire", "id": e.id, "zone": z})
 				if _zone_hits_hero(z) and invuln <= 0.0 and god_left <= 0.0 and not _charm_block(ev):
 					var guard: float = bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")
-					var taken: float = maxf(float(e.dmg), 1.0) * float(spec.dmg) * Remote.num("boss_skill_dmg") * maxf(0.4, 1.0 - guard) * user_hurt
+					var taken: float = maxf(float(e.dmg), 1.0) * float(spec.dmg) * Remote.num("boss_skill_dmg") * maxf(0.4, 1.0 - guard) * user_hurt * bean_def_mult()
 					hp -= taken
 					invuln = HURT_INVULN
 					ev.append({"type": "hurt", "dmg": taken, "pos": hero})
@@ -1405,7 +1405,7 @@ func _move_enemies(delta: float, ev: Array) -> void:
 			ev.append({"type": "bonk", "pos": e.pos})
 		if d < e.radius + HERO_RADIUS and invuln <= 0.0 and god_left <= 0.0 and float(e.dmg) > 0.0 and not _charm_block(ev):
 			var guard: float = (bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")) / (1.0 + overtime() * 0.5)    # 무한 모드에선 갑옷이 점점 덜 막아요
-			var taken: float = e.dmg * maxf(0.4, 1.0 - guard) * user_hurt
+			var taken: float = e.dmg * maxf(0.4, 1.0 - guard) * user_hurt * bean_def_mult()
 			hp -= taken
 			if hero_id == "ddonggun":
 				muscle = maxf(muscle - 0.03, 0.0)
@@ -1595,13 +1595,13 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 		drop_item("heal", e.pos + Vector2(18, 0))
 	if (e.boss and e.kind != "bat") or rng.randf() < 0.0006 * lf:
 		drop_item("magnet", e.pos + Vector2(-18, 0))
-	# 방귀 아이템(썩은 빵·방귀 로켓·방귀 콩)은 더 자주 (2026-11-29 사용자: "방구와 관련된 템은 더 나와도 됨", 약 2.5배)
+	# 방귀 아이템(썩은 빵·방귀 로켓)과 공격력·방어력 콩은 더 자주 (2026-11-29 사용자: "방구와 관련된 템은 더 나와도 됨", 약 2.5배)
 	if rng.randf() < 0.0018 * lf:
 		drop_item("bread", e.pos + Vector2(0, 18))
 	if rng.randf() < 0.0015 * lf:
 		drop_item("rocket", e.pos + Vector2(0, -18))
 	if rng.randf() < 0.0015 * lf:
-		drop_item("bean", e.pos + Vector2(-18, -18))
+		drop_item("atkbean" if rng.randf() < 0.5 else "defbean", e.pos + Vector2(-18, -18))
 	_rune_drop(e)
 	_outfit_drop(e)
 	if e.boss:
@@ -3012,22 +3012,26 @@ const TUMMY_TIME := 16.0    # 2026-11-29 사용자: 길게(20) → "너무 길�
 ## 방귀 로켓 (2026-11-28 사용자: "똥 방귀가 앞으로 나가게 한다든지 특이한 아이템"):
 ## 주우면 1.5초 동안 뿌우웅~ 앞으로 날아가요. 안 아프고, 부딪힌 적은 날아가요.
 const ROCKET_TIME := 2.0    # 2.5 × 0.8
-## 방귀 콩 (2026-11-28 사용자: "방구 길이가 길어진다든지"): 12초 동안 엉덩이 뒤로 긴 방귀 꼬리가 따라와요.
-## 꼬리에 닿은 적은 아파하고 느려져요.
-const BEAN_TIME := 14.5    # 18 × 0.8
-var bean := 0.0
-var _bean_t := 0.0
+## 공격력 콩·방어력 콩 (2026-12-11 주인님 "방귀콩 빼고 공격력 콩 방어력 콩 넣자", 수치 [제안]):
+## 주우면 일정 시간 공격력이 오르거나 받는 피해가 줄어요. 원격 설정 bean_time·bean_atk·bean_def.
+var atk_bean := 0.0
+var def_bean := 0.0
 
 
 func _bean_tick(delta: float) -> void:
-	if bean <= 0.0:
-		return
-	bean = maxf(bean - delta, 0.0)
-	_bean_t -= delta
-	if _bean_t <= 0.0:
-		_bean_t = 0.08
-		# 방귀 콩 꼬리는 밀어내기만 해요 (2026-11-29 사용자: "방구 낄 때 바닥 데미지는 빼줘")
-		puddles.append({"pos": hero - facing * 30.0, "r": 50.0 * bonus.area, "life": 3.6, "dmg": 0.0, "follow": false, "color": Color(0.6, 0.85, 0.3, 0.55), "src": "item", "push": 70.0})
+	atk_bean = maxf(atk_bean - delta, 0.0)
+	def_bean = maxf(def_bean - delta, 0.0)
+
+
+func bean_atk_mult() -> float:
+	return Remote.num("bean_atk") if atk_bean > 0.0 else 1.0
+
+
+## 받는 피해 배수 (방어력 콩 중엔 줄어요)
+func bean_def_mult() -> float:
+	return Remote.num("bean_def") if def_bean > 0.0 else 1.0
+
+
 var rocket := 0.0
 
 
@@ -3087,9 +3091,12 @@ func _collect(delta: float, ev: Array) -> void:
 				var amount := minf(heal_amt, max_hp - hp)
 				hp += amount
 				ev.append({"type": "heal", "amount": heal_amt})
-			elif it.kind == "bean":
-				bean = BEAN_TIME
-				ev.append({"type": "bean"})
+			elif it.kind == "atkbean":
+				atk_bean = Remote.num("bean_time")
+				ev.append({"type": "atkbean"})
+			elif it.kind == "defbean":
+				def_bean = Remote.num("bean_time")
+				ev.append({"type": "defbean"})
 			elif it.kind == "rocket":
 				rocket = ROCKET_TIME
 				ev.append({"type": "rocket"})
@@ -3388,7 +3395,7 @@ var rune_plan: Array = []
 var outfit_pool: Array = []      # 이 영웅이 아직 못 가진 옷 id (survivor.gd가 판 시작 때 채워요)
 var outfit_drop_fx: Array = []   # 옷 상자가 막 떨어진 곳 {pos, grade} (survivor.gd가 가져가 연출해요)
 var outfit_new: Array = []       # 이번에 떨어진 옷 (survivor.gd가 가져가 저장하고 알려요)
-const ITEM_KINDS_EATEN := ["heal", "magnet", "bread", "rocket", "bean"]
+const ITEM_KINDS_EATEN := ["heal", "magnet", "bread", "rocket", "atkbean", "defbean"]
 var eaten := {}                  # 이번 판에 먹은 일반 아이템 {종류: 개수} (결과 창 아이템 칸)
 var outfits_got: Array = []      # 이번 판에 얻은 옷 (결과 창에 보여 줘요)
 const OUTFIT_FIRST_HIGH_STAGE := 5    # 무대 6번(index 5)부터 비싼 옷도 나와요
