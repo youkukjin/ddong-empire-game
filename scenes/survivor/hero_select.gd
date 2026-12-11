@@ -22,7 +22,7 @@ const WARDROBE_SCENE := "res://scenes/survivor/wardrobe.tscn"
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
 const TOP_H := 198.0    # 줄 윗부분(그림·이름·단추). 그 아래는 능력치 칸
 const STAT_H := 184.0
-const BTN_H := 196.0    # 맨 아래 큰 단추 줄 (스킬 강화·옷장·부적, 2026-12-11 주인님 "크기를 키우고")
+const BTN_H := 336.0    # 맨 아래 큰 단추 줄 (스킬 강화·옷장·부적, 2026-12-11 주인님 "크기를 키우고")
 const ROW_H := TOP_H + STAT_H + BTN_H
 const HeroStats := preload("res://scenes/survivor/hero_stats.gd")
 
@@ -36,6 +36,7 @@ var coin_label: Label
 var buttons: Dictionary = {}
 var lv_buttons: Dictionary = {}
 var skill_buttons: Dictionary = {}
+var chip_buttons: Dictionary = {}    # 카드 위에서 바로 스킬 레벨업 (2026-12-11 주인님 "스킬레벨업도 넣어"): {영웅 id: {스킬 id: Button}}
 var _panel: Control = null
 var _panel_hero := ""
 var _note: Label
@@ -47,7 +48,7 @@ var _list: Control
 var _scroll: ScrollContainer
 var _ring: Node3D    # 뒤에서 빙 둘러선 영웅들 (2026-12-11 주인님 "뒤쪽에 다른 캐릭들이 원형 3D로 대기")
 const RING_R := 3.3
-const RING_H := 350.0    # 위쪽 원형 무대 높이 (2026-12-11 주인님 "둥글게 서 있는 캐릭터들이 위쪽으로")
+const RING_H := 250.0    # 위쪽 원형 무대 높이 (2026-12-11 주인님 "둥글게 서 있는 캐릭터들이 위쪽으로")
 var _page_label: Label
 
 
@@ -189,12 +190,21 @@ func _row(id: String, pos: Vector2) -> void:
 	# 강하게: 이 캐릭터만 Lv이 올라요
 	var up := Cute.button("", Vector2(664, 84), 30, Color(0.55, 0.8, 0.45))
 	up.name = "Up_" + id
-	up.position = Vector2(12, TOP_H + STAT_H + 4.0)
+	up.position = Vector2(12, TOP_H + STAT_H + 148.0)
 	up.pressed.connect(_level_up.bind(id))
 	row.add_child(up)
 	lv_buttons[id] = up
 	# 스킬 강화: 이 캐릭터 스킬마다 따로 (2026-11-29 사용자)
-	var by := TOP_H + STAT_H + 98.0
+	var by := TOP_H + STAT_H + 238.0
+	var kit: Array = Rules.kit_of(id)
+	chip_buttons[id] = {}
+	for ci in mini(kit.size(), 6):
+		var cbn := Cute.button("", Vector2(212, 64), 24, Color(0.62, 0.78, 0.55))
+		cbn.name = "Chip_%s_%s" % [id, String(kit[ci])]
+		cbn.position = Vector2(12 + (ci % 3) * 226, TOP_H + STAT_H + 4.0 + (ci / 3) * 70.0)
+		cbn.pressed.connect(_chip_up.bind(id, String(kit[ci])))
+		row.add_child(cbn)
+		chip_buttons[id][String(kit[ci])] = cbn
 	var sk := Cute.button("스킬 강화", Vector2(212, 86), 28, Color(0.5, 0.7, 1.0))
 	sk.name = "Skill_" + id
 	sk.position = Vector2(12, by)
@@ -300,6 +310,13 @@ func _refresh() -> void:
 			up.disabled = Save.survivor_coins() < Rules.hero_lv_cost(lv)
 		row.chosen = id == cur
 		row.st = HeroStats.of(id)
+		for sid in chip_buttons.get(id, {}):
+			var cb: Button = chip_buttons[id][sid]
+			var slv := Save.skill_level(id, String(sid))
+			cb.visible = open
+			cb.text = "%s\nLv%d  " % [Rules.weapon_name_for(id, String(sid)), slv] + ("최고!" if slv >= Rules.SKILL_LV_MAX else "+%s" % _comma(Rules.skill_cost_of(id, slv)))
+			cb.add_theme_font_size_override("font_size", Cute.fit_size(FONT, cb.text.split("\n")[0], 24, 190.0, 18))
+			cb.disabled = slv >= Rules.SKILL_LV_MAX or Save.survivor_coins() < Rules.skill_cost_of(id, slv)
 		row.queue_redraw()
 		if not open:
 			if _stage_ok(id):
@@ -530,6 +547,12 @@ func _skill_up(sid: String) -> void:
 	_note.text = "%s 강화! 전투력 %s → %s" % [Rules.weapon_name_for(_panel_hero, sid), _comma(before), _comma(after)]
 	_refresh_skills()
 	coin_label.text = "똥전 %d" % Save.survivor_coins()
+
+
+func _chip_up(id: String, sid: String) -> void:
+	_panel_hero = id
+	_skill_up(sid)
+	_refresh()
 
 
 func _pick(id: String) -> void:
