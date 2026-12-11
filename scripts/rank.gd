@@ -1,7 +1,7 @@
 extends RefCounted
 ## 서버 순위표 (2026-12-11 주인님: "순위표도 서버에 넣어서 닉네임으로 나오게, 시즌으로 해서 ~%는 똥전").
 ## 구글 Apps Script 순위표 서버(tools/rank-server/Code.gs, 무료)가 구글 시트에 기록을 모아요.
-##  - 한 달이 한 시즌 (한국 시간 매달 1일). 시즌이 끝나면 20개 순위표 중 가장 좋은 상위 %로 똥전 보상을 한 번 받아요.
+##  - 일주일이 한 시즌 (한국 시간 매주 월요일 0시). 시즌이 끝나면 20개 순위표 중 가장 좋은 상위 %로 똥전 보상을 한 번 받아요.
 ##  - 주소는 원격 설정 rank_url, 스위치 switches.rank_server. 주소가 비면 구글 Play 게임즈 순위표(leaderboard.gd)를 써요.
 ##  - 서버로는 무작위 기기 번호, 닉네임, 영웅, 나라, 시간만 보내요. 점수에는 서명을 달고, 서버가 이상한 값은 버려요.
 ##  - 못 올렸으면 무대마다 가장 좋은 기록 하나를 모아 두었다가 다음에 다시 올려요.
@@ -55,10 +55,10 @@ static func _call(tree: SceneTree, query: String, done: Callable) -> void:
 		done.call({})
 
 
-## 오늘(이 기기 달력) 연-월. 모아 둔 기록이 지난달 것이면 새 시즌에 올리지 않으려고 써요.
+## 이번 주(한국 시간, 월요일 시작) 번호 = 월요일 날짜의 날 수. 모아 둔 기록이 지난 주 것이면 새 시즌에 올리지 않으려고 써요.
 static func _ym() -> String:
-	var d := Time.get_date_dict_from_system()
-	return "%04d-%02d" % [d.year, d.month]
+	var days := int(floor((Time.get_unix_time_from_system() + 9 * 3600) / 86400.0))
+	return str(days - (days + 3) % 7)    # 1970-01-01 은 목요일
 
 
 static func _key(stage: int, hard: bool) -> String:
@@ -85,7 +85,7 @@ static func flush(tree: SceneTree) -> void:
 	var pend: Dictionary = Save.get_value("pending", {}, SECTION)
 	for k in pend.keys():
 		if String(pend[k].ym) != _ym():
-			pend.erase(k)    # 지난달 기록은 새 시즌에 안 올려요
+			pend.erase(k)    # 지난 주 기록은 새 시즌에 안 올려요
 	Save.set_value("pending", pend, SECTION)
 	if pend.is_empty():
 		return

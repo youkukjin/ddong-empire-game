@@ -40,11 +40,13 @@ func _run() -> void:
 	var pend: Dictionary = Save.get_value("pending", {}, "rank")
 	check(pend.size() == 1 and int(pend["0|0"].ms) == 100000, "못 올리면 가장 좋은 기록만 모아 둬요")
 	check(not Rank.busy, "실패하면 busy 가 풀려요")
-	# 지난달 기록은 새 시즌에 올리지 않아요
+	# 지난 주 기록은 새 시즌에 올리지 않아요
 	pend["0|0"]["ym"] = "2000-01"
 	Save.set_value("pending", pend, "rank")
 	Rank.flush(self)
-	check(Save.get_value("pending", {}, "rank").is_empty(), "지난달 기록은 버려요")
+	check(Save.get_value("pending", {}, "rank").is_empty(), "지난 주 기록은 버려요")
+	var wk := int(Rank._ym())
+	check(wk % 7 == 4 and wk > 20000, "주 번호는 월요일 날짜(1970-01-05가 월요일=4일째)")
 
 	# 가짜 서버
 	Rank.url_override = "http://127.0.0.1:%d/exec" % PORT

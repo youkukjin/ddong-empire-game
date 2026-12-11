@@ -1,6 +1,7 @@
 // 똥제국 순위표 서버 (구글 Apps Script, 무료). 구글 시트에 기록을 모아요.
 // 시트에서 [확장 프로그램 → Apps Script]로 열어 이 코드를 붙여 넣어요 (시트에 붙은 스크립트).
-// 한 달이 한 시즌이에요 (한국 시간 기준 매달 1일 0시에 새 시즌, 시트 탭 이름 S2026-12).
+// 일주일이 한 시즌이에요 (한국 시간 기준 매주 월요일 0시에 새 시즌, 시트 탭 이름은 그 주 월요일 날짜 S2026-12-07).
+// 옛 한 달 시즌 탭(S2026-12)은 그대로 두면 지난 시즌으로 보상이 나가요.
 // 받는 것: 무작위 기기 번호, 닉네임(욕설은 걸러요), 영웅, 나라, 버틴 시간. 그게 전부예요.
 var SALT = "ddong-rank-v1";           // scripts/rank.gd 의 SALT 와 같아야 해요
 var TZ = "Asia/Seoul";
@@ -33,15 +34,22 @@ function json_(o) {
 }
 
 // ---------- 시즌 ----------
-function ym_(d) { return Utilities.formatDate(d, TZ, "yyyy-MM"); }
+var KST_MS = 9 * 3600 * 1000, DAY_MS = 86400000;
+// 이번 주 월요일 0시(한국)의 UTC 시각(ms)
+function weekStart_(d) {
+  var k = d.getTime() + KST_MS;                         // 한국 시계를 UTC 필드로 읽기
+  var dayStart = Math.floor(k / DAY_MS) * DAY_MS;
+  var dow = new Date(dayStart).getUTCDay();             // 0=일 ... 6=토
+  return dayStart - ((dow + 6) % 7) * DAY_MS - KST_MS;
+}
+function ym_(d) { return Utilities.formatDate(new Date(weekStart_(d)), TZ, "yyyy-MM-dd"); }
 function epoch_(p) { var n = Math.floor(Number(p.ep) || 0); return Math.max(0, Math.min(99, n)); }
 function seasonKey_(p, d) { var e = epoch_(p); return "S" + ym_(d || new Date()) + (e > 0 ? "e" + e : ""); }
-// 이번 시즌이 끝날 때까지 남은 날 (한국 시간 다음 달 1일 0시까지, 올림)
+// 이번 시즌이 끝날 때까지 남은 날 (다음 월요일 0시(한국)까지, 올림. 1~7)
 function daysLeft_() {
   var now = new Date();
-  var y = Number(Utilities.formatDate(now, TZ, "yyyy")), m = Number(Utilities.formatDate(now, TZ, "MM"));
-  var next = new Date(Date.UTC(y, m, 1) - 9 * 3600 * 1000);   // 다음 달 1일 0시(한국) = 전날 15시(UTC)
-  return Math.max(1, Math.ceil((next.getTime() - now.getTime()) / 86400000));
+  var next = weekStart_(now) + 7 * DAY_MS;
+  return Math.max(1, Math.ceil((next - now.getTime()) / DAY_MS));
 }
 
 function sheet_(name, create) {
@@ -187,10 +195,11 @@ function reward_(p) {
   if (dev.length < 6) return { ok: false };
   var e = epoch_(p), cur = seasonKey_(p);
   var ss = SpreadsheetApp.getActive();
-  var re = new RegExp("^S\\d{4}-\\d{2}" + (e > 0 ? "e" + e : "") + "$");
+  // 주 단위 탭(S2026-12-07)과 옛 월 단위 탭(S2026-12) 둘 다 지난 시즌이면 보상 대상이에요
+  var re = new RegExp("^S\\d{4}-\\d{2}(-\\d{2})?" + (e > 0 ? "e" + e : "") + "$");
   var names = ss.getSheets().map(function (s) { return s.getName(); }).filter(function (n) { return re.test(n) && n !== cur && n < cur; });
   names.sort();
-  names = names.slice(-3);    // 최근 3달까지만
+  names = names.slice(-3);    // 최근 3시즌까지만
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
@@ -209,7 +218,7 @@ function reward_(p) {
       if (!played) continue;    // 이 시즌엔 안 놀았어요
       var tier = best <= 100 ? tier_(best) : "join";
       done.appendRow([key, season, dev, tier, best <= 100 ? Math.round(best * 10) / 10 : "", Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd HH:mm")]);
-      return { ok: true, found: true, season: season.slice(1, 8), tier: tier, pct: best <= 100 ? Math.round(best * 10) / 10 : 0 };
+      return { ok: true, found: true, season: season.slice(1).replace(/e\d+$/, ""), tier: tier, pct: best <= 100 ? Math.round(best * 10) / 10 : 0 };
     }
     return { ok: true, found: false };
   } finally {

@@ -177,7 +177,7 @@ func _fill() -> void:
 	_show_local("구글 연동을 하면 세계 순위도 함께 보여요")
 
 
-## 서버 순위표 (닉네임 표시, 매달 시즌). 받는 동안 이 기기 기록은 안 보여 줘요.
+## 서버 순위표 (닉네임 표시, 주마다 시즌). 받는 동안 이 기기 기록은 안 보여 줘요.
 var _req := 0
 
 
@@ -235,7 +235,7 @@ func _show_rewards() -> void:
 	Cute.style_label(t, 38, Color(0.35, 0.2, 0.12))
 	col.add_child(t)
 	var note := Label.new()
-	note.text = "시즌은 한 달이에요. 끝나면 무대·난이도 순위표 중 가장 좋은 순위로 똥전을 한 번 받아요."
+	note.text = "시즌은 일주일(월요일 0시에 새로 시작)이에요. 끝나면 무대·난이도 순위표 중 가장 좋은 순위로 똥전을 한 번 받아요."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Cute.style_label(note, 22, Color(0.5, 0.38, 0.3))
 	col.add_child(note)
