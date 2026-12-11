@@ -1992,5 +1992,17 @@
 "힘": "Strength",
 "힘을 더 모아요": "Build up more power",
 "힘이 뿡뿡 솟는다!": "Power is toot-ing up!",
-"힘이 콸콸 난다!": "Power is gushing in!"
+"힘이 콸콸 난다!": "Power is gushing in!",
+"시즌 보상": "Season Rewards",
+"%d월 시즌 보상": "Season %d Rewards",
+"순위표 %s 달성!\n똥전 %s개를 드려요.": "You reached %s on the leaderboard!\nHere are %s Poop Coins.",
+"상위 1%": "Top 1%",
+"상위 10%": "Top 10%",
+"상위 30%": "Top 30%",
+"상위 50%": "Top 50%",
+"참여": "Participation",
+"이번 시즌 전 세계 기록": "This season's world records",
+"이번 시즌 · %d일 남음 · %d명": "This season · %d days left · %d players",
+"%s   똥전 %d개": "%s   %d Poop Coins",
+"시즌은 한 달이에요. 끝나면 무대·난이도 순위표 중 가장 좋은 순위로 똥전을 한 번 받아요.": "A season lasts one month. When it ends, you get Poop Coins once, based on your best rank across all stage and difficulty boards."
 }

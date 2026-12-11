@@ -23,6 +23,7 @@ const Village := preload("res://scripts/view3d/village_scene.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const Stats := preload("res://scripts/stats.gd")
+const Rank := preload("res://scripts/rank.gd")
 const Coupon := preload("res://scripts/coupon.gd")
 const CouponUI := preload("res://scenes/title/coupon_ui.gd")
 const PowerSaver := preload("res://scripts/power_saver.gd")
@@ -46,7 +47,8 @@ func _ready() -> void:
 	# 원격 설정 받기 (앱을 켤 때 한 번, 뒤에서). 실패해도 마지막 사본이나 기본값으로 그대로 놀아요.
 	Remote.fetch(get_tree(), _on_remote_config)
 	# 순위표를 열 때 바로 뜨도록 첫 무대 세계 순위를 미리 받아 둬요 (로그인 전이면 조용히 건너뜀)
-	preload("res://scripts/leaderboard.gd").prefetch(0)
+	if not Rank.enabled():
+		preload("res://scripts/leaderboard.gd").prefetch(0)
 	_check_update.call_deferred()    # 이미 받아 둔 설정(로딩 화면에서 받았거나 지난번 사본)으로 바로 확인
 	# 플레이에게 직접 새 버전이 있는지 물어봐요. 있으면 플레이의 전체 화면 업데이트 창이 바로 떠요.
 	PlayUpdate.changed.connect(_on_play_update)
@@ -654,6 +656,8 @@ static var _notice_shown := false
 func _on_remote_config(_ok: bool) -> void:
 	PowerSaver.apply()    # 새 설정의 프레임 제한 반영
 	Stats.flush(get_tree())    # 익명 통계 보내기 (주소·스위치가 켜져 있을 때만)
+	Rank.flush(get_tree())    # 못 올린 순위표 기록 다시 올리기
+	Rank.claim_reward(get_tree(), _on_season_reward)    # 끝난 시즌 보상 (있으면 한 번)
 	if is_inside_tree():
 		_show_notice()
 		_add_coupon_button()    # 서버 주소가 방금 들어왔을 수 있어요
@@ -851,6 +855,49 @@ func _show_tester_gift(amount: int) -> void:
 	col.add_child(body)
 	var ok := Cute.button("고마워요", Vector2(240, 64), 28, Color(1, 0.72, 0.3))
 	ok.name = "Btn_선물받기"
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ok.pressed.connect(shade.queue_free)
+	col.add_child(ok)
+
+
+## 시즌 보상 창 (서버 순위표, 시즌이 끝난 뒤 한 번)
+func _on_season_reward(r: Dictionary) -> void:
+	if r.is_empty() or not is_inside_tree():
+		return
+	var month := String(r.season).trim_prefix("S")
+	var m := int(month.substr(5, 2)) if month.length() >= 7 else 0
+	var shade := ColorRect.new()
+	shade.name = "SeasonReward"
+	shade.color = Color(0, 0, 0, 0.55)
+	shade.size = Vector2(720, 1280)
+	add_child(shade)
+	var box := PanelContainer.new()
+	box.position = Vector2(80, 400)
+	box.size = Vector2(560, 420)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 0.97, 0.9)
+	sb.set_corner_radius_all(26)
+	sb.border_color = Color(0.45, 0.3, 0.2)
+	sb.set_border_width_all(6)
+	sb.set_content_margin_all(30)
+	box.add_theme_stylebox_override("panel", sb)
+	shade.add_child(box)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 18)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(col)
+	var head := Label.new()
+	head.text = "%d월 시즌 보상" % m
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(head, 40, Color(0.35, 0.2, 0.12))
+	col.add_child(head)
+	var body := Label.new()
+	body.text = "순위표 %s 달성!\n똥전 %s개를 드려요." % [Rank.TIER_NAMES.get(String(r.tier), ""), _comma(int(r.coins))]
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(body, 30, Color(0.35, 0.2, 0.12))
+	col.add_child(body)
+	var ok := Cute.button("고마워요", Vector2(240, 64), 28, Color(1, 0.72, 0.3))
+	ok.name = "Btn_시즌보상받기"
 	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	ok.pressed.connect(shade.queue_free)
 	col.add_child(ok)

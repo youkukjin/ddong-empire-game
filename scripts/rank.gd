@@ -1,0 +1,171 @@
+extends RefCounted
+## 서버 순위표 (2026-12-11 주인님: "순위표도 서버에 넣어서 닉네임으로 나오게, 시즌으로 해서 ~%는 똥전").
+## 구글 Apps Script 순위표 서버(tools/rank-server/Code.gs, 무료)가 구글 시트에 기록을 모아요.
+##  - 한 달이 한 시즌 (한국 시간 매달 1일). 시즌이 끝나면 20개 순위표 중 가장 좋은 상위 %로 똥전 보상을 한 번 받아요.
+##  - 주소는 원격 설정 rank_url, 스위치 switches.rank_server. 주소가 비면 구글 Play 게임즈 순위표(leaderboard.gd)를 써요.
+##  - 서버로는 무작위 기기 번호, 닉네임, 영웅, 나라, 시간만 보내요. 점수에는 서명을 달고, 서버가 이상한 값은 버려요.
+##  - 못 올렸으면 무대마다 가장 좋은 기록 하나를 모아 두었다가 다음에 다시 올려요.
+
+const Save := preload("res://scripts/save_data.gd")
+const Remote := preload("res://scripts/remote_config.gd")
+const Coupon := preload("res://scripts/coupon.gd")
+
+const SALT := "ddong-rank-v1"    # 서버(Code.gs)와 같아야 해요. 앱 안에 들어 있어서 완벽한 보안은 아니에요(간단한 막이)
+const SECTION := "rank"
+const TIMEOUT := 12.0
+const MIN_MS := 5000
+const TIERS := ["top1", "top10", "top30", "top50", "join"]
+const TIER_NAMES := {"top1": "상위 1%", "top10": "상위 10%", "top30": "상위 30%", "top50": "상위 50%", "join": "참여"}
+
+static var url_override := ""
+static var busy := false
+
+
+static func url() -> String:
+	return url_override if url_override != "" else Remote.rank_url()
+
+
+static func enabled() -> bool:
+	return Remote.on("rank_server") and url() != ""
+
+
+static func epoch() -> int:
+	return int(Remote.num("rank_epoch"))
+
+
+static func make_sig(dev: String, stage: int, hard: int, ms: int) -> String:
+	return ("%s|%s|%d|%d|%d" % [SALT, dev, stage, hard, ms]).sha256_text().left(16)
+
+
+static func _base() -> String:
+	var u := url()
+	return u + ("&" if "?" in u else "?")
+
+
+static func _call(tree: SceneTree, query: String, done: Callable) -> void:
+	var http := HTTPRequest.new()
+	http.timeout = TIMEOUT
+	tree.root.add_child(http)
+	http.request_completed.connect(func(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
+		http.queue_free()
+		var data: Variant = JSON.parse_string(body.get_string_from_utf8()) if result == HTTPRequest.RESULT_SUCCESS and code == 200 else null
+		done.call(data if data is Dictionary and bool(data.get("ok", false)) else {}))
+	if http.request(_base() + query + "&ep=%d" % epoch()) != OK:
+		http.queue_free()
+		done.call({})
+
+
+## 오늘(이 기기 달력) 연-월. 모아 둔 기록이 지난달 것이면 새 시즌에 올리지 않으려고 써요.
+static func _ym() -> String:
+	var d := Time.get_date_dict_from_system()
+	return "%04d-%02d" % [d.year, d.month]
+
+
+static func _key(stage: int, hard: bool) -> String:
+	return "%d|%d" % [stage, 1 if hard else 0]
+
+
+## 한 판이 끝나면 불러요. 서버에 올리고, 실패하면 모아 둬요.
+static func submit(tree: SceneTree, stage: int, time_sec: float, hero: String, country: String, hard := false) -> void:
+	if not enabled() or int(time_sec * 1000.0) < MIN_MS:
+		return
+	var pend: Dictionary = Save.get_value("pending", {}, SECTION)
+	var k := _key(stage, hard)
+	var ms := int(time_sec * 1000.0)
+	if not pend.has(k) or int(pend[k].ms) < ms or String(pend[k].ym) != _ym():
+		pend[k] = {"ms": ms, "hero": hero, "country": country, "ym": _ym()}
+		Save.set_value("pending", pend, SECTION)
+	flush(tree)
+
+
+## 모아 둔 기록을 하나씩 올려요 (앱을 켤 때, 한 판이 끝날 때)
+static func flush(tree: SceneTree) -> void:
+	if busy or not enabled():
+		return
+	var pend: Dictionary = Save.get_value("pending", {}, SECTION)
+	for k in pend.keys():
+		if String(pend[k].ym) != _ym():
+			pend.erase(k)    # 지난달 기록은 새 시즌에 안 올려요
+	Save.set_value("pending", pend, SECTION)
+	if pend.is_empty():
+		return
+	busy = true
+	_send_next(tree, pend.keys(), 0)
+
+
+static func _send_next(tree: SceneTree, keys: Array, i: int) -> void:
+	if i >= keys.size():
+		busy = false
+		return
+	var k: String = keys[i]
+	var pend: Dictionary = Save.get_value("pending", {}, SECTION)
+	if not pend.has(k):
+		_send_next(tree, keys, i + 1)
+		return
+	var e: Dictionary = pend[k]
+	var parts := k.split("|")
+	var stage := int(parts[0])
+	var hard := int(parts[1])
+	var dev := Coupon.device_id()
+	var q := "action=submit&dev=%s&stage=%d&hard=%d&ms=%d&nick=%s&hero=%s&country=%s&sig=%s" % [dev, stage, hard, int(e.ms),
+		Save.nickname().uri_encode(), String(e.hero).uri_encode(), String(e.country).uri_encode(), make_sig(dev, stage, hard, int(e.ms))]
+	_call(tree, q, func(r: Dictionary) -> void:
+		if r.is_empty():
+			busy = false    # 실패: 그대로 두고 다음에 다시
+			return
+		var p2: Dictionary = Save.get_value("pending", {}, SECTION)
+		if p2.has(k) and int(p2[k].ms) == int(e.ms):
+			p2.erase(k)
+			Save.set_value("pending", p2, SECTION)
+		_send_next(tree, keys, i + 1))
+
+
+## 순위표 받기. done(결과): {} (실패) 또는 {season, days_left, total, top:[...], me}
+static func load_board(tree: SceneTree, stage: int, hard: bool, done: Callable) -> void:
+	_call(tree, "action=top&stage=%d&hard=%d&dev=%s" % [stage, 1 if hard else 0, Coupon.device_id()], done)
+
+
+## 서버 대답을 순위표 화면이 쓰는 모양으로: {top:[{rank,name,time,hero,country,mine}], me:{} }
+static func parse(r: Dictionary) -> Dictionary:
+	var out := {"top": [], "me": {}}
+	var me: Dictionary = _entry(r.me) if r.get("me") is Dictionary else {}
+	for e in r.get("top", []):
+		if e is Dictionary:
+			var row := _entry(e)
+			row["mine"] = not me.is_empty() and int(row.rank) == int(me.rank)
+			out.top.append(row)
+	out.me = me
+	return out
+
+
+static func _entry(e: Dictionary) -> Dictionary:
+	return {"rank": int(e.get("rank", 0)), "name": String(e.get("name", "")), "time": float(e.get("score", 0)) / 1000.0,
+		"hero": String(e.get("hero", "")), "country": String(e.get("country", ""))}
+
+
+## 이 등급의 보상 똥전 (원격 설정)
+static func reward_coins(tier: String) -> int:
+	return int(Remote.num("season_reward_" + tier)) if TIERS.has(tier) else 0
+
+
+## 끝난 시즌 보상이 있는지 서버에 물어보고 똥전을 줘요. done(결과): {season, tier, pct, coins} 또는 {} (보상 없음)
+static func claim_reward(tree: SceneTree, done: Callable) -> void:
+	if not enabled():
+		done.call({})
+		return
+	_call(tree, "action=reward&dev=%s" % Coupon.device_id(), func(r: Dictionary) -> void:
+		if not bool(r.get("found", false)):
+			done.call({})
+			return
+		var season := String(r.get("season", ""))
+		var claimed: Array = Save.get_value("claimed", [], SECTION)
+		var tier := String(r.get("tier", "join"))
+		if claimed.has(season) or not TIERS.has(tier):
+			done.call({})
+			return
+		claimed.append(season)
+		Save.set_value("claimed", claimed, SECTION)
+		var coins := reward_coins(tier)
+		if coins > 0:
+			Save.set_value("coins", Save.survivor_coins() + coins, "survivor")
+		done.call({"season": season, "tier": tier, "pct": float(r.get("pct", 0)), "coins": coins}))

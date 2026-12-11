@@ -81,6 +81,10 @@
 | `switches.attendance` | true | true/false | 30일 출석 똥통. false면 처음 화면에 출석 버튼이 안 나와요 (이미 받은 칸은 그대로 남아요) |
 | `switches.stats` | true | true/false | 익명 통계 보내기. 주소 `stats_url`이 있을 때만 보내요 |
 | `stats_url` | 비어 있음 | 문자열 | 통계 서버(구글 Apps Script 웹앱) 주소. `https://script.google.com/macros/s/`로 시작. **비어 있으면 통계를 안 보내요** |
+| `switches.rank_server` | true | true/false | 서버 순위표(닉네임, 매달 새 시즌, 시즌 보상). false거나 `rank_url`이 비면 구글 Play 게임즈 순위표를 써요 |
+| `rank_url` | 비어 있음 | 문자열 | 순위표 서버(구글 Apps Script 웹앱) 주소. `https://script.google.com/macros/s/`로 시작. **비어 있으면 서버 순위표를 안 써요** |
+| `rank_epoch` | 0 | 0 ~ 99 | 올리면 모두의 시즌이 새로 시작해요(오픈 때 순위표 초기화). 옛 시즌 기록은 시트에 남고 보상도 안 나가요 |
+| `season_reward_top1` / `_top10` / `_top30` / `_top50` / `_join` | 3000 / 1500 / 800 / 400 / 150 | 0~100000 | 시즌이 끝났을 때 받는 똥전. 20개 순위표(무대10×난이도2) 중 가장 좋은 상위 %로 정해요. 인원 5명 미만 순위표는 참여 보상만 |
 | `notice` | "" | 120자까지 | 처음 화면 아래에 8초 동안 뜨는 알림. 비우면 안 떠요 |
 | `notice_en` | "" | 120자까지 | 영어로 놀 때 `notice` 대신 보여 주는 영어 알림 (없으면 `notice` 그대로) |
 
