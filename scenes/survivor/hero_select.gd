@@ -21,8 +21,8 @@ const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const WARDROBE_SCENE := "res://scenes/survivor/wardrobe.tscn"
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
 const TOP_H := 198.0    # 줄 윗부분(그림·이름·단추). 그 아래는 능력치 칸
-const STAT_H := 184.0
-const BTN_H := 366.0    # 맨 아래 큰 단추 줄 (스킬 강화·옷장·부적, 2026-12-11 주인님 "크기를 키우고")
+const STAT_H := 152.0
+const BTN_H := 436.0    # 맨 아래 큰 단추 줄 (스킬 강화·옷장·부적, 2026-12-11 주인님 "크기를 키우고")
 const ROW_H := TOP_H + STAT_H + BTN_H
 const HeroStats := preload("res://scenes/survivor/hero_stats.gd")
 
@@ -36,6 +36,7 @@ var coin_label: Label
 var buttons: Dictionary = {}
 var lv_buttons: Dictionary = {}
 var skill_buttons: Dictionary = {}
+var rune_labels: Dictionary = {}
 var rune_buttons: Dictionary = {}    # {영웅 id: {"스킬_칸": Button}}
 var chip_buttons: Dictionary = {}    # 카드 위에서 바로 스킬 레벨업 (2026-12-11 주인님 "스킬레벨업도 넣어"): {영웅 id: {스킬 id: Button}}
 var _panel: Control = null
@@ -49,7 +50,7 @@ var _list: Control
 var _scroll: ScrollContainer
 var _ring: Node3D    # 뒤에서 빙 둘러선 영웅들 (2026-12-11 주인님 "뒤쪽에 다른 캐릭들이 원형 3D로 대기")
 const RING_R := 3.3
-const RING_H := 210.0    # 위쪽 원형 무대 높이 (2026-12-11 주인님 "둥글게 서 있는 캐릭터들이 위쪽으로")
+const RING_H := 180.0    # 위쪽 원형 무대 높이 (2026-12-11 주인님 "둥글게 서 있는 캐릭터들이 위쪽으로")
 var _page_label: Label
 
 
@@ -162,7 +163,7 @@ func _ready() -> void:
 	if back_coins > 0:
 		_note.text = "똥 대장간이 없어져서 똥전 %d을 돌려받았어요!" % back_coins
 	else:
-		_note.text = "스킬 칩 아래 보라색 '룬' 칸에 룬을 끼워요"
+		_note.text = "스킬 아래 보석 칸에 룬을 끼워요 (숫자 = 열리는 스킬 Lv)"
 	_refresh()
 
 
@@ -189,35 +190,50 @@ func _row(id: String, pos: Vector2) -> void:
 	row.add_child(b)
 	buttons[id] = b
 	# 강하게: 이 캐릭터만 Lv이 올라요
-	var up := Cute.button("", Vector2(664, 76), 30, Color(0.55, 0.8, 0.45))
+	var up := Cute.button("", Vector2(664, 70), 30, Color(0.55, 0.8, 0.45))
 	up.name = "Up_" + id
-	up.position = Vector2(12, TOP_H + STAT_H + 202.0)
+	up.position = Vector2(12, TOP_H + STAT_H + 274.0)
 	up.pressed.connect(_level_up.bind(id))
 	row.add_child(up)
 	lv_buttons[id] = up
 	# 스킬 강화: 이 캐릭터 스킬마다 따로 (2026-11-29 사용자)
-	var by := TOP_H + STAT_H + 284.0
+	var by := TOP_H + STAT_H + 350.0
 	var kit: Array = Rules.kit_of(id)
 	chip_buttons[id] = {}
 	rune_buttons[id] = {}
+	# 2026-12-11 주인님 "획기적으로 한눈에": 스킬마다 3D 그림 타일(누르면 레벨업) + 그 아래 보석 모양 룬 칸 3개
 	for ci in mini(kit.size(), 6):
+		var sid := String(kit[ci])
 		var cx := 12.0 + (ci % 3) * 226.0
-		var cy := TOP_H + STAT_H + 2.0 + (ci / 3) * 98.0
-		var cbn := Cute.button("", Vector2(212, 58), 24, Color(0.62, 0.78, 0.55))
-		cbn.name = "Chip_%s_%s" % [id, String(kit[ci])]
-		cbn.position = Vector2(cx, cy)
-		cbn.pressed.connect(_chip_up.bind(id, String(kit[ci])))
-		row.add_child(cbn)
-		# 룬 칸 3개 (스킬 Lv10·20·30에 열려요): 카드에서 바로 끼워요 (2026-12-11 주인님 "룬 바로")
+		var cy := TOP_H + STAT_H + 2.0 + (ci / 3) * 134.0
+		var tile := SkillTile.new()
+		tile.name = "Chip_%s_%s" % [id, sid]
+		tile.hid = id
+		tile.sid = sid
+		tile.position = Vector2(cx, cy)
+		tile.size = Vector2(212, 84)
+		tile.pressed.connect(_chip_up.bind(id, sid))
+		row.add_child(tile)
+		chip_buttons[id][sid] = tile
+		var rl := Label.new()
+		rl.text = "룬"
+		rl.position = Vector2(cx + 2.0, cy + 88.0)
+		rl.size = Vector2(46, 40)
+		rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		rl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		rl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		Cute.style_label(rl, 24, Color(0.55, 0.38, 0.92), Color(1, 1, 1), 6)
+		row.add_child(rl)
+		Cute.fit_width(rl, 44.0, 0.55)
+		rune_labels[id + "_" + sid] = rl
 		for k in Runes.SLOT_COUNT:
-			var rb := Cute.button("", Vector2(68, 34), 20, Color(0.72, 0.72, 0.78))
-			rb.name = "Rune_%s_%s_%d" % [id, String(kit[ci]), k]
-			rb.position = Vector2(cx + k * 72.0, cy + 60.0)
-			rb.size = Vector2(68, 34)
-			rb.pressed.connect(_chip_rune.bind(id, String(kit[ci]), k))
-			row.add_child(rb)
-			rune_buttons[id][String(kit[ci]) + "_" + str(k)] = rb
-		chip_buttons[id][String(kit[ci])] = cbn
+			var gem := RuneGem.new()
+			gem.name = "Rune_%s_%s_%d" % [id, sid, k]
+			gem.position = Vector2(cx + 50.0 + k * 54.0, cy + 86.0)
+			gem.size = Vector2(50, 44)
+			gem.pressed.connect(_chip_rune.bind(id, sid, k))
+			row.add_child(gem)
+			rune_buttons[id][sid + "_" + str(k)] = gem
 	var sk := Cute.button("스킬 강화", Vector2(212, 80), 28, Color(0.5, 0.7, 1.0))
 	sk.name = "Skill_" + id
 	sk.position = Vector2(12, by)
@@ -324,25 +340,24 @@ func _refresh() -> void:
 		row.chosen = id == cur
 		row.st = HeroStats.of(id)
 		for sid in chip_buttons.get(id, {}):
-			var cb: Button = chip_buttons[id][sid]
+			var tile: SkillTile = chip_buttons[id][sid]
 			var slv := Save.skill_level(id, String(sid))
-			cb.visible = open
-			cb.text = "%s\nLv%d  " % [Rules.weapon_name_for(id, String(sid)), slv] + ("최고!" if slv >= Rules.SKILL_LV_MAX else "+%s" % _comma(Rules.skill_cost_of(id, slv)))
-			cb.add_theme_font_size_override("font_size", Cute.fit_size(FONT, cb.text.split("\n")[0], 24, 190.0, 18))
+			tile.visible = open
+			rune_labels[id + "_" + String(sid)].visible = open
+			tile.lv = slv
+			tile.cost = Rules.skill_cost_of(id, slv)
+			tile.maxed = slv >= Rules.SKILL_LV_MAX
+			tile.can = not tile.maxed and Save.survivor_coins() >= tile.cost
+			tile.queue_redraw()
 			for k in Runes.SLOT_COUNT:
-				var rb: Button = rune_buttons[id][String(sid) + "_" + str(k)]
+				var gem: RuneGem = rune_buttons[id][String(sid) + "_" + str(k)]
+				gem.visible = open
+				gem.locked = not Runes.is_open(id, String(sid), k)
+				gem.need = int(Runes.SLOT_LVS[k])
 				var rid := Runes.equipped(id, String(sid), k)
-				rb.visible = open
-				if not Runes.is_open(id, String(sid), k):
-					rb.text = "룬 %d" % int(Runes.SLOT_LVS[k])
-					Cute.style_button(rb, Color(0.66, 0.62, 0.78), Cute.fit_size(FONT, Cute.t(rb.text), 20, 58.0, 12))
-				elif rid == "":
-					rb.text = "룬 +"
-					Cute.style_button(rb, Color(0.6, 0.45, 0.95), 22)
-				else:
-					rb.text = Runes.short_of(rid)
-					Cute.style_button(rb, Runes.color_of(rid), 18)
-			cb.disabled = slv >= Rules.SKILL_LV_MAX or Save.survivor_coins() < Rules.skill_cost_of(id, slv)
+				gem.filled = rid != ""
+				gem.col = Runes.color_of(rid) if rid != "" else Color(0.6, 0.45, 0.95)
+				gem.queue_redraw()
 		row.queue_redraw()
 		if not open:
 			if _stage_ok(id):
@@ -670,7 +685,7 @@ class HeroRow extends Control:
 		var cw := (size.x - 32.0) / 2.0
 		for i in items.size():
 			var cx := 20.0 + (i % 2) * cw
-			var cy := y0 + 92.0 + (i / 2) * 38.0
+			var cy := y0 + 80.0 + (i / 2) * 32.0
 			var lab := Cute.t(String(items[i][0]))
 			draw_string(FONT, Vector2(cx, cy), lab, HORIZONTAL_ALIGNMENT_LEFT, cw - 4.0, 25, CREAM.darkened(0.1))
 			var lw := FONT.get_string_size(lab, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
@@ -737,3 +752,91 @@ func _process(_dt: float) -> void:
 	var target := -float(_scroll.scroll_horizontal) / 720.0 * TAU / float(Rules.HEROES.size())
 	_ring.rotation.y = lerp_angle(_ring.rotation.y, target, 0.25)
 	_page_label.text = "%d / %d" % [_page() + 1, Rules.HEROES.size()]
+	_icons_near(_page())
+
+
+## 스킬 3D 그림은 보이는 카드(와 양옆)에만 만들어요. 멀어지면 지워서 폰이 버거워지지 않게
+var _icon_page := -1
+func _icons_near(p: int) -> void:
+	if p == _icon_page:
+		return
+	_icon_page = p
+	var ids := Rules.HEROES.keys()
+	for i in ids.size():
+		var near := absi(i - p) <= 1
+		for sid in chip_buttons.get(String(ids[i]), {}):
+			var tile: SkillTile = chip_buttons[String(ids[i])][sid]
+			if near and tile.icon_view == null:
+				tile.icon_view = Icon3D.make_view(String(sid), Vector2(72, 72), 0.5)
+				tile.icon_view.position = Vector2(4, 6)
+				tile.add_child(tile.icon_view)
+			elif not near and tile.icon_view != null:
+				tile.icon_view.queue_free()
+				tile.icon_view = null
+
+
+## 스킬 타일: 왼쪽 3D 그림, 오른쪽 이름·큰 Lv·다음 비용. 누르면 레벨업.
+## 올릴 수 있으면 초록 테두리+반짝 "UP", 똥전 모자라면 회색, 최고면 금색
+class SkillTile extends Button:
+	var hid := ""
+	var sid := ""
+	var lv := 0
+	var cost := 0
+	var can := false
+	var maxed := false
+	var icon_view: Control = null
+
+	func _ready() -> void:
+		flat = true
+		focus_mode = Control.FOCUS_NONE
+		mouse_filter = Control.MOUSE_FILTER_PASS
+
+	func _draw() -> void:
+		var edge := Color(1.0, 0.75, 0.2) if maxed else (Color(0.3, 0.72, 0.3) if can else Color(0.75, 0.72, 0.68))
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1, 1, 1, 0.95) if not maxed else Color(1.0, 0.96, 0.82)
+		sb.set_corner_radius_all(18)
+		sb.border_color = edge
+		sb.set_border_width_all(4)
+		if is_pressed():
+			sb.bg_color = sb.bg_color.darkened(0.08)
+		draw_style_box(sb, Rect2(Vector2.ZERO, size))
+		var nm := Cute.t(Rules.weapon_name_for(hid, sid))
+		var x := 80.0
+		var w := size.x - x - 8.0
+		draw_string(FONT, Vector2(x, 26), nm, HORIZONTAL_ALIGNMENT_LEFT, w, Cute.fit_size(FONT, nm, 20, w, 14), CREAM)
+		draw_string(FONT, Vector2(x, 54), "Lv %d" % lv, HORIZONTAL_ALIGNMENT_LEFT, w, 26, Color(0.25, 0.6, 0.25) if not maxed else Color(0.85, 0.55, 0.05))
+		var ct := Cute.t("최고!") if maxed else ("UP  " + HeroRow._fmt(cost))
+		var cc := Color(0.85, 0.55, 0.05) if maxed else (Color(0.2, 0.62, 0.2) if can else Color(0.6, 0.55, 0.5))
+		draw_string(FONT, Vector2(x, 78), ct, HORIZONTAL_ALIGNMENT_LEFT, w, 20, cc)
+
+
+## 룬 칸: 보석(마름모) 모양. 잠김 = 회색 보석 + 필요한 스킬 Lv, 빈 칸 = 보라 테두리 + "+", 끼움 = 룬 색으로 꽉
+class RuneGem extends Button:
+	var locked := true
+	var filled := false
+	var need := 10
+	var col := Color(0.6, 0.45, 0.95)
+
+	func _ready() -> void:
+		flat = true
+		focus_mode = Control.FOCUS_NONE
+		mouse_filter = Control.MOUSE_FILTER_PASS
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var r := minf(size.x, size.y) * 0.48
+		var pts := PackedVector2Array([c + Vector2(0, -r), c + Vector2(r * 0.85, 0), c + Vector2(0, r), c + Vector2(-r * 0.85, 0)])
+		if locked:
+			draw_colored_polygon(pts, Color(0.82, 0.8, 0.86))
+			draw_polyline(pts + PackedVector2Array([pts[0]]), Color(0.6, 0.58, 0.66), 2.5, true)
+			var t := str(need)
+			draw_string(FONT, c + Vector2(-20, 7), t, HORIZONTAL_ALIGNMENT_CENTER, 40, 17, Color(0.45, 0.42, 0.5))
+		elif filled:
+			draw_colored_polygon(pts, col)
+			draw_polyline(pts + PackedVector2Array([pts[0]]), col.darkened(0.35), 3.0, true)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r * 0.7), c + Vector2(r * 0.3, -r * 0.1), c + Vector2(-r * 0.2, -r * 0.05)]), Color(1, 1, 1, 0.6))
+		else:
+			draw_colored_polygon(pts, Color(0.93, 0.89, 1.0))
+			draw_polyline(pts + PackedVector2Array([pts[0]]), col, 3.5, true)
+			draw_string(FONT, c + Vector2(-20, 9), "+", HORIZONTAL_ALIGNMENT_CENTER, 40, 28, col)
