@@ -142,7 +142,7 @@
 |---|---|---|---|---|
 | `switches.stamina` | 스테미나 켜기·끄기 | 켜짐 | 끄면 제한·표시 없음 | true/false |
 | `stamina_max` | 최대 스테미나 | 30 *기본값* | | 5~999 |
-| `stamina_regen_sec` | 1 회복 시간(초) | 60 *기본값* | 크면 느리게 참 | 5~3600 |
+| `stamina_regen_sec` | 1 회복 시간(초) | 120 *기본값* | 크면 느리게 참 | 5~3600 |
 | `stamina_cost` / `stamina_cost_hard` | 서바이버 한 판 비용(일반/어려움) | 5 / 5 *기본값* | | 0~100 |
 | `stamina_ad_gain` / `stamina_ad_daily` | 광고 한 번 충전량 / 하루 횟수 | 5 / 5 *기본값* | 0이면 광고 충전 없음 | 0~100 |
 
