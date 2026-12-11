@@ -27,6 +27,7 @@ config/icon="res://icon.png"
 LangBoot="*res://scripts/lang_boot.gd"
 CloudSave="*res://scripts/cloud_save.gd"
 PlayUpdate="*res://scripts/play_update.gd"
+SceneFade="*res://scripts/scene_fade.gd"
 
 [display]
 
