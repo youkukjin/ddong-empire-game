@@ -78,5 +78,6 @@
   "hero_stage": {"gassy": 2, "icy": 3, "rock": 4, "prince": 6, "ddonggun": 8, "ddongyeon": 9},
   "stats_url": "https://script.google.com/macros/s/AKfycbxaMRLHUq-x50zsgJNqdFAcBVRzxpNtXZGINiK-RxvFnw6kj1_dqxcYKN6E8o6ozg93ug/exec",
   "coupon_url": "https://script.google.com/macros/s/AKfycby7PDg4Et6xie61ySlCMQ1rhX-LyU-seBAv94jzYtP5FPQdXFVwXpHw8k1nM0zMFBBQDw/exec",
+  "rank_url": "https://script.google.com/macros/s/AKfycbyuPMJWGf0bgEpxAXLlUNFR0zJYIoQMs3Bf-n1EBA0-qoNHbSP60VDxx4Em4sMyS_f7Qw/exec",
   "notice": ""
 }
