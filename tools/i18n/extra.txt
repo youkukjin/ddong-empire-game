@@ -77,3 +77,4 @@
 꽁꽁이는 더운 날\n팥빙수가 될까 걱정해요|Frosty worries about turning\ninto shaved ice on hot days
 똥연이는 UFO를\n주차한 곳을 자주 잊어요|Cosmo often forgets\nwhere he parked his UFO
 전투력|Power
+강하게 Lv%d   (%d 똥전)|Upgrade Lv%d   (%d Poop Coins)

@@ -22,7 +22,7 @@ func _main() -> void:
 		await process_frame
 	await _save("hero-select-top")
 	var hl = current_scene.get_node("HeroList")
-	hl.scroll_horizontal = 720 * 3
+	hl.scroll_horizontal = 720 * 3; await create_timer(0.8).timeout
 	for i in 5:
 		await process_frame
 	await _save("hero-select-mid")

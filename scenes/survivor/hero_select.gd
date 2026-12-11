@@ -22,7 +22,7 @@ const WARDROBE_SCENE := "res://scenes/survivor/wardrobe.tscn"
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
 const TOP_H := 198.0    # 줄 윗부분(그림·이름·단추). 그 아래는 능력치 칸
 const STAT_H := 184.0
-const BTN_H := 104.0    # 맨 아래 큰 단추 줄 (스킬 강화·옷장·부적, 2026-12-11 주인님 "크기를 키우고")
+const BTN_H := 196.0    # 맨 아래 큰 단추 줄 (스킬 강화·옷장·부적, 2026-12-11 주인님 "크기를 키우고")
 const ROW_H := TOP_H + STAT_H + BTN_H
 const HeroStats := preload("res://scenes/survivor/hero_stats.gd")
 
@@ -45,6 +45,8 @@ const NOTE_Y_PANEL := 1168.0    # 스킬 강화 창이 열렸을 때
 var rows: Dictionary = {}
 var _list: Control
 var _scroll: ScrollContainer
+var _ring: Node3D    # 뒤에서 빙 둘러선 영웅들 (2026-12-11 주인님 "뒤쪽에 다른 캐릭들이 원형 3D로 대기")
+const RING_R := 3.3
 var _page_label: Label
 
 
@@ -124,6 +126,7 @@ func _ready() -> void:
 	_list.mouse_filter = Control.MOUSE_FILTER_PASS
 	Cute.touch_scroll(_list)    # 손가락으로 끌어 목록 밀기
 	scroll.scroll_ended.connect(_snap)
+	_build_ring()
 	_page_label = Label.new()
 	_page_label.position = Vector2(16, 90)
 	_page_label.size = Vector2(200, 40)
@@ -132,7 +135,7 @@ func _ready() -> void:
 	for d in [-1, 1]:
 		var ab := Cute.button("◀" if d < 0 else "▶", Vector2(70, 56), 28, Color(0.55, 0.6, 0.95))
 		ab.name = "Page_%s" % ("prev" if d < 0 else "next")
-		ab.position = Vector2(16 if d < 0 else 634, 140.0 + ROW_H + 30.0)
+		ab.position = Vector2(16 if d < 0 else 634, 140.0 + ROW_H + 150.0)
 		ab.pressed.connect(func() -> void: _go_page(_page() + d))
 		add_child(ab)
 	_go_page.call_deferred(Rules.HEROES.keys().find(Save.survivor_hero()), false)
@@ -183,14 +186,14 @@ func _row(id: String, pos: Vector2) -> void:
 	row.add_child(b)
 	buttons[id] = b
 	# 강하게: 이 캐릭터만 Lv이 올라요
-	var up := Cute.button("", Vector2(172, 62), 15, Color(0.55, 0.8, 0.45))
+	var up := Cute.button("", Vector2(664, 84), 30, Color(0.55, 0.8, 0.45))
 	up.name = "Up_" + id
-	up.position = Vector2(510, 4)
+	up.position = Vector2(12, TOP_H + STAT_H + 4.0)
 	up.pressed.connect(_level_up.bind(id))
 	row.add_child(up)
 	lv_buttons[id] = up
 	# 스킬 강화: 이 캐릭터 스킬마다 따로 (2026-11-29 사용자)
-	var by := TOP_H + STAT_H + 8.0
+	var by := TOP_H + STAT_H + 98.0
 	var sk := Cute.button("스킬 강화", Vector2(212, 86), 28, Color(0.5, 0.7, 1.0))
 	sk.name = "Skill_" + id
 	sk.position = Vector2(12, by)
@@ -292,7 +295,7 @@ func _refresh() -> void:
 			up.text = "Lv %d 최고!" % lv
 			up.disabled = true
 		else:
-			up.text = "강하게 Lv%d\n%d 똥전" % [lv + 1, Rules.hero_lv_cost(lv)]
+			up.text = "강하게 Lv%d   (%d 똥전)" % [lv + 1, Rules.hero_lv_cost(lv)]
 			up.disabled = Save.survivor_coins() < Rules.hero_lv_cost(lv)
 		row.chosen = id == cur
 		row.st = HeroStats.of(id)
@@ -621,3 +624,56 @@ class HeroRow extends Control:
 				o += ","
 			o += t[i]
 		return o
+
+
+## 둥근 대기 무대: 영웅 전부가 원을 그리며 서 있고, 고른 카드의 영웅이 맨 앞으로 와요. 카드를 끄는 만큼 같이 돌아요.
+func _build_ring() -> void:
+	var box := SubViewportContainer.new()
+	box.name = "HeroRing"
+	box.stretch = true
+	box.position = Vector2(0, 150.0 + ROW_H)
+	box.size = Vector2(720, 380)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(box)
+	var vp := SubViewport.new()
+	vp.own_world_3d = true
+	vp.transparent_bg = true
+	vp.msaa_3d = Viewport.MSAA_4X
+	box.add_child(vp)
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.background_mode = Environment.BG_CLEAR_COLOR
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.environment.ambient_light_color = Color(0.85, 0.8, 0.75)
+	env.environment.ambient_light_energy = 0.6
+	vp.add_child(env)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-40, -20, 0)
+	vp.add_child(sun)
+	var cam := Camera3D.new()
+	cam.fov = 32.0
+	vp.add_child(cam)
+	cam.look_at_from_position(Vector3(0, 2.4, 9.5), Vector3(0, 0.55, 0.6), Vector3.UP)
+	_ring = Node3D.new()
+	vp.add_child(_ring)
+	var n := Rules.HEROES.size()
+	var i := 0
+	for id in Rules.HEROES:
+		var h := HeroModels.make_dressed(String(id))
+		var a := TAU * float(i) / float(n)
+		h.position = Vector3(sin(a), 0, cos(a)) * RING_R
+		h.rotation.y = a
+		h.scale = Vector3.ONE * 0.75
+		for l in h.find_children("*", "Label3D", true, false):    # 말풍선 글씨는 끔 (어지러워서)
+			(l as Label3D).visible = false
+		_ring.add_child(h)
+		i += 1
+	set_process(true)
+
+
+func _process(_dt: float) -> void:
+	if _ring == null or _scroll == null:
+		return
+	var target := -float(_scroll.scroll_horizontal) / 720.0 * TAU / float(Rules.HEROES.size())
+	_ring.rotation.y = lerp_angle(_ring.rotation.y, target, 0.25)
+	_page_label.text = "%d / %d" % [_page() + 1, Rules.HEROES.size()]
