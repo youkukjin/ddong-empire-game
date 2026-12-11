@@ -24,6 +24,7 @@
   "coin_endless_frac": 0.25,
   "boss_stage_mult": 1.2,
   "boss_dmg_mult": 1.0,
+  "minion_stage_mult": 1.0,
   "ad_coin_mult": 2.0,
   "latest_version_code": 0,
   "set_power": 1.0,
