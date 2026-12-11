@@ -157,7 +157,7 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 ## 사용자 레벨 (2026-12-06)
 - scripts/user_level.gd: 경험치→레벨(info), add_xp(똥전 지급), atk_mult/hurt_mult, 옛 기록 보정, 필요량 곡선 바뀔 때 레벨 유지용 한 번 재계산(_rescale). 총 경험치는 [survivor] ulv_xp.
 - survivor_rules.gd set_hero 에서 user_atk/user_hurt 를 한 번 읽어 damage_mult·피격 세 곳(일반 접촉, 레이드 링, 보스 스킬)에 곱해요.
-- survivor.gd _finish 가 add_xp, _show_result 가 결과 줄·축하(LevelUI). scenes/title/level_ui.gd = 알약·바·축하. 확인 tests/user_level_test.gd, 캡처 tests/user_level_shots.gd.
+- survivor.gd _finish 가 add_xp, _show_result 가 결과 줄·축하(LevelUI). scenes/title/level_ui.gd = 알약·바·축하. 확인 tests/user_level_test.gd, 캡처 tests/user_level_shots.gd. 2026-12-11: LevelUI.effect_text 로 "공격 +N% · 받는 피해 -N%"를 내 이름·나라 창 레벨 카드·결과 창·레벨업 축하에 표시 (user_level_bonus 그대로).
 
 - 처음 화면 아래 작은 단추 줄 `_small_row`(title_screen.gd): `Btn_미션`·`Btn_순위표`·`Btn_쿠폰`·`Btn_설정`. `_open_settings()`가 소리 설정·`Btn_구글저장`·`CloudNote`를 담은 `SettingsPanel` 창을 열어요. 캡처 도우미 tests/title_simple_shots.gd
 - 무대 고르기 위쪽 칸: scripts/art/stage_backdrop3d.gd 가 무대(1~10)마다 3D 배경(땅·먼 풍경·무대 장식·하늘 꾸밈)을 그려요 (chapter_select._story_hero_view). 확인 tests/stage_backdrop_shots.gd

@@ -18,9 +18,9 @@ func _main() -> void:
 	Save.set_value("tester_gift_given", true, "gift")
 	Save.set_value("nickname", "도건이", "profile")
 	UserLevel.add_xp(1000)
-	change_scene_to_file("res://scenes/title/title_screen.tscn")
+	change_scene_to_file("res://scenes/title/profile.tscn")
 	await _frames(40)
-	await _save("1-처음화면")
+	await _save("1-레벨창")
 	change_scene_to_file("res://scenes/survivor/survivor.tscn")
 	await _frames(30)
 	var s = current_scene
