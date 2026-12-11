@@ -86,3 +86,5 @@
 룬 10|Rune 10
 룬 20|Rune 20
 룬 30|Rune 30
+스킬 아래 보석 칸에 룬을 끼워요 (숫자 = 열리는 스킬 Lv)|Put runes in the gems (number = skill Lv)
+룬|Rune
