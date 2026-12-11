@@ -78,3 +78,11 @@
 똥연이는 UFO를\n주차한 곳을 자주 잊어요|Cosmo often forgets\nwhere he parked his UFO
 전투력|Power
 강하게 Lv%d   (%d 똥전)|Upgrade Lv%d   (%d Poop Coins)
+스킬 칩 아래 보라색 '룬' 칸에 룬을 끼워요|Put runes in the purple Rune slots under each skill
+룬 Lv10|Rune Lv10
+룬 Lv20|Rune Lv20
+룬 Lv30|Rune Lv30
+룬 +|Rune +
+룬 10|Rune 10
+룬 20|Rune 20
+룬 30|Rune 30

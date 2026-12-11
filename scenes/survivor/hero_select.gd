@@ -103,9 +103,9 @@ func _ready() -> void:
 	var back_coins := Save.refund_forge(_forge_costs())
 	Runes.migrate_banana_to_flies()    # 쌩쌩이 바나나 → 파리 떼 (강화·룬 옮기기, 한 번만)
 	# 룬 주머니 (2026-11-30): 모은 룬 보기, 합치기, 룬 확률
-	var bag := Cute.button("룬 주머니", Vector2(160, 46), 22, Color(0.55, 0.6, 0.95))
+	var bag := Cute.button("룬 주머니", Vector2(196, 60), 28, Color(0.55, 0.6, 0.95))
 	bag.name = "Btn_룬주머니"
-	bag.position = Vector2(548, 88)
+	bag.position = Vector2(512, 80)
 	bag.pressed.connect(func() -> void:
 		Sound.play("click", 1.1, -6.0)
 		RuneUI.open(self, "bag"))
@@ -162,7 +162,7 @@ func _ready() -> void:
 	if back_coins > 0:
 		_note.text = "똥 대장간이 없어져서 똥전 %d을 돌려받았어요!" % back_coins
 	else:
-		_note.text = "똥전으로 캐릭터마다 따로 강하게 할 수 있어요"
+		_note.text = "스킬 칩 아래 보라색 '룬' 칸에 룬을 끼워요"
 	_refresh()
 
 
@@ -334,11 +334,11 @@ func _refresh() -> void:
 				var rid := Runes.equipped(id, String(sid), k)
 				rb.visible = open
 				if not Runes.is_open(id, String(sid), k):
-					rb.text = "Lv%d" % int(Runes.SLOT_LVS[k])
-					Cute.style_button(rb, Cute.LOCKED, 15)
+					rb.text = "룬 %d" % int(Runes.SLOT_LVS[k])
+					Cute.style_button(rb, Color(0.66, 0.62, 0.78), Cute.fit_size(FONT, Cute.t(rb.text), 20, 58.0, 12))
 				elif rid == "":
-					rb.text = "룬+"
-					Cute.style_button(rb, Color(0.72, 0.72, 0.78), 20)
+					rb.text = "룬 +"
+					Cute.style_button(rb, Color(0.6, 0.45, 0.95), 22)
 				else:
 					rb.text = Runes.short_of(rid)
 					Cute.style_button(rb, Runes.color_of(rid), 18)
