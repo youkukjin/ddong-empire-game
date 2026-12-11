@@ -9,8 +9,8 @@ const Runes := preload("res://scenes/survivor/runes.gd")
 const RuneUI := preload("res://scenes/survivor/rune_ui.gd")
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
 const CARD := Vector2(124, 128)
-const ITEM_NAMES := {"heal": "생명력", "magnet": "자석", "bread": "썩은 빵", "rocket": "방귀 로켓", "bean": "방귀 콩"}
-const ITEM_ORDER := ["rocket"]   # 생명력·자석·썩은 빵·방귀 콩은 목록에서 뺌 (2026-12-08 주인님)
+const ITEM_NAMES := {"heal": "생명력", "magnet": "자석", "bread": "썩은 빵", "rocket": "방귀 로켓", "atkbean": "공격력 콩", "defbean": "방어력 콩"}
+const ITEM_ORDER := []   # 일반 아이템(생명력·자석·썩은 빵·방귀 로켓·공격력/방어력 콩)은 목록에서 뺌 (2026-12-08·12-11 주인님)
 
 
 ## 한 칸 목록 만들기: rune_ids/outfit_ids는 주운 순서대로(겹치면 개수), eaten은 {종류: 개수}
@@ -173,12 +173,19 @@ class ItemCard extends Control:
 				draw_rect(Rect2(c + Vector2(-26, -4), Vector2(52, 24)), b)
 				draw_circle(c + Vector2(-9, -10), 6.0, Color(0.45, 0.6, 0.25))
 				draw_circle(c + Vector2(10, 4), 5.0, Color(0.45, 0.6, 0.25))
-			"bean":
+			"atkbean", "defbean":
+				var red: bool = kind == "atkbean"
 				draw_set_transform(c, -0.4, Vector2(1.0, 0.72))
-				draw_circle(Vector2.ZERO, 28.0, Color(0.35, 0.65, 0.2))
+				draw_circle(Vector2.ZERO, 30.0, Color(0.45, 0.15, 0.12) if red else Color(0.12, 0.25, 0.5))
+				draw_circle(Vector2.ZERO, 26.0, Color(0.95, 0.3, 0.25) if red else Color(0.3, 0.6, 1.0))
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 				Cute.eye(self, c + Vector2(-9, -3), 6.0)
 				Cute.eye(self, c + Vector2(9, -3), 6.0)
+				if red:    # 불끈 눈썹
+					draw_line(c + Vector2(-16, -14), c + Vector2(-3, -9), Color(0.3, 0.05, 0.05), 4.0, true)
+					draw_line(c + Vector2(16, -14), c + Vector2(3, -9), Color(0.3, 0.05, 0.05), 4.0, true)
+				else:    # 작은 방패
+					draw_colored_polygon(PackedVector2Array([c + Vector2(-9, 8), c + Vector2(9, 8), c + Vector2(8, 17), c + Vector2(0, 23), c + Vector2(-8, 17)]), Color(1, 1, 1, 0.9))
 			"rocket":
 				Cute.cloud(self, c, 26.0, Color(0.45, 0.72, 0.3))
 				Cute.eye(self, c + Vector2(-9, 2), 5.5)

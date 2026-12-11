@@ -521,10 +521,17 @@ func _run() -> void:
 	check(rrk.hero.x > 300.0 and rk_e.hp < rk_hp, "방귀 로켓: 앞으로 쌩 날아가며 적을 날려요")
 	var rbn = Rules.new(42)
 	rbn.weapons = {}
-	rbn.drop_item("bean", rbn.hero)
-	for i in 20:
-		rbn.tick(0.05, Vector2.RIGHT)
-	check(rbn.bean > 5.0 and rbn.puddles.size() >= 8, "방귀 콩: 긴 방귀 꼬리가 따라와요")
+	var dm0: float = rbn.damage_mult()
+	rbn.drop_item("atkbean", rbn.hero)
+	rbn.drop_item("defbean", rbn.hero)
+	for i in 4:
+		rbn.tick(0.05, Vector2.ZERO)
+	check(rbn.atk_bean > 15.0 and rbn.def_bean > 15.0, "공격력·방어력 콩: 주우면 켜져요")
+	check(rbn.damage_mult() > dm0 * 1.2 and rbn.bean_def_mult() < 0.8, "공격력 콩은 공격력 +, 방어력 콩은 받는 피해 -")
+	check(int(rbn.eaten.get("atkbean", 0)) == 1, "먹은 콩이 결과 칸에 세어져요")
+	for i in 500:
+		rbn.tick(0.05, Vector2.ZERO)
+	check(rbn.atk_bean == 0.0 and is_equal_approx(rbn.bean_def_mult(), 1.0), "시간이 지나면 꺼져요")
 	# 똥 옷장 장비
 	var req = Rules.new(43)
 	var sp0: float = req.bonus.speed

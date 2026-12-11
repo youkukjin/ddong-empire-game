@@ -12,8 +12,8 @@ func ok(c: bool, m: String) -> void:
 
 
 func _initialize() -> void:
-	var l: Array = RI.entries(["split:0", "split:2", "split:0", "split:1!"], ["hat_beanie", "hat_beanie", "hat_h_kid"], {"bread": 2, "heal": 1, "bean": 1, "rocket": 3}, {"split:2": true}, {"hat_h_kid": true})
-	ok(l.size() == 4 + 2 - 1 + 0 + 2 - 0 - 0 or l.size() == 7, "칸 수 %d" % l.size())
+	var l: Array = RI.entries(["split:0", "split:2", "split:0", "split:1!"], ["hat_beanie", "hat_beanie", "hat_h_kid"], {"bread": 2, "heal": 1, "atkbean": 1, "rocket": 3}, {"split:2": true}, {"hat_h_kid": true})
+	ok(l.size() == 5, "칸 수 %d (룬 3 + 옷 2, 일반 아이템은 안 나옴)" % l.size())
 	var by := {}
 	for e in l:
 		by[e.id] = e
@@ -22,7 +22,7 @@ func _initialize() -> void:
 	ok(by["split:1!"].hard, "어려움 룬 표시")
 	ok(by["hat_beanie"].count == 2, "같은 옷 개수")
 	ok(by["hat_h_kid"].hard and by["hat_h_kid"].new, "어려움 옷")
-	ok(by["rocket"].count == 3 and not by.has("bean") and not by.has("bread") and not by.has("heal"), "방귀 로켓만 목록에")
+	ok(not by.has("rocket") and not by.has("atkbean") and not by.has("defbean") and not by.has("bread") and not by.has("heal"), "일반 아이템은 목록에 안 나와요")
 	ok(RI.make([]) == null, "비면 칸 없음")
 	var c = RI.make(l)
 	ok(c != null, "칸 만들기")

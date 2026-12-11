@@ -10,7 +10,8 @@ const LOOK := {
 	"magnet": Color(0.5, 0.75, 1.0),
 	"bread": Color(1.0, 0.78, 0.45),
 	"rocket": Color(0.62, 0.88, 0.5),
-	"bean": Color(0.6, 0.86, 0.45),
+	"atkbean": Color(1.0, 0.5, 0.4),
+	"defbean": Color(0.45, 0.7, 1.0),
 	"boss": Color(0.72, 0.35, 0.9),
 }
 const EDGE := Rect2(80, 175, 560, 790)    # 핀이 놓이는 테두리 (위 체력·시간, 아래 피해 글자 피해서)
@@ -101,9 +102,9 @@ func _icon(kind: String, c: Vector2, col: Color) -> void:
 			draw_rect(Rect2(c + Vector2(-15, -3), Vector2(30, 14)), Color(0.8, 0.5, 0.22))
 			draw_circle(c + Vector2(-5, -6), 3.5, Color(0.45, 0.6, 0.25))    # 곰팡이 점
 			draw_circle(c + Vector2(6, 2), 3.0, Color(0.45, 0.6, 0.25))
-		"bean":
+		"atkbean", "defbean":
 			draw_set_transform(c, -0.4, Vector2(1.0, 0.72))
-			draw_circle(Vector2.ZERO, 16.0, Color(0.35, 0.65, 0.2))
+			draw_circle(Vector2.ZERO, 16.0, Color(0.95, 0.3, 0.25) if kind == "atkbean" else Color(0.3, 0.6, 1.0))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			Cute.eye(self, c + Vector2(-5, -2), 3.5)
 			Cute.eye(self, c + Vector2(5, -2), 3.5)
