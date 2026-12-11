@@ -47,6 +47,7 @@ var _list: Control
 var _scroll: ScrollContainer
 var _ring: Node3D    # 뒤에서 빙 둘러선 영웅들 (2026-12-11 주인님 "뒤쪽에 다른 캐릭들이 원형 3D로 대기")
 const RING_R := 3.3
+const RING_H := 350.0    # 위쪽 원형 무대 높이 (2026-12-11 주인님 "둥글게 서 있는 캐릭터들이 위쪽으로")
 var _page_label: Label
 
 
@@ -110,7 +111,7 @@ func _ready() -> void:
 	# 2026-11-30 주인님 "글씨가 너무 작다": 글씨를 키운 만큼 줄을 높이고, 캐릭터 목록은 위아래로 밀어 봐요
 	var scroll := ScrollContainer.new()
 	scroll.name = "HeroList"
-	scroll.position = Vector2(0, 140)
+	scroll.position = Vector2(0, RING_H + 138.0)
 	scroll.size = Vector2(720, 966)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER    # 옆으로 한 장씩 넘겨요 (2026-12-11 주인님 "옆으로 해줘")
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -135,7 +136,7 @@ func _ready() -> void:
 	for d in [-1, 1]:
 		var ab := Cute.button("◀" if d < 0 else "▶", Vector2(70, 56), 28, Color(0.55, 0.6, 0.95))
 		ab.name = "Page_%s" % ("prev" if d < 0 else "next")
-		ab.position = Vector2(16 if d < 0 else 634, 140.0 + ROW_H + 150.0)
+		ab.position = Vector2(16 if d < 0 else 634, 134.0 + RING_H * 0.5 - 28.0)
 		ab.pressed.connect(func() -> void: _go_page(_page() + d))
 		add_child(ab)
 	_go_page.call_deferred(Rules.HEROES.keys().find(Save.survivor_hero()), false)
@@ -631,8 +632,8 @@ func _build_ring() -> void:
 	var box := SubViewportContainer.new()
 	box.name = "HeroRing"
 	box.stretch = true
-	box.position = Vector2(0, 150.0 + ROW_H)
-	box.size = Vector2(720, 380)
+	box.position = Vector2(0, 134.0)
+	box.size = Vector2(720, RING_H)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
 	var vp := SubViewport.new()
@@ -663,7 +664,7 @@ func _build_ring() -> void:
 		var a := TAU * float(i) / float(n)
 		h.position = Vector3(sin(a), 0, cos(a)) * RING_R
 		h.rotation.y = a
-		h.scale = Vector3.ONE * 0.75
+		h.scale = Vector3.ONE * 0.9
 		for l in h.find_children("*", "Label3D", true, false):    # 말풍선 글씨는 끔 (어지러워서)
 			(l as Label3D).visible = false
 		_ring.add_child(h)
