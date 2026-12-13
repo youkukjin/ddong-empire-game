@@ -91,6 +91,19 @@ func _ready() -> void:
 	Cute.style_label(info, 30, Color.WHITE, Color(0, 0, 0, 0.35), 4)
 	info.add_theme_stylebox_override("normal", Cute.round_box(Color(0.82, 0.18, 0.16) if hard else Color(0.95, 0.55, 0.18), 30, Cute.COCOA, 5))
 	add_child(info)
+	# 무대 궁합 (2026-12-13): 고른 영웅이 이 무대에서 강한지 약한지 바로 보이게 안내 상자 아래 한 줄
+	var aff_hid := Save.survivor_hero()
+	var aff_t := SurvivorRules.affinity_badge(aff_hid, stage)
+	if aff_t != "" and not locked:
+		var aff := Label.new()
+		aff.name = "AffinityNote"
+		aff.position = Vector2(60, 658)
+		aff.size = Vector2(600, 32)
+		aff.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var good := SurvivorRules.stage_affinity_of(aff_hid, stage) > 1.0
+		Cute.style_label(aff, 25, Color(0.15, 0.6, 0.25) if good else Color(0.85, 0.22, 0.2), Color.WHITE, 6)
+		aff.text = Cute.t(aff_t)
+		add_child(aff)
 	var surv := Cute.button("전투 시작!", Vector2(500, 130), 60, Color(1, 0.82, 0.15))
 	surv.name = "Btn_서바이버"
 	surv.position = Vector2(110, 690)

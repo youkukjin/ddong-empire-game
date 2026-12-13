@@ -63,6 +63,7 @@ var muscle_text: Label
 var _muscle_prev := 0.0
 var time_label: Label
 var storm_label: Label
+var affinity_label: Label    # 무대 궁합 표시 (좋음 초록 / 나쁨 빨강)
 var best_label: Label
 var _best_time := 0.0
 var _record_shown := true
@@ -142,7 +143,7 @@ func _intro_pages() -> Array:
 		var circles := "빨간 동그라미가 떠요" if rules.raid_kind == "mutant" else "빨간 먹물 동그라미가 여러 개 떠요"
 		return ["혼자 하는 레이드\n\n%s이 나타났어요!\n%d분 안에 체력을 다 깎아요." % [rules.boss_name(rules.raid_kind), int(rules.raid_time() / 60.0)],
 			"어떻게 할까요?\n\n• 손가락으로 끌어서 걸어요, 공격은 알아서!\n• %d초마다 %s\n  2초 뒤 쾅! 동그라미 밖으로 피해요\n• 졸개를 잡아 레벨 업, 카드로 더 강해져요\n• 쓰러지거나 시간이 끝나면 실패예요" % [int(Remote.num(Rules.RAID_BOSSES[rules.raid_kind].interval)), circles]]
-	var aff := rules.affinity()
+	var aff: float = rules.affinity()
 	var aff_t := ""
 	if aff > 1.0:
 		aff_t = "\n무대 궁합 좋음! 이 무대에선 더 강해요 (+%d%%)" % int(round((aff - 1.0) * 100.0))
@@ -177,6 +178,15 @@ func _build_hud() -> void:
 	time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	time_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	time_label.add_theme_constant_override("outline_size", 0)
+	# 무대 궁합 (2026-12-13 주인님 "이기고 지는 걸 바로 알 수 있게"): 체력 카드 바로 아래 늘 보이는 한 줄
+	var aff_txt: String = rules.affinity_badge(rules.hero_id, rules.stage, rules.raid)
+	affinity_label = hud_label(Vector2(12, 122), 24, Color(0.75, 1, 0.7) if rules.affinity() > 1.0 else Color(1, 0.7, 0.68))
+	affinity_label.size = Vector2(340, 34)
+	affinity_label.text = Cute.t(aff_txt)
+	affinity_label.visible = aff_txt != ""
+	affinity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	affinity_label.add_theme_constant_override("outline_size", 7)
+	affinity_label.add_theme_color_override("font_outline_color", Color(0.1, 0.4, 0.15) if rules.affinity() > 1.0 else Color(0.5, 0.1, 0.12))
 	# 최고 기록 (2026-11-28 사용자: "점점 강해져서 시간을 늘리는 게 목표")
 	best_label = hud_label(Vector2(380, 102), 22, Color(1, 0.85, 0.4))
 	best_label.size = Vector2(220, 28)
@@ -458,6 +468,9 @@ func _on_play_started() -> void:
 	Ads.warm_up()    # 쓰러졌을 때 바로 볼 수 있게 광고를 미리 불러 둬요
 	if view3d:
 		view3d.comic(CENTER + Vector2(0, -120), "버텨라!", Color(1, 0.85, 0.2), 1.2)
+		var ab: String = rules.affinity_badge(rules.hero_id, rules.stage, rules.raid)
+		if ab != "":
+			view3d.comic(CENTER + Vector2(0, -40), ab, Color(0.6, 1, 0.6) if rules.affinity() > 1.0 else Color(1, 0.55, 0.5), 1.2)
 
 
 ## 새 개그: 판 시작 인사·1분마다 한마디·체력이 얼마 안 남았을 때 외침 (말풍선만, 계산엔 손대지 않아요)
