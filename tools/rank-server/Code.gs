@@ -78,8 +78,11 @@ function letters_(s, leet) {
   }
   return out;
 }
+var BAD_JAMO = ["ㅅㅂ","ㅆㅂ","ㅂㅅ","ㅄ","ㅈㄹ","ㅁㅊ","ㅈㄴ","ㅈㅅ","ㄲㅈ","ㅅㅋ","ㄱㅅㄲ","ㅆㅅㄲ","ㅂㅈ","ㅈㅈ","ㅅㅅ","ㅇㅁ","ㄷㅊ","ㅆㅂㄹㅁ","ㅈㄲ","ㅗ","ㅔㅔ"];
 function isBad_(name) {
   var low = name.toLowerCase();
+  var jamo = low.replace(/[^ㄱ-ㅣ]/g, "");
+  for (var j = 0; j < BAD_JAMO.length; j++) if (jamo.indexOf(BAD_JAMO[j]) >= 0) return true;
   var plain = letters_(low, false), leet = letters_(low, true);
   for (var i = 0; i < BAD_WORDS.length; i++) {
     if (plain.indexOf(BAD_WORDS[i]) >= 0 || leet.indexOf(BAD_WORDS[i]) >= 0) return true;
@@ -171,13 +174,23 @@ function top_(p) {
     all = slim;
   }
   all = all.map(function (r) { return Array.isArray(r) ? { dev: r[0], nick: r[1], hero: r[2], country: r[3], ms: r[4] } : r; });
-  var dev = dev_(p), top = [], me = null;
+  var dev = dev_(p), top = [], me = null, seen = {}, n = 0;
   for (var i = 0; i < all.length; i++) {
-    var e = { rank: i + 1, name: all[i].nick, score: all[i].ms, hero: all[i].hero, country: all[i].country };
-    if (i < TOP_N) top.push(e);
-    if (dev && all[i].dev === dev) me = e;
+    // 같은 닉네임은 가장 좋은 기록 한 줄만 (이미 높은 순으로 정렬돼 있어요). 욕 닉네임은 기본 이름으로 보여요.
+    var nick = isBad_(all[i].nick) ? DEFAULT_NICK : all[i].nick;
+    var nk = nick.toLowerCase();
+    var mineRow = dev && all[i].dev === dev;
+    if (seen[nk] !== undefined) {
+      if (mineRow && !me) me = seen[nk];
+      continue;
+    }
+    n++;
+    var e = { rank: n, name: nick, score: all[i].ms, hero: all[i].hero, country: all[i].country };
+    seen[nk] = e;
+    if (n <= TOP_N) top.push(e);
+    if (mineRow) me = e;
   }
-  return { ok: true, season: season, days_left: daysLeft_(), total: all.length, top: top, me: me };
+  return { ok: true, season: season, days_left: daysLeft_(), total: n, top: top, me: me };
 }
 
 // ---------- 시즌 보상 ----------
