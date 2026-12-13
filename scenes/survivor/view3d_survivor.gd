@@ -764,6 +764,7 @@ func _sync_enemies(rules) -> void:
 	var plume: MultiMesh = _mm.plume.multimesh
 	var n := 0
 	var seen := {}
+	_aim_seen.clear()
 	for e in rules.enemies:
 		if e.boss:
 			seen[e.id] = true
@@ -824,6 +825,9 @@ func _sync_enemies(rules) -> void:
 			col = Color(1, 1, 1)
 			hcol = Color(1, 1, 1)
 		var base := p + Vector3(0, bob + hop, 0) * s
+		if (e.kind == "archer" or e.kind == "mortar") and float(e.get("wind", 0.0)) > 0.0:
+			_aim_mark(e, base, s)
+			_aim_seen[e.id] = true
 		var bald: bool = e.has("hat_off")
 		if e.has("hat_pop"):    # 모자가 휙 날아가요 (한 번만)
 			e.erase("hat_pop")
@@ -1257,9 +1261,99 @@ func bskill_warn(id: int, zones: Array) -> void:
 	get_tree().create_timer(3.5).timeout.connect(bskill_clear.bind(id, root))
 
 
+## 겨누는 원거리 똥 머리 위 표시: 3D 활(똥 활) 또는 대포 + 깜빡이는 빨간 느낌표 구슬. 겨누는 쪽으로 향해요.
+var _aim_marks := {}
+var _aim_seen := {}
+
+
+func _aim_mark(e, base: Vector3, s: float) -> void:
+	var m: Node3D = _aim_marks.get(e.id)
+	if m == null:
+		m = Node3D.new()
+		var wood := Kit.mat(Color(0.62, 0.36, 0.14), 0.0, 0.6, false, true)
+		var glow := Kit.mat(Color(1.0, 0.25, 0.2), 3.0, 0.4, true, false)
+		var arm := Node3D.new()    # 몸 앞쪽(+X)으로 들고 있는 도구
+		arm.name = "arm"
+		m.add_child(arm)
+		if e.kind == "archer":
+			for i in 9:    # 휜 활: 짧은 막대 9개를 호로 이어요 (밝은 금빛 나무)
+				var a0 := (float(i) / 8.0 - 0.5) * 2.2
+				var seg := MeshInstance3D.new()
+				var cm := CapsuleMesh.new()
+				cm.radius = 0.1
+				cm.height = 0.5
+				seg.mesh = cm
+				seg.material_override = Kit.mat(Color(1.0, 0.8, 0.3), 0.8, 0.5, false, true)
+				seg.position = Vector3(0.95 - cos(a0) * 0.65, 0, sin(a0) * 0.65)
+				seg.basis = Basis(Vector3.UP, a0) * Basis(Vector3.RIGHT, PI / 2.0)
+				arm.add_child(seg)
+			var str_ := MeshInstance3D.new()    # 시위
+			var sc := CylinderMesh.new()
+			sc.top_radius = 0.02
+			sc.bottom_radius = 0.02
+			sc.height = 1.35
+			str_.mesh = sc
+			str_.material_override = Kit.mat(Color(1, 1, 0.9), 1.5, 0.4, true, false)
+			str_.position = Vector3(0.52, 0, 0)
+			str_.rotation.x = PI / 2.0
+			arm.add_child(str_)
+			var arrow := MeshInstance3D.new()    # 걸린 화살
+			var ac := CylinderMesh.new()
+			ac.top_radius = 0.03
+			ac.bottom_radius = 0.03
+			ac.height = 1.0
+			arrow.mesh = ac
+			arrow.material_override = glow
+			arrow.position = Vector3(0.85, 0, 0)
+			arrow.rotation.z = PI / 2.0
+			arm.add_child(arrow)
+		else:
+			var barrel := MeshInstance3D.new()    # 대포통
+			var bc := CylinderMesh.new()
+			bc.top_radius = 0.22
+			bc.bottom_radius = 0.32
+			bc.height = 1.0
+			barrel.mesh = bc
+			barrel.material_override = Kit.mat(Color(0.25, 0.25, 0.3), 0.0, 0.4, false, true)
+			barrel.position = Vector3(0.7, 0.0, 0)
+			barrel.rotation.z = -PI / 2.0 + 0.5
+			arm.add_child(barrel)
+			var mouth := MeshInstance3D.new()
+			var ms := SphereMesh.new()
+			ms.radius = 0.2
+			ms.height = 0.4
+			mouth.mesh = ms
+			mouth.material_override = Kit.mat(Color(1.0, 0.55, 0.1), 3.0, 0.4, true, false)
+			mouth.position = Vector3(1.15, 0.25, 0)
+			arm.add_child(mouth)
+		var orb := MeshInstance3D.new()    # 머리 위 경고 구슬
+		orb.name = "orb"
+		var os := SphereMesh.new()
+		os.radius = 0.22
+		os.height = 0.44
+		orb.mesh = os
+		orb.material_override = glow
+		orb.position = Vector3(0, 1.0, 0)
+		m.add_child(orb)
+		add_child(m)
+		_aim_marks[e.id] = m
+	m.position = base + Vector3(0, 0.9 * s, 0)
+	m.scale = Vector3.ONE * s * 2.0
+	(m.get_node("arm") as Node3D).rotation.y = -float(e.get("aim", 0.0))
+	var pulse := 1.0 + 0.35 * sin(Time.get_ticks_msec() * 0.03)
+	(m.get_node("orb") as Node3D).scale = Vector3.ONE * pulse
+
+
+func _aim_cleanup() -> void:
+	for id in _aim_marks.keys():
+		if not _aim_seen.has(id):
+			(_aim_marks[id] as Node3D).queue_free()
+			_aim_marks.erase(id)
+
+
 ## 원거리 똥 예고 줄: 겨눈 방향으로 가느다란 빨간 줄 (bskill 그림을 id 음수로 재사용)
 func eshot_warn(id: int, pos: Vector2, ang: float, at: float) -> void:
-	bskill_warn(-id, [{"shape": "lane", "pos": pos, "ang": ang, "len": 900.0, "r": 12.0, "at": at, "i": 0}])
+	bskill_warn(-id, [{"shape": "lane", "pos": pos, "ang": ang, "len": 560.0, "r": 5.0, "at": at, "i": 0}])
 
 
 ## 날아가는 탄: rules.eshots 를 매 프레임 따라가요 (모양은 무대 졸개 색)
@@ -1273,15 +1367,19 @@ func _sync_eshots(rules) -> void:
 		seen[sh.id] = true
 		var m: Node3D = _eshots.get(sh.id)
 		if m == null:
-			# 크고 밝은 3D 탄: 검은 테두리 껍질 + 주황 몸 + 하얀 속 + 불꽃 꼬리
+			# 크고 밝은 3D 탄: 노란 윤곽 빛 껍질 + 주황 몸 + 하얀 속 + 불꽃 꼬리
 			m = Node3D.new()
 			var rr: float = Rules.ARCHER_SHOT_R * K * 2.6
 			var shell := MeshInstance3D.new()
 			var s0 := SphereMesh.new()
-			s0.radius = rr * 1.18
+			s0.radius = rr * 1.45
 			s0.height = s0.radius * 2.0
 			shell.mesh = s0
-			shell.material_override = Kit.mat(Color(0.12, 0.05, 0.05), 0.0, 0.8, false, false)
+			var sm := StandardMaterial3D.new()    # 반투명 노란 윤곽 빛
+			sm.albedo_color = Color(1.0, 0.95, 0.3, 0.4)
+			sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			shell.material_override = sm
 			m.add_child(shell)
 			var body := MeshInstance3D.new()
 			var s1 := SphereMesh.new()
@@ -3280,6 +3378,7 @@ func sync(rules, delta: float) -> void:
 	storm_stage = rules.storm_stage
 	_place_camera()
 	_sync_enemies(rules)
+	_aim_cleanup()
 	_sync_eshots(rules)
 	# 구슬
 	var gm: MultiMesh = _gems.multimesh
