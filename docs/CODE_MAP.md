@@ -176,3 +176,12 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 | 장난 방귀 강화(2026-12-13 [제안]) | survivor_rules.gd `fart_radius`(공격 범위 능력치 반영, 최대 fart_area_cap)·`fart_blast`(피해 fart_dmg, 방귀 똥 ×fart_gassy_mult), 원격 설정 fart_dmg·fart_gassy_mult·fart_area_cap; 확인 tests/survivor_rules_test.gd |
 ## 영웅 x 무대 궁합 (2026-12-13)
 survivor_rules.gd `STAGE_AFFINITY`(영웅→{무대번호: 배수})·`STAGE_SHORT`·`affinity()`(레이드·스위치 끔이면 1.0)·`stage_affinity_of`·`affinity_names`. 피해는 `hit` 쪽 `dmg *= affinity()`, 받는 피해 4곳은 `/ affinity()`. 원격 remote_config.gd 스위치 `stage_affinity`·숫자 `affinity_scale`. 표시: survivor_rules.gd `affinity_badge`, chapter_select.gd `AffinityNote`, survivor.gd `affinity_label`·`_on_play_started`, hero_select.gd HeroRow `_draw_stats`, survivor.gd `_intro_pages`. 확인 tests/survivor_rules_test.gd 맨 앞.
+survivor_rules.gd `STAGE_AFFINITY`(영웅→{무대번호: 배수})·`STAGE_SHORT`·`affinity()`(레이드·스위치 끔이면 1.0)·`stage_affinity_of`·`affinity_names`. 피해는 `hit` 쪽 `dmg *= affinity()`, 받는 피해 4곳은 `/ affinity()`. 원격 remote_config.gd 스위치 `stage_affinity`·숫자 `affinity_scale`. 표시: hero_select.gd HeroRow `_draw_stats`, survivor.gd `_intro_pages`. 확인 tests/survivor_rules_test.gd 맨 앞.
+
+## 수집 (2026-12-13 [제안], 오빠 "죄다 넣어줘")
+| 찾는 것 | 위치 |
+|---|---|
+| 수집 화면(탭: 도감·…) | scenes/title/collection_ui.gd(`_sections()`에 한 줄 + `_build_xxx`로 탭 추가), 처음 화면 아래 줄 `Btn_수집`(title_screen.gd `_add_collection_button`, `_fit_small_row`가 5개 단추 폭 맞춤) |
+| 도감 | scripts/codex.gd(`entries()` 57칸, `state`, `record_run`, 보상 원격 codex_coin_minion/mid/final/raid, 스위치 codex), 칸 id는 survivor_rules.gd `codex_id()`·`codex_seen`(spawn_enemy/_on_kill), 판 끝 survivor.gd `_finish`가 기록해 결과 창에 알림, 저장은 save.cfg [codex] |
+| 도감 3D 모형 | scripts/view3d/codex_models.gd (`make_view` 한 칸씩 UPDATE_ONCE, 못 만난 똥은 어두운 그림자). 새 수집 그림도 이 방식으로 3D |
+| 확인·캡처 | tests/codex_test.gd, tests/collection_shots.gd |

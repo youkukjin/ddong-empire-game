@@ -101,8 +101,10 @@ func _ready() -> void:
 	_add_attendance_button()
 	_add_mission_button()
 	_add_rank_button()
+	_add_collection_button()
 	_add_coupon_button()
 	_add_settings_button()
+	_fit_small_row()
 	_add_level_pill()
 	if tester_gift > 0:
 		_show_tester_gift(tester_gift)
@@ -134,6 +136,7 @@ func _add_coupon_button() -> void:
 	_small_row.add_child(b)
 	_small_row.move_child(b, mini(2, _small_row.get_child_count()))
 	coupon_button = b
+	_fit_small_row()
 
 
 ## 미션 단추 (2026-12-06 주인님 "미션은 따로 빼줘"): 매일 미션·칭호 미션이 탭으로 들어 있어요. 받을 보상이 있으면 빨간 점.
@@ -156,6 +159,32 @@ func _add_mission_button() -> void:
 		dot.size = Vector2(46, 46)
 		b.add_child(dot)
 	mission_button = b
+
+
+## 아래 작은 단추 줄이 5개가 되어도 화면 안에 들어가게 폭을 줄여요 (2026-12-13)
+func _fit_small_row() -> void:
+	if _small_row == null:
+		return
+	var n := _small_row.get_child_count()
+	if n == 0:
+		return
+	_small_row.add_theme_constant_override("separation", 8)
+	var w := minf(148.0, (700.0 - 8.0 * (n - 1)) / n)
+	for c in _small_row.get_children():
+		if c is Control:
+			(c as Control).custom_minimum_size.x = w
+			(c as Control).size.x = w
+
+
+## 수집 단추 (2026-12-13): 도감·옷·부적·배지·스티커·모양 진행률을 한 화면에
+func _add_collection_button() -> void:
+	if not Remote.on("codex"):
+		return
+	var b := Cute.button("수집", Vector2(148, 60), 24, Color(0.55, 0.78, 0.45))
+	b.name = "Btn_수집"
+	b.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/title/collection_ui.tscn"))
+	_small_row.add_child(b)
+	_small_row.move_child(b, mini(2, _small_row.get_child_count()))
 
 
 func _add_rank_button() -> void:
@@ -656,7 +685,7 @@ static var _notice_shown := false
 func _on_remote_config(_ok: bool) -> void:
 	PowerSaver.apply()    # 새 설정의 프레임 제한 반영
 	Stats.flush(get_tree())    # 익명 통계 보내기 (주소·스위치가 켜져 있을 때만)
-	Rank.prefetch(get_tree(), Rules.STAGES.size())
+	Rank.prefetch(get_tree(), SurvivorRules.STAGES.size())
 	Rank.flush(get_tree())    # 못 올린 순위표 기록 다시 올리기
 	Rank.claim_reward(get_tree(), _on_season_reward)    # 끝난 시즌 보상 (있으면 한 번)
 	if is_inside_tree():
