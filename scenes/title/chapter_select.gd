@@ -3,6 +3,7 @@ extends Control
 
 const UserLevel := preload("res://scripts/user_level.gd")
 const Sound := preload("res://scripts/audio/sound.gd")
+const Stickers := preload("res://scripts/stickers.gd")
 const Save := preload("res://scripts/save_data.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const Session := preload("res://scripts/game_session.gd")
@@ -79,6 +80,9 @@ func _ready() -> void:
 		label = "[어려움] 무대 %d: %s\n체력 ×%s · 공격 ×%s · 똥전 ×%s" % [stage + 1, st.name, _num(Remote.num("hard_hp_mult")), _num(Remote.num("hard_dmg_mult")), _num(Remote.num("hard_coin_mult"))]
 	else:
 		label = "무대 %d: %s\n똥전 ×%.1f · 적 세기 ×%.2f" % [stage + 1, st.name, float(st.get("coin", 1.0)), float(st.mult)]
+	if Stickers.on() and not locked:    # 이 무대 스티커 수집 진행 (2026-12-13 수집): 지금 난이도에서 몇 개
+		var st_lv := 2 if hell else (1 if hard else 0)
+		best_line = ("%s  " % best_line if best_line != "" else "") + "스티커 %d/3" % Stickers.count_at(stage, st_lv)
 	if best_line != "":
 		label += "\n" + best_line
 	if locked:

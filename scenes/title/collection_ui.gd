@@ -7,6 +7,8 @@ const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const Codex := preload("res://scripts/codex.gd")
 const Save := preload("res://scripts/save_data.gd")
+const Stickers := preload("res://scripts/stickers.gd")
+const StickerModels := preload("res://scripts/view3d/sticker_models.gd")
 const Badges := preload("res://scripts/badges.gd")
 const BadgeModels := preload("res://scripts/view3d/badge_models.gd")
 const Charms := preload("res://scenes/survivor/charms.gd")
@@ -34,6 +36,8 @@ func _sections() -> Array:
 		out.append({"id": "charm", "label": "부적", "got": Charms.unlocked_ids().size(), "total": Charms.ORDER.size(), "build": _build_charms})
 	if Badges.on():
 		out.append({"id": "badge", "label": "배지", "got": Badges.earned_count(), "total": Badges.all().size(), "build": _build_badges})
+	if Stickers.on():
+		out.append({"id": "sticker", "label": "스티커", "got": Stickers.found(), "total": Stickers.total(), "build": _build_stickers})
 	return out
 
 
@@ -87,10 +91,10 @@ func _open(id: String) -> void:
 	var w := (720.0 - 28.0 - 8.0 * (secs.size() - 1)) / maxf(secs.size(), 1.0)
 	for s in secs:
 		var on: bool = s.id == id
-		var b := Cute.button("%s %d/%d" % [s.label, s.got, s.total], Vector2(w, 64), 24, Color(1, 0.62, 0.3) if on else Color(0.75, 0.68, 0.62))
+		var b := Cute.button("%s\n%d/%d" % [Cute.t(String(s.label)), s.got, s.total], Vector2(w, 76), 22, Color(1, 0.62, 0.3) if on else Color(0.75, 0.68, 0.62))
 		b.name = "Tab_" + String(s.id)
-		b.position = Vector2(x, 84)
-		b.size = Vector2(w, 64)
+		b.position = Vector2(x, 78)
+		b.size = Vector2(w, 76)
 		if not on:
 			var sid: String = s.id
 			b.pressed.connect(func() -> void: Sound.play("click", 1.0, 0.0); _open(sid))
@@ -106,7 +110,7 @@ func _build_codex(host: Control) -> void:
 	var sub := Label.new()
 	sub.name = "Sub"
 	sub.text = "처음 만난 똥을 적어요. 새 칸마다 똥전을 조금 받아요!"
-	sub.position = Vector2(0, 156)
+	sub.position = Vector2(0, 160)
 	sub.size = Vector2(720, 40)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(sub, 26, Color(0.45, 0.4, 0.55), Color.WHITE, 5)
@@ -186,7 +190,7 @@ func _build_outfits(host: Control) -> void:
 	var sub := Label.new()
 	sub.name = "Sub"
 	sub.text = "옷은 보스를 물리치면 가끔 나와요. 영웅마다 모은 벌 수예요!"
-	sub.position = Vector2(0, 156)
+	sub.position = Vector2(0, 160)
 	sub.size = Vector2(720, 40)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(sub, 26, Color(0.45, 0.4, 0.55), Color.WHITE, 5)
@@ -295,7 +299,7 @@ func _build_charms(host: Control) -> void:
 	var sub := Label.new()
 	sub.name = "Sub"
 	sub.text = "미션을 깨면 부적이 열려요. 끼우는 건 캐릭터 고르기에서!"
-	sub.position = Vector2(0, 156)
+	sub.position = Vector2(0, 160)
 	sub.size = Vector2(720, 40)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(sub, 26, Color(0.45, 0.4, 0.55), Color.WHITE, 5)
@@ -393,7 +397,7 @@ func _build_badges(host: Control) -> void:
 	var sub := Label.new()
 	sub.name = "Sub"
 	sub.text = "메달을 눌러 내 진열대(3개)에 올려요. 프로필에도 보여요!"
-	sub.position = Vector2(0, 156)
+	sub.position = Vector2(0, 160)
 	sub.size = Vector2(720, 40)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(sub, 26, Color(0.45, 0.4, 0.55), Color.WHITE, 5)
@@ -507,3 +511,63 @@ class BadgeRow extends Control:
 				var frac := float(Badges.progress(b)) / float(b.need)
 				draw_rect(Rect2(x + 10, 122, 110, 8), Color(0.92, 0.88, 0.84))
 				draw_rect(Rect2(x + 10, 122, 110.0 * frac, 8), Color(1, 0.75, 0.3))
+
+
+# ------------------------------------------------------------------ 무대 스티커
+func _build_stickers(host: Control) -> void:
+	var sub := Label.new()
+	sub.name = "Sub"
+	sub.text = "무대마다 숨은 스티커 3개! 난이도마다 따로 붙여요."
+	sub.position = Vector2(0, 160)
+	sub.size = Vector2(720, 40)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(sub, 26, Color(0.45, 0.4, 0.55), Color.WHITE, 5)
+	Cute.fit_width(sub, 690.0, 0.6)
+	host.add_child(sub)
+	var scroll := ScrollContainer.new()
+	scroll.name = "RowScroll"
+	scroll.position = Vector2(0, 204)
+	scroll.size = Vector2(720, 950)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	host.add_child(scroll)
+	var rows := Control.new()
+	scroll.add_child(rows)
+	var y := 4.0
+	for i in Rules.STAGES.size():
+		var r := StickerRow.new()
+		r.stage = i
+		r.position = Vector2(20, y)
+		r.size = Vector2(680, 168)
+		rows.add_child(r)
+		y += 176.0
+	rows.custom_minimum_size = Vector2(720, y + 8.0)
+	Cute.touch_scroll(scroll)
+
+
+class StickerRow extends Control:
+	const PALETTE := [Color(0.95, 0.6, 0.25), Color(0.4, 0.75, 0.3), Color(0.45, 0.75, 0.95), Color(0.95, 0.35, 0.2), Color(0.65, 0.4, 0.85), Color(0.85, 0.5, 0.65), Color(0.95, 0.8, 0.25), Color(0.5, 0.8, 0.95), Color(0.35, 0.35, 0.75), Color(0.45, 0.35, 0.55)]
+	var stage := 0
+
+	func _ready() -> void:
+		var col: Color = PALETTE[stage % PALETTE.size()]
+		for lv in 3:
+			for n in 3:
+				var v := StickerModels.make_view(n, col, lv, Vector2(70, 70), Stickers.has(stage, lv, n))
+				v.position = Vector2(14 + lv * 220 + n * 68, 70)
+				add_child(v)
+
+	func _draw() -> void:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1, 1, 1)
+		sb.set_corner_radius_all(14)
+		var all_got := Stickers.count_stage(stage) >= 9
+		sb.border_color = Color(0.45, 0.85, 0.6) if all_got else Color(0.93, 0.85, 0.8)
+		sb.set_border_width_all(3)
+		draw_style_box(sb, Rect2(Vector2.ZERO, size))
+		var nm := "%d. %s" % [stage + 1, String(Rules.STAGES[stage].name)]
+		draw_string(FONT, Vector2(16, 34), Cute.t(nm), HORIZONTAL_ALIGNMENT_LEFT, 440, Cute.fit_size(FONT, nm, 28, 440, 18), Color(0.35, 0.22, 0.15))
+		var cnt := "%d/9" % Stickers.count_stage(stage)
+		draw_string(FONT, Vector2(500, 34), cnt, HORIZONTAL_ALIGNMENT_RIGHT, 160, 28, Color(0.2, 0.55, 0.5) if all_got else Color(0.85, 0.5, 0.15))
+		for lv in 3:
+			var t := "%s %d/3" % [Cute.t(String(Stickers.LEVELS[lv])), Stickers.count_at(stage, lv)]
+			draw_string(FONT, Vector2(14 + lv * 220, 62), t, HORIZONTAL_ALIGNMENT_LEFT, 200, 22, Color(0.5, 0.42, 0.38))

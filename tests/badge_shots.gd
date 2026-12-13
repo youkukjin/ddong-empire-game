@@ -30,6 +30,18 @@ func _main() -> void:
 	current_scene._open("badge")
 	await create_timer(1.5).timeout
 	await _save("1-배지탭")
+	for st in [0, 1, 2]:
+		for n in [0, 1, 2]:
+			if (st + n) % 2 == 0:
+				Save.set_value("s%d_0_%d" % [st, n], true, "stickers")
+	Save.set_value("s0_1_0", true, "stickers")
+	Save.set_value("s1_2_2", true, "stickers")
+	current_scene._open("sticker")
+	await create_timer(2.5).timeout
+	await _save("3-스티커탭")
+	change_scene_to_file("res://scenes/title/chapter_select.tscn")
+	await create_timer(1.5).timeout
+	await _save("4-무대고르기")
 	change_scene_to_file("res://scenes/title/profile.tscn")
 	await create_timer(1.5).timeout
 	await _save("2-프로필")

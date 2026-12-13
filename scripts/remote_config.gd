@@ -230,6 +230,7 @@ const SWITCHES := {
 	"power_save_default": false,    # 절전 모드(30fps)를 처음부터 켜 둘지. 주인님이 설정에서 한 번이라도 고르면 그 선택을 따라요
 	"sets": true,            # 옷 세트 효과 (같은 세트 옷 3벌·5벌 맞추면 덤 능력치와 개그 대사)
 	"daily": true, "user_level": true,           # 매일 미션 (하루 5개, 달성하면 똥전 조금)
+	"stickers": true,        # 무대 스티커 (무대마다 숨은 3개 x 난이도 3단계)
 	"badges": true,          # 배지 (업적 메달, 진열대)
 	"codex": true,           # 똥 도감 (만난 똥 기록, 처음 만나면 작은 똥전)
 	"titles": true,          # 칭호 미션 (달성하면 칭호, 끼면 작은 효과)
