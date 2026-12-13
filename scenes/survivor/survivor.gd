@@ -20,6 +20,7 @@ const FlagIcon := preload("res://scripts/art/flag_icon.gd")
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const HERO_SCENE := "res://scenes/survivor/hero_select.tscn"
 const RAID_SCENE := "res://scenes/survivor/raid_select.tscn"
+const TOWER_SCENE := "res://scenes/survivor/tower_select.tscn"
 const ItemNav := preload("res://scenes/survivor/item_nav.gd")
 const ResultItems := preload("res://scenes/survivor/result_items.gd")
 const Titles := preload("res://scripts/titles.gd")
@@ -92,8 +93,10 @@ func _setup() -> void:
 	var raid_run: bool = Rules.raid_mode    # 레이드 창에서 왔으면 한 번만 레이드로 (다시 불러오면 평소 판)
 	var raid_kind: String = Rules.raid_pick
 	Rules.raid_mode = false
-	rules.set_hard(Save.survivor_hard() and not raid_run)
-	rules.set_stage(Rules.RAID_STAGE if raid_run else mini(Save.survivor_stage(), _open_stages() - 1))
+	var tower_run: bool = Rules.tower_mode    # 탑 창에서 왔으면 한 번만 탑으로
+	Rules.tower_mode = false
+	rules.set_hard(Save.survivor_hard() and not raid_run and not tower_run)
+	rules.set_stage(Rules.RAID_STAGE if raid_run else (Rules.TOWER_STAGE if tower_run else mini(Save.survivor_stage(), _open_stages() - 1)))
 	Sound.survivor_music = "raid" if raid_run else String(Rules.STAGES[rules.stage].music)
 	Sound.storm_music(false)
 	var hid := Save.survivor_hero()
@@ -124,6 +127,8 @@ func _setup() -> void:
 	_runes_full = Runes.all_filled(hid)
 	if raid_run:
 		rules.start_raid(raid_kind)
+	if tower_run:
+		rules.start_tower(Save.tower_start_floor())
 	add_view3d(View)
 	_build_hud()
 	# 긴 폰·태블릿 (2026-12-01 주인님 "화면에 꽉 안 차네"): 위 표시는 위 끝, 아래 버튼은 아래 끝,
@@ -144,6 +149,9 @@ func _intro_pages() -> Array:
 		var circles := "빨간 동그라미가 떠요" if rules.raid_kind == "mutant" else "빨간 먹물 동그라미가 여러 개 떠요"
 		return ["혼자 하는 레이드\n\n%s이 나타났어요!\n%d분 안에 체력을 다 깎아요." % [rules.boss_name(rules.raid_kind), int(rules.raid_time() / 60.0)],
 			"어떻게 할까요?\n\n• 손가락으로 끌어서 걸어요, 공격은 알아서!\n• %d초마다 %s\n  2초 뒤 쾅! 동그라미 밖으로 피해요\n• 졸개를 잡아 레벨 업, 카드로 더 강해져요\n• 쓰러지거나 시간이 끝나면 실패예요" % [int(Remote.num(Rules.RAID_BOSSES[rules.raid_kind].interval)), circles]]
+	if rules.tower:
+		return ["무한의 탑\n\n%d층부터 시작해요!\n층은 끝없이 올라가요." % rules.tower_floor,
+			"어떻게 할까요?\n\n• %d초 버티면 다음 층, 층을 깰 때 체력이 조금 차요\n• 5층마다 중간 보스, 10층마다 대마왕을 잡아요\n• 10층을 깨면 체크포인트! 다음엔 거기서 시작해요\n• 층이 오를수록 적이 계속 세져요\n• 쓰러지면 끝, 깬 층만큼 보상을 받아요" % int(Remote.num("tower_floor_sec"))]
 	var aff: float = rules.affinity()
 	var aff_t := ""
 	if aff > 1.0:
@@ -339,7 +347,14 @@ func _refresh_hud() -> void:
 		muscle_bar.modulate = muscle_bar.modulate.lerp(Color.WHITE, 0.15)
 		_muscle_prev = rules.muscle
 	var left: float = maxf(Rules.BOSS_TIME - rules.time, 0.0)
-	if rules.raid:
+	if rules.tower:
+		time_label.text = "%d층" % rules.tower_floor
+		best_label.text = "최고 %d층" % maxi(Save.tower_best(), rules.tower_floor - 1)
+		if rules.tower_is_boss_floor():
+			best_label.text = "보스 층!"
+		elif rules.tower_cond != "":
+			best_label.text = String(Rules.TOWER_COND_NAME[rules.tower_cond])
+	elif rules.raid:
 		time_label.text = time_text(maxf(rules.raid_time() - rules.time, 0.0))
 		best_label.text = ""
 	elif rules.endless:
@@ -351,7 +366,7 @@ func _refresh_hud() -> void:
 	best_label.visible = sg == 0    # 같은 자리를 폭풍 단계가 써요
 	if sg > 0:
 		storm_label.text = "똥폭풍 %d단계" % sg
-	if rules.raid:
+	if rules.raid or rules.tower:
 		_record_shown = true
 	elif _best_time > 0.0 and sg == 0:
 		best_label.text = ("최고 %s" % time_text(_best_time)) if rules.time < _best_time else "신기록 도전 중!"
@@ -551,7 +566,9 @@ func _play_process(delta: float) -> void:
 			if rules.raid:
 				_finish_raid(true)
 		Rules.Outcome.LOSE:
-			if rules.raid:
+			if rules.tower:
+				_finish_tower()
+			elif rules.raid:
 				_finish_raid(false)
 			elif rules.can_revive() and Ads.available():
 				_offer_revive()
@@ -823,6 +840,15 @@ func _on_event(ev: Dictionary) -> void:
 			_sfx("power", 1.2, -3.0)
 			if randf() < 0.5:
 				_sfx("fart", 1.3, -6.0)
+		"tower_floor":
+			_sfx("power", 1.1, -2.0)
+			if view3d:
+				var msg := "%d층 돌파!" % int(ev.cleared)
+				if bool(ev.checkpoint):
+					msg = "%d층 체크포인트!" % int(ev.cleared)
+				impact(CENTER + Vector2(0, -200), msg, Color(1, 0.85, 0.3), 1.3 if bool(ev.checkpoint) else 1.0)
+				if String(ev.cond) != "":
+					view3d.comic(CENTER + Vector2(0, -120), "%d층: %s" % [int(ev.floor), String(Rules.TOWER_COND_NAME[ev.cond])], Color(1, 0.6, 0.4), 0.7)
 		"raid_warn":
 			if not ev.get("add", false):
 				_sfx("roar", 0.6, -10.0, 0.5)
@@ -1278,6 +1304,59 @@ func _finish_raid(win: bool) -> void:
 	], _death_portrait(_me_badge(), raid_items != null) if not win else _me_badge(), raid_items)
 
 
+func _tower_give_up() -> void:
+	paused = false
+	get_tree().paused = false
+	clear_overlay()
+	rules.hp = 0.0
+	_finish_tower()
+
+
+## 탑이 끝났어요 (쓰러지거나 포기): 깬 층만큼 똥전, 처음 넘은 10층마다 룬 1개 (최고 기록 갱신 때만)
+func _finish_tower() -> void:
+	if phase == Phase.RESULT:
+		return
+	phase = Phase.RESULT
+	_touching = false
+	move = Vector2.ZERO
+	_refresh_pause_button()
+	god_button.visible = false
+	var cleared: int = rules.tower_floor - 1    # 마지막으로 깬 층
+	var gained := maxi(cleared - rules.tower_start + 1, 0)    # 이번 도전에서 깬 층 수
+	var old_best := Save.tower_best()
+	var coins: int = int(round(float(gained) * Remote.num("tower_coin_floor"))) + rules.coins
+	Save.set_value("coins", Save.survivor_coins() + coins, "survivor")
+	var runes: Array = []
+	var every := maxi(int(Remote.num("tower_rune_every")), 1)
+	var new_marks: int = cleared / every - old_best / every    # 최고 기록을 넘으며 처음 지난 10층 단위
+	for i in maxi(new_marks, 0):
+		var rid := "%s:%d" % [Runes.KIND_ORDER[rules.rng.randi() % Runes.KIND_ORDER.size()], int(Remote.num("tower_rune_grade"))]
+		if Runes.count(rid) == 0:
+			_new_runes[rid] = true
+		Runes.add(rid, 1)
+		runes.append(rid)
+	Save.tower_end(cleared, rules.tower_checkpoint_new)
+	var record := cleared > old_best
+	Sound.jingle(record)
+	if view3d:
+		view3d.sync(rules, 0.0)
+	var lines := "%d층까지 올랐어요!%s\n이번에 깬 층 %d개   똥전 +%d" % [cleared, " 새 최고 기록!" if record else "", gained, coins]
+	if not runes.is_empty():
+		var names: Array = []
+		for r in runes:
+			names.append("%s(%s)" % [Runes.name_of(r), Runes.grade_name(r)])
+		lines += "\n보상 룬: " + ", ".join(names)
+	if rules.tower_checkpoint_new > 0 or Save.tower_start_floor() > 1:
+		lines += "\n다음 도전은 %d층부터 시작해요" % Save.tower_start_floor()
+	lines += "\n\n" + damage_text(rules.damage_report())
+	var items := _items_box(runes)
+	show_panel("무한의 탑 기록", LOSE_GAGS.pick_random() + "\n" + lines, [
+		["탑 창으로", func() -> void: change_scene(TOWER_SCENE)],
+		["캐릭터 강하게", func() -> void: get_tree().change_scene_to_file(HERO_SCENE)],
+		["처음으로", go_title],
+	], _death_portrait(_me_badge(), items != null), items)
+
+
 func _raid_give_up() -> void:
 	paused = false
 	get_tree().paused = false
@@ -1288,7 +1367,7 @@ func _raid_give_up() -> void:
 
 ## 레이드는 멈추면 '다시 하기' 대신 '포기하기' (기회를 쓴 판이라 공짜로 다시 하지 못해요)
 func toggle_pause() -> void:
-	if rules == null or not rules.raid:
+	if rules == null or not (rules.raid or rules.tower):
 		super.toggle_pause()
 		return
 	if phase != Phase.PLAY or (not paused and not _can_pause()):
@@ -1299,7 +1378,7 @@ func toggle_pause() -> void:
 		_on_paused()
 		show_panel("멈춤", "잠깐 쉬어요.\n포기하면 그 도전 기회는 돌아오지 않아요.", [
 			["계속", toggle_pause],
-			["포기하기", _raid_give_up],
+			["포기하기", _tower_give_up if rules.tower else _raid_give_up],
 		])
 	else:
 		clear_overlay()

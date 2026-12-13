@@ -226,6 +226,37 @@ static func raid_tries_today(kind := "mutant") -> int:
 	return int(get_value(_raid_key(kind, "tries"), 0, "raid"))
 
 
+## 무한의 탑 저장 ([tower]): 하루 도전 횟수·최고 층·체크포인트(다음 도전 시작 층)
+static func tower_tries_today() -> int:
+	if String(get_value("date", "", "tower")) != Time.get_date_string_from_system():
+		return 0
+	return int(get_value("tries", 0, "tower"))
+
+
+static func tower_best() -> int:
+	return int(get_value("best", 0, "tower"))    # 지금까지 깬 가장 높은 층
+
+
+static func tower_start_floor() -> int:
+	return maxi(int(get_value("start", 1, "tower")), 1)
+
+
+static func tower_begin() -> void:
+	var n := tower_tries_today() + 1
+	var cfg := _load()
+	cfg.set_value("tower", "date", Time.get_date_string_from_system())
+	cfg.set_value("tower", "tries", n)
+	_store(cfg)
+
+
+## 한 도전이 끝났어요: cleared = 이번에 깬 층 수 위치(마지막으로 깬 층), checkpoint = 새 시작 층(없으면 0)
+static func tower_end(last_cleared: int, checkpoint: int) -> void:
+	if last_cleared > tower_best():
+		set_value("best", last_cleared, "tower")
+	if checkpoint > tower_start_floor():
+		set_value("start", checkpoint, "tower")
+
+
 static func raid_clears() -> int:
 	return int(get_value("clears", 0, "raid"))
 

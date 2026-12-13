@@ -497,7 +497,7 @@ var revive_calm := 0.0    # 부활 뒤 숨 돌리는 시간 (적이 덜 나오�
 
 
 func can_revive() -> bool:
-	return hp <= 0.0 and not revived and not raid    # 레이드는 비용을 낸 판이라 광고 부활이 없어요
+	return hp <= 0.0 and not revived and not raid and not tower    # 레이드는 비용을 낸 판이라 광고 부활이 없어요
 
 
 func revive() -> void:
@@ -537,6 +537,8 @@ func power_mult() -> float:
 	# 갑자기 확 세지지 않고 1분마다 조금씩 더 세져요 (2026-11-29 사용자: "갑자기 너무 세지지 말고 점점 강해지게")
 	# (예전: 1분 1.5배, 2분 2.2배 — 너무 급해서 낮춤)
 	# 2026-11-29 사용자: 무한 모드 들어가자마자 급하게 세져서 완만하게, 8분부터 두 배 (처음엔 10분)
+	if tower:
+		return tower_power()
 	var over := overtime()
 	# 8분 두 배는 뺐어요 (2026-11-29 사용자: "8분부터 두배강화는 빼자 넘 어렵다")
 	return 1.0 + over * 0.25 + 0.05 * pow(over, 2.2)
@@ -548,6 +550,8 @@ var storm_stage := 0
 
 
 func overtime() -> float:
+	if tower:
+		return 0.0    # 탑은 시간이 아니라 층으로 세져요
 	return maxf(time - BOSS_TIME, 0.0) / 60.0
 
 
@@ -563,6 +567,8 @@ func minute() -> int:
 
 ## 난이도 시계: 10단계 흐름을 5분에 담아요 (1분 = 난이도 2)
 func pace() -> float:
+	if tower:
+		return tower_pace()
 	if time <= BOSS_TIME:
 		return time / BOSS_TIME * 10.0
 	return 10.0 + (time - BOSS_TIME) / 60.0 * 2.5    # 5분 뒤엔 더 빨리 늘어요
@@ -828,7 +834,7 @@ func tick(delta: float, move: Vector2) -> Array:
 	var ot := overtime()
 	hp = minf(max_hp, hp + (REGEN + bonus.regen) / (1.0 + ot * 0.8) * delta)
 	# 무한 모드의 똥 폭풍: 가만히 있어도 체력이 점점 더 빨리 줄어요 (갑옷도 소용없어요)
-	var ns := storm_stage_at(time)
+	var ns := 0 if tower else storm_stage_at(time)    # 탑에는 똥폭풍이 없어요
 	if ns > storm_stage:
 		storm_stage = ns
 		ev.append({"type": "storm", "stage": ns})
@@ -966,7 +972,7 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 				e.dash = 4.0
 	var pm := power_mult() * stage_mult()
 	# 2026-12-06 주인님 "8분부터 적들 더강해지고": 8분 이후에 나오는 적은 체력·공격이 한 단계 더 세요 (원격 late_start_min·late_hp_mult·late_dmg_mult)
-	var late := time >= Remote.num("late_start_min") * 60.0
+	var late := time >= Remote.num("late_start_min") * 60.0 and not tower
 	e.hp *= (Remote.num("late_hp_mult") if late else 1.0)
 	e.dmg *= (Remote.num("late_dmg_mult") if late else 1.0)
 	e.hp *= pm * Remote.num("enemy_hp_mult") * (Remote.boss_hp_mult(kind) if e.boss else 1.0) * hard_mult("hard_hp_mult")
@@ -980,6 +986,8 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 		e.dmg *= mm
 	if not e.boss:
 		e.speed *= minf(1.0 + (pm - 1.0) * 0.25, 1.6)
+	if tower:
+		tower_modify(e)
 	e.max_hp = e.hp
 	enemies.append(e)
 	return e
@@ -993,7 +1001,9 @@ func boss() -> Dictionary:
 
 
 func _spawn(delta: float, ev: Array) -> void:
-	if raid:
+	if tower:
+		_tower_tick(delta, ev)
+	elif raid:
 		_raid_tick(delta, ev)
 	else:
 		_boss_skill_tick(delta, ev)
@@ -1011,7 +1021,7 @@ func _spawn(delta: float, ev: Array) -> void:
 		ev.append({"type": "boss", "enemy": d, "text": String(STAGES[stage].boss_line)})
 	# 포위 공격: 1분 30초부터 1분마다 똥 무사들이 빙 둘러싸요 (도망만 다니면 갇혀요)
 	_ring_t += delta
-	if time >= 80.0 and _ring_t >= 45.0 and revive_calm <= 0.0 and not raid:    # 중간 보스(1분마다)와 같은 때 몰려오지 않게
+	if time >= 80.0 and _ring_t >= 45.0 and revive_calm <= 0.0 and not raid and not tower:    # 중간 보스(1분마다)와 같은 때 몰려오지 않게
 		_ring_t = 0.0
 		var cnt := mini(18 + int(pace()) * 3, 48)
 		for i in cnt:
@@ -1026,6 +1036,8 @@ func _spawn(delta: float, ev: Array) -> void:
 		rate *= 0.6    # 대마왕과 싸우는 동안은 조금 덜
 	rate *= 1.0 + overtime() * 0.35    # 5분 뒤엔 훨씬 많이
 	rate *= hard_mult("hard_spawn_mult")
+	if tower:
+		rate *= tower_spawn_mult()
 	if revive_calm > 0.0:
 		rate *= 0.3    # 부활 뒤 잠깐은 적이 조금만 와요
 	_spawn_acc += rate * delta
@@ -1072,6 +1084,142 @@ var raid_warn_left := 0.0
 var raid_warn_pos := Vector2.ZERO
 var _raid_next := 0.0
 var _raid_started := false
+
+
+# ------------------------------------------------------------------ 무한의 탑 (2026-12-13 주인님 "무한의 탑 같은 장르", 모두 [제안])
+## 층을 하나씩 올라가요. 보통 층은 tower_floor_sec 초 버티기, 5층마다 중간 보스·10층마다 대마왕을 쓰러뜨려야 다음 층.
+## 층 수는 끝이 없고(주인님 "층수는 무한이야") 오를수록 적이 계속 세져요. 10층마다 체크포인트(다음 도전은 거기서 시작).
+## 숫자는 원격 설정 tower_*.
+const TOWER_STAGE := 0               # 성 마당 무대를 빌려 써요 (적 세기는 층으로만 정해져요)
+const TOWER_CONDS := ["", "fast", "swarm", "tough"]    # 층 조건: 보통 / 빠른 적 / 떼거리 / 단단한 적
+const TOWER_COND_NAME := {"": "", "fast": "빠른 적 층", "swarm": "떼거리 층", "tough": "단단한 적 층"}
+const TOWER_BOSS_KINDS := ["bat", "golem", "wyrm", "captain"]
+static var tower_mode := false       # 탑 창이 켜 두면 서바이버 화면이 탑으로 시작해요 (한 번 쓰고 꺼요)
+static var from_tower := false       # 탑 창에서 캐릭터 고르기로 들어왔으면 true
+var tower := false
+var tower_floor := 1
+var tower_start := 1
+var tower_floor_t := 0.0
+var tower_cond := ""
+var tower_boss_up := false           # 이 층 보스를 이미 내보냈는지
+var tower_checkpoint_new := 0        # 이번 판에서 새로 찍은 체크포인트(층) 중 가장 높은 것
+
+
+## 시작 층(체크포인트)을 받아 탑으로 시작: 중간 보스·대마왕·룬 없이 층 규칙만. 늦게 시작해도 약하지 않게 레벨을 미리 올려 줘요.
+func start_tower(first_floor: int) -> void:
+	tower = true
+	tower_floor = maxi(first_floor, 1)
+	tower_start = tower_floor
+	boss_spawned = true
+	_mid_index = MID_BOSSES.size()
+	rune_plan = []
+	_tower_enter_floor()
+	var want := 1 + int(floorf(float(tower_floor - 1) * Remote.num("tower_catchup_lv")))
+	if want > 1:
+		var need := 0
+		var lv := 1
+		while lv < want:
+			need += xp_needed_at(lv)
+			lv += 1
+		xp = need
+		if xp >= xp_needed():
+			_level_up()
+
+
+func xp_needed_at(lv: int) -> int:
+	return int(round((5 + (lv - 1) * 6 + int(pow(lv - 1, 1.65))) * 1.1))
+
+
+func tower_is_boss_floor() -> bool:
+	return tower_floor % 5 == 0
+
+
+func tower_big_boss() -> bool:
+	return tower_floor % 10 == 0
+
+
+## 층이 오를수록 끝없이 세져요: 1 + 완만한 직선 + 가속 항
+func tower_power() -> float:
+	var f := float(tower_floor - 1)
+	return 1.0 + f * Remote.num("tower_lin") + Remote.num("tower_acc") * pow(f, 1.7)
+
+
+func tower_pace() -> float:
+	return clampf(0.5 + float(tower_floor) * 0.3, 0.5, 10.0)
+
+
+func tower_spawn_mult() -> float:
+	var m := 1.0 + minf(float(tower_floor) * 0.01, 0.6)
+	if tower_cond == "swarm":
+		m *= 1.6
+	if tower_is_boss_floor():
+		m *= 0.5
+	return m
+
+
+func tower_modify(e: Dictionary) -> void:
+	if e.boss:
+		return
+	match tower_cond:
+		"fast":
+			e.speed *= 1.3
+		"swarm":
+			e.hp *= 0.7
+		"tough":
+			e.hp *= 1.5
+			e.dmg *= 1.15
+	e.max_hp = e.hp
+
+
+func _tower_enter_floor() -> void:
+	tower_floor_t = 0.0
+	tower_boss_up = false
+	tower_cond = "" if tower_is_boss_floor() or tower_floor <= 2 else String(TOWER_CONDS[rng.randi() % TOWER_CONDS.size()])
+
+
+func tower_boss_kind() -> String:
+	return "demon" if tower_big_boss() else String(TOWER_BOSS_KINDS[(tower_floor / 5 - 1) % TOWER_BOSS_KINDS.size()])
+
+
+func tower_boss_alive() -> bool:
+	for e in enemies:
+		if e.boss and e.hp > 0.0:
+			return true
+	return false
+
+
+func _tower_tick(delta: float, ev: Array) -> void:
+	tower_floor_t += delta
+	if tower_is_boss_floor():
+		if not tower_boss_up:
+			tower_boss_up = true
+			var kind := tower_boss_kind()
+			var b := spawn_enemy(kind, _edge_point())
+			var line: String = String(STAGES[stage].boss_line) if kind == "demon" else String(STAGE_BOSSES[stage][kind][1])
+			ev.append({"type": "boss", "enemy": b, "text": line})
+		var timeout := tower_floor_t >= Remote.num("tower_boss_timeout")
+		if not tower_boss_alive() or timeout:
+			if timeout:
+				for e in enemies.duplicate():
+					if e.boss:
+						enemies.erase(e)    # 못 잡은 보스는 사라져요 (보상 없음)
+			_tower_clear(ev)
+	elif tower_floor_t >= Remote.num("tower_floor_sec"):
+		_tower_clear(ev)
+
+
+func _tower_clear(ev: Array) -> void:
+	var cleared := tower_floor
+	var cp := cleared % 10 == 0
+	if cp:
+		tower_checkpoint_new = cleared + 1    # 10층을 깨면 다음 도전은 그 위층에서 시작
+	for e in enemies:
+		if not e.boss:
+			e.hp = 0.0    # 졸개는 쓸려 나가요 (경험치는 그대로)
+	hp = minf(max_hp, hp + max_hp * Remote.num("tower_heal"))
+	tower_floor += 1
+	_tower_enter_floor()
+	ev.append({"type": "tower_floor", "cleared": cleared, "floor": tower_floor, "checkpoint": cp, "cond": tower_cond})
 
 
 func raid_time() -> float:
@@ -1872,7 +2020,7 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 			pending_traits += 1
 	if e.kind == "mutant" or e.kind == "octo":
 		raid_won = true
-	if e.kind == "demon" and not boss_defeated:
+	if e.kind == "demon" and not boss_defeated and not tower:
 		boss_defeated = true
 		endless = true
 		coins_before_endless = _coin_base()    # 대마왕 똥전까지 여기서 묶어 둬요 (2026-11-30 주인님: "대마왕까지 번건 그대로주자")
