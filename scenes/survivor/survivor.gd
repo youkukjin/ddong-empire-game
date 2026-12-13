@@ -139,8 +139,14 @@ func _intro_pages() -> Array:
 		var circles := "빨간 동그라미가 떠요" if rules.raid_kind == "mutant" else "빨간 먹물 동그라미가 여러 개 떠요"
 		return ["혼자 하는 레이드\n\n%s이 나타났어요!\n%d분 안에 체력을 다 깎아요." % [rules.boss_name(rules.raid_kind), int(rules.raid_time() / 60.0)],
 			"어떻게 할까요?\n\n• 손가락으로 끌어서 걸어요, 공격은 알아서!\n• %d초마다 %s\n  2초 뒤 쾅! 동그라미 밖으로 피해요\n• 졸개를 잡아 레벨 업, 카드로 더 강해져요\n• 쓰러지거나 시간이 끝나면 실패예요" % [int(Remote.num(Rules.RAID_BOSSES[rules.raid_kind].interval)), circles]]
+	var aff := rules.affinity()
+	var aff_t := ""
+	if aff > 1.0:
+		aff_t = "\n무대 궁합 좋음! 이 무대에선 더 강해요 (+%d%%)" % int(round((aff - 1.0) * 100.0))
+	elif aff < 1.0:
+		aff_t = "\n무대 궁합 별로... 이 무대에선 조금 약해요 (%d%%)" % int(round((aff - 1.0) * 100.0))
 	return [
-		"똥제국 서바이버\n\n%s에 똥 무사들이 끝없이 몰려와요!\n1분 40초마다 중간 보스, 5분을 버티면 %s이 나타나요." % [String(Rules.STAGES[rules.stage].name), rules.boss_name("demon")],
+		"똥제국 서바이버\n\n%s에 똥 무사들이 끝없이 몰려와요!\n1분 40초마다 중간 보스, 5분을 버티면 %s이 나타나요.%s" % [String(Rules.STAGES[rules.stage].name), rules.boss_name("demon"), aff_t],
 		"어떻게 할까요?\n\n• 손가락으로 화면을 끌면 그쪽으로 걸어요\n• 공격은 내 똥이 알아서 해요\n• 적이 떨어뜨린 똥 구슬을 모으면 레벨 업!\n  카드 3장 중 하나를 골라 강해져요\n• 빨간 생명력 똥은 체력, 파란 자석 똥은 구슬을 몽땅 끌어와요\n• 게이지가 차면 '각성!' 버튼: 5초 동안 각성\n  공격력과 공격 속도 UP, 이동 속도 UP, 안 아파요!",
 	]
 

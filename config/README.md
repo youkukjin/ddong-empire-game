@@ -76,6 +76,8 @@
 | `switches.charms` | true | true/false | 코믹 부적 6가지(영웅 카드의 부적 단추와 효과)를 끄고 켜요. 미션 숫자는 계속 쌓여요 |
 | `switches.gags` | true | true/false | 개그 연출 7가지(영웅 쓰러짐, 레벨업 한마디, 보스 한마디, 졸개 뱅글·모자, 옷 상자 소동, 결과 칭호, 대기 몸짓)를 끄고 켜요 |
 | `switches.hero_stage_lock` | false | true/false | 켜면 영웅 해금에 무대 클리어가 더 필요해요(오픈 날 켜기). 이미 연 영웅은 그대로. 무대는 `hero_stage`(영웅id→무대 번호 0~10)로 바꿔요 |
+| `switches.stage_affinity` | true | true/false | 영웅 x 무대 궁합(어울리는 무대에선 강하고 안 어울리면 약해짐, 레이드 제외). 끄면 모두 그대로 |
+| `affinity_scale` | 1.0 | 0~2 | 궁합 세기. 0 = 없음, 1 = 표 그대로(+15~20% / -10%), 2 = 두 배 |
 | `switches.force_update` | true | true/false | true면 업데이트 안내 창에 '나중에' 단추가 없어요 (업데이트해야만 놀 수 있어요). 켜져 있으니 `latest_version_code`는 새 버전이 테스터에게 실제로 게시된 뒤에만 올리세요 (먼저 올리면 아무도 못 놀아요) |
 | `switches.coupon` | true | true/false | 쿠폰 입력. false면 처음 화면에 쿠폰 단추가 안 나와요 |
 | `coupon_url` | 비어 있음 | 문자열 | 쿠폰 서버(구글 Apps Script 웹앱) 주소. `https://script.google.com/macros/s/`로 시작해야 해요. **비어 있으면 쿠폰 단추가 안 나와요** |

@@ -577,6 +577,52 @@ func damage_mult() -> float:
 const HERO_POWER := {"kid": 1.0, "runny": 1.7, "gassy": 1.2, "icy": 1.7, "rock": 1.0, "prince": 1.15, "ddonggun": 1.4, "ddongyeon": 1.9}
 
 
+## 영웅 x 무대 궁합 (2026-12-13 주인님 "캐릭마다 스테이지 특화, 강해지거나 약해지는") [제안] 수치
+## 값 = 그 무대에서 내 공격(피해)에 곱하고, 받는 피해는 그 값으로 나눠요 (1.2 = 20% 강함, 0.9 = 약간 약함).
+## 레이드(둥지를 빌려 씀)는 궁합이 없어요. 원격 설정 switches.stage_affinity 로 끄고, affinity_scale 로 세기를 줄이거나 키워요.
+## 무대 번호: 0 성 마당, 1 방귀 숲, 2 얼음 동굴, 3 똥 화산, 4 드래곤 본거지, 5 재도전 둥지, 6 똥의 신 제단, 7 구름 왕국, 8 우주 똥별, 9 그림자 제국
+const STAGE_SHORT := ["성 마당", "방귀 숲", "얼음 동굴", "똥 화산", "드래곤 본거지", "재도전 둥지", "똥의 신 제단", "구름 왕국", "우주 똥별", "그림자 제국"]
+const STAGE_AFFINITY := {
+	"kid": {0: 1.15, 7: 1.15, 9: 0.9},        # 쪼꼬미: 햇볕 드는 곳에서 쑥쑥, 어두운 그림자는 무서워요
+	"runny": {3: 1.15, 6: 1.15, 2: 0.9},      # 쌩쌩이: 뜨끈한 곳에서 폭주, 꽁꽁 언 곳에선 느려져요
+	"gassy": {1: 1.2, 7: 1.15, 8: 0.9},       # 뿌웅이: 숲과 바람 부는 하늘에서 신나고, 공기 없는 우주에선 방귀가 안 퍼져요
+	"icy": {2: 1.2, 9: 1.15, 3: 0.9},         # 꽁꽁이: 얼음 동굴이 안방, 화산에선 녹아요
+	"rock": {3: 1.15, 4: 1.15, 7: 0.9},       # 우직돌: 바위 동굴에서 든든, 땅이 없는 구름 위는 불안해요
+	"prince": {0: 1.15, 6: 1.2, 1: 0.9},      # 금똥왕: 제국 마당·제단에서 왕답게, 숲 냄새는 싫어요
+	"ddonggun": {5: 1.15, 4: 1.15, 2: 0.9},   # 똥건: 둥지·굴에서 힘 자랑, 추우면 근육이 굳어요
+	"ddongyeon": {8: 1.2, 9: 1.15, 1: 0.9},   # 똥연: 우주가 고향, 지구 숲 공기는 어색해요
+}
+
+
+## 지금 무대에서의 궁합 배수 (1.0 = 그대로). 레이드·끈 경우는 1.0
+func affinity() -> float:
+	if raid or not Remote.on("stage_affinity"):
+		return 1.0
+	return stage_affinity_of(hero_id, stage)
+
+
+static func stage_affinity_of(hid: String, st: int) -> float:
+	var a: float = float(STAGE_AFFINITY.get(hid, {}).get(st, 1.0))
+	if a == 1.0:
+		return 1.0
+	return maxf(0.5, 1.0 + (a - 1.0) * Remote.num("affinity_scale"))
+
+
+## 영웅 고르기에 보여 줄 글: {"up": [무대 이름들], "down": [...]}
+static func affinity_names(hid: String) -> Dictionary:
+	var up: Array = []
+	var down: Array = []
+	var tab: Dictionary = STAGE_AFFINITY.get(hid, {})
+	var keys: Array = tab.keys()
+	keys.sort()
+	for k in keys:
+		if float(tab[k]) > 1.0:
+			up.append(STAGE_SHORT[k])
+		elif float(tab[k]) < 1.0:
+			down.append(STAGE_SHORT[k])
+	return {"up": up, "down": down}
+
+
 ## 캐릭터마다 각성이 달라요 (2026-11-28 사용자: "각성효과도 다 다르게"). 모두 5초 동안 안 아파요.
 const GOD_INFO := {
 	"kid": {"name": "왕똥 변신!", "short": "왕똥", "desc": "몸이 커져요, 구슬이 날아와요"},
@@ -1065,7 +1111,7 @@ func _raid_slam(ev: Array) -> void:
 	raid_rings = []
 	if inside and invuln <= 0.0 and god_left <= 0.0 and not _charm_block(ev):
 		var guard: float = bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")
-		var taken: float = Remote.num(spec.dmg) * maxf(0.4, 1.0 - guard) * user_hurt * bean_def_mult()
+		var taken: float = Remote.num(spec.dmg) * maxf(0.4, 1.0 - guard) * user_hurt * bean_def_mult() / affinity()
 		hp -= taken
 		invuln = HURT_INVULN
 		ev.append({"type": "hurt", "dmg": taken, "pos": hero})
@@ -1174,7 +1220,7 @@ func _eshots_tick(delta: float, ev: Array) -> void:
 		if hit:
 			if not _charm_block(ev):
 				var guard: float = bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")
-				var taken: float = float(sh.dmg) * maxf(0.4, 1.0 - guard) * user_hurt * bean_def_mult()
+				var taken: float = float(sh.dmg) * maxf(0.4, 1.0 - guard) * user_hurt * bean_def_mult() / affinity()
 				hp -= taken
 				invuln = HURT_INVULN
 				ev.append({"type": "hurt", "dmg": taken, "pos": hero})
@@ -1310,7 +1356,7 @@ func _boss_skill_tick(delta: float, ev: Array) -> void:
 				ev.append({"type": "bskill_fire", "id": e.id, "zone": z})
 				if _zone_hits_hero(z) and invuln <= 0.0 and god_left <= 0.0 and not _charm_block(ev):
 					var guard: float = bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")
-					var taken: float = maxf(float(e.dmg), 1.0) * float(spec.dmg) * Remote.num("boss_skill_dmg") * maxf(0.4, 1.0 - guard) * user_hurt * bean_def_mult()
+					var taken: float = maxf(float(e.dmg), 1.0) * float(spec.dmg) * Remote.num("boss_skill_dmg") * maxf(0.4, 1.0 - guard) * user_hurt * bean_def_mult() / affinity()
 					hp -= taken
 					invuln = HURT_INVULN
 					ev.append({"type": "hurt", "dmg": taken, "pos": hero})
@@ -1585,7 +1631,7 @@ func _move_enemies(delta: float, ev: Array) -> void:
 			ev.append({"type": "bonk", "pos": e.pos})
 		if d < e.radius + HERO_RADIUS and invuln <= 0.0 and god_left <= 0.0 and float(e.dmg) > 0.0 and not _charm_block(ev):
 			var guard: float = (bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")) / (1.0 + overtime() * 0.5)    # 무한 모드에선 갑옷이 점점 덜 막아요
-			var taken: float = e.dmg * maxf(0.4, 1.0 - guard) * user_hurt * bean_def_mult()
+			var taken: float = e.dmg * maxf(0.4, 1.0 - guard) * user_hurt * bean_def_mult() / affinity()
 			hp -= taken
 			if hero_id == "ddonggun":
 				muscle = maxf(muscle - 0.03, 0.0)
@@ -1675,6 +1721,7 @@ func damage(e: Dictionary, amount: float, ev: Array, knock := 0.0) -> void:
 	dmg *= 1.0 + SKILL_DMG_PER * int(skill_up.get(key, 0))    # 스킬 강화
 	dmg *= 1.0 + _rune(key, "dmg")    # 전설 룬 피해
 	dmg *= Remote.num("hero_dmg_mult")    # 영웅 전체 피해 배수(원격)
+	dmg *= affinity()    # 무대 궁합
 	if e.boss:
 		dmg = _boss_awaken_limit(e, dmg, key)
 	dmg_by[key] = float(dmg_by.get(key, 0.0)) + minf(dmg, float(e.hp))

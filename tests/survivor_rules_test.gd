@@ -9,6 +9,30 @@ const Runes := preload("res://scenes/survivor/runes.gd")
 
 
 func _run() -> void:
+	# 영웅 x 무대 궁합 (2026-12-13)
+	for hid in Rules.HEROES:
+		var tab: Dictionary = Rules.STAGE_AFFINITY.get(hid, {})
+		var ups := 0
+		var downs := 0
+		for k in tab:
+			check(int(k) >= 0 and int(k) < Rules.STAGES.size(), "궁합 무대 번호가 있어요: %s %s" % [hid, k])
+			check(float(tab[k]) >= 0.9 and float(tab[k]) <= 1.2, "궁합 폭이 작아요(-10%%~+20%%): %s" % hid)
+			if float(tab[k]) > 1.0:
+				ups += 1
+			else:
+				downs += 1
+		check(ups >= 1 and ups <= 2 and downs == 1, "영웅마다 강한 곳 1~2, 약한 곳 1: " + String(hid))
+	var raf = Rules.new(5)
+	raf.set_hero("icy")
+	raf.set_stage(2)
+	check(is_equal_approx(raf.affinity(), 1.2), "꽁꽁이는 얼음 동굴에서 20% 강해요")
+	raf.set_stage(3)
+	check(is_equal_approx(raf.affinity(), 0.9), "꽁꽁이는 똥 화산에서 10% 약해요")
+	raf.set_stage(0)
+	check(is_equal_approx(raf.affinity(), 1.0), "궁합 없는 무대는 그대로예요")
+	raf.set_stage(2)
+	raf.raid = true
+	check(is_equal_approx(raf.affinity(), 1.0), "레이드에는 궁합이 없어요")
 	var r = Rules.new(7)
 	check(r.weapons.has("sword") and r.hp == r.max_hp, "검 하나와 꽉 찬 체력으로 시작해요")
 

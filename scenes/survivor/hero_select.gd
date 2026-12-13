@@ -706,6 +706,15 @@ class HeroRow extends Control:
 		var pw := "★ " + Cute.t("전투력") + "  " + _fmt(int(st.power))
 		draw_string_outline(FONT, Vector2(20, y0 + 46), pw, HORIZONTAL_ALIGNMENT_LEFT, size.x - 40, 38, 7, Color(1, 1, 1))
 		draw_string(FONT, Vector2(20, y0 + 46), pw, HORIZONTAL_ALIGNMENT_LEFT, size.x - 40, 38, Color(0.88, 0.5, 0.05) if not locked else col)
+		# 무대 궁합 (2026-12-13): 전투력 줄 오른쪽에 강한 곳·약한 곳. 길면 글자를 줄여서 안 겹치게
+		if Remote.on("stage_affinity"):
+			var an: Dictionary = Rules.affinity_names(id)
+			var aw := 330.0
+			var ax := size.x - 20.0 - aw
+			var ups := Cute.t("강한 곳") + ": " + ", ".join(an.up.map(func(n): return Cute.t(n)))
+			var dns := Cute.t("약한 곳") + ": " + ", ".join(an.down.map(func(n): return Cute.t(n)))
+			draw_string(FONT, Vector2(ax, y0 + 26), ups, HORIZONTAL_ALIGNMENT_RIGHT, aw, Cute.fit_size(FONT, ups, 22, aw, 15), Color(0.2, 0.6, 0.3))
+			draw_string(FONT, Vector2(ax, y0 + 54), dns, HORIZONTAL_ALIGNMENT_RIGHT, aw, Cute.fit_size(FONT, dns, 22, aw, 15), Color(0.82, 0.3, 0.3))
 		var items := [
 			["체력", str(int(st.hp)), Color(0.85, 0.3, 0.35)], ["공격력", "%d%%" % int(st.atk), Color(0.9, 0.45, 0.1)], ["방어력", "%d%%" % int(st.def), Color(0.25, 0.5, 0.85)],
 			["공격 범위", "%d%%" % int(st.area), Color(0.3, 0.6, 0.35)], ["공격 속도", "%d%%" % int(st.rate), Color(0.55, 0.4, 0.8)], ["크리티컬", "%d%%" % int(st.crit), Color(0.75, 0.5, 0.1)],
