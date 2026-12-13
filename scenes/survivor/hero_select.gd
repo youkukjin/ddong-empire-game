@@ -18,6 +18,7 @@ const SHORT := {"sword": "검", "chain": "철퇴", "fist": "주먹", "bomb": "�
 const Stamina := preload("res://scripts/stamina.gd")
 const StaminaBadge := preload("res://scripts/stamina_badge.gd")
 const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
+const RAID_SCENE := "res://scenes/survivor/raid_select.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const WARDROBE_SCENE := "res://scenes/survivor/wardrobe.tscn"
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
@@ -85,7 +86,11 @@ func _go_page(i: int, anim := true) -> void:
 	_page_label.text = "%d / %d" % [i + 1, Rules.HEROES.size()]
 
 
+var _from_raid := false
+
 func _ready() -> void:
+	_from_raid = Rules.from_raid
+	Rules.from_raid = false
 	ScreenMode.portrait(get_tree())
 	ScreenMode.fit(self)    # 긴 폰·태블릿: 가운데 맞춤, 바탕은 화면 끝까지
 	_off_y = ScreenMode.extra(get_tree()).y * 0.5
@@ -161,13 +166,17 @@ func _ready() -> void:
 	play.name = "Btn_시작"
 	play.position = Vector2(16, 1110 + 60)
 	play.position.y = 1110 + 50
-	play.pressed.connect(func() -> void: Stamina.gate(self, func() -> void: get_tree().change_scene_to_file(SURVIVOR_SCENE)))
+	play.pressed.connect(func() -> void:
+		if _from_raid:
+			get_tree().change_scene_to_file(RAID_SCENE)    # 레이드 창에서 왔으면 캐릭터만 바꾸고 돌아가요
+			return
+		Stamina.gate(self, func() -> void: get_tree().change_scene_to_file(SURVIVOR_SCENE)))
 	add_child(play)
 	add_child(StaminaBadge.make(Vector2(274, 1168)))    # 스테미나 (2026-12-11 주인님 "다 안 보이네")
 	var back := Cute.button("뒤로", Vector2(190, 90), 32, Cute.CARAMEL)
 	back.name = "Btn_뒤로"
 	back.position = Vector2(514, 1160)
-	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(SELECT_SCENE))
+	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(RAID_SCENE if _from_raid else SELECT_SCENE))
 	add_child(back)
 	_note = Label.new()
 	_note.position = Vector2(0, NOTE_Y)    # 긴 폰에서는 ScreenMode.fit이 _off_y만큼 내려 줘요
