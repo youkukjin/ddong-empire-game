@@ -467,7 +467,7 @@ func next_page() -> void:
 		_show_page()
 
 
-func show_panel(title: String, body: String, buttons: Array, extra: Control = null, items: Control = null) -> void:
+func show_panel(title: String, body: String, buttons: Array, extra: Control = null, items: Control = null, scroll_body := false) -> void:
 	clear_overlay()
 	var dim := ColorRect.new()
 	dim.color = Cute.DIM
@@ -509,7 +509,17 @@ func show_panel(title: String, body: String, buttons: Array, extra: Control = nu
 		b.custom_minimum_size = Vector2(panel_w - 64.0, 0)
 		b.add_theme_font_size_override("font_size", 26)
 		b.add_theme_color_override("font_color", BROWN)
-		box.add_child(b)
+		if scroll_body:    # 글이 길면 이 칸만 스크롤, 단추는 늘 보여요
+			var sc := ScrollContainer.new()
+			sc.name = "BodyScroll"
+			sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+			sc.custom_minimum_size = Vector2(panel_w - 48.0, clampf(screen_size().y - 1060.0, 160.0, 640.0))
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			sc.add_child(b)
+			box.add_child(sc)
+			Cute.touch_scroll(sc)
+		else:
+			box.add_child(b)
 
 	# 버튼이 많으면 두 줄로 나눠서 화면 밖으로 안 나가게 해요
 	var row := HFlowContainer.new()

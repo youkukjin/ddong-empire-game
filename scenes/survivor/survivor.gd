@@ -1500,33 +1500,38 @@ func _show_result() -> void:
 	var best: bool = _result.best
 	var place: int = _result.place
 	var got := earned + (_ad_bonus(earned) if _doubled else 0)
-	var lines := "버틴 시간 %s   레벨 %d   물리친 적 %d" % [time_text(rules.time), rules.level, rules.kills]
-	var ulv_line := LevelUI.result_text(_ulv)
-	if ulv_line != "":
-		lines += "\n" + ulv_line
+	var head := "버틴 시간 %s   레벨 %d   물리친 적 %d" % [time_text(rules.time), rules.level, rules.kills]
 	if place > 0:
-		lines += "\n순위 %d위!%s" % [place, " 새 기록!" if best else ""]
-	lines += "\n\n" + damage_text(rules.damage_report())
-	lines += "\n\n" + rank_text(place, rules.stage, 3, rules.diff())
+		head += "\n순위 %d위!%s" % [place, " 새 기록!" if best else ""]
 	if rules.hell:
-		lines = "[지옥 난이도]\n" + lines
+		head = "[지옥 난이도]\n" + head
 	elif rules.hard:
-		lines = "[어려움 난이도]\n" + lines
+		head = "[어려움 난이도]\n" + head
 	var items_box := _items_box()
 	var title := "무한 모드에서 쓰러졌어요!" if win else "쓰러졌어요!"
-	lines = LOSE_GAGS.pick_random() + "\n" + lines
+	# 새로 얻은 것은 개수만 한 줄로 (2026-12-13 "복잡해, 내가 뭘 먹은겨?" "간단히 보이게")
+	var got_new: Array = []
+	if not _codex_new.names.is_empty():
+		got_new.append("도감 %d (똥전 +%d)" % [_codex_new.names.size(), int(_codex_new.coins)])
+	if not _new_stickers.is_empty():
+		got_new.append("스티커 %d" % _new_stickers.size())
+	if not _new_titles.is_empty() and Titles.on():
+		got_new.append("칭호·부적·배지 %d" % _new_titles.size())
+	if not _new_skins.is_empty():
+		got_new.append("스킨 %d" % _new_skins.size())
+	if not got_new.is_empty():
+		head += "\n새로 얻음: " + " · ".join(got_new)
+	var ulv_line := LevelUI.result_text(_ulv)
+	if ulv_line != "":
+		head += "\n" + ulv_line
+	# 자세한 건 아래로 스크롤해서 보게 뒤로 보내요
+	var lines := head + "\n\n" + damage_text(rules.damage_report())
+	lines += "\n\n" + rank_text(place, rules.stage, 3, rules.diff())
 	if Gags.on():
 		var ts: Array = Gags.titles({"farts": _fart_n, "kills": rules.kills, "taken": _taken, "time": rules.time,
 			"level": rules.level, "cleared": rules.boss_defeated})
-		lines = "칭호: " + " / ".join(ts) + "\n" + lines
-	if not _new_titles.is_empty() and Titles.on():
-		lines = "새 칭호·부적·배지 얻음! " + " / ".join(_new_titles) + "\n" + lines
-	if not _new_skins.is_empty():
-		lines = "새 스킨 얻음! " + " / ".join(_new_skins) + "\n" + lines
-	if not _new_stickers.is_empty():
-		lines = "스티커 붙였어요! " + " / ".join(_new_stickers.slice(0, 3)) + "\n" + lines
-	if not _codex_new.names.is_empty():
-		lines = "도감에 새로 적혔어요! %s (똥전 +%d)\n" % [" / ".join(_codex_new.names.slice(0, 3)) + (" 외 %d" % (_codex_new.names.size() - 3) if _codex_new.names.size() > 3 else ""), int(_codex_new.coins)] + lines
+		lines += "\n\n칭호: " + " / ".join(ts)
+	lines += "\n" + LOSE_GAGS.pick_random()
 	if not win:
 		lines += "\n팁: 멈추지 말고 빙글빙글 돌면서 구슬을 모아요"
 	if items_box != null:    # 아이템 칸이 들어가니 빈 줄을 줄여 단추가 화면 안에 들어오게 해요
@@ -1539,7 +1544,7 @@ func _show_result() -> void:
 		["캐릭터 강하게", func() -> void: get_tree().change_scene_to_file(HERO_SCENE)],
 		["장 고르기", go_select],
 		["처음으로", go_title],
-	], _result_top(got, items_box != null), items_box)
+	], _result_top(got, items_box != null), items_box, true)
 	if not _ulv_shown:    # 레벨이 올랐으면 축하 연출 (한 번만)
 		_ulv_shown = true
 		LevelUI.celebrate(overlay_root, _ulv)
