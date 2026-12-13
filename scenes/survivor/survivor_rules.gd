@@ -806,6 +806,8 @@ func choose(i: int) -> void:
 	if i < 0 or i >= choices.size():
 		return
 	var c: Dictionary = choices[i]
+	if tower and c.kind in ["weapon", "evolve", "passive", "trait"]:
+		tower_picks.append({"k": String(c.kind), "id": String(c.id)})
 	match c.kind:
 		"weapon":
 			weapons[c.id] = int(weapons.get(c.id, 0)) + 1
@@ -1102,11 +1104,13 @@ var tower_start := 1
 var tower_floor_t := 0.0
 var tower_cond := ""
 var tower_boss_up := false           # 이 층 보스를 이미 내보냈는지
+var tower_picks: Array = []          # 이번 도전에서 고른 카드들 (체크포인트 때 스킬 세트로 저장해요)
+var tower_snapshot: Dictionary = {}  # 방금 찍은 체크포인트의 스킬 세트 {floor, hero, level, picks}
 var tower_checkpoint_new := 0        # 이번 판에서 새로 찍은 체크포인트(층) 중 가장 높은 것
 
 
 ## 시작 층(체크포인트)을 받아 탑으로 시작: 중간 보스·대마왕·룬 없이 층 규칙만. 늦게 시작해도 약하지 않게 레벨을 미리 올려 줘요.
-func start_tower(first_floor: int) -> void:
+func start_tower(first_floor: int, snap := {}) -> void:
 	tower = true
 	tower_floor = maxi(first_floor, 1)
 	tower_start = tower_floor
@@ -1114,6 +1118,9 @@ func start_tower(first_floor: int) -> void:
 	_mid_index = MID_BOSSES.size()
 	rune_plan = []
 	_tower_enter_floor()
+	if not snap.is_empty() and String(snap.get("hero", "")) == hero_id and int(snap.get("floor", 0)) == tower_floor:
+		_tower_restore(snap)    # 지난 체크포인트에서 저장한 스킬 세트로 바로 시작
+		return
 	var want := 1 + int(floorf(float(tower_floor - 1) * Remote.num("tower_catchup_lv")))
 	if want > 1:
 		var need := 0
@@ -1124,6 +1131,26 @@ func start_tower(first_floor: int) -> void:
 		xp = need
 		if xp >= xp_needed():
 			_level_up()
+
+
+## 저장해 둔 카드들을 그대로 다시 적용해요 (스킬·진화·능력치·특성, 레벨까지)
+func _tower_restore(snap: Dictionary) -> void:
+	for p in snap.picks:
+		var id: String = String(p.id)
+		match String(p.k):
+			"weapon":
+				weapons[id] = int(weapons.get(id, 0)) + 1
+			"evolve":
+				evolved[id] = true
+			"passive":
+				passives[id] = int(passives.get(id, 0)) + 1
+				_apply_passive(id)
+			"trait":
+				_apply_trait(id)
+		tower_picks.append({"k": p.k, "id": id})
+	level = maxi(int(snap.level), level)
+	xp = 0
+	hp = max_hp
 
 
 func xp_needed_at(lv: int) -> int:
@@ -1213,6 +1240,7 @@ func _tower_clear(ev: Array) -> void:
 	var cp := cleared % 10 == 0
 	if cp:
 		tower_checkpoint_new = cleared + 1    # 10층을 깨면 다음 도전은 그 위층에서 시작
+		tower_snapshot = {"floor": cleared + 1, "hero": hero_id, "level": level, "picks": tower_picks.duplicate(true)}
 	for e in enemies:
 		if not e.boss:
 			e.hp = 0.0    # 졸개는 쓸려 나가요 (경험치는 그대로)

@@ -65,6 +65,30 @@ func _run() -> void:
 	# 체크포인트에서 시작하면 미리 레벨이 올라 있어요
 	var r21 := _new_rules(21)
 	check(r21.level >= 10, "21층 시작은 레벨 미리 올림 (Lv %d)" % r21.level)
+	# 체크포인트 스킬 세트: 10층을 깰 때 저장하고, 같은 영웅이 그 층에서 시작하면 그대로 돌려받아요
+	var rs := _new_rules(9)
+	rs.tower_floor = 10
+	rs.weapons["sword"] = 3
+	rs.tower_picks = [{"k": "weapon", "id": "sword"}, {"k": "weapon", "id": "sword"}]
+	rs.level = 6
+	rs.tower_floor_t = 0.0
+	rs.tick(0.1, Vector2.ZERO)
+	for e in rs.enemies:
+		if e.boss:
+			e.hp = 0.0
+	rs.tick(0.1, Vector2.ZERO)
+	rs.tick(0.1, Vector2.ZERO)
+	check(rs.tower_snapshot.get("floor", 0) == 11 and rs.tower_snapshot.level == 6, "체크포인트에서 스킬 세트 저장")
+	var rr := Rules.new(9)
+	rr.set_stage(Rules.TOWER_STAGE)
+	rr.set_hero("kid")
+	rr.start_tower(11, rs.tower_snapshot)
+	check(rr.level == 6 and int(rr.weapons.get("sword", 0)) >= 2 and rr.choices.is_empty(), "저장한 스킬 세트로 바로 시작 (Lv %d)" % rr.level)
+	var ro := Rules.new(9)
+	ro.set_stage(Rules.TOWER_STAGE)
+	ro.set_hero("prince")
+	ro.start_tower(11, rs.tower_snapshot)
+	check(ro.level != 6 or not ro.choices.is_empty(), "다른 영웅은 저장을 안 써요")
 	# 저장
 	check(Save.tower_start_floor() == 1 and Save.tower_best() == 0 and Save.tower_tries_today() == 0, "처음 상태")
 	Save.tower_begin()
