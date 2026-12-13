@@ -195,3 +195,4 @@ survivor_rules.gd `STAGE_AFFINITY`(영웅→{무대번호: 배수})·`STAGE_SHOR
 - 룬: `runes.gd` `is_hell()`·`HELL_VALUES`·`hell_odds()`, `plan_run(..., hard, hell)`.
 - 화면: `chapter_select.gd`(난이도 단추 셋), `ranking.gd`(난이도 돌려보기), `view3d_survivor.gd`(검붉은 안개).
 - 서버 순위표: `rank.gd`의 난이도 인자가 int(0/1/2), `tools/rank-server/Code.gs`가 hard=2 처리 (고치면 Apps Script는 "새 배포"가 아니라 "새 버전").
+- 부적 15가지(2026-12-13 수집 3/6 [제안]): charms.gd ORDER·DATA(새 9가지는 `fx` 능력치 + 미션 카운터 key/need, 목표는 x charm_mission_mult), survivor_rules.gd `STAT_CHARMS`(charms.gd fx와 같아야 함, tests/charms_test가 확인)·`apply_charm`이 `_add_fx`, 원격 charm_stat_mult, 3D 모양 charm_models.gd, 캡처 tests/charms15_shots.gd

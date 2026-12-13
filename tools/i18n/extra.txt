@@ -233,3 +233,34 @@ Normal · 지금|Normal · Now
 어려움·지옥 전용 룬 (합칠 수 없어요)\n어려움에서 아주 가끔, 지옥 마지막 보스는 더 센 룬을 들고 있어요|Hard/Hell-only runes (can't be merged)\nVery rare on Hard; the final boss on Hell carries stronger ones
 마계 |Demon-realm 
 지옥 |Hell 
+칫솔 부적|Toothbrush Charm
+슬리퍼 부적|Slipper Charm
+안전모 부적|Hard Hat Charm
+쪽쪽이 부적|Pacifier Charm
+방귀 종 부적|Fart Bell Charm
+손거울 부적|Hand Mirror Charm
+꿀단지 부적|Honey Pot Charm
+행운 주사위 부적|Lucky Dice Charm
+작은 왕관 부적|Little Crown Charm
+방귀 뒤엔 양치가 최고!|Brush your teeth after farting!
+슬리퍼 신고 슬렁슬렁 도망!|Flee in slippers, nice and easy!
+맞아 본 똥이 튼튼해요|A poop that took hits is a tough poop
+쪽쪽, 오래 버티면 쑥쑥 커요|Suck suck, hold out and you'll grow fast
+딸랑! 보스도 놀라 깨요|Ding-a-ling! Even bosses wake up
+오늘도 깔끔한 내 모습~|Looking neat again today~
+달콤하게 다시 일어나요|Sweetly get back up
+굴려라 굴려, 행운이 온다!|Roll, roll, luck is coming!
+오늘부터 내가 똥 임금님!|From today I'm the Poop King!
+공격 범위 +10%|Attack range +10%
+이동 속도 +8%|Move speed +8%
+방어력 +8%|Defense +8%
+경험치 +12%|XP +12%
+공격 속도 +8%|Attack speed +8%
+크리티컬 +6%|Crit +6%
+체력 회복 +0.4/초|HP regen +0.4/s
+행운 +15%|Luck +15%
+최대 체력 +20, 공격력 +4%|Max HP +20, Attack +4%
+부적|Charms
+미션을 깨면 부적이 열려요. 끼우는 건 캐릭터 고르기에서!|Clear missions to unlock charms. Equip them on the hero select screen!
+미션: %s|Mission: %s
+열림|Unlocked

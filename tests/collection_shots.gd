@@ -23,6 +23,8 @@ func _main() -> void:
 		Save.set_value("eq_own_" + id, true, "survivor")
 	Save.set_equipped("hat", "hat_t1_kid", "kid")
 	Save.set_equipped("glove", "glove_t3_kid", "kid")
+	Save.set_value("falls", 99999, "titles")
+	Save.set_value("farts", 99999, "titles")
 	change_scene_to_file("res://scenes/title/title_screen.tscn")
 	await _frames(40)
 	await _save("1-처음화면")
@@ -36,14 +38,12 @@ func _main() -> void:
 	sc.scroll_vertical = 2400
 	await _frames(20)
 	await _save("4-도감-아래")
-	var ob: Button = current_scene.find_child("Tab_outfit", true, false)
-	ob.pressed.emit()
+	current_scene._open("outfit")
 	await _frames(40)
 	await _save("5-옷-위")
-	var sc2: ScrollContainer = current_scene.find_child("RowScroll", true, false)
-	sc2.scroll_vertical = 600
+	current_scene._open("charm")
 	await _frames(40)
-	await _save("6-옷-아래")
+	await _save("7-부적")
 	quit()
 
 

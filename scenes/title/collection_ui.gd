@@ -7,9 +7,12 @@ const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const Codex := preload("res://scripts/codex.gd")
 const Save := preload("res://scripts/save_data.gd")
+const Charms := preload("res://scenes/survivor/charms.gd")
+const CharmModels := preload("res://scenes/survivor/charm_models.gd")
 const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 const CodexModels := preload("res://scripts/view3d/codex_models.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
+const Kit3 := preload("res://scripts/view3d/kit3d.gd")
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
 const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
 
@@ -25,6 +28,8 @@ func _sections() -> Array:
 		out.append({"id": "codex", "label": "도감", "got": Codex.found(), "total": Codex.total(), "build": _build_codex})
 	var oc := _outfit_counts()
 	out.append({"id": "outfit", "label": "옷", "got": oc[0], "total": oc[1], "build": _build_outfits})
+	if Remote.on("charms"):
+		out.append({"id": "charm", "label": "부적", "got": Charms.unlocked_ids().size(), "total": Charms.ORDER.size(), "build": _build_charms})
 	return out
 
 
@@ -279,3 +284,97 @@ class OutfitRow extends Control:
 			var t := "%s %d/%d" % [Cute.t(String(Rules.EQUIP_SLOTS[sl])), by_slot[sl][0], by_slot[sl][1]]
 			draw_string(FONT, Vector2(x, 112), t, HORIZONTAL_ALIGNMENT_LEFT, 98, 20, Color(0.5, 0.42, 0.38))
 			x += 100.0
+
+
+# ------------------------------------------------------------------ 부적
+func _build_charms(host: Control) -> void:
+	var sub := Label.new()
+	sub.name = "Sub"
+	sub.text = "미션을 깨면 부적이 열려요. 끼우는 건 캐릭터 고르기에서!"
+	sub.position = Vector2(0, 156)
+	sub.size = Vector2(720, 40)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(sub, 26, Color(0.45, 0.4, 0.55), Color.WHITE, 5)
+	Cute.fit_width(sub, 690.0, 0.6)
+	host.add_child(sub)
+	var scroll := ScrollContainer.new()
+	scroll.name = "RowScroll"
+	scroll.position = Vector2(0, 204)
+	scroll.size = Vector2(720, 950)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	host.add_child(scroll)
+	var rows := Control.new()
+	scroll.add_child(rows)
+	var y := 4.0
+	for id in Charms.ORDER:
+		var r := CharmRow.new()
+		r.id = String(id)
+		r.position = Vector2(20, y)
+		r.size = Vector2(680, 100)
+		rows.add_child(r)
+		y += 108.0
+	rows.custom_minimum_size = Vector2(720, y + 8.0)
+	Cute.touch_scroll(scroll)
+
+
+class CharmRow extends Control:
+	var id := ""
+
+	func _ready() -> void:
+		var open := Charms.owned(id)
+		var box := SubViewportContainer.new()
+		box.stretch = true
+		box.size = Vector2(96, 96)
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var vp := SubViewport.new()
+		vp.own_world_3d = true
+		vp.transparent_bg = true
+		vp.msaa_3d = Viewport.MSAA_4X
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		box.add_child(vp)
+		var env := WorldEnvironment.new()
+		env.environment = Environment.new()
+		env.environment.background_mode = Environment.BG_CLEAR_COLOR
+		env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.environment.ambient_light_color = Color(0.8, 0.75, 0.7)
+		env.environment.ambient_light_energy = 0.5
+		vp.add_child(env)
+		var sun := DirectionalLight3D.new()
+		sun.rotation_degrees = Vector3(-40, -30, 0)
+		vp.add_child(sun)
+		var cam := Camera3D.new()
+		cam.fov = 30.0
+		vp.add_child(cam)
+		cam.look_at_from_position(Vector3(0, 1.4, 4.2), Vector3(0, 0.45, 0), Vector3.UP)
+		var m := CharmModels.make(id)
+		m.rotation.y = -0.5
+		if not open:    # 아직 못 연 부적은 그림자로
+			_shadow(m)
+		vp.add_child(m)
+		box.position = Vector2(8, 2)
+		add_child(box)
+
+	func _shadow(n: Node) -> void:
+		for c in n.get_children():
+			if c is MeshInstance3D:
+				(c as MeshInstance3D).material_override = Kit3.mat(Color(0.16, 0.15, 0.2), 0.0, 0.8, false, false)
+			_shadow(c)
+
+	func _draw() -> void:
+		var open := Charms.owned(id)
+		var d: Dictionary = Charms.DATA[id]
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1, 1, 1) if open else Color(0.93, 0.91, 0.9)
+		sb.set_corner_radius_all(14)
+		sb.border_color = Color(0.45, 0.85, 0.6) if open else Color(0.93, 0.85, 0.8)
+		sb.set_border_width_all(3)
+		draw_style_box(sb, Rect2(Vector2.ZERO, size))
+		var nm := String(d.name) if open else "???"
+		draw_string(FONT, Vector2(116, 36), Cute.t(nm), HORIZONTAL_ALIGNMENT_LEFT, 420, Cute.fit_size(FONT, nm, 30, 420, 20), Color(0.35, 0.22, 0.15) if open else Color(0.55, 0.52, 0.55))
+		var line := Charms.desc(id) if open else "미션: " + Charms.mission_text(id)
+		draw_string(FONT, Vector2(116, 68), Cute.t(line), HORIZONTAL_ALIGNMENT_LEFT, 550, Cute.fit_size(FONT, line, 22, 550, 14), Color(0.2, 0.55, 0.5) if open else Color(0.5, 0.42, 0.38))
+		var frac := float(Charms.progress(id)) / float(Charms.need(id))
+		draw_rect(Rect2(116, 80, 400, 10), Color(0.92, 0.88, 0.84))
+		draw_rect(Rect2(116, 80, 400.0 * frac, 10), Color(0.45, 0.85, 0.6) if open else Color(1, 0.75, 0.3))
+		if open:
+			draw_string(FONT, Vector2(520, 36), Cute.t("열림"), HORIZONTAL_ALIGNMENT_RIGHT, 140, 26, Color(0.2, 0.55, 0.5))

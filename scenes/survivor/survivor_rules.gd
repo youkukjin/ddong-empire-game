@@ -3828,6 +3828,13 @@ var _charm_t := 0.0             # 비데·방향제 간격 시계
 var _charm_signaled := false
 
 
+## 능력치 부적: 끼면 판 시작부터 더해져요 (charms.gd DATA 의 fx 와 같은 값, 순환 참조를 피하려고 여기에도 둬요)
+const STAT_CHARMS := {
+	"toothbrush": {"area": 0.10}, "slipper": {"speed": 0.08}, "helmet": {"armor": 0.08}, "pacifier": {"xp": 0.12},
+	"bell": {"cool": 0.08}, "mirror": {"crit": 0.06}, "honey": {"regen": 0.4}, "dice": {"luck": 0.15}, "crown": {"hp": 20.0, "dmg": 0.04},
+}
+
+
 func apply_charm(id: String) -> void:
 	charm = id
 	charm_used = false
@@ -3839,6 +3846,9 @@ func apply_charm(id: String) -> void:
 		bonus.magnet += Remote.num("charm_magnet")
 	if id == "freshener":
 		charm_shield = true    # 판 시작부터 한 겹 있어요
+	var stat_fx: Dictionary = STAT_CHARMS.get(id, {})    # 능력치 부적 (2026-12-13 수집)
+	if not stat_fx.is_empty():
+		_add_fx(stat_fx, Remote.num("charm_stat_mult"))
 
 
 func charm_dmg() -> float:
