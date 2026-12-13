@@ -112,6 +112,9 @@ static func apply_gear(hero: Node3D, gear: Dictionary) -> void:
 
 
 ## 똥 옷장 장비 모양 (모자는 머리 위, 신발은 바닥 양쪽, 장신구는 목이나 옆)
+const Rules2T := preload("res://scenes/survivor/survivor_rules.gd")
+
+
 static func _equip_models(root_g: Node3D, ids: Array, h: float, w: float, is_prince: bool, hid := "", head_top := 0.0, hero: Node3D = null) -> void:
 	var base_top := h * (1.12 if is_prince else 1.0)
 	var hat_k := 1.0
@@ -498,6 +501,8 @@ static func _equip_models(root_g: Node3D, ids: Array, h: float, w: float, is_pri
 				Kit.cylinder(g, 0.0, 0.1, 0.25, Color(1, 1, 0.6), Vector3(w * 0.95, h * 0.72, 0.1), 0.5, false)
 		if String(id).contains("_h_") and (String(id).begins_with("hat_") or String(id).begins_with("shoe_") or String(id).begins_with("acc_")):
 			_hard_gear(g, String(id), top, h, w)    # 어려움 전용 모자·신발·목걸이
+		if Rules2T.EQUIP.has(String(id)) and Rules2T.EQUIP[String(id)].has("tstage") and (String(id).begins_with("hat_") or String(id).begins_with("shoe_") or String(id).begins_with("acc_")):
+			_theme_gear(g, String(id), top, h, w)    # 무대 전용 모자·신발·목걸이 (2026-12-13 수집)
 		if String(id).begins_with("glove_"):
 			_glove_on_hands(hero, String(id))    # 2026-12-06: 영웅마다 실제 손 위치에 (팔을 따라 움직여요)
 		elif String(id).begins_with("armor_"):
@@ -508,6 +513,44 @@ static func _equip_models(root_g: Node3D, ids: Array, h: float, w: float, is_pri
 				var sg := signf(m.position.x)
 				m.position.x += sg * (feet_x - w * 0.5)
 				m.position.z += feet_z - w * 0.4
+
+
+## 무대 전용 옷 (2026-12-13 수집): 무대 분위기 색과 장식. 모자=이끼 새싹/눈꽃 수정, 신발=둥지 가지/구름, 목걸이=성문 방패/그림자 구슬
+static func _theme_gear(g: Node3D, id: String, top: float, h: float, w: float) -> void:
+	var e: Dictionary = Rules2T.EQUIP[id]
+	var col: Color = e.get("col", Color(0.8, 0.8, 0.8))
+	match String(e.get("theme", "")):
+		"moss":
+			Kit.sphere(g, 0.36, col.darkened(0.3), Vector3(0, top + 0.02, 0), Vector3(1.1, 0.6, 1.1))
+			Kit.torus(g, 0.3, 0.4, col.darkened(0.45), Vector3(0, top - 0.02, 0))
+			Kit.cylinder(g, 0.02, 0.03, 0.22, Color(0.3, 0.6, 0.2), Vector3(0, top + 0.28, 0))
+			for sx in [-1.0, 1.0]:
+				Kit.sphere(g, 0.16, col, Vector3(sx * 0.14, top + 0.4, 0), Vector3(1.4, 0.3, 0.8)).rotation.z = sx * 0.4
+		"ice":
+			Kit.sphere(g, 0.36, col.darkened(0.2), Vector3(0, top + 0.02, 0), Vector3(1.1, 0.6, 1.1))
+			Kit.torus(g, 0.3, 0.4, Color(1, 1, 1), Vector3(0, top - 0.02, 0))
+			for k in 3:
+				var c := Kit.cylinder(g, 0.0, 0.09, 0.4 - abs(k - 1) * 0.1, col.lightened(0.3), Vector3((k - 1) * 0.2, top + 0.3, 0), 0.6, false)
+				c.rotation.z = -(k - 1) * 0.3
+		"nest":
+			for sx in [-1.0, 1.0]:
+				Kit.sphere(g, 0.24, col, Vector3(sx * w * 0.5, 0.16, w * 0.4), Vector3(1, 0.5, 1.2))
+				Kit.torus(g, 0.17, 0.27, Color(0.45, 0.3, 0.15), Vector3(sx * w * 0.5, 0.05, w * 0.4))
+				Kit.cylinder(g, 0.02, 0.02, 0.3, Color(0.4, 0.28, 0.12), Vector3(sx * w * 0.5, 0.3, w * 0.4)).rotation.z = sx * 0.6
+		"cloud":
+			for sx in [-1.0, 1.0]:
+				for k in 3:
+					Kit.sphere(g, 0.13 + (0.04 if k == 1 else 0.0), Color(1, 1, 1), Vector3(sx * w * 0.5 + (k - 1) * 0.13, 0.14 + (0.06 if k == 1 else 0.0), w * 0.4), Vector3(1, 0.8, 1), 0.3)
+				Kit.torus(g, 0.16, 0.26, Color(0.6, 0.85, 1.0), Vector3(sx * w * 0.5, 0.03, w * 0.4), 0.8)
+		"gate":
+			Kit.torus(g, w * 0.4, w * 0.5, Color(0.5, 0.5, 0.55), Vector3(0, h * 0.62, w * 0.18))
+			Kit.box(g, Vector3(0.3, 0.36, 0.08), col, Vector3(0, h * 0.46, w * 0.58), 0.2)
+			Kit.cylinder(g, 0.0, 0.15, 0.14, col.lightened(0.2), Vector3(0, h * 0.24, w * 0.58)).rotation.x = PI
+			Kit.sphere(g, 0.06, Color(1, 0.8, 0.25), Vector3(0, h * 0.48, w * 0.64), Vector3.ONE, 0.8)
+		_:    # shadow
+			Kit.torus(g, w * 0.4, w * 0.5, Color(0.2, 0.15, 0.3), Vector3(0, h * 0.62, w * 0.18))
+			Kit.sphere(g, 0.17, col, Vector3(0, h * 0.46, w * 0.58), Vector3.ONE, 0.9)
+			Kit.torus(g, 0.2, 0.26, Color(0.75, 0.5, 1.0), Vector3(0, h * 0.46, w * 0.58), 0.9).rotation.x = PI / 2
 
 
 ## 어려움 전용 옷: 붉은 색에 불꽃 느낌 (모자=뿔, 신발=불꽃 발, 목걸이=불씨 펜던트)
@@ -566,7 +609,7 @@ static func _hand_spots(hero: Node3D) -> Array:
 static func _glove_on_hands(hero: Node3D, id: String) -> void:
 	var Rules2 := preload("res://scenes/survivor/survivor_rules.gd")
 	var col: Color = Rules2.EQUIP[id].get("col", Color(0.8, 0.8, 0.8))
-	var big := id.ends_with("_b") or bool(Rules2.EQUIP[id].get("hard", false))
+	var big: bool = id.ends_with("_b") or bool(Rules2.EQUIP[id].get("hard", false)) or Rules2.EQUIP[id].has("tstage")
 	var skin := Color(0.6, 0.4, 0.2)
 	if hero and hero.get("_col") != null:
 		skin = hero.get("_col")
@@ -614,7 +657,7 @@ static func _armor_spot(hero: Node3D) -> Vector3:
 static func _generic_gear(g: Node3D, id: String, _h: float, _w: float, spot := Vector3(0.45, 0.5, 0.25)) -> void:
 	var Rules2 := preload("res://scenes/survivor/survivor_rules.gd")
 	var col: Color = Rules2.EQUIP[id].get("col", Color(0.8, 0.8, 0.8))
-	var big := id.ends_with("_b") or bool(Rules2.EQUIP[id].get("hard", false))
+	var big: bool = id.ends_with("_b") or bool(Rules2.EQUIP[id].get("hard", false)) or Rules2.EQUIP[id].has("tstage")
 	var r := spot.x
 	var y := spot.y
 	var z := spot.z

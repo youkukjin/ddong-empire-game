@@ -584,8 +584,8 @@ func _run() -> void:
 	check(rq2.equip_ids == ["shoe_rain"] and rq2.max_hp == hpk + 5.0, "똥마다 자기 장비만 낄 수 있어요 (꼬마 똥은 광부 헬멧 못 껴요)")
 	var heroes_items := {}
 	for eid in Rules.EQUIP:
-		if Rules.is_hard_outfit(String(eid)):
-			continue    # 어려움 전용 옷은 따로 세요
+		if Rules.is_hard_outfit(String(eid)) or Rules.is_theme_outfit(String(eid)):
+			continue    # 어려움·무대 전용 옷은 따로 세요
 		heroes_items[Rules.EQUIP[eid].hero] = int(heroes_items.get(Rules.EQUIP[eid].hero, 0)) + 1
 	check(heroes_items.size() == 9 and heroes_items["rock"] == 13 and heroes_items["ddonggun"] == 13 and heroes_items["ddongyeon"] == 13, "똥마다 5칸 13벌이 따로 있어요")
 	var per_slot_ok := true
@@ -593,10 +593,36 @@ func _run() -> void:
 		for sl in Rules.EQUIP_SLOTS:
 			var cnt := 0
 			for eid in Rules.EQUIP:
-				if Rules.EQUIP[eid].hero == String(hh) and Rules.EQUIP[eid].slot == sl and not Rules.is_hard_outfit(String(eid)):
+				if Rules.EQUIP[eid].hero == String(hh) and Rules.EQUIP[eid].slot == sl and not Rules.is_hard_outfit(String(eid)) and not Rules.is_theme_outfit(String(eid)):
 					cnt += 1
 			per_slot_ok = per_slot_ok and cnt == (2 if sl == "glove" or sl == "armor" else 3)
 	check(per_slot_ok, "영웅마다 모자·신발·목걸이 3벌씩, 장갑·갑옷 2벌씩")
+	# 무대 전용 옷 (2026-12-13 수집): 영웅마다 칸마다 2벌(장갑·모자·신발·갑옷·목걸이 = 영웅당 10벌), 그 무대 마지막 보스에서 나와요
+	var theme_ok := true
+	for hh in Rules.HEROES:
+		for sl in Rules.EQUIP_SLOTS:
+			var tc := 0
+			for eid in Rules.EQUIP:
+				if Rules.is_theme_outfit(String(eid)) and Rules.EQUIP[eid].hero == String(hh) and Rules.EQUIP[eid].slot == sl:
+					tc += 1
+			theme_ok = theme_ok and tc == 2
+	check(theme_ok, "영웅마다 무대 전용 옷이 칸마다 2벌")
+	check(Rules.outfit_source("hat_t2_kid") == "t2" and Rules.outfit_source_text("hat_t2_kid").ends_with("마지막 보스"), "무대 전용 옷 나오는 곳")
+	var tr := Rules.new(71)
+	tr.set_hero("kid")
+	tr.set_stage(2)
+	tr.outfit_pool = ["hat_t2_kid", "hat_t1_kid"]
+	var tboss := {"boss": true, "kind": "demon", "pos": Vector2.ZERO}
+	var got_t := false
+	for i in 200:
+		tr.items.clear()
+		tr.outfit_pool = ["hat_t2_kid", "hat_t1_kid"]
+		tr._outfit_drop(tboss)
+		for it in tr.items:
+			if it.kind == "outfit":
+				check(it.oid == "hat_t2_kid", "무대 2 마지막 보스는 무대 2 옷만 떨어뜨려요")
+				got_t = true
+	check(got_t, "무대 전용 옷이 실제로 떨어져요")
 	# 어려움 전용 옷 (2026-12-06): 영웅마다 칸마다 1벌, 어려움에서만 떨어져요
 	var hard_ok := true
 	for hh in Rules.HEROES:
