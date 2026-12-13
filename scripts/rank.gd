@@ -129,9 +129,18 @@ static func load_board(tree: SceneTree, stage: int, hard: bool, done: Callable) 
 static func parse(r: Dictionary) -> Dictionary:
 	var out := {"top": [], "me": {}}
 	var me: Dictionary = _entry(r.me) if r.get("me") is Dictionary else {}
+	var seen := {}
 	for e in r.get("top", []):
 		if e is Dictionary:
 			var row := _entry(e)
+			# 같은 닉네임은 첫 줄(가장 좋은 기록)만, 욕 닉네임은 기본 이름으로
+			var nm := String(row.name)
+			if NameFilter.is_bad(nm):
+				nm = "똥 용사"
+				row["name"] = nm
+			if seen.has(nm.to_lower()):
+				continue
+			seen[nm.to_lower()] = true
 			row["mine"] = not me.is_empty() and int(row.rank) == int(me.rank)
 			out.top.append(row)
 	out.me = me
