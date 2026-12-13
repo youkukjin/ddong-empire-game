@@ -608,6 +608,19 @@ static func stage_affinity_of(hid: String, st: int) -> float:
 	return maxf(0.5, 1.0 + (a - 1.0) * Remote.num("affinity_scale"))
 
 
+## 한눈에 보이는 궁합 글 (무대 고르기·판 중 표시): 좋으면 "궁합 좋음! 강해요 +15%", 나쁘면 "궁합 나쁨... 약해져요 -10%", 보통이면 ""
+static func affinity_badge(hid: String, st: int, is_raid := false) -> String:
+	if is_raid or not Remote.on("stage_affinity"):
+		return ""
+	var a := stage_affinity_of(hid, st)
+	var pct := int(round((a - 1.0) * 100.0))
+	if pct > 0:
+		return "궁합 좋음! 강해요 +%d%%" % pct
+	if pct < 0:
+		return "궁합 나쁨... 약해져요 %d%%" % pct
+	return ""
+
+
 ## 영웅 고르기에 보여 줄 글: {"up": [무대 이름들], "down": [...]}
 static func affinity_names(hid: String) -> Dictionary:
 	var up: Array = []
