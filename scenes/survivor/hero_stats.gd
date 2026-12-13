@@ -14,6 +14,7 @@ static func of(hid: String) -> Dictionary:
 	var r := Rules.new()
 	r.set_hero(hid)
 	r.apply_hero_level(Save.hero_level(hid))
+	r.apply_hero_star(Save.hero_star(hid))
 	var eq: Array = []
 	var eq_lv := {}
 	for slot in Rules.EQUIP_SLOTS:
@@ -27,7 +28,7 @@ static func of(hid: String) -> Dictionary:
 	var atk: float = r.damage_mult() * Remote_num("hero_dmg_mult")
 	var wid := String(Rules.HEROES[hid].weapon)
 	var rp := Runes.power_pct(hid, wid)
-	var base := Rules.skill_power(wid, Save.skill_level(hid, wid)) * (100 + rp) / 100
+	var base := Rules.skill_power(wid, Save.skill_level(hid, wid), Save.skill_star(hid, wid)) * (100 + rp) / 100
 	return {
 		"hp": int(round(r.max_hp)),
 		"atk": int(round(atk * 100.0)),
