@@ -126,6 +126,17 @@ static func toggle_show(id: String) -> void:
 	Save.set_value("show", cur, SECTION)
 
 
+## 진열대가 가득 찼을 때 한 칸을 골라 바꾸기 (자리는 그대로)
+static func replace_show(old_id: String, new_id: String) -> void:
+	var cur := showcase()
+	var i := cur.find(old_id)
+	var b := get_badge(new_id)
+	if i < 0 or b.is_empty() or not earned(b) or cur.has(new_id):
+		return
+	cur[i] = new_id
+	Save.set_value("show", cur, SECTION)
+
+
 static func _comma(n: int) -> String:
 	var t := str(n)
 	var out := ""

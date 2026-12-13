@@ -47,13 +47,13 @@ enabled=PackedStringArray("res://addons/ddong_admob/plugin.cfg", "res://addons/d
 
 theme/custom_font="res://assets/fonts/Jua-Regular.ttf"
 
-[internationalization]
-
-locale/fallback="ko"
-
 [input_devices]
 
 pointing/emulate_touch_from_mouse=true
+
+[internationalization]
+
+locale/fallback="ko"
 
 [rendering]
 
