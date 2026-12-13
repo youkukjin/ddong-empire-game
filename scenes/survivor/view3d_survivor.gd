@@ -799,13 +799,18 @@ func _sync_enemies(rules) -> void:
 				rot = rot * Basis(Vector3.RIGHT, -sin(ks * PI) * 0.7)
 				hop = sin(ks * PI) * 0.1
 		var look: Dictionary = ENEMY_LOOKS.get(String(ST.props), ENEMY_LOOKS.yard)
-		var ki := 1 if (e.kind == "runner" or e.kind == "archer") else (2 if e.kind == "brute" else 0)
+		var ki := 1 if (e.kind == "runner" or e.kind == "archer" or e.kind == "mortar") else (2 if e.kind == "brute" else 0)
 		var col: Color = look.body[ki]
 		var hcol: Color = look.hat[ki]
 		if e.kind == "archer":    # 원거리 똥: 무대 색에 밝은 모자, 겨눌 때 몸이 빨개져요
 			hcol = (look.top as Color)
 			if float(e.get("wind", 0.0)) > 0.0:
 				col = col.lerp(Color(1, 0.3, 0.25), 0.6)
+		if e.kind == "mortar":    # 포격 똥: 어두운 몸에 주황 모자, 겨눌 때 몸이 주황빛
+			col = col.darkened(0.25)
+			hcol = Color(1.0, 0.6, 0.15)
+			if float(e.get("wind", 0.0)) > 0.0:
+				col = col.lerp(Color(1, 0.55, 0.1), 0.6)
 		var tcol: Color = look.top
 		if float(e.get("slow_until", 0.0)) > rules.time:
 			col = col.lerp(Color(0.62, 0.86, 1.0), 0.65)

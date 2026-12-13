@@ -42,7 +42,13 @@
 원격 설정: `switches.boss_skill_extra`(끄면 첫 스킬만), `boss_skill_extra_cd`(두 번째 스킬 쿨타임 배수, 기본 1.0). 코드 `BOSS_SKILLS`의 `*_b` 항목·`boss_skill_zones`·`_boss_skill_tick`(`skill_n`으로 번갈아). 확인 tests/archer_test.gd.
 
 ### 원거리 똥 (졸개)
-- 판 시작 **3분(180초)** 뒤부터만 나와요(`archer_start_sec`). 졸개가 하나 나올 때 `archer_rate`(0.14) 확률, 동시에 최대 `archer_max`(7). 일반·어려움 모드 같고 무대 10곳 모두, 모습은 무대 졸개 색(ENEMY_LOOKS)에 밝은 모자.
+- **판 시작부터**(`archer_start_sec` 0) 나와요. 처음 2마리, 45초마다 한 마리씩 늘어 최대 `archer_max`. 졸개가 하나 나올 때 `archer_rate`(0.14) 확률, 동시에 최대 `archer_max`(7). 일반·어려움 모드 같고 무대 10곳 모두, 모습은 무대 졸개 색(ENEMY_LOOKS)에 밝은 모자.
 - 영웅과 330~470 거리를 지키며 서요(가까우면 물러나요). 쏘기 전 0.9초 동안 멈추고 **가느다란 빨간 줄**로 겨눈 방향을 보여 주고 몸이 빨개져요, 그 뒤 느린 탄 한 발(속도 `archer_shot_speed` 250, 영웅보다 느림, 4.5초 뒤 사라짐). 줄 옆으로 비키면 안 아파요.
 - 피해 = 그 똥 몸통 피해 x `archer_dmg`(1.1), 갑옷은 같이 막고 맞으면 0.8초 무적. 다음 발까지 `archer_cd`(3.6초 ±15%). 끄기 `switches.archer`. 레이드에는 안 나와요.
 - 코드: `survivor_rules.gd` `_archer_ok`·`_archer_step`·`_eshots_tick`(이벤트 eshot_warn/eshot/eshot_cancel), 그림 `view3d_survivor.gd` `eshot_warn`·`_sync_eshots`, 캡처 tests/archer_boss_shots.gd.
+
+## 포격 똥 [제안] (2026-12-13 주인님 "원거리 범위공격하는 똥 추가")
+- 멀리서 영웅 **서 있던 자리**에 **빨간 동그라미**(반지름 `mortar_r` 95)를 1.4초 예고하고(몸이 주황빛) 쾅 터뜨려요. 동그라미 밖으로 비키면 안 아파요. 모습: 무대 졸개 색의 어두운 몸+주황 모자(직선 탄 원거리는 밝은 모자).
+- 판 시작 `mortar_start_sec`(20초) 뒤부터, 졸개 하나 나올 때 `mortar_rate`(0.08) 확률, 처음 1마리 → 60초마다 한 마리씩 늘어 최대 `mortar_max`(4). 일반·어려움 같고 무대 10곳 모두, 레이드엔 없음.
+- 피해 = 몸통 피해 x `mortar_dmg`(1.4), 갑옷 같이 막음, 맞으면 0.8초 무적. 간격 `mortar_cd`(5.5초). 끄기 `switches.mortar`.
+- 코드: `survivor_rules.gd` `_mortar_ok`·`_mortar_step`(이벤트 mortar_warn/mortar_fire), 그림은 보스 스킬 바닥 표시(`bskill_warn/fire`) 재사용, 캡처 tests/mortar_shots.gd, 확인 tests/archer_test.gd.
