@@ -264,3 +264,63 @@ Normal · 지금|Normal · Now
 미션을 깨면 부적이 열려요. 끼우는 건 캐릭터 고르기에서!|Clear missions to unlock charms. Equip them on the hero select screen!
 미션: %s|Mission: %s
 열림|Unlocked
+배지|Badges
+메달을 눌러 내 진열대(3개)에 올려요. 프로필에도 보여요!|Tap a medal to put it on your shelf (3 max). It shows on your profile too!
+빈 칸|Empty
+진열 중|On shelf
+방귀|Farts
+청소|Cleanup
+보스 사냥|Boss Hunter
+구세주|Savior
+개근|Attendance
+버티기|Endurance
+똥 박사|Poop Doctor
+옷 부자|Outfit Rich
+부적 수집가|Charm Collector
+레벨왕|Level King
+탐험가|Explorer
+방귀 뀌기|Farting
+적 물리치기|Defeating enemies
+보스 처치|Boss defeats
+대마왕 처치|Demon King defeats
+도전한 판|Runs played
+버틴 시간|Time survived
+도감 채우기|Codex entries
+옷 모으기|Outfits collected
+부적 열기|Charms unlocked
+사용자 레벨|User level
+열린 무대|Stages unlocked
+새 칭호·부적·배지 얻음! |New title/charm/badge earned! 
+동 방귀 배지|Bronze Fart Badge
+은 방귀 배지|Silver Fart Badge
+금 방귀 배지|Gold Fart Badge
+동 청소 배지|Bronze Cleanup Badge
+은 청소 배지|Silver Cleanup Badge
+금 청소 배지|Gold Cleanup Badge
+동 보스 사냥 배지|Bronze Boss Hunter Badge
+은 보스 사냥 배지|Silver Boss Hunter Badge
+금 보스 사냥 배지|Gold Boss Hunter Badge
+동 구세주 배지|Bronze Savior Badge
+은 구세주 배지|Silver Savior Badge
+금 구세주 배지|Gold Savior Badge
+동 개근 배지|Bronze Attendance Badge
+은 개근 배지|Silver Attendance Badge
+금 개근 배지|Gold Attendance Badge
+동 버티기 배지|Bronze Endurance Badge
+은 버티기 배지|Silver Endurance Badge
+금 버티기 배지|Gold Endurance Badge
+동 똥 박사 배지|Bronze Poop Doctor Badge
+은 똥 박사 배지|Silver Poop Doctor Badge
+금 똥 박사 배지|Gold Poop Doctor Badge
+동 옷 부자 배지|Bronze Outfit Rich Badge
+은 옷 부자 배지|Silver Outfit Rich Badge
+금 옷 부자 배지|Gold Outfit Rich Badge
+동 부적 수집가 배지|Bronze Charm Collector Badge
+은 부적 수집가 배지|Silver Charm Collector Badge
+금 부적 수집가 배지|Gold Charm Collector Badge
+동 레벨왕 배지|Bronze Level King Badge
+은 레벨왕 배지|Silver Level King Badge
+금 레벨왕 배지|Gold Level King Badge
+동 탐험가 배지|Bronze Explorer Badge
+은 탐험가 배지|Silver Explorer Badge
+금 탐험가 배지|Gold Explorer Badge

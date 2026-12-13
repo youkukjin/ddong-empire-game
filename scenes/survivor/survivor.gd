@@ -25,6 +25,7 @@ const ItemNav := preload("res://scenes/survivor/item_nav.gd")
 const ResultItems := preload("res://scenes/survivor/result_items.gd")
 const Titles := preload("res://scripts/titles.gd")
 const Codex := preload("res://scripts/codex.gd")
+const Badges := preload("res://scripts/badges.gd")
 const Charms := preload("res://scenes/survivor/charms.gd")
 const Gags := preload("res://scripts/gags.gd")
 const UserLevel := preload("res://scripts/user_level.gd")
@@ -1448,6 +1449,7 @@ func _finish(win: bool) -> void:
 		for cid in Charms.unlocked_ids():
 			if not charms_before.has(cid):
 				_new_titles.append(String(Charms.DATA[cid].name))
+		_new_titles.append_array(Badges.check_new())    # 배지 (2026-12-13 수집)
 	_codex_new = Codex.record_run(rules.codex_seen, rules.raid)
 	# 스킬별 한 판 최고 피해를 기록해요 (강화창에 보여줘요, 2026-11-29 사용자 "스킬강화창에 데미지들을 표현해줘")
 	for k in rules.dmg_by:
@@ -1501,7 +1503,7 @@ func _show_result() -> void:
 			"level": rules.level, "cleared": rules.boss_defeated})
 		lines = "칭호: " + " / ".join(ts) + "\n" + lines
 	if not _new_titles.is_empty() and Titles.on():
-		lines = "새 칭호·부적 얻음! " + " / ".join(_new_titles) + "\n" + lines
+		lines = "새 칭호·부적·배지 얻음! " + " / ".join(_new_titles) + "\n" + lines
 	if not _codex_new.names.is_empty():
 		lines = "도감에 새로 적혔어요! %s (똥전 +%d)\n" % [" / ".join(_codex_new.names.slice(0, 3)) + (" 외 %d" % (_codex_new.names.size() - 3) if _codex_new.names.size() > 3 else ""), int(_codex_new.coins)] + lines
 	if not win:
