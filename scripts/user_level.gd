@@ -23,9 +23,11 @@ static func need(level: int) -> int:
 
 
 ## 한 판에서 받는 경험치: 기본 + 처치 수 + 버틴 시간 (어려움·무대 보너스 없음, 단순하게)
-static func gain_of_run(kills: int, seconds: float, hard := false) -> int:
+static func gain_of_run(kills: int, seconds: float, hard := false, hell := false) -> int:
 	var g := Remote.num("user_level_xp_run") + float(kills) * Remote.num("user_level_xp_kill") + seconds * Remote.num("user_level_xp_sec")
-	if hard:
+	if hell:
+		g *= Remote.num("user_level_xp_hell")
+	elif hard:
 		g *= Remote.num("user_level_xp_hard")
 	return maxi(1, int(round(g)))
 

@@ -213,3 +213,23 @@ Lv %d ★%d 최고!|Lv %d ★%d Max!
 별빛 똥연 갑옷|Starlight Cosmo Armor
 성문 똥연 목걸이|Gate Cosmo Necklace
 그림자 똥연 목걸이|Shadow Cosmo Necklace
+[지옥 모드]|[Hell Mode]
+[지옥 난이도]\n|[Hell Mode]\n
+[지옥] 무대 %d: %s\n체력 ×%s · 공격 ×%s · 똥전 ×%s|[Hell] Stage %d: %s\nHP ×%s · Attack ×%s · Poop Coins ×%s
+[%s] 무대 %d: %s\n[잠김]\n앞 무대를 클리어하세요|[%s] Stage %d: %s\n[Locked]\nClear the previous stage
+지옥|Hell
+어려움|Hard
+어려움 · 지금|Hard · Now
+지옥 · 지금|Hell · Now
+일반 · 지금|Normal · Now
+Normal · 지금|Normal · Now
+지옥 (잠김)|Hell (Locked)
+어려움 10번 무대를 클리어하면 열려요|Unlocks when you clear Stage 10 on Hard
+난이도: 지옥|Difficulty: Hell
+지옥 새 무대 열림: |New Hell stage unlocked: 
+ (지옥)| (Hell)
+ (지옥 전용)| (Hell only)
+지옥 전용|Hell only
+어려움·지옥 전용 룬 (합칠 수 없어요)\n어려움에서 아주 가끔, 지옥 마지막 보스는 더 센 룬을 들고 있어요|Hard/Hell-only runes (can't be merged)\nVery rare on Hard; the final boss on Hell carries stronger ones
+마계 |Demon-realm 
+지옥 |Hell 
