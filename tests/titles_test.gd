@@ -51,6 +51,27 @@ func _initialize() -> void:
 	ok(got > 0 and Save.survivor_coins() == c0 + got and Daily.claim(td[0]) == 0, "한 번만 받아요")
 	Daily.fake_today = "2030-01-02"
 	ok(Daily.progress(Daily.todays()[0]) == 0 and not Daily.claimed(td[0]), "다음 날엔 0부터")
+	# 2026-12-13 새 미션 8개: 세는 칸
+	Daily.fake_today = "2030-02-01"
+	Daily.record_run_extra({"hard": true, "hero": "prince", "stage": 0, "ranged": 30, "runefull_clear": true})
+	Daily.record_run_extra({"hard": false, "hero": "rock", "stage": 2, "ranged": 25, "runefull_clear": false})
+	Daily.record_run_extra({"hard": false, "hero": "rock", "stage": 2, "ranged": 0, "runefull_clear": false})
+	Daily.bump("raids"); Daily.bump("outfit"); Daily.bump("rank")
+	var byid := {}
+	for m in Daily.POOL:
+		byid[m.id] = m
+	ok(Daily.progress(byid.d_hard) == 1 and Daily.progress(byid.d_runefull if byid.has("d_runefull") else byid.d_rune) == 1, "어려움·룬 풀장착 셈")
+	ok(Daily.progress(byid.d_ranged) == 50 and Daily.done(byid.d_ranged), "원거리 처치 합산")
+	ok(Daily.progress(byid.d_hero) == 2 and Daily.done(byid.d_hero), "영웅은 서로 다른 것만")
+	ok(Daily.progress(byid.d_stage) == 2 and not Daily.done(byid.d_stage), "무대 2곳은 아직")
+	ok(Daily.done(byid.d_raid) and Daily.done(byid.d_outfit) and Daily.done(byid.d_rank), "레이드·옷·순위표")
+	var c1 := Save.survivor_coins()
+	ok(Daily.claim(byid.d_raid) == 120 and Save.survivor_coins() == c1 + 120, "레이드 보상 120")
+	Daily.fake_today = "2030-02-02"
+	ok(Daily.progress(byid.d_hero) == 0 and Daily.progress(byid.d_hard) == 0, "다음 날엔 0부터")
+	for d in ["2030-03-01", "2030-03-02", "2030-03-03", "2030-03-04"]:
+		Daily.fake_today = d
+		ok(Daily.todays().size() == 3, "하루 3개 유지 " + d)
 	Daily.fake_today = ""
 	print("titles_test: ", "OK" if fails == 0 else "FAILED %d" % fails)
 	quit(1 if fails > 0 else 0)

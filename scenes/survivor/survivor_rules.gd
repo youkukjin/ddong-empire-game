@@ -250,6 +250,7 @@ var invuln := 0.0
 var level := 1
 var xp := 0
 var kills := 0
+var ranged_kills := 0    # 원거리·포격 똥 처치 수 (매일 미션용)
 var coins := 0
 var weapons := {"sword": 1}          # 이름 -> 레벨
 var passives := {}                   # 이름 -> 단계
@@ -1804,6 +1805,8 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 	if e.kind == "mortar" and float(e.get("wind", 0.0)) > 0.0:
 		ev.append({"type": "eshot_cancel", "id": e.id + 1000000})
 	kills += 1
+	if e.kind == "archer" or e.kind == "mortar":
+		ranged_kills += 1
 	if hero_id == "ddonggun":
 		muscle = minf(muscle + 0.004, MUSCLE_MAX + muscle_max_add)
 		if kills % 100 == 0:    # 2026-12-06 주인님 "똥건 근육회복 줄여줘": 50마리 → 100마리마다 (회복량 2% 그대로)

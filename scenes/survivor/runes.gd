@@ -453,6 +453,18 @@ static func slots(hid: String, sid: String) -> int:
 	return n
 
 
+## 열린 룬 칸이 하나 이상 있고 전부 채워졌는지 (매일 미션 "룬 풀장착")
+static func all_filled(hid: String) -> bool:
+	var open_n := 0
+	for sid in _hero_skills(hid):
+		for k in SLOT_COUNT:
+			if is_open(hid, String(sid), k):
+				open_n += 1
+				if equipped(hid, String(sid), k) == "":
+					return false
+	return open_n > 0
+
+
 static func equipped(hid: String, sid: String, slot: int) -> String:
 	return String(Save.get_value("sk_rune_%s_%s_%d" % [hid, sid, slot], "", "survivor"))
 

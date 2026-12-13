@@ -7,6 +7,7 @@ const Save := preload("res://scripts/save_data.gd")
 const Cute := preload("res://scripts/art/cute.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Remote := preload("res://scripts/remote_config.gd")
+const Daily := preload("res://scripts/daily_missions.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 const Stamina := preload("res://scripts/stamina.gd")
@@ -194,6 +195,7 @@ func _up(id: String) -> void:
 	if not Save.equip_owned(id) or cost <= 0:
 		return
 	if Save.buy_equip_up(id, cost):
+		Daily.bump("outfit")
 		Sound.play("power", 1.4, -6.0)
 	else:
 		Sound.play("hurt", 1.2, -6.0)
