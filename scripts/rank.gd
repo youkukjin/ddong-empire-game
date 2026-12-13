@@ -121,9 +121,47 @@ static func _send_next(tree: SceneTree, keys: Array, i: int) -> void:
 		_send_next(tree, keys, i + 1))
 
 
+## 마지막으로 받은 순위표 (메모리 + 기기 저장). 창을 열 때 바로 보여 주고 뒤에서 새로 받아요.
+const CACHE_PATH := "user://rank_cache.json"
+static var cache := {}
+static var _cache_loaded := false
+
+
+static func _ckey(stage: int, hard: bool) -> String:
+	return "%d_%d_%d" % [epoch(), stage, 1 if hard else 0]
+
+
+static func cached(stage: int, hard: bool) -> Dictionary:
+	if not _cache_loaded:
+		_cache_loaded = true
+		if FileAccess.file_exists(CACHE_PATH):
+			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(CACHE_PATH))
+			if d is Dictionary:
+				cache = d
+	var r: Variant = cache.get(_ckey(stage, hard))
+	return r if r is Dictionary else {}
+
+
+static func _store(stage: int, hard: bool, r: Dictionary) -> void:
+	cached(stage, hard)
+	cache[_ckey(stage, hard)] = r
+	var f := FileAccess.open(CACHE_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(cache))
+
+
 ## 순위표 받기. done(결과): {} (실패) 또는 {season, days_left, total, top:[...], me}
 static func load_board(tree: SceneTree, stage: int, hard: bool, done: Callable) -> void:
-	_call(tree, "action=top&stage=%d&hard=%d&dev=%s" % [stage, 1 if hard else 0, Coupon.device_id()], done)
+	_call(tree, "action=top&stage=%d&hard=%d&dev=%s" % [stage, 1 if hard else 0, Coupon.device_id()], func(r: Dictionary) -> void:
+		if not r.is_empty():
+			_store(stage, hard, r)
+		done.call(r))
+
+
+## 게임을 켤 때 1장 순위표를 미리 받아 두기
+static func prefetch(tree: SceneTree) -> void:
+	if enabled():
+		load_board(tree, 0, false, func(_r: Dictionary) -> void: pass)
 
 
 ## 서버 대답을 순위표 화면이 쓰는 모양으로: {top:[{rank,name,time,hero,country,mine}], me:{} }
