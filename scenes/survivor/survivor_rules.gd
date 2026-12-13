@@ -5,6 +5,7 @@ extends RefCounted
 ## 좌표: 넓은 마당 위 픽셀 단위 (왕자가 화면 가운데). 화면 그림과 3D는 이 숫자를 따라 그려요.
 ## 숫자는 처음 정한 값이라 해보고 고쳐요.
 
+const Skins := preload("res://scripts/skins.gd")
 const Gags := preload("res://scripts/gags.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const UserLevel := preload("res://scripts/user_level.gd")    # 원격 설정 (자잘한 숫자 조정)
@@ -259,6 +260,8 @@ var invuln := 0.0
 var level := 1
 var xp := 0
 var kills := 0
+var skin_have: Array = []     # 이미 가진 스킨 id (survivor.gd가 판 시작 때 채워요)
+var skins_got: Array = []     # 이번 판에 새로 나온 스킨 id (판 끝에 Skins.grant)
 var codex_seen := {}    # 도감(2026-12-13 [제안]): 이번 판에 만난 똥 id -> 1 만남 / 2 물리침 (판 끝에 Codex.record_run)
 var ranged_kills := 0    # 원거리·포격 똥 처치 수 (매일 미션용)
 var coins := 0
@@ -4237,7 +4240,17 @@ static func outfit_source_text(id: String) -> String:
 
 
 ## 보스를 물리치면 그 보스에서 나오는 옷 중 하나가 확률로 떨어져요 (확률은 원격 설정 outfit_p_*)
+func _skin_drop(e: Dictionary) -> void:
+	if raid or not e.boss or not Skins.on():
+		return
+	var src := "mid" if e.kind != "demon" else ("high" if stage >= OUTFIT_FIRST_HIGH_STAGE else "final")
+	var got := Skins.roll(src, skin_have + skins_got, rng)
+	if got != "":
+		skins_got.append(got)
+
+
 func _outfit_drop(e: Dictionary) -> void:
+	_skin_drop(e)    # 똥 모양 스킨 (2026-12-13 수집): 옷과 따로 굴려요
 	if raid or not e.boss or outfit_pool.is_empty():
 		return
 	var want: Array = ["mid"] if e.kind != "demon" else ["final"]

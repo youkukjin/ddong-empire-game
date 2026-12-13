@@ -5,6 +5,8 @@ const I18n := preload("res://scripts/i18n.gd")
 ## 모두 pose, blink, god, turn_deg 를 가져서 서바이버 화면이 똑같이 다룰 수 있어요.
 
 const Save := preload("res://scripts/save_data.gd")
+const Skins := preload("res://scripts/skins.gd")
+const SkinModels := preload("res://scripts/view3d/skin_models.gd")
 const Kit := preload("res://scripts/view3d/kit3d.gd")
 const Gags := preload("res://scripts/gags.gd")
 const Prince3D := preload("res://scripts/view3d/prince_3d.gd")
@@ -19,6 +21,10 @@ static func make(id: String) -> Node3D:
 	else:
 		var h := HeroPoop.new()
 		h.id = id
+		if Skins.on():    # 똥 모양 스킨 (2026-12-13 수집): 고른 몸 색·장식
+			h.skin_color = Skins.body_color(id)
+			h.skin_cols = Skins.body_cols(id)
+			h.skin_deco = Skins.deco_shape(id)
 		n = h
 	# 캐릭터마다 웃긴 몸짓 (2026-11-29 사용자: 대기·맞을 때·각성 코믹 연출)
 	var g := Gag.new()
@@ -688,6 +694,9 @@ class HeroPoop extends Node3D:
 	var _god_col := Color(1, 0.8, 0.25)
 	var _sprout: Node3D            # 꼬마 똥 머리 새싹
 	var _s := 0.8                  # 몸 크기
+	var skin_color := Color(0, 0, 0, 0)   # 스킨 몸 색 (투명 = 없음)
+	var skin_cols: Array = []            # 세 겹을 다른 색으로 칠하는 스킨
+	var skin_deco := ""                  # 스킨 장식 모양
 	var _top := 1.0                # 머리 꼭대기 높이
 	var _face_y := 0.6             # 눈 높이
 
@@ -718,14 +727,19 @@ class HeroPoop extends Node3D:
 				# 똥연 [제안] 외계 똥: 가시 돋친 붉은 갈색 공 몸 + 은빛 보라 왕관 + 분홍 광선검 (아드님 그림)
 				_col = Color(0.64, 0.27, 0.21)    # 그림의 붉은 갈색
 				s = 1.0
+		if skin_color.a > 0.0:    # 스킨 몸 색
+			_col = skin_color
 		var stack := [[0.0, 0.85, 0.58], [0.56, 0.66, 0.62], [1.0, 0.45, 0.66]]
 		if id == "runny":
 			stack = [[0.0, 0.95, 0.4], [0.42, 0.7, 0.5], [0.78, 0.45, 0.6]]
 		if id == "ddongyeon":
 			stack = [[0.0, 0.64, 1.0], [0.3, 0.62, 1.0], [0.55, 0.42, 0.9]]    # 세 겹이 겹쳐 하나의 둥근 공이 돼요
 		var lift := 0.55 if id == "ddonggun" else (0.5 if id == "ddongyeon" else 0.0)
+		var ti := 0
 		for t in stack:
-			_tiers.append(Kit.sphere(_body, t[1] * s, _col, Vector3(0, (0.42 + t[0] + lift) * s, 0), Vector3(1, t[2], 0.92)))
+			var tc: Color = skin_cols[ti] if skin_cols.size() > ti else _col
+			ti += 1
+			_tiers.append(Kit.sphere(_body, t[1] * s, tc, Vector3(0, (0.42 + t[0] + lift) * s, 0), Vector3(1, t[2], 0.92)))
 		var top: float = (0.42 + float(stack[2][0]) + lift) * s + 0.3 * s
 		if id != "ddongyeon":    # 똥연은 그림처럼 꼭지 없이 둥근 공 위에 왕관
 			_tiers.append(Kit.sphere(_body, 0.18 * s, _col, Vector3(0.05, top, 0), Vector3(1, 1.1, 1)))
@@ -789,6 +803,8 @@ class HeroPoop extends Node3D:
 		_top = top
 		_face_y = face_y
 		_build_god_form(s, top, face_y)
+		if skin_deco != "":    # 스킨 장식 (2026-12-13 수집)
+			SkinModels.deco(_body, skin_deco, s, top, face_y)
 		_glow = Kit.sphere(self, 1.2, _god_col, Vector3(0, 0.8, 0), Vector3.ONE, 2.0, false)
 		_glow.material_override = Kit.mat(Color(_god_col.r, _god_col.g, _god_col.b, 0.1 if id == "kid" else 0.22), 2.0, 0.5, true, false)
 		_glow.visible = false
