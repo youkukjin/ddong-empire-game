@@ -172,3 +172,5 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 - 원격 공지: `notice_en`(영어 기기용, 없으면 `notice`).
 - 새 글을 넣을 때: 한국어 글을 코드에 쓰고 `tools/i18n/extra.txt`(`한국어|English`) 또는 en_parts에 영어를 더한 뒤 `python3 tools/i18n/build.py`. 확인은 `tests/i18n_test.gd`(한국어 섞임 0, 자리표시자 수 같음)와 `tests/i18n_shots.gd`·`i18n_popups.gd`·`i18n_more_shots.gd`(남은 한국어를 `==> [..]`로 찍음).
 - 용어: 똥=Poop, 똥전=Poop Coins, 똥 왕자=Poop Prince. 영웅: Tiny, Zippy, Puffy, Frosty, Rocky, Goldpoo King, Mighty, Cosmo.
+
+| 장난 방귀 강화(2026-12-13 [제안]) | survivor_rules.gd `fart_radius`(공격 범위 능력치 반영, 최대 fart_area_cap)·`fart_blast`(피해 fart_dmg, 방귀 똥 ×fart_gassy_mult), 원격 설정 fart_dmg·fart_gassy_mult·fart_area_cap; 확인 tests/survivor_rules_test.gd |

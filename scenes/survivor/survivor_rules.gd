@@ -1666,14 +1666,16 @@ func _boss_awaken_limit(e: Dictionary, dmg: float, key: String) -> float:
 
 ## 가끔 나오는 장난 방귀 "뿡!": 가까운 적을 살짝 아프게 하고 밀어내요 (방귀 똥은 더 세고 넓게)
 ## 장난 방귀가 닿는 거리 (2026-11-29 사용자 두 번째: "방구 사거리 그대로 같음" → 110 → 180, 방귀 똥 150 → 240)
+## 2026-12-13 [제안] 공격 범위 능력치(bonus.area)만큼 넓어져요 (최대 ×fart_area_cap). 방귀 똥 특화는 피해 ×fart_gassy_mult
 func fart_radius() -> float:
-	return 240.0 if hero_id == "gassy" else 180.0
+	var a := minf(bonus.area * (1.0 + muscle * 0.5), Remote.num("fart_area_cap"))
+	return (240.0 if hero_id == "gassy" else 180.0) * a
 
 
 func fart_blast() -> Array:
 	var ev: Array = []
 	var r := fart_radius()
-	var amount := (14.0 if hero_id == "gassy" else 8.0) * (1.0 + 0.5 * trait_lv("trait_gassy"))
+	var amount := Remote.num("fart_dmg") * (Remote.num("fart_gassy_mult") if hero_id == "gassy" else 1.0) * (1.0 + 0.5 * trait_lv("trait_gassy"))
 	_src = "fart"
 	for e in enemies:
 		if e.hp > 0.0 and e.pos.distance_to(hero) < r + float(e.radius):
