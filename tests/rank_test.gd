@@ -51,11 +51,11 @@ func _run() -> void:
 	# 가짜 서버
 	Rank.url_override = "http://127.0.0.1:%d/exec" % PORT
 	Save.set_nickname("씩씩이")
-	Rank.submit(self, 1, 125.0, "ddongyeon", "JP", true)
+	Rank.submit(self, 1, 125.0, "ddongyeon", "JP", 1)
 	await create_timer(2.0).timeout
 	check(Save.get_value("pending", {}, "rank").is_empty(), "올리고 나면 비워요")
 	var box := {}
-	Rank.load_board(self, 1, true, func(r: Dictionary) -> void: box.r = r)
+	Rank.load_board(self, 1, 1, func(r: Dictionary) -> void: box.r = r)
 	await create_timer(1.5).timeout
 	var got: Dictionary = box.get("r", {})
 	var parsed := Rank.parse(got)
