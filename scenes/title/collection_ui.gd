@@ -28,7 +28,12 @@ var _body: Control
 var _tab_buttons := {}
 
 
+var _secs_cache: Array = []    # 탭마다 다시 세면 느려서 한 번만 세요 (2026-12-13 "수집칸 누르면 반응이 느려")
+
+
 func _sections() -> Array:
+	if not _secs_cache.is_empty():
+		return _secs_cache
 	var out: Array = []
 	if Codex.on():
 		out.append({"id": "codex", "label": "도감", "got": Codex.found(), "total": Codex.total(), "build": _build_codex})
@@ -42,6 +47,7 @@ func _sections() -> Array:
 		out.append({"id": "sticker", "label": "스티커", "got": Stickers.found(), "total": Stickers.total(), "build": _build_stickers})
 	if Skins.on():
 		out.append({"id": "skin", "label": "모양", "got": Skins.owned_count(), "total": Skins.LIST.size(), "build": _build_skins})
+	_secs_cache = out
 	return out
 
 
@@ -85,7 +91,7 @@ func _ready() -> void:
 	_open(last_tab if ids.has(last_tab) else (String(ids[0]) if not ids.is_empty() else ""))
 
 
-func _open(id: String) -> void:
+func _open(id: String, defer := false) -> void:
 	_tab = id
 	last_tab = id
 	for c in _body.get_children():
@@ -101,9 +107,13 @@ func _open(id: String) -> void:
 		b.size = Vector2(w, 76)
 		if not on:
 			var sid: String = s.id
-			b.pressed.connect(func() -> void: Sound.play("click", 1.0, 0.0); _open(sid))
+			b.pressed.connect(func() -> void: Sound.play("click", 1.0, 0.0); _open(sid, true))
 		_body.add_child(b)
 		x += w + 8.0
+	if defer:    # 눌린 탭 모양을 먼저 보여 주고 다음 프레임에 내용을 만들어요
+		await get_tree().process_frame
+		if _tab != id or not is_inside_tree():
+			return
 	for s in secs:
 		if s.id == id:
 			s.build.call(_body)
@@ -249,7 +259,7 @@ class OutfitRow extends Control:
 		var vp := SubViewport.new()
 		vp.own_world_3d = true
 		vp.transparent_bg = true
-		vp.msaa_3d = Viewport.MSAA_4X
+		vp.msaa_3d = Viewport.MSAA_2X
 		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 		box.add_child(vp)
 		var env := WorldEnvironment.new()
@@ -341,7 +351,7 @@ class CharmRow extends Control:
 		var vp := SubViewport.new()
 		vp.own_world_3d = true
 		vp.transparent_bg = true
-		vp.msaa_3d = Viewport.MSAA_4X
+		vp.msaa_3d = Viewport.MSAA_2X
 		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 		box.add_child(vp)
 		var env := WorldEnvironment.new()
@@ -683,7 +693,7 @@ class HeroPreview extends Control:
 		var vp := SubViewport.new()
 		vp.own_world_3d = true
 		vp.transparent_bg = true
-		vp.msaa_3d = Viewport.MSAA_4X
+		vp.msaa_3d = Viewport.MSAA_2X
 		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 		box.add_child(vp)
 		var env := WorldEnvironment.new()
