@@ -533,7 +533,7 @@ func _play_process(delta: float) -> void:
 		_on_event(ev)
 	while not rules.outfit_drop_fx.is_empty():
 		var odf: Dictionary = rules.outfit_drop_fx.pop_front()
-		if Gags.on() and view3d:
+		if view3d:    # 연출은 개그를 꺼도 항상 보여요 (개그 놀람만 개그 스위치)
 			view3d.on_outfit_drop(odf.pos, int(odf.grade))
 	while not rules.outfit_new.is_empty():
 		_on_outfit(String(rules.outfit_new.pop_front()))
@@ -1607,9 +1607,13 @@ func _on_outfit(id: String) -> void:
 	if not Save.grant_equip(id):
 		return
 	_new_outfits[id] = true
-	var text := "새 옷 획득! %s" % String(Rules.EQUIP[id].name)
-	Sound.play("win", 1.0, -2.0)
-	impact(CENTER + Vector2(0, -200), text, Color(1.0, 0.8, 0.3), 1.6)
+	var g := Rules.outfit_grade(id)
+	var gcol: Color = Rules.OUTFIT_GRADES[g].color
+	var text := "새 옷 획득! [%s] %s" % [String(Rules.OUTFIT_GRADES[g].name), String(Rules.EQUIP[id].name)]
+	Sound.play("win", 1.0 + g * 0.05, -2.0 + g)
+	impact(CENTER + Vector2(0, -200), text, gcol.lightened(0.15), 1.6 + g * 0.15)
+	if view3d:
+		view3d.on_rune_pillar(rules.hero, gcol, false)
 
 
 ## 룬을 주웠어요: 주머니에 바로 넣고, 등급이 높을수록 크게 (전설은 황금빛 기둥 + 큰 소리)

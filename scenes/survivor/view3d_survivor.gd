@@ -1603,6 +1603,7 @@ func _sync_items(rules) -> void:
 		n.visible = true
 		n.position = to3(it.pos, 0.25 + absf(sin(_t * 3.0 + i)) * 0.25)
 		n.rotation.y = _t * 1.5 + i
+		n.scale = Vector3.ONE * (minf(1.0, float(it.get("age", 1.0)) * 3.0) if it.kind == "outfit" else 1.0)    # 옷 상자는 뿅 하고 커져요
 	for i in range(list.size(), _items.size()):
 		if _items[i] != null:
 			_items[i].visible = false
@@ -1625,13 +1626,22 @@ func _make_item(kind: String) -> Node3D:
 		return _make_bean(n, false)
 	if kind.begins_with("outfit|"):    # 옷 선물 상자: 금빛 상자 + 빨간 리본 + 이름표
 		var oid := kind.get_slice("|", 1)
-		_item_label(n, String(Rules.EQUIP[oid].name) if Rules.EQUIP.has(oid) else "새 옷", Color(1.0, 0.85, 0.35), 1.5)
-		Kit.box(n, Vector3(0.6, 0.45, 0.6), Color(1.0, 0.8, 0.25), Vector3(0, 0.25, 0), 1.0, false)
-		Kit.box(n, Vector3(0.64, 0.12, 0.64), Color(1.0, 0.9, 0.5), Vector3(0, 0.52, 0), 1.0, false)
-		Kit.box(n, Vector3(0.12, 0.5, 0.66), Color(0.9, 0.2, 0.25), Vector3(0, 0.26, 0), 1.0, false)
-		Kit.box(n, Vector3(0.66, 0.5, 0.12), Color(0.9, 0.2, 0.25), Vector3(0, 0.26, 0), 1.0, false)
-		Kit.sphere(n, 0.12, Color(0.9, 0.2, 0.25), Vector3(-0.1, 0.65, 0), Vector3.ONE, 0.6)
-		Kit.sphere(n, 0.12, Color(0.9, 0.2, 0.25), Vector3(0.1, 0.65, 0), Vector3.ONE, 0.6)
+		var og := Rules.outfit_grade(oid) if Rules.EQUIP.has(oid) else 1
+		var gc: Color = Rules.OUTFIT_GRADES[og].color
+		var oname := "[%s] %s" % [String(Rules.OUTFIT_GRADES[og].name), String(Rules.EQUIP[oid].name)] if Rules.EQUIP.has(oid) else "새 옷"
+		_item_label(n, oname, gc.lightened(0.25), 1.9 + og * 0.1)
+		var bs := 1.0 + og * 0.18    # 등급이 높을수록 상자가 커요
+		var beam_h := 5.0 + og * 1.5
+		var beam := Kit.cylinder(n, 0.04 + og * 0.01, 0.09 + og * 0.02, beam_h, gc, Vector3(0, beam_h * 0.5, 0), 1.0, false)    # 멀리서도 보이는 빛 기둥
+		beam.transparency = 0.7
+		var ring := Kit.sphere(n, 0.8 * bs, gc, Vector3(0, 0.02, 0), Vector3(1, 0.06, 1), 0.5, false)
+		ring.transparency = 0.5
+		Kit.box(n, Vector3(0.6, 0.45, 0.6) * bs, gc, Vector3(0, 0.25 * bs, 0), 1.0, false)
+		Kit.box(n, Vector3(0.64, 0.12, 0.64) * bs, gc.lightened(0.45), Vector3(0, 0.52 * bs, 0), 1.0, false)
+		Kit.box(n, Vector3(0.12, 0.5, 0.66) * bs, Color(0.9, 0.2, 0.25), Vector3(0, 0.26 * bs, 0), 1.0, false)
+		Kit.box(n, Vector3(0.66, 0.5, 0.12) * bs, Color(0.9, 0.2, 0.25), Vector3(0, 0.26 * bs, 0), 1.0, false)
+		Kit.sphere(n, 0.12 * bs, Color(0.9, 0.2, 0.25), Vector3(-0.1, 0.65 * bs, 0), Vector3.ONE, 0.6)
+		Kit.sphere(n, 0.12 * bs, Color(0.9, 0.2, 0.25), Vector3(0.1, 0.65 * bs, 0), Vector3.ONE, 0.6)
 		return n
 	if kind.begins_with("rune|"):
 		return make_rune(n, kind.get_slice("|", 1))
@@ -2830,12 +2840,14 @@ func gag_surprise() -> void:
 func on_outfit_drop(pos: Vector2, grade: int) -> void:
 	var cols := [Color(0.8, 0.8, 0.85), Color(0.45, 0.9, 0.5), Color(0.4, 0.65, 1.0), Color(0.78, 0.5, 1.0), Color(1.0, 0.8, 0.2)]
 	var col: Color = cols[clampi(grade, 0, 4)]
-	burst(to3(pos, 0.8), col, 8 + grade * 5, 1.0 + grade * 0.35)
+	burst(to3(pos, 0.8), col, 14 + grade * 6, 1.3 + grade * 0.35)
+	Sound.play("power", 1.0 + grade * 0.08, -3.0)
 	if grade >= 3:
 		comic(screen_of(pos) + Vector2(0, -40), "펑! 상자가 터졌다!" if grade == 4 else "뿅! 상자가 열려요", col.lightened(0.2), 0.8 if grade == 4 else 0.6)
 		shake(0.02 + 0.01 * (grade - 3), 0.15)
 		flash(col, 0.18 if grade == 4 else 0.1)
-		gag_surprise()
+		if Gags.on():
+			gag_surprise()
 	if grade == 4:
 		for i in 3:    # 황금 반짝이가 세 번에 나눠 터져요
 			get_tree().create_timer(0.15 * (i + 1)).timeout.connect(func() -> void: burst(to3(pos, 1.2 + i * 0.4), Color(1.0, 0.9, 0.4), 10, 1.4))

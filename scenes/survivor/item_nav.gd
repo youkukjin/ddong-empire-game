@@ -2,6 +2,7 @@ extends Control
 ## 떨어진 아이템 길잡이: 화면 밖 아이템 쪽 가장자리에 귀여운 말풍선 핀이 떠요.
 ## (2026-11-29 사용자: "떨어진 아이템 네비게이션 보여줘", "네비 ui도 바꿔 귀엽게")
 
+const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const Runes := preload("res://scenes/survivor/runes.gd")
 const Cute := preload("res://scripts/art/cute.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
@@ -68,6 +69,8 @@ func _draw() -> void:
 		var col: Color = LOOK.get(String(it.kind), Color.WHITE)
 		if it.has("rid"):
 			col = Runes.color_of(String(it.rid))    # 룬은 등급 색 핀
+		elif it.has("oid"):
+			col = Rules.OUTFIT_GRADES[Rules.outfit_grade(String(it.oid))].color    # 옷도 등급 색 핀
 		_pin(at, dir, col)
 		_icon(String(it.kind), at, col)
 
