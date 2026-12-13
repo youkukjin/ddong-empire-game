@@ -71,6 +71,12 @@ func needs_ad() -> bool:
 	return Save.tower_tries_today() >= int(Remote.num("tower_free"))
 
 
+## 이 영웅으로 저장해 둔 스킬 세트가 있는지
+func _snap_ok(start: int) -> bool:
+	var s := Save.tower_snapshot()
+	return start > 1 and String(s.get("hero", "")) == Save.survivor_hero() and int(s.get("floor", 0)) == start
+
+
 func _info_card() -> void:
 	var card := Panel.new()
 	card.add_theme_stylebox_override("panel", Cute.round_box(Cute.CREAM, 34, Color(0.8, 0.62, 0.45), 4))
@@ -82,7 +88,7 @@ func _info_card() -> void:
 	var start := Save.tower_start_floor()
 	var rows_l := [
 		["crown", "최고 기록", ("%d층" % best) if best > 0 else "아직 없어요", Color(0.75, 0.5, 0.05) if best > 0 else Cute.COCOA],
-		["sword", "시작 층", "%d층%s" % [start, " (체크포인트)" if start > 1 else ""], Cute.COCOA],
+		["sword", "시작 층", ("%d층 · 스킬 저장" % start) if _snap_ok(start) else ("%d층%s" % [start, " (체크포인트)" if start > 1 else ""]), Cute.COCOA],
 		["clock", "층마다", "%d초 버티기" % int(Remote.num("tower_floor_sec")), Cute.COCOA],
 		["skull", "보스 층", "5층마다 중간 보스\n10층마다 대마왕", Color(0.8, 0.2, 0.25)],
 	]
@@ -140,12 +146,12 @@ func _buttons() -> void:
 	tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(tip)
 	var tt := Label.new()
-	tt.text = "쓰러질 때까지 계속 올라가요!\n10층을 깨면 다음엔 거기서 시작해요"
+	tt.text = "쓰러질 때까지 계속 올라가요!\n10층을 깨면 스킬까지 저장돼서 다음엔 거기서 시작해요"
 	tt.size = tip.size
 	tt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	Cute.style_label(tt, 26, Color(0.45, 0.22, 0.1))
-	tt.add_theme_font_size_override("font_size", Cute.fit_size(tt.get_theme_font("font"), "10층을 깨면 다음엔 거기서 시작해요", Cute.fs(26), 620, 20))
+	tt.add_theme_font_size_override("font_size", Cute.fit_size(tt.get_theme_font("font"), "10층을 깨면 스킬까지 저장돼서 다음엔 거기서 시작해요", Cute.fs(26), 620, 20))
 	tip.add_child(tt)
 	_go = Cute.button("무료로 도전하기", Vector2(660, 116), 46, Color(0.62, 0.4, 0.9))
 	_go.name = "Btn_도전"

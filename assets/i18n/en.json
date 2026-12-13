@@ -2323,5 +2323,9 @@
 "힘": "Strength",
 "힘을 더 모아요": "Build up more power",
 "힘이 뿡뿡 솟는다!": "Power is toot-ing up!",
-"힘이 콸콸 난다!": "Power is gushing in!"
+"힘이 콸콸 난다!": "Power is gushing in!",
+"%d층 · 스킬 저장": "Floor %d · Skills saved",
+"쓰러질 때까지 계속 올라가요!\n10층을 깨면 스킬까지 저장돼서 다음엔 거기서 시작해요": "Keep climbing until you fall!\nClear floor 10 and your skills are saved for next time.",
+"10층을 깨면 스킬까지 저장돼서 다음엔 거기서 시작해요": "Clear floor 10 and your skills are saved for next time.",
+"어떻게 할까요?\n\n• %d초 버티면 다음 층, 층을 깰 때 체력이 조금 차요\n• 5층마다 중간 보스, 10층마다 대마왕을 잡아요\n• 10층을 깨면 체크포인트! 스킬도 저장돼서 다음엔 거기서 시작해요\n• 층이 오를수록 적이 계속 세져요\n• 쓰러지면 끝, 깬 층만큼 보상을 받아요": "What to do?\n\n• Survive %d sec to reach the next floor and heal a bit\n• Defeat a mid-boss every 5 floors and the big boss every 10\n• Clear floor 10 for a checkpoint! Your skills are saved too\n• Enemies keep getting stronger as you climb\n• Falling ends the run; you get rewards for floors cleared"
 }

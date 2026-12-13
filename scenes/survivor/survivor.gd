@@ -137,7 +137,7 @@ func _setup() -> void:
 	if raid_run:
 		rules.start_raid(raid_kind)
 	if tower_run:
-		rules.start_tower(Save.tower_start_floor())
+		rules.start_tower(Save.tower_start_floor(), Save.tower_snapshot())
 	add_view3d(View)
 	if view3d:
 		view3d.set_hero_star(rules.hero_star)    # 캐릭터 초월 ★3: 금빛 오라
@@ -162,7 +162,7 @@ func _intro_pages() -> Array:
 			"어떻게 할까요?\n\n• 손가락으로 끌어서 걸어요, 공격은 알아서!\n• %d초마다 %s\n  2초 뒤 쾅! 동그라미 밖으로 피해요\n• 졸개를 잡아 레벨 업, 카드로 더 강해져요\n• 쓰러지거나 시간이 끝나면 실패예요" % [int(Remote.num(Rules.RAID_BOSSES[rules.raid_kind].interval)), circles]]
 	if rules.tower:
 		return ["무한의 탑\n\n%d층부터 시작해요!\n층은 끝없이 올라가요." % rules.tower_floor,
-			"어떻게 할까요?\n\n• %d초 버티면 다음 층, 층을 깰 때 체력이 조금 차요\n• 5층마다 중간 보스, 10층마다 대마왕을 잡아요\n• 10층을 깨면 체크포인트! 다음엔 거기서 시작해요\n• 층이 오를수록 적이 계속 세져요\n• 쓰러지면 끝, 깬 층만큼 보상을 받아요" % int(Remote.num("tower_floor_sec"))]
+			"어떻게 할까요?\n\n• %d초 버티면 다음 층, 층을 깰 때 체력이 조금 차요\n• 5층마다 중간 보스, 10층마다 대마왕을 잡아요\n• 10층을 깨면 체크포인트! 스킬도 저장돼서 다음엔 거기서 시작해요\n• 층이 오를수록 적이 계속 세져요\n• 쓰러지면 끝, 깬 층만큼 보상을 받아요" % int(Remote.num("tower_floor_sec"))]
 	var aff: float = rules.affinity()
 	var aff_t := ""
 	if aff > 1.0:
@@ -856,6 +856,9 @@ func _on_event(ev: Dictionary) -> void:
 				_sfx("fart", 1.3, -6.0)
 		"tower_floor":
 			_sfx("power", 1.1, -2.0)
+			if bool(ev.checkpoint):    # 도중에 앱을 꺼도 체크포인트와 스킬 세트는 남아요
+				Save.tower_end(int(ev.cleared), rules.tower_checkpoint_new)
+				Save.tower_set_snapshot(rules.tower_snapshot)
 			if view3d:
 				var msg := "%d층 돌파!" % int(ev.cleared)
 				if bool(ev.checkpoint):
@@ -1350,6 +1353,7 @@ func _finish_tower() -> void:
 		Runes.add(rid, 1)
 		runes.append(rid)
 	Save.tower_end(cleared, rules.tower_checkpoint_new)
+	Save.tower_set_snapshot(rules.tower_snapshot)
 	var record := cleared > old_best
 	Sound.jingle(record)
 	if view3d:
