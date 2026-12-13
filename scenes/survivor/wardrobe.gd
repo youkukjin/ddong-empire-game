@@ -267,7 +267,7 @@ func _refresh() -> void:
 			b.text = "끼우기"
 			Cute.style_button(b, GOLD, 22)
 		else:
-			b.text = SRC_SHORT[Rules.outfit_source(id)]    # 살 수 없어요: 어디서 나오는지 보여 줘요
+			b.text = SRC_SHORT.get(Rules.outfit_source(id), "무대 보스")    # 살 수 없어요: 어디서 나오는지 보여 줘요
 			Cute.style_button(b, Color(0.78, 0.75, 0.72), 22)
 		var u: Button = ups[id]
 		var lv := Save.equip_level(id)
