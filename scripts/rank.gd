@@ -68,7 +68,8 @@ static func _key(stage: int, diff: int) -> String:
 
 
 ## 한 판이 끝나면 불러요. 서버에 올리고, 실패하면 모아 둬요.
-static func submit(tree: SceneTree, stage: int, time_sec: float, hero: String, country: String, diff := 0) -> void:
+static func submit(tree: SceneTree, stage: int, time_sec: float, hero: String, country: String, diff_in: Variant = 0) -> void:
+	var diff := int(diff_in)    # 예전 호출(true/false)도 받아요
 	if not enabled() or int(time_sec * 1000.0) < MIN_MS:
 		return
 	Daily.bump("rank")    # 매일 미션: 순위표에 올리기
