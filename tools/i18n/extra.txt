@@ -120,3 +120,13 @@
 처음 만난 똥을 적어요. 새 칸마다 똥전을 조금 받아요!|Log the poops you meet. Every new entry gives a few Poop Coins!
 아직 못 만났어요. 만나면 똥전 %d개!|Not met yet. Meet it for %d Poop Coins!
 도감에 새로 적혔어요! %s (똥전 +%d)|New in the Codex! %s (Poop Coins +%d)
+초월 ★%d\n%d 똥전|Transcend ★%d\n%d Poop Coins
+초월 ★%d\n%s 똥전|Transcend ★%d\n%s Poop Coins
+Lv %d ★%d 최고!|Lv %d ★%d Max!
+%s 초월 ★%d! 체력·공격 +%d%%|%s transcended ★%d! HP & attack +%d%%
+  몸에 금빛이 감돌아요|  A golden aura surrounds the body
+초월 ★%d 피해 +%d%%|Transcend ★%d  Damage +%d%%
+ · 범위 +15%·빠르게| · Area +15%, faster
+%s 초월 ★%d! 전투력 %s → %s|%s transcended ★%d! Power %s → %s
+  범위·속도도 올라요|  Area and speed rise too
+초월|Transcend
