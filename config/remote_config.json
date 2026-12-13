@@ -55,7 +55,7 @@
   "hard_rune_p_epic": 0.006,
   "rune_max": 3,
   "rune_power_mult": 0.9,
-  "boss_hp_mult": {"bat": 1.0, "captain": 1.0, "golem": 1.0, "wyrm": 1.0, "demon": 1.0},
+  "boss_hp_mult": {"bat": 1.0, "captain": 1.0, "golem": 1.0, "wyrm": 1.0, "demon": 1.5},
   "mid_boss_off": [],
   "raid_boss_hp": 36000,
   "raid_boss_dmg": 100,
