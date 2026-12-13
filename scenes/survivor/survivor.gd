@@ -819,6 +819,16 @@ func _on_event(ev: Dictionary) -> void:
 			if view3d:
 				view3d.bskill_warn(int(ev.id), ev.zones)
 				view3d.comic(CENTER + Vector2(0, -200), "%s! 빨간 곳을 피해요" % ev.name, Color(1, 0.5, 0.4), 0.6)
+		"eshot_warn":    # 원거리 똥이 겨눠요: 조그만 빨간 줄만 (소리 없음)
+			if view3d:
+				view3d.eshot_warn(int(ev.id), ev.pos, float(ev.ang), float(ev.at))
+		"eshot_cancel":
+			if view3d:
+				view3d.bskill_clear(-int(ev.id))
+		"eshot":
+			_sfx("pop", 1.4, -16.0, 0.3)
+			if view3d:
+				view3d.bskill_clear(-int(ev.id))
 		"bskill_fire":
 			_sfx("boom", 0.7, -12.0, 0.2)
 			shake(4.0)

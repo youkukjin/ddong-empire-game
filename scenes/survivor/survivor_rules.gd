@@ -791,6 +791,7 @@ func tick(delta: float, move: Vector2) -> Array:
 	_bean_tick(delta)
 	_spawn(delta, ev)
 	_move_enemies(delta, ev)
+	_eshots_tick(delta, ev)
 	_weapons(delta, ev)
 	_echo_now = false
 	_rune_tick(delta, ev)
@@ -820,6 +821,12 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 			e.speed = 130.0 + m * 6.5
 			e.dmg = 4.0 + m * 0.5
 			e.radius = 18.0
+		"archer":    # 2026-12-13 원거리 똥 [제안]: 멀리서 느린 탄을 쏴요 (판 시작 archer_start_sec초 뒤부터)
+			e.hp = 9.0 + m * 4.5 + m * m * 0.25
+			e.speed = 72.0 + m * 4.0
+			e.dmg = 4.0 + m * 0.5
+			e.radius = 21.0
+			e.shot_cd = 1.2 + rng.randf() * 1.5
 		"brute":
 			e.hp = 60.0 + m * 24.0 + m * m * 2.0
 			e.speed = 58.0 + m * 3.5
@@ -955,6 +962,8 @@ func _spawn(delta: float, ev: Array) -> void:
 			kind = "runner"
 		elif time > 75.0 and r > (0.9 if time < BOSS_TIME else 0.8):
 			kind = "brute"
+		elif _archer_ok() and rng.randf() < Remote.num("archer_rate"):
+			kind = "archer"
 		spawn_enemy(kind, _edge_point())
 
 
@@ -1054,6 +1063,75 @@ func _raid_slam(ev: Array) -> void:
 		ev.append({"type": "hurt", "dmg": taken, "pos": hero})
 
 
+# ------------------------------------------------------------------ 원거리 똥 (2026-12-13 주인님 "원거리 적, 3분 뒤부터", 모두 [제안])
+## 멀리(ARCHER_KEEP_MIN~MAX)서 서서 겨눠요: 예고 줄(ARCHER_WIND초)이 뜨고, 줄 방향으로 느린 탄 한 발. 줄 옆으로 비키면 안 아파요.
+## 숫자는 원격 설정 archer_* (시작 시각·등장 확률·최대 수·탄 속도·피해 배수·간격). 어려움 모드도 같은 규칙이에요.
+const ARCHER_KEEP_MIN := 330.0
+const ARCHER_KEEP_MAX := 470.0
+const ARCHER_WIND := 0.9
+const ARCHER_SHOT_R := 15.0
+const ARCHER_SHOT_LIFE := 4.5
+var eshots: Array = []    # {id, pos, vel, dmg, life}
+var _next_shot_id := 1
+
+
+func _archer_ok() -> bool:
+	if raid or not Remote.on("archer") or time < Remote.num("archer_start_sec"):
+		return false
+	var n := 0
+	for e in enemies:
+		if e.kind == "archer":
+			n += 1
+	return n < int(Remote.num("archer_max"))
+
+
+## 걸음: 양수 = 다가감, 음수 = 뒤로 물러남(부호), 0 = 서서 겨눔. 예고 중엔 멈춰요.
+func _archer_step(e: Dictionary, d: float, spd: float, delta: float, ev: Array) -> float:
+	if float(e.get("wind", 0.0)) > 0.0:
+		e.wind = float(e.wind) - delta
+		if e.wind <= 0.0:
+			e.wind = 0.0
+			var dir := Vector2.from_angle(float(e.aim))
+			var sh := {"id": _next_shot_id, "pos": e.pos + dir * 26.0, "vel": dir * Remote.num("archer_shot_speed"),
+				"dmg": float(e.dmg) * Remote.num("archer_dmg"), "life": ARCHER_SHOT_LIFE}
+			_next_shot_id += 1
+			eshots.append(sh)
+			e.shot_cd = Remote.num("archer_cd") * (0.85 + rng.randf() * 0.3)
+			ev.append({"type": "eshot", "id": e.id, "shot": sh})
+		return 0.0
+	e.shot_cd = float(e.get("shot_cd", 2.0)) - delta
+	if e.shot_cd <= 0.0 and d < 900.0 and revive_calm <= 0.0 and god_left <= 0.0:
+		e.wind = ARCHER_WIND
+		e.aim = (hero - e.pos).angle()
+		ev.append({"type": "eshot_warn", "id": e.id, "pos": e.pos, "ang": e.aim, "at": ARCHER_WIND})
+		return 0.0
+	if d < ARCHER_KEEP_MIN:
+		return -spd
+	if d <= ARCHER_KEEP_MAX:
+		return 0.0
+	return spd
+
+
+func _eshots_tick(delta: float, ev: Array) -> void:
+	for sh in eshots.duplicate():
+		sh.pos += sh.vel * delta
+		sh.life = float(sh.life) - delta
+		var hit: bool = hero.distance_to(sh.pos) < ARCHER_SHOT_R + HERO_RADIUS
+		if hit and (invuln > 0.0 or god_left > 0.0):
+			continue    # 무적이면 그냥 통과
+		if hit:
+			if not _charm_block(ev):
+				var guard: float = bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")
+				var taken: float = float(sh.dmg) * maxf(0.4, 1.0 - guard) * user_hurt * bean_def_mult()
+				hp -= taken
+				invuln = HURT_INVULN
+				ev.append({"type": "hurt", "dmg": taken, "pos": hero})
+			sh.life = 0.0
+		if float(sh.life) <= 0.0:
+			eshots.erase(sh)
+			ev.append({"type": "eshot_end", "sid": sh.id, "hit": hit})
+
+
 # ------------------------------------------------------------------ 보스 고유 스킬 (2026-12-06 주인님 "보스들 스킬 하나씩", 모두 [제안])
 ## 보스마다 자기만의 공격 하나. 바닥에 빨간 예고가 뜨고 warn 초 뒤에 터져요. 예고 밖으로 비키면 안 아파요.
 ## 피해 = 보스 몸통 피해(dmg) x 스킬별 dmg 배수 x 원격 설정 boss_skill_dmg, 쿨타임 x 원격 설정 boss_skill_cd,
@@ -1067,6 +1145,13 @@ const BOSS_SKILLS := {
 	"captain": {"name": "돌격 베기", "warn": 1.3, "cd": 10.0, "dmg": 1.2},
 	"demon": {"name": "어둠 십자 폭발", "warn": 1.5, "cd": 10.0, "dmg": 1.5},
 	"dragon": {"name": "불꽃 별", "warn": 1.7, "cd": 11.0, "dmg": 1.6},    # 6·7·10번 무대 마지막 똥 드래곤
+	# 2026-12-13 주인님 "중간보스들과 마지막 보스 추가스킬" [제안]: 보스마다 두 번째 스킬 (첫 스킬과 번갈아 써요)
+	"bat_b": {"name": "박쥐 떼 급강하", "warn": 1.2, "cd": 11.0, "dmg": 0.9},
+	"golem_b": {"name": "지진 줄기", "warn": 1.7, "cd": 13.0, "dmg": 1.2},
+	"wyrm_b": {"name": "불덩이 비", "warn": 1.3, "cd": 12.0, "dmg": 1.0},
+	"captain_b": {"name": "회오리 베기", "warn": 1.4, "cd": 10.0, "dmg": 1.2},
+	"demon_b": {"name": "암흑 구슬 소나기", "warn": 1.3, "cd": 10.0, "dmg": 1.2},
+	"dragon_b": {"name": "포효 파동", "warn": 1.5, "cd": 11.0, "dmg": 1.4},
 }
 
 
@@ -1103,6 +1188,27 @@ func boss_skill_zones(key: String, e: Dictionary) -> Array:
 			for k in 6:
 				z.append({"shape": "lane", "pos": e.pos, "ang": a + k * PI / 3.0, "len": 1000.0, "r": 42.0, "at": w})
 			z.append({"shape": "donut", "pos": hero, "rin": 170.0, "r": 380.0, "at": w + 0.9})
+		"bat_b":    # 영웅 둘레에 작은 원 다섯 개가 차례로 (가만히 서 있지 말기)
+			for k in 5:
+				z.append({"shape": "circle", "pos": hero + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.0, 380.0), "r": 95.0, "at": w + k * 0.22})
+		"golem_b":    # 영웅 양옆을 지나는 두 줄 (가운데는 안전), 가로 또는 세로
+			var ang := 0.0 if rng.randf() < 0.5 else PI / 2.0
+			for sgn in [-1.0, 1.0]:
+				var off: Vector2 = Vector2.from_angle(ang + PI / 2.0) * 190.0 * float(sgn)
+				z.append({"shape": "lane", "pos": hero + off - Vector2.from_angle(ang) * 800.0, "ang": ang, "len": 1600.0, "r": 75.0, "at": w})
+		"wyrm_b":    # 불덩이 여섯 개가 하늘에서 쿵쿵쿵
+			for k in 6:
+				z.append({"shape": "circle", "pos": hero + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(40.0, 480.0), "r": 105.0, "at": w + k * 0.3})
+		"captain_b":    # 보스 둘레가 위험(멀리 비켜요), 뒤이어 영웅 쪽 베기 줄
+			z.append({"shape": "circle", "pos": e.pos, "r": 300.0, "at": w})
+			z.append({"shape": "lane", "pos": e.pos, "ang": a, "len": 1000.0, "r": 80.0, "at": w + 0.9})
+		"demon_b":    # 어둠 구슬 여덟 개 → 마지막에 영웅 서 있던 자리 큰 폭발
+			for k in 8:
+				z.append({"shape": "circle", "pos": hero + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(60.0, 440.0), "r": 110.0, "at": w + k * 0.18})
+			z.append({"shape": "circle", "pos": hero, "r": 240.0, "at": w + 1.9})
+		"dragon_b":    # 보스 둘레 두 겹 파동: 가운데 안전 → 바깥 띠 사이 틈으로 피해요
+			z.append({"shape": "donut", "pos": e.pos, "rin": 220.0, "r": 440.0, "at": w})
+			z.append({"shape": "donut", "pos": e.pos, "rin": 500.0, "r": 760.0, "at": w + 0.9})
 	for i in z.size():
 		z[i]["i"] = i
 	return z
@@ -1132,9 +1238,13 @@ func _boss_skill_tick(delta: float, ev: Array) -> void:
 		var key := boss_skill_key(String(e.kind))
 		if not BOSS_SKILLS.has(key):
 			continue
-		var spec: Dictionary = BOSS_SKILLS[key]
 		if not e.has("skill_cd"):
 			e.skill_cd = BOSS_SKILL_FIRST
+		if not e.has("skill_zones"):
+			# 두 번째 스킬이 있으면 첫 스킬과 번갈아 써요 (원격 switches.boss_skill_extra)
+			e.skill_key = key + "_b" if (int(e.get("skill_n", 0)) % 2 == 1 and Remote.on("boss_skill_extra") and BOSS_SKILLS.has(key + "_b")) else key
+		key = String(e.get("skill_key", key))
+		var spec: Dictionary = BOSS_SKILLS[key]
 		if e.has("skill_zones"):
 			e.skill_t += delta
 			var left := 0
@@ -1161,7 +1271,8 @@ func _boss_skill_tick(delta: float, ev: Array) -> void:
 			e.skill_cd -= delta
 			if e.skill_cd <= 0.0:
 				var phase := 0.75 if float(e.hp) < float(e.max_hp) * 0.5 else 1.0    # 체력 반 아래면 더 자주
-				e.skill_cd = float(spec.cd) * phase * Remote.num("boss_skill_cd")
+				e.skill_cd = float(spec.cd) * phase * Remote.num("boss_skill_cd") * (Remote.num("boss_skill_extra_cd") if key.ends_with("_b") else 1.0)
+				e.skill_n = int(e.get("skill_n", 0)) + 1
 				e.skill_zones = boss_skill_zones(key, e)
 				e.skill_t = 0.0
 				ev.append({"type": "bskill_warn", "id": e.id, "name": String(spec.name), "zones": e.skill_zones, "key": key})
@@ -1386,6 +1497,11 @@ func _move_enemies(delta: float, ev: Array) -> void:
 					ev.append({"type": "dash", "enemy": e})
 		elif e.kind == "bat":
 			to = to.rotated(sin(time * 3.0 + e.id) * 0.9)
+		if e.kind == "archer":
+			spd = _archer_step(e, d, spd, delta, ev)
+			if spd < 0.0:
+				to = -to
+				spd = -spd
 		if flee_left > 0.0 and not e.boss:
 			to = -to    # 코를 쥐고 도망!
 			spd *= 1.3
@@ -1577,6 +1693,8 @@ func crit_chance() -> float:
 
 func _on_kill(e: Dictionary, ev: Array) -> void:
 	enemies.erase(e)
+	if e.kind == "archer" and float(e.get("wind", 0.0)) > 0.0:
+		ev.append({"type": "eshot_cancel", "id": e.id})
 	kills += 1
 	if hero_id == "ddonggun":
 		muscle = minf(muscle + 0.004, MUSCLE_MAX + muscle_max_add)
