@@ -350,8 +350,9 @@ func _row(place: int, r: Dictionary) -> Control:
 	sb.set_corner_radius_all(20)
 	sb.border_color = Color(0.75, 0.6, 0.45) if place > 3 else MEDALS[place - 1].darkened(0.1)
 	if r.get("mine", false):
-		sb.border_color = Color(0.25, 0.6, 0.9)    # 내 기록 (세계 순위)
-	sb.set_border_width_all(5)
+		sb.border_color = Color(0.1, 0.45, 0.9)    # 내 기록 (세계 순위)
+		sb.bg_color = Color(0.82, 0.92, 1.0)
+	sb.set_border_width_all(10 if r.get("mine", false) else 5)
 	sb.content_margin_left = 18
 	sb.content_margin_right = 18
 	sb.content_margin_top = 10
@@ -388,6 +389,17 @@ func _row(place: int, r: Dictionary) -> Control:
 	nm.text = String(r.get("name", Save.nickname())).left(10)
 	Cute.style_label(nm, 32, Cute.COCOA)
 	who.add_child(nm)
+	if r.get("mine", false):
+		var me_tag := Label.new()
+		me_tag.text = "나"
+		Cute.style_label(me_tag, 26, Color.WHITE)
+		var tb := StyleBoxFlat.new()
+		tb.bg_color = Color(0.1, 0.45, 0.9)
+		tb.set_corner_radius_all(12)
+		tb.content_margin_left = 12
+		tb.content_margin_right = 12
+		me_tag.add_theme_stylebox_override("normal", tb)
+		who.add_child(me_tag)
 	var hero := Label.new()
 	var hname: String = String(Rules.HEROES[hid].name) if Rules.HEROES.has(hid) else hid
 	hero.text = "%s   Lv%d" % [hname, int(r.level)] if r.has("level") else hname
