@@ -82,6 +82,12 @@ static func _card(e: Dictionary) -> Control:
 	c.custom_minimum_size = CARD
 	c.mouse_filter = Control.MOUSE_FILTER_PASS
 	c.name = "Item_%s" % String(e.id).replace(":", "_").replace("!", "H")
+	if e.kind == "outfit":    # 옷은 3D 모델을 돌려 보여 줘요
+		var chip := OutfitChip3D.new()
+		chip.oid = String(e.id)
+		chip.position = Vector2(12, 4)
+		chip.size = Vector2(100, 80)
+		c.add_child(chip)
 	if e.kind == "rune":
 		var chip = RuneUI.RuneChip.new()
 		chip.rid = String(e.id)
@@ -89,6 +95,66 @@ static func _card(e: Dictionary) -> Control:
 		chip.size = Vector2(100, 78)
 		c.add_child(chip)
 	return c
+
+
+## 옷 3D 모델 (작은 SubViewport에서 천천히 돌아요)
+class OutfitChip3D extends SubViewportContainer:
+	const Kit := preload("res://scripts/view3d/kit3d.gd")
+	var oid := ""
+	var _pivot: Node3D
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stretch = true
+		var vp := SubViewport.new()
+		vp.transparent_bg = true
+		vp.own_world_3d = true
+		vp.size = Vector2i(200, 160)
+		vp.msaa_3d = Viewport.MSAA_4X
+		add_child(vp)
+		_pivot = Node3D.new()
+		vp.add_child(_pivot)
+		var cam := Camera3D.new()
+		cam.position = Vector3(0, 0.9, 3.6)
+		cam.rotation.x = -0.25
+		cam.fov = 38
+		vp.add_child(cam)
+		var l := DirectionalLight3D.new()
+		l.rotation = Vector3(-0.9, 0.5, 0)
+		vp.add_child(l)
+		_build()
+
+	func _process(delta: float) -> void:
+		if _pivot:
+			_pivot.rotation.y += delta * 1.2
+
+	func _build() -> void:
+		var base: Color = Rules.EQUIP[oid].get("col", Color(0.8, 0.6, 0.3))
+		var n := _pivot
+		match String(Rules.EQUIP[oid].slot):
+			"hat":
+				Kit.sphere(n, 0.7, base, Vector3(0, 0.75, 0), Vector3(1, 0.75, 1))
+				Kit.cylinder(n, 0.95, 0.95, 0.1, base.lightened(0.2), Vector3(0, 0.45, 0.25))
+				Kit.sphere(n, 0.1, base.lightened(0.4), Vector3(0, 1.3, 0))
+			"glove":
+				Kit.sphere(n, 0.6, base, Vector3(0, 0.55, 0), Vector3(1, 0.9, 0.8))
+				for i in 3:
+					Kit.sphere(n, 0.2, base, Vector3(-0.35 + i * 0.35, 1.05, 0))
+				Kit.cylinder(n, 0.4, 0.4, 0.25, base.lightened(0.25), Vector3(0, 0.0, 0))
+			"shoe":
+				Kit.box(n, Vector3(0.6, 0.9, 0.6), base, Vector3(-0.2, 0.7, 0))
+				Kit.box(n, Vector3(1.2, 0.35, 0.6), base.lightened(0.15), Vector3(0.1, 0.2, 0))
+				Kit.box(n, Vector3(1.3, 0.1, 0.65), Color(0.3, 0.2, 0.15), Vector3(0.1, 0.0, 0))
+			"armor":
+				Kit.box(n, Vector3(1.1, 1.2, 0.6), base, Vector3(0, 0.6, 0))
+				Kit.sphere(n, 0.3, base.lightened(0.2), Vector3(-0.65, 1.1, 0))
+				Kit.sphere(n, 0.3, base.lightened(0.2), Vector3(0.65, 1.1, 0))
+				Kit.sphere(n, 0.18, Color(1, 0.85, 0.3), Vector3(0, 0.7, 0.32))
+			_:
+				Kit.torus(n, 0.5, 0.65, Color(0.85, 0.85, 0.9), Vector3(0, 0.9, 0))
+				Kit.sphere(n, 0.3, base, Vector3(0, 0.15, 0.05))
+				Kit.sphere(n, 0.1, Color(1, 1, 1), Vector3(-0.1, 0.25, 0.3), Vector3.ONE, 0.8, false)
+		_pivot.position.y = -0.5
 
 
 class ItemCard extends Control:
@@ -111,8 +177,6 @@ class ItemCard extends Control:
 		draw_style_box(sb, Rect2(Vector2.ZERO, size))
 		var mid := Vector2(size.x * 0.5, 44)
 		match String(e.kind):
-			"outfit":
-				_outfit(mid, String(e.id), col)
 			"item":
 				_item(mid, String(e.id))
 		var nm := String(e.name)
