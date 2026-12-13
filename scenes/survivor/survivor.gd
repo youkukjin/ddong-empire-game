@@ -1367,7 +1367,7 @@ func _show_result() -> void:
 	var best: bool = _result.best
 	var place: int = _result.place
 	var got := earned + (_ad_bonus(earned) if _doubled else 0)
-	var lines := "버틴 시간 %s   레벨 %d   물리친 적 %d\n똥전 +%d%s (모은 똥전 %d)" % [time_text(rules.time), rules.level, rules.kills, got, (" (광고 %s!)" % _ad_mult_text(_ad_mult)) if _doubled else "", Save.survivor_coins()]
+	var lines := "버틴 시간 %s   레벨 %d   물리친 적 %d" % [time_text(rules.time), rules.level, rules.kills]
 	var ulv_line := LevelUI.result_text(_ulv)
 	if ulv_line != "":
 		lines += "\n" + ulv_line
@@ -1398,10 +1398,44 @@ func _show_result() -> void:
 		["캐릭터 강하게", func() -> void: get_tree().change_scene_to_file(HERO_SCENE)],
 		["장 고르기", go_select],
 		["처음으로", go_title],
-	], _death_portrait(_me_badge(), items_box != null), items_box)
+	], _result_top(got, items_box != null), items_box)
 	if not _ulv_shown:    # 레벨이 올랐으면 축하 연출 (한 번만)
 		_ulv_shown = true
 		LevelUI.celebrate(overlay_root, _ulv)
+
+
+## 결과 창 위쪽: 쓰러진 그림 + 번 똥전을 크게 (2026-12-13 "똥전 얼마 벌었는지 눈에 띄게")
+func _result_top(got: int, small: bool) -> Control:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	col.add_child(_death_portrait(_me_badge(), small))
+	var pc := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1.0, 0.92, 0.55)
+	sb.border_color = Color(0.85, 0.55, 0.1)
+	sb.set_border_width_all(5)
+	sb.set_corner_radius_all(22)
+	sb.content_margin_left = 24
+	sb.content_margin_right = 24
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
+	pc.add_theme_stylebox_override("panel", sb)
+	pc.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	pc.add_child(v)
+	var big := Label.new()
+	big.text = "똥전 +%s%s" % [big_num(got), ("  광고 %s!" % _ad_mult_text(_ad_mult)) if _doubled else ""]
+	big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(big, 54, Color(0.55, 0.3, 0.0), Color.WHITE, 6)
+	v.add_child(big)
+	var tot := Label.new()
+	tot.text = "모은 똥전 %s" % big_num(Save.survivor_coins())
+	tot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(tot, 28, Cute.COCOA)
+	v.add_child(tot)
+	col.add_child(pc)
+	return col
 
 
 ## 이번 판에 주운 아이템 칸 (아이콘·개수·NEW, 없으면 null)
