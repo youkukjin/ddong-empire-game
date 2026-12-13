@@ -9,6 +9,7 @@ const Cute := preload("res://scripts/art/cute.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const Remote := preload("res://scripts/remote_config.gd")
+const Daily := preload("res://scripts/daily_missions.gd")
 const Ads := preload("res://scripts/ads.gd")
 const Runes := preload("res://scenes/survivor/runes.gd")
 const Mutant3D := preload("res://scripts/view3d/mutant_3d.gd")
@@ -326,6 +327,7 @@ var _busy := false
 func _go_fight() -> void:
 	Rules.raid_pick = _kind
 	Save.raid_begin(_kind)
+	Daily.bump("raids")
 	Rules.raid_mode = true
 	get_tree().change_scene_to_file(SURVIVOR_SCENE)
 

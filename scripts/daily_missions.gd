@@ -19,6 +19,15 @@ const POOL := [
 	{"id": "d_runs", "key": "runs", "need": 5, "coins": 100, "text": "서바이버 5판 하기"},
 	{"id": "d_runs2", "key": "runs", "need": 8, "coins": 150, "text": "서바이버 8판 하기"},
 	{"id": "d_time", "key": "minutes", "need": 25, "coins": 120, "text": "합쳐서 25분 버티기"},
+	## 2026-12-13 새 미션 8개 [제안] (오빠 "제안한 것 다 넣어봐"). "set": true 는 서로 다른 것의 수를 세요.
+	{"id": "d_hard", "key": "hard", "need": 1, "coins": 150, "text": "어려움 모드로 한 판 하기"},
+	{"id": "d_raid", "key": "raids", "need": 1, "coins": 120, "text": "레이드 보스에 도전하기"},
+	{"id": "d_rune", "key": "runefull", "need": 1, "coins": 100, "text": "룬을 모두 끼우고 한 판 클리어"},
+	{"id": "d_outfit", "key": "outfit", "need": 1, "coins": 80, "text": "옷 강화 한 번 하기"},
+	{"id": "d_hero", "key": "heroes", "need": 2, "coins": 100, "text": "영웅 2명으로 한 판씩 하기", "set": true},
+	{"id": "d_rank", "key": "rank", "need": 1, "coins": 100, "text": "순위표에 점수 올리기"},
+	{"id": "d_ranged", "key": "ranged", "need": 50, "coins": 120, "text": "원거리·포격 똥 50마리 물리치기"},
+	{"id": "d_stage", "key": "stages", "need": 3, "coins": 200, "text": "서로 다른 무대 3곳에서 한 판씩", "set": true},
 ]
 
 ## 확인용: 비워 두면 기기의 오늘 날짜
@@ -61,7 +70,8 @@ static func todays() -> Array:
 
 static func progress(m: Dictionary) -> int:
 	_sync()
-	return mini(int(Save.get_value(String(m.key), 0, SECTION)), int(m.need))
+	var v = Save.get_value(String(m.key), 0, SECTION)
+	return mini(v.size() if v is Array else int(v), int(m.need))
 
 
 static func done(m: Dictionary) -> bool:
@@ -93,3 +103,35 @@ static func record(add: Dictionary) -> void:
 	for k in add:
 		if int(add[k]) != 0:
 			Save.set_value(String(k), int(Save.get_value(String(k), 0, SECTION)) + int(add[k]), SECTION)
+
+
+## 한 가지가 일어났어요 (레이드 도전·옷 강화·순위표 올리기 같은 것)
+static func bump(key: String, n := 1) -> void:
+	if on():
+		record({key: n})
+
+
+## 서로 다른 것을 세는 칸 (영웅·무대). 같은 값은 한 번만 들어가요. 숫자 칸과 이름이 겹치지 않아요.
+static func _add_set(key: String, val: Variant) -> void:
+	var arr = Save.get_value(key, [], SECTION)
+	if not (arr is Array):
+		arr = []
+	if not arr.has(val):
+		arr = arr.duplicate()
+		arr.append(val)
+		Save.set_value(key, arr, SECTION)
+
+
+## 서바이버 한 판이 끝났어요 (레이드는 빼요): {hard, hero, stage, ranged, runefull_clear}
+static func record_run_extra(x: Dictionary) -> void:
+	if not on():
+		return
+	_sync()
+	var add := {"ranged": int(x.get("ranged", 0))}
+	if bool(x.get("hard", false)):
+		add["hard"] = 1
+	if bool(x.get("runefull_clear", false)):
+		add["runefull"] = 1
+	record(add)
+	_add_set("heroes", String(x.get("hero", "")))
+	_add_set("stages", int(x.get("stage", 0)))

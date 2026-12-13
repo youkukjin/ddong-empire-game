@@ -10,6 +10,7 @@ const Save := preload("res://scripts/save_data.gd")
 const NameFilter := preload("res://scripts/name_filter.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const Coupon := preload("res://scripts/coupon.gd")
+const Daily := preload("res://scripts/daily_missions.gd")
 
 const SALT := "ddong-rank-v1"    # 서버(Code.gs)와 같아야 해요. 앱 안에 들어 있어서 완벽한 보안은 아니에요(간단한 막이)
 const SECTION := "rank"
@@ -70,6 +71,7 @@ static func _key(stage: int, hard: bool) -> String:
 static func submit(tree: SceneTree, stage: int, time_sec: float, hero: String, country: String, hard := false) -> void:
 	if not enabled() or int(time_sec * 1000.0) < MIN_MS:
 		return
+	Daily.bump("rank")    # 매일 미션: 순위표에 올리기
 	var pend: Dictionary = Save.get_value("pending", {}, SECTION)
 	var k := _key(stage, hard)
 	var ms := int(time_sec * 1000.0)

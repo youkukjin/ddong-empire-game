@@ -28,6 +28,7 @@ const Gags := preload("res://scripts/gags.gd")
 const UserLevel := preload("res://scripts/user_level.gd")
 const LevelUI := preload("res://scenes/title/level_ui.gd")
 const Runes := preload("res://scenes/survivor/runes.gd")
+const Daily := preload("res://scripts/daily_missions.gd")
 const CENTER := Vector2(360, 640)    # 세로 화면 가운데
 const JOY_R := 90.0
 
@@ -43,6 +44,7 @@ var _low_cd := 0.0
 var _gem_quip_cd := 0.0
 var _min_said := 0
 var _fart_t := 8.0
+var _runes_full := false    # 판 시작 때 룬 칸이 다 찼는지 (매일 미션)
 var _boss_n := 0        # 이번 판에 쓰러뜨린 보스 수 (칭호 미션용)
 var _fart_n := 0         # 이번 판에 뀐 방귀 수 (결과 칭호용)
 var _taken := 0.0        # 이번 판에 받은 피해 합 (결과 칭호용)
@@ -117,6 +119,7 @@ func _setup() -> void:
 	rules.apply_charm(Charms.equipped(hid))    # 끼운 부적 (영웅마다 한 개)
 	rules.apply_runes(Runes.fx_for_hero(hid))    # 끼운 룬
 	rules.rune_plan = Runes.plan_run(rules.rng, Rules.kit_of(hid), rules.stage, 1.0, rules.hard)    # 이번 판에 나올 룬
+	_runes_full = Runes.all_filled(hid)
 	if raid_run:
 		rules.start_raid(raid_kind)
 	add_view3d(View)
@@ -1335,6 +1338,8 @@ func _finish(win: bool) -> void:
 	if not rules.raid:    # 사용자 레벨 경험치 (2026-12-06 아드님 제안)
 		_ulv = UserLevel.add_xp(UserLevel.gain_of_run(rules.kills, rules.time, rules.hard))
 	if not rules.raid:    # 칭호 미션 숫자 모으기 (레이드는 빼요)
+		Daily.record_run_extra({"hard": rules.hard, "hero": rules.hero_id, "stage": rules.stage,
+			"ranged": rules.ranged_kills, "runefull_clear": _runes_full and rules.boss_defeated})
 		var charms_before := Charms.unlocked_ids()
 		_new_titles = Titles.record_run({"farts": _fart_n, "kills": rules.kills, "bosses": _boss_n, "cleared": rules.boss_defeated,
 			"taken": _taken, "time": rules.time, "storm": rules.storm_stage > 0})
