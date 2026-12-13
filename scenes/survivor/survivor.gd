@@ -864,6 +864,9 @@ func _on_event(ev: Dictionary) -> void:
 				if bool(ev.checkpoint):
 					msg = "%d층 체크포인트!" % int(ev.cleared)
 				impact(CENTER + Vector2(0, -200), msg, Color(1, 0.85, 0.3), 1.3 if bool(ev.checkpoint) else 1.0)
+				if bool(ev.streak_up):
+					impact(CENTER + Vector2(0, -320), "%d층 연속! 적이 거세졌다!!" % (int(ev.streak) * int(Remote.num("tower_streak_floors"))), Color(1, 0.25, 0.2), 1.6)
+					_sfx("roar", 0.7, -4.0, 0.5)
 				if String(ev.cond) != "":
 					view3d.comic(CENTER + Vector2(0, -120), "%d층: %s" % [int(ev.floor), String(Rules.TOWER_COND_NAME[ev.cond])], Color(1, 0.6, 0.4), 0.7)
 		"raid_warn":

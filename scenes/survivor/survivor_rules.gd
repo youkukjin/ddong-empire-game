@@ -1171,7 +1171,12 @@ func tower_big_boss() -> bool:
 ## 층이 오를수록 끝없이 세져요: 1 + 완만한 직선 + 가속 항
 func tower_power() -> float:
 	var f := float(tower_floor - 1)
-	return 1.0 + f * Remote.num("tower_lin") + Remote.num("tower_acc") * pow(f, 1.7)
+	return (1.0 + f * Remote.num("tower_lin") + Remote.num("tower_acc") * pow(f, 1.7)) * pow(Remote.num("tower_streak_mult"), tower_streak())
+
+
+## 이번 도전에서 쓰러지지 않고 연속으로 깬 층이 10개 늘 때마다 1단계 [제안: 2026-12-13 "10층 연속 깨면 많이 쎄지게"]
+func tower_streak() -> int:
+	return mini(maxi(tower_floor - tower_start, 0) / maxi(int(Remote.num("tower_streak_floors")), 1), 15)    # 숫자가 터지지 않게 15단계에서 멈춰요
 
 
 func tower_pace() -> float:
@@ -1248,9 +1253,10 @@ func _tower_clear(ev: Array) -> void:
 		if not e.boss:
 			e.hp = 0.0    # 졸개는 쓸려 나가요 (경험치는 그대로)
 	hp = minf(max_hp, hp + max_hp * Remote.num("tower_heal"))
+	var old_streak := tower_streak()
 	tower_floor += 1
 	_tower_enter_floor()
-	ev.append({"type": "tower_floor", "cleared": cleared, "floor": tower_floor, "checkpoint": cp, "cond": tower_cond})
+	ev.append({"type": "tower_floor", "cleared": cleared, "floor": tower_floor, "checkpoint": cp, "cond": tower_cond, "streak": tower_streak(), "streak_up": tower_streak() > old_streak})
 
 
 func raid_time() -> float:
