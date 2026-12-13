@@ -1,5 +1,7 @@
 extends Control
 const LevelUI := preload("res://scenes/title/level_ui.gd")
+const Badges := preload("res://scripts/badges.gd")
+const BadgeModels := preload("res://scripts/view3d/badge_models.gd")
 const UserLevel := preload("res://scripts/user_level.gd")
 ## 내 이름과 나라 (2026-11-28 사용자: "닉네임을 만들고 순위에는 닉네임과 나라 국기").
 ## 지금은 이 기기의 순위표에 보여요. 다른 사람과 겨루는 세계 순위는 출시 때 붙여요.
@@ -73,7 +75,7 @@ func _ready() -> void:
 		var lst := Cute.round_box(Color(0.3, 0.2, 0.3, 0.8), 28, Color(1, 0.85, 0.4), 3)
 		lst.set_content_margin_all(14)
 		card.add_theme_stylebox_override("panel", lst)
-		card.position = Vector2(110, 850)
+		card.position = Vector2(110, 826)
 		card.custom_minimum_size = Vector2(500, 0)
 		var cc := VBoxContainer.new()
 		cc.add_theme_constant_override("separation", 8)
@@ -95,6 +97,17 @@ func _ready() -> void:
 			el.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			Cute.style_label(el, int(ln[1]), Color(0.7, 1.0, 0.7) if int(ln[1]) == 28 else Color(1, 0.9, 0.5), Color(0.2, 0.1, 0.1), 4)
 			cc.add_child(el)
+		var shown := Badges.showcase() if Badges.on() else []
+		if not shown.is_empty():    # 배지 진열대 (2026-12-13 수집): 고른 메달 최대 3개
+			var br := HBoxContainer.new()
+			br.name = "BadgeShelf"
+			br.alignment = BoxContainer.ALIGNMENT_CENTER
+			br.add_theme_constant_override("separation", 16)
+			for bid in shown:
+				var bd := Badges.get_badge(String(bid))
+				br.add_child(BadgeModels.make_view(String(bd.shape), bd.col, Vector2(96, 96)))
+			cc.add_child(br)
+			cc.move_child(br, 0)
 		add_child(card)
 	var i := 0
 	for c in FlagIcon.COUNTRIES:
@@ -119,7 +132,7 @@ func _ready() -> void:
 		i += 1
 	var save := Cute.button("저장하고 돌아가기", Vector2(460, 100), 34, Cute.MINT)
 	save.name = "Btn_저장"
-	save.position = Vector2(130, 1120)
+	save.position = Vector2(130, 1160)
 	save.pressed.connect(_save)
 	add_child(save)
 	_refresh()

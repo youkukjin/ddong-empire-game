@@ -7,6 +7,8 @@ const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const Codex := preload("res://scripts/codex.gd")
 const Save := preload("res://scripts/save_data.gd")
+const Badges := preload("res://scripts/badges.gd")
+const BadgeModels := preload("res://scripts/view3d/badge_models.gd")
 const Charms := preload("res://scenes/survivor/charms.gd")
 const CharmModels := preload("res://scenes/survivor/charm_models.gd")
 const HeroModels := preload("res://scenes/survivor/hero_models.gd")
@@ -30,6 +32,8 @@ func _sections() -> Array:
 	out.append({"id": "outfit", "label": "옷", "got": oc[0], "total": oc[1], "build": _build_outfits})
 	if Remote.on("charms"):
 		out.append({"id": "charm", "label": "부적", "got": Charms.unlocked_ids().size(), "total": Charms.ORDER.size(), "build": _build_charms})
+	if Badges.on():
+		out.append({"id": "badge", "label": "배지", "got": Badges.earned_count(), "total": Badges.all().size(), "build": _build_badges})
 	return out
 
 
@@ -378,3 +382,128 @@ class CharmRow extends Control:
 		draw_rect(Rect2(116, 80, 400.0 * frac, 10), Color(0.45, 0.85, 0.6) if open else Color(1, 0.75, 0.3))
 		if open:
 			draw_string(FONT, Vector2(520, 36), Cute.t("열림"), HORIZONTAL_ALIGNMENT_RIGHT, 140, 26, Color(0.2, 0.55, 0.5))
+
+
+# ------------------------------------------------------------------ 배지
+var _badge_rows: Control
+var _show_bar: Control
+
+
+func _build_badges(host: Control) -> void:
+	var sub := Label.new()
+	sub.name = "Sub"
+	sub.text = "메달을 눌러 내 진열대(3개)에 올려요. 프로필에도 보여요!"
+	sub.position = Vector2(0, 156)
+	sub.size = Vector2(720, 40)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(sub, 26, Color(0.45, 0.4, 0.55), Color.WHITE, 5)
+	Cute.fit_width(sub, 690.0, 0.6)
+	host.add_child(sub)
+	_show_bar = ShowBar.new()
+	_show_bar.name = "ShowBar"
+	_show_bar.position = Vector2(20, 204)
+	_show_bar.size = Vector2(680, 150)
+	host.add_child(_show_bar)
+	var scroll := ScrollContainer.new()
+	scroll.name = "RowScroll"
+	scroll.position = Vector2(0, 364)
+	scroll.size = Vector2(720, 790)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	host.add_child(scroll)
+	_badge_rows = Control.new()
+	scroll.add_child(_badge_rows)
+	var y := 4.0
+	for g in Badges.GROUPS:
+		var r := BadgeRow.new()
+		r.group = g
+		r.position = Vector2(20, y)
+		r.size = Vector2(680, 178)
+		r.toggled.connect(_on_badge_toggle)
+		_badge_rows.add_child(r)
+		y += 186.0
+	_badge_rows.custom_minimum_size = Vector2(720, y + 8.0)
+	Cute.touch_scroll(scroll)
+
+
+func _on_badge_toggle(id: String) -> void:
+	Sound.play("click", 1.0, 0.0)
+	Badges.toggle_show(id)
+	_open("badge")
+
+
+class ShowBar extends Control:
+	func _ready() -> void:
+		var ids := Badges.showcase()
+		for i in Badges.SHOW_MAX:
+			if i < ids.size():
+				var b := Badges.get_badge(String(ids[i]))
+				var v := BadgeModels.make_view(String(b.shape), b.col, Vector2(120, 120))
+				v.position = Vector2(60 + i * 200, 22)
+				add_child(v)
+
+	func _draw() -> void:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1, 0.96, 0.85)
+		sb.set_corner_radius_all(16)
+		sb.border_color = Color(1, 0.75, 0.3)
+		sb.set_border_width_all(4)
+		draw_style_box(sb, Rect2(Vector2.ZERO, size))
+		var ids := Badges.showcase()
+		for i in Badges.SHOW_MAX:
+			var cx := 120.0 + i * 200.0
+			if i >= ids.size():
+				draw_circle(Vector2(cx, 82), 48, Color(0.93, 0.88, 0.8))
+				draw_string(FONT, Vector2(cx - 40, 130), Cute.t("빈 칸"), HORIZONTAL_ALIGNMENT_CENTER, 80, 20, Color(0.6, 0.52, 0.45))
+			else:
+				var nm := String(Badges.get_badge(String(ids[i])).name)
+				draw_string(FONT, Vector2(cx - 90, 144), Cute.t(nm), HORIZONTAL_ALIGNMENT_CENTER, 180, Cute.fit_size(FONT, nm, 20, 180, 12), Color(0.4, 0.28, 0.2))
+
+
+class BadgeRow extends Control:
+	signal toggled(id: String)
+	var group := {}
+
+	func _ready() -> void:
+		var shows := Badges.showcase()
+		for t in 3:
+			var b := Badges.get_badge("%s_%d" % [group.id, t])
+			var open := Badges.earned(b)
+			var v := BadgeModels.make_view(String(b.shape), b.col, Vector2(130, 110), open)
+			v.position = Vector2(186 + t * 160, 22)
+			add_child(v)
+			var btn := Button.new()
+			btn.flat = true
+			btn.position = Vector2(186 + t * 160, 18)
+			btn.size = Vector2(130, 120)
+			btn.name = "Badge_%s_%d" % [group.id, t]
+			btn.disabled = not open
+			btn.pressed.connect(func() -> void: toggled.emit(String(b.id)))
+			add_child(btn)
+
+	func _draw() -> void:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1, 1, 1)
+		sb.set_corner_radius_all(14)
+		sb.border_color = Color(0.93, 0.85, 0.8)
+		sb.set_border_width_all(3)
+		draw_style_box(sb, Rect2(Vector2.ZERO, size))
+		var nm := String(group.name)
+		draw_string(FONT, Vector2(16, 44), Cute.t(nm), HORIZONTAL_ALIGNMENT_LEFT, 160, Cute.fit_size(FONT, nm, 28, 160, 16), Color(0.35, 0.22, 0.15))
+		var tx := String(group.text)
+		draw_string(FONT, Vector2(16, 78), Cute.t(tx), HORIZONTAL_ALIGNMENT_LEFT, 160, Cute.fit_size(FONT, tx, 20, 160, 12), Color(0.5, 0.42, 0.38))
+		var have := Badges.metric(String(group.key))
+		var ht := "%s%s" % [Badges._comma(have), group.unit]
+		draw_string(FONT, Vector2(16, 112), Cute.t(ht), HORIZONTAL_ALIGNMENT_LEFT, 160, Cute.fit_size(FONT, ht, 22, 160, 12), Color(0.2, 0.55, 0.5))
+		var shows := Badges.showcase()
+		for t in 3:
+			var b := Badges.get_badge("%s_%d" % [group.id, t])
+			var open := Badges.earned(b)
+			var x := 186.0 + t * 160.0
+			var need := "%s%s" % [Badges._comma(int(b.need)), group.unit]
+			draw_string(FONT, Vector2(x - 10, 152), Cute.t(need), HORIZONTAL_ALIGNMENT_CENTER, 150, Cute.fit_size(FONT, need, 20, 150, 12), Color(0.2, 0.55, 0.5) if open else Color(0.55, 0.5, 0.48))
+			if shows.has(String(b.id)):
+				draw_string(FONT, Vector2(x + 20, 20), Cute.t("진열 중"), HORIZONTAL_ALIGNMENT_CENTER, 90, 18, Color(1, 0.55, 0.1))
+			elif not open:
+				var frac := float(Badges.progress(b)) / float(b.need)
+				draw_rect(Rect2(x + 10, 122, 110, 8), Color(0.92, 0.88, 0.84))
+				draw_rect(Rect2(x + 10, 122, 110.0 * frac, 8), Color(1, 0.75, 0.3))
