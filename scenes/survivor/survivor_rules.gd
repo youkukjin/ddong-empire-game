@@ -580,7 +580,7 @@ var user_hurt := 1.0
 
 
 func damage_mult() -> float:
-	return bonus.dmg * float(HERO_POWER.get(hero_id, 1.0)) * (god_dmg() if god_left > 0.0 else 1.0) * (1.0 + muscle) * charm_dmg() * user_atk * bean_atk_mult()
+	return bonus.dmg * float(HERO_POWER.get(hero_id, 1.0)) * (god_dmg() if god_left > 0.0 else 1.0) * (1.0 + muscle) * charm_dmg() * user_atk * bean_atk_mult() * hero_star_atk
 
 
 ## 캐릭터별 기본 피해 보정 (2026-12-03 균형 점검): 시작 스킬 모양 때문에 생기는 세기 차이를 맞춰요.
@@ -1745,6 +1745,7 @@ func damage(e: Dictionary, amount: float, ev: Array, knock := 0.0) -> void:
 		knock = maxf(knock, 30.0)
 	var key := _src if _src != "" else "etc"
 	dmg *= 1.0 + SKILL_DMG_PER * int(skill_up.get(key, 0))    # 스킬 강화
+	dmg *= 1.0 + Remote.num("star_dmg") * int(skill_star.get(key, 0))    # 스킬 초월 ★ (단계마다 +4%)
 	dmg *= 1.0 + _rune(key, "dmg")    # 전설 룬 피해
 	dmg *= Remote.num("hero_dmg_mult")    # 영웅 전체 피해 배수(원격)
 	dmg *= affinity()    # 무대 궁합
@@ -1915,7 +1916,7 @@ func _ready_weapon(id: String, base: float, delta: float) -> bool:
 	_cd[id] = float(_cd.get(id, 0.0)) - delta
 	if _cd[id] > 0.0:
 		return false
-	_cd[id] = _cool(maxf(base, 0.15)) / maxf(1.0 + _rune(id, "cool"), 0.5)    # 룬: 더 빨리(또는 느리게) 쏴요
+	_cd[id] = _cool(maxf(base, 0.15)) / maxf(1.0 + _rune(id, "cool"), 0.5) / (1.0 + STAR3_COOL if int(skill_star.get(id, 0)) >= 3 else 1.0)    # 룬: 더 빨리(또는 느리게) 쏴요
 	if bonus.amount > 0 and ECHO_WEAPONS.has(id):
 		_echo[id] = [int(bonus.amount), ECHO_GAP]
 	if evolved.has(id):
@@ -2212,6 +2213,9 @@ func _weapons(delta: float, ev: Array) -> void:
 func _shoot(kind: String, from: Vector2, dir: Vector2, speed: float, life: float, r: float, dmg: float, pierce: int, color: Color, extra := {}) -> void:
 	var sh := {"kind": kind, "pos": from, "vel": dir * speed, "life": life, "r": r, "dmg": dmg, "pierce": pierce, "hit": {}, "freeze": 1.0, "color": color}
 	sh.merge(extra, true)
+	if int(skill_star.get(_src, 0)) >= SKILL_STAR_MAX:    # ★5: 스킬이 금빛으로 빛나요 (2026-12-13)
+		sh.color = Color(sh.color).lerp(Color(1.0, 0.82, 0.25), 0.65)
+		sh.gold = true
 	shots.append(sh)
 
 
@@ -2717,10 +2721,10 @@ const DMG_LINE := {
 ## 업그레이드 카드 설명: 레벨에 따라 피해가 얼마나 오르는지 적어요 (2026-11-29 사용자: "자세히, 피해가 얼마나 오르는지")
 ## 강화창 전투력: 판 기록이 없어도 보이게, 스킬 피해 공식으로 계산해요 (2026-11-29 사용자: "데미지를 만들어서 스킬창에 두라니깐")
 ## = 판에서 최고 레벨일 때 한 방 피해 × 강화 보너스 × 10
-static func skill_power(id: String, up_lv: int) -> int:
+static func skill_power(id: String, up_lv: int, star := 0) -> int:
 	var d: Array = DMG_LINE.get(id, [10, 4])
 	var hit := float(d[0]) + float(d[1]) * MAX_LEVEL
-	return int(round(hit * (1.0 + SKILL_DMG_PER * up_lv) * 10.0))
+	return int(round(hit * (1.0 + SKILL_DMG_PER * up_lv) * (1.0 + Remote.num("star_dmg") * star) * 10.0))
 
 
 static func skill_hit(id: String, up_lv: int) -> int:
@@ -2854,7 +2858,7 @@ func _apply_trait(id: String) -> void:
 
 ## 캐릭터 강화 (2026-11-29 사용자: "똥대장간은 빼고 각 캐릭 강하게, 각 캐릭마다 별도로 렙업").
 ## 똥전으로 캐릭터마다 따로 Lv을 올려요. 한 Lv마다 그 똥에 맞는 능력이 조금씩 올라요.
-const HERO_LV_MAX := 50    # 2026-11-29 사용자 "레벨을 더 늘려, 무한 모드에서 적도 강해지니": 20 → 30 → 50
+const HERO_LV_MAX := 100    # 2026-12-13 주인님 "초월 케릭은 100렙까지": 50 → 100 (비용은 기존 곡선 이어서). 이전: 20 → 30 → 50
 const HERO_GROWTH := {
 	"kid": {"hp": 4.0, "dmg": 0.03, "xp": 0.02},
 	"runny": {"hp": 4.0, "dmg": 0.03, "speed": 0.015},
@@ -2877,7 +2881,11 @@ static func _lv_cost(lv: int) -> int:
 
 
 static func hero_lv_cost(lv: int) -> int:
-	return _lv_cost(lv)    # 2026-12-06 주인님 "강화 똥전 1.2배"
+	# 2026-12-13 주인님 "50 이후부터는 똥전 사용량 많이 늘려": Lv50부터 기존 곡선 x (3 + 0.1 x (Lv-50)) (원격 high_cost_mult/high_cost_step)
+	var c := _lv_cost(lv)
+	if lv >= 50:
+		c = roundi(float(c) * (Remote.num("high_cost_mult") + Remote.num("high_cost_step") * float(lv - 50)))
+	return c    # 2026-12-06 주인님 "강화 똥전 1.2배"
 
 
 ## "체력 +4, 공격력 +3%" 처럼 한 Lv에 오르는 것
@@ -2896,13 +2904,17 @@ static func _pct(v: float) -> String:
 
 ## 캐릭터 Lv 효과 (Lv 1은 그대로, Lv 2부터 한 단계씩)
 ## 스킬별 강화 (2026-11-29 사용자: "캐릭터 강하게에서 스킬별 강화도"): 캐릭터마다, 스킬마다 Lv 0~5, Lv마다 그 스킬 피해 +5%
-const SKILL_LV_MAX := 30    # 2026-12-06 주인님 "30렙까지": 20 → 30. 이전: 2026-11-29 사용자 "레벨을 더 늘려": 5 → 10 → 20
+const SKILL_LV_MAX := 50    # 2026-12-13 주인님 "스킬도 50렙까지": 30 → 50 (Lv31~50 비용은 기존 곡선 그대로 이어서). 이전 2026-12-06: 20 → 30
 const SKILL_DMG_PER := 0.05    # 2026-11-29 사용자 "15%면 너무 높아 5%로"
 var skill_up: Dictionary = {}    # {스킬 id: 강화 Lv}
 
 
 static func skill_lv_cost(lv: int) -> int:
-	return _lv_cost(lv)    # 2026-12-06 강화 똥전 ×1.2 (원격). 이전 2026-11-29 사용자 "스킬강화 똥전 소모 더": 20+20lv → 40+40lv 
+	# 2026-12-13 주인님 "스킬은 30 이후 사용량 더 늘려": Lv30부터 기존 곡선 x (2 + 0.1 x (Lv-30)) (원격 skill_high_cost_mult/step)
+	var c := _lv_cost(lv)
+	if lv >= 30:
+		c = roundi(float(c) * (Remote.num("skill_high_cost_mult") + Remote.num("skill_high_cost_step") * float(lv - 30)))
+	return c    # 2026-12-06 강화 똥전 ×1.2 (원격). 이전 2026-11-29 사용자 "스킬강화 똥전 소모 더": 20+20lv → 40+40lv 
 
 
 ## 캐릭터마다 무기 수는 같고(6개) 스타일만 달라요. 강화 비용도 같아요.
@@ -2914,8 +2926,36 @@ static func kit_of(hid: String) -> Array:
 	return HERO_KITS.get(hid, WEAPONS.keys())
 
 
-func apply_skill_levels(levels: Dictionary) -> void:
+func apply_skill_levels(levels: Dictionary, stars := {}) -> void:
 	skill_up = levels.duplicate()
+	skill_star = stars.duplicate()
+
+
+## 초월 (2026-12-13 [제안]): 스킬 Lv50 다음 ★1~5, 캐릭터 Lv100 다음 ★1~3. 수치는 원격 star_* 로 조절
+const SKILL_STAR_MAX := 5
+const HERO_STAR_MAX := 3
+const STAR3_AREA := 0.15    # ★3: 그 스킬 범위 +15%
+const STAR3_COOL := 0.14    # ★3: 그 스킬 더 자주 쏴요 (+14%)
+var skill_star: Dictionary = {}    # {스킬 id: 초월 ★}
+var hero_star := 0
+var hero_star_atk := 1.0
+
+
+static func skill_star_cost(star: int) -> int:
+	return int(Remote.num("star_skill_cost")) * (star + 1)    # ★1 5,000 → ★5 25,000
+
+
+static func hero_star_cost(star: int) -> int:
+	return [30000, 50000, 80000][clampi(star, 0, 2)]
+
+
+## 캐릭터 초월: 체력·공격 +3%씩 (★3은 몸에 빛)
+func apply_hero_star(n: int) -> void:
+	hero_star = n
+	var m := 1.0 + Remote.num("star_hero") * n
+	max_hp *= m
+	hp = max_hp
+	hero_star_atk = m
 
 
 func apply_hero_level(lv: int) -> void:
@@ -3764,7 +3804,7 @@ func _rune(sid: String, k: String) -> float:
 ## 지금 스킬의 공격 범위 (거대 룬이면 커져요)
 func _ar() -> float:
 	var g := _rune(_src, "giant")
-	return bonus.area * (g if g > 0.0 else 1.0) * (1.0 + muscle * 0.5)    # 근육은 범위엔 절반만 (최대 +10%)
+	return bonus.area * (g if g > 0.0 else 1.0) * (1.0 + muscle * 0.5) * (1.0 + STAR3_AREA if int(skill_star.get(_src, 0)) >= 3 else 1.0)    # 근육은 범위엔 절반만 (최대 +10%)
 
 
 func _rune_ready(key: String, gap: float) -> bool:

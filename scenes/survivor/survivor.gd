@@ -101,10 +101,13 @@ func _setup() -> void:
 		hid = "kid"
 	rules.set_hero(hid)
 	rules.apply_hero_level(Save.hero_level(hid))    # 캐릭터마다 따로 올린 Lv
+	rules.apply_hero_star(Save.hero_star(hid))    # 캐릭터 초월 ★
 	var sk := {}
+	var sks := {}
 	for sid in Rules.kit_of(hid):
 		sk[sid] = Save.skill_level(hid, sid)
-	rules.apply_skill_levels(sk)    # 스킬별 강화
+		sks[sid] = Save.skill_star(hid, sid)
+	rules.apply_skill_levels(sk, sks)    # 스킬별 강화
 	Save.migrate_equip_split(Rules.retired_equip())
 	var eq: Array = []
 	var eq_lv := {}
@@ -125,6 +128,8 @@ func _setup() -> void:
 	if raid_run:
 		rules.start_raid(raid_kind)
 	add_view3d(View)
+	if view3d:
+		view3d.set_hero_star(rules.hero_star)    # 캐릭터 초월 ★3: 금빛 오라
 	_build_hud()
 	# 긴 폰·태블릿 (2026-12-01 주인님 "화면에 꽉 안 차네"): 위 표시는 위 끝, 아래 버튼은 아래 끝,
 	# 카드·결과·멈춤 창은 가운데. 적이 나오는 테두리도 더 보이는 만큼 넓혀요.

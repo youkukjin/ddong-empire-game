@@ -2773,6 +2773,61 @@ func _step_fx(delta: float) -> void:
 
 # ------------------------------------------------------------------ 매 프레임
 
+## 캐릭터 초월 ★3: 몸에 금빛 3D 오라 (2026-12-13). 빛 구슬 하나 + 도는 고리 둘 + 위로 오르는 별빛
+var hero_star := 0
+
+
+func set_hero_star(n: int) -> void:
+	hero_star = n
+	_add_star_aura()
+
+
+func _add_star_aura() -> void:
+	if prince3d == null or hero_star < 3:
+		return
+	var old := prince3d.get_node_or_null("StarAura")
+	if old:
+		old.free()
+	var aura := Node3D.new()
+	aura.name = "StarAura"
+	prince3d.add_child(aura)
+	var gold := Color(1.0, 0.8, 0.25)
+	var orb := MeshInstance3D.new()
+	var sph := SphereMesh.new()
+	sph.radius = 1.0
+	sph.height = 2.0
+	orb.mesh = sph
+	orb.position = Vector3(0, 1.0, 0)
+	orb.scale = Vector3(1.15, 1.45, 1.15)
+	orb.material_override = Kit.mat(Color(gold, 0.16), 1.2, 0.5, true, false)
+	aura.add_child(orb)
+	for k in 2:
+		var ring := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.95 + k * 0.12
+		tm.outer_radius = 1.03 + k * 0.12
+		ring.mesh = tm
+		ring.position = Vector3(0, 0.25 + k * 0.9, 0)
+		ring.material_override = Kit.mat(gold.lightened(0.2), 1.8, 0.5, true, false)
+		aura.add_child(ring)
+		var tw := ring.create_tween().set_loops()
+		tw.tween_property(ring, "position:y", 0.25 + (1 - k) * 0.9 + 0.5, 1.6 + k * 0.4).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(ring, "position:y", 0.25 + k * 0.9, 1.6 + k * 0.4).set_trans(Tween.TRANS_SINE)
+	for k in 5:
+		var star := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radial_segments = 4
+		sm.rings = 2
+		star.mesh = sm
+		star.scale = Vector3.ONE * 0.09
+		star.material_override = Kit.mat(Color(1, 0.95, 0.6), 2.2, 0.5, true, false)
+		var ang := TAU * k / 5.0
+		star.position = Vector3(cos(ang) * 0.8, 0.2, sin(ang) * 0.8)
+		aura.add_child(star)
+		var tw2 := star.create_tween().set_loops()
+		tw2.tween_property(star, "position:y", 2.0, 1.4 + k * 0.15).from(0.2)
+
+
 ## 고른 캐릭터 모습으로 바꿔요
 func _swap_hero(id: String) -> void:
 	var old := prince3d
@@ -2782,6 +2837,7 @@ func _swap_hero(id: String) -> void:
 	add_child(prince3d)
 	prince3d.position = old.position
 	old.queue_free()
+	_add_star_aura()
 	_hook_gag()
 
 

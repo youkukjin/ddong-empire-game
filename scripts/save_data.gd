@@ -398,6 +398,31 @@ static func level_up_hero(hid: String, cost: int) -> bool:
 	return true
 
 
+## 초월 (2026-12-13): 스킬 Lv50 다음 ★1~5, 캐릭터 Lv100 다음 ★1~3
+static func skill_star(hid: String, sid: String) -> int:
+	return int(get_value("star_%s_%s" % [hid, sid], 0, "survivor"))
+
+
+static func star_up_skill(hid: String, sid: String, cost: int) -> bool:
+	if survivor_coins() < cost:
+		return false
+	set_value("coins", survivor_coins() - cost, "survivor")
+	set_value("star_%s_%s" % [hid, sid], skill_star(hid, sid) + 1, "survivor")
+	return true
+
+
+static func hero_star(hid: String) -> int:
+	return int(get_value("hstar_" + hid, 0, "survivor"))
+
+
+static func star_up_hero(hid: String, cost: int) -> bool:
+	if survivor_coins() < cost:
+		return false
+	set_value("coins", survivor_coins() - cost, "survivor")
+	set_value("hstar_" + hid, hero_star(hid) + 1, "survivor")
+	return true
+
+
 ## 대장간이 빠졌으니 거기에 쓴 똥전을 한 번 돌려줘요. 돌려준 똥전 수.
 static func refund_forge(costs: Dictionary) -> int:
 	var back := 0
