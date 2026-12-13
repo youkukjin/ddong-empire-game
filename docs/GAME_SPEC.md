@@ -184,7 +184,7 @@
 - 세계 순위 진단 줄: 순위표 화면 아래 작은 글씨(기본 꺼짐, 원격 설정 switches.leaderboard_debug=true 로 켬, 서버 순위표일 땐 항상 숨김). 구글 로그인·올리기 결과·불러온 인원을 보여 줌.
 - 세계 순위: 콘솔에서 순위표 10개를 만들고 ID를 cloud_config.gd BOARD_IDS에 넣어야 켜짐 → docs/play-games-setup.md '순위표'. 새 AAR·AAB 필요.
 - 보류: 그레이트 빅똥 추가, 진짜 광고 ID, 유료 상품.
-- 정식 오픈 전 할 일: hero_select.gd CHEAT_COINS=false(AAB 빌드는 자동으로 끔), 테스터 선물 정리, 진짜 AdMob ID.
+- 정식 오픈 전 할 일: 테스터 선물 정리, 진짜 AdMob ID.
 
 ## 각성과 보스 (2026-12-06, 주인님 "각성 누르자마자 죽어")
 - 졸개: 각성 효과 그대로 (충격파 80, 공격력 1.5배·왕자 2배).
