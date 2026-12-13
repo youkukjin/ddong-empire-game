@@ -7,6 +7,7 @@ extends RefCounted
 ##  - 못 올렸으면 무대마다 가장 좋은 기록 하나를 모아 두었다가 다음에 다시 올려요.
 
 const Save := preload("res://scripts/save_data.gd")
+const NameFilter := preload("res://scripts/name_filter.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const Coupon := preload("res://scripts/coupon.gd")
 
