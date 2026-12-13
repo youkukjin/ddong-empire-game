@@ -96,3 +96,4 @@
 - 도감(2026-12-13): switches.codex, 숫자 codex_coin_minion/mid/final/raid (새 도감 칸 첫 보상 똥전)
 - 무대 전용 옷(2026-12-13): 숫자 outfit_p_theme (그 무대 마지막 보스가 떨어뜨릴 확률)
 - 능력치 부적(2026-12-13): 숫자 charm_stat_mult (새 9가지 효과 전체 배수)
+- 스티커·배지·도감(2026-12-13): 스위치 stickers, badges, codex (끄면 해당 수집 탭과 알림이 사라져요)

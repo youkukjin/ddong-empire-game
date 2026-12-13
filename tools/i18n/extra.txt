@@ -324,3 +324,16 @@ Normal · 지금|Normal · Now
 동 탐험가 배지|Bronze Explorer Badge
 은 탐험가 배지|Silver Explorer Badge
 금 탐험가 배지|Gold Explorer Badge
+스티커|Stickers
+무대마다 숨은 스티커 3개! 난이도마다 따로 붙여요.|3 hidden stickers per stage! Each difficulty has its own.
+스티커 붙였어요! |Stickers collected! 
+스티커 %d/3|Stickers %d/3
+일반|Normal
+어려움|Hard
+지옥|Hell
+클리어|Clear
+사냥꾼|Hunter
+보스 사냥|Boss Hunt
+마지막 보스 물리치기|Defeat the final boss
+중간 보스 4마리 모두 물리치기|Defeat all 4 mid-bosses
+한 판에 적 %d마리 물리치기|Defeat %d enemies in one run
