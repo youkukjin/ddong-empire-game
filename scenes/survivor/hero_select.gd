@@ -63,6 +63,19 @@ func _snap() -> void:
 	_go_page(_page())
 
 
+func _step(d: int) -> void:
+	var n := Rules.HEROES.size()
+	_go_page(posmod(_page() + d, n))    # 끝에서 ▶ → 첫 영웅(쪼꼬미), 첫 영웅에서 ◀ → 마지막
+
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo:
+		if e.keycode == KEY_RIGHT:
+			_step(1)
+		elif e.keycode == KEY_LEFT:
+			_step(-1)
+
+
 func _go_page(i: int, anim := true) -> void:
 	i = clampi(i, 0, Rules.HEROES.size() - 1)
 	if anim:
@@ -141,7 +154,7 @@ func _ready() -> void:
 		var ab := Cute.button("◀" if d < 0 else "▶", Vector2(70, 56), 28, Color(0.55, 0.6, 0.95))
 		ab.name = "Page_%s" % ("prev" if d < 0 else "next")
 		ab.position = Vector2(16 if d < 0 else 634, 134.0 + RING_H * 0.5 - 28.0)
-		ab.pressed.connect(func() -> void: _go_page(_page() + d))
+		ab.pressed.connect(func() -> void: _step(d))
 		add_child(ab)
 	_go_page.call_deferred(Rules.HEROES.keys().find(Save.survivor_hero()), false)
 	var play := Cute.button("시작!", Vector2(250, 90), 36, Color(1, 0.72, 0.25))
