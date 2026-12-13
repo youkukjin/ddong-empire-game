@@ -272,3 +272,4 @@
 - 기기 언어가 한국어면 한국어, 그 밖엔 영어로 시작해요. 설정 창의 "Language / 언어" 단추로 바꿔요(저장은 기기에만).
 - 영어 앱 이름: Poop Empire Survivor (한국어 "똥제국 서바이버"). 처음 화면 로고도 영어(POOP / EMPIRE IN PERIL / SURVIVOR).
 - 영어 글은 [제안]. 스토어 영어 설명 초안: docs/play-store-listing-en.md. 만드는 법은 CODE_MAP.md "영어 번역".
+- 장난 방귀(2026-12-13 [제안]): 기본 피해 8→12, 방귀 똥은 ×1.8(예전 14), 범위는 공격 범위 능력치만큼 커짐(최대 ×1.8). 원격 설정 fart_dmg·fart_gassy_mult·fart_area_cap.

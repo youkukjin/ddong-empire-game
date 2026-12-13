@@ -462,6 +462,20 @@ func _run() -> void:
 	for ev in rb.fart_blast():
 		pass
 	check(be.hp < bh, "장난 방귀 뿡!도 가까운 적을 살짝 아프게 해요")
+	var rg = Rules.new(36)
+	rg.hero_id = "gassy"
+	var r0: float = rg.fart_radius()
+	rg.bonus.area = 1.5
+	check(rg.fart_radius() > r0 * 1.4, "공격 범위를 올리면 장난 방귀도 넓어져요")
+	rb.hero_id = "kid"
+	rg.weapons = {}
+	var ge: Dictionary = rg.spawn_enemy("brute", rg.hero + Vector2(60, 0))
+	var kb: Dictionary = rb.spawn_enemy("brute", rb.hero + Vector2(60, 0))
+	var gh: float = ge.hp
+	var kh: float = kb.hp
+	rg.fart_blast()
+	rb.fart_blast()
+	check(gh - ge.hp > kh - kb.hp, "방귀 똥의 장난 방귀가 더 아파요")
 	var rbr = Rules.new(35)
 	rbr.weapons = {}
 	rbr.drop_item("bread", rbr.hero)
