@@ -11,6 +11,7 @@ const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const SHOP_SCENE := "res://scenes/title/shop.tscn"
 const RANK_SCENE := "res://scenes/title/ranking.tscn"
 const RAID_SCENE := "res://scenes/survivor/raid_select.tscn"
+const TOWER_SCENE := "res://scenes/survivor/tower_select.tscn"
 const StaminaBadge := preload("res://scripts/stamina_badge.gd")
 const SURVIVOR_LOBBY := "res://scenes/title/chapter_select.tscn"
 const SurvivorRules := preload("res://scenes/survivor/survivor_rules.gd")
@@ -459,6 +460,7 @@ var survivor_button: Button = null
 ## 처음 화면에서 바로 고르는 두 모드 (2026-11-28 사용자: "여기서 바로 스토리 모드와 서바이버 모드").
 ## 스토리 모드는 이어할 장부터, 서바이버 모드는 무대·캐릭터를 고르는 곳으로 가요.
 var raid_button: Button = null
+var tower_button: Button = null
 
 
 func _add_mode_buttons() -> void:
@@ -495,6 +497,18 @@ func _add_mode_buttons() -> void:
 	parent.add_child(raid_button)
 	parent.move_child(raid_button, story_button.get_index())
 	raid_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(RAID_SCENE))
+	# 무한의 탑 (2026-12-13 주인님 "무한의 탑 같은 장르"): 레이드 아래
+	var t_left := maxi(int(Remote.num("tower_daily_limit")) - Save.tower_tries_today(), 0)
+	var sub_t := "최고 %d층" % Save.tower_best() if Save.tower_best() > 0 else "층층이 끝없이 올라가요"
+	if t_left <= 0:
+		sub_t = "오늘 도전 끝, 내일 또!"
+	tower_button = Cute.button("무한의 탑\n" + sub_t, Vector2(460, 112), 32, Color(0.35, 0.6, 0.85))
+	tower_button.name = "TowerButton"
+	tower_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	tower_button.disabled = not Remote.on("tower")
+	parent.add_child(tower_button)
+	parent.move_child(tower_button, story_button.get_index())
+	tower_button.pressed.connect(func() -> void: get_tree().change_scene_to_file(TOWER_SCENE))
 	# 스테미나 표시 (2026-12-06 아드님 제안): 쿠폰·미션 단추 아래 왼쪽
 	# 스테미나 표시는 숨김 (2026-12-08 주인님 요청, 시스템은 그대로)
 	# add_child(StaminaBadge.make(Vector2(372, 6)))
@@ -962,7 +976,7 @@ func _soften_title() -> void:
 	add_child(shade)
 	move_child(shade, 1)    # 3D 배경 바로 위, 단추 아래
 	var i := 0
-	for b in [raid_button, survivor_button, story_button]:
+	for b in [raid_button, tower_button, survivor_button, story_button]:
 		if b == null:
 			continue
 		b.modulate.a = 0.0
