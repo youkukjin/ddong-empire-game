@@ -1270,17 +1270,45 @@ func _sync_eshots(rules) -> void:
 	var seen := {}
 	for sh in rules.eshots:
 		seen[sh.id] = true
-		var m: MeshInstance3D = _eshots.get(sh.id)
+		var m: Node3D = _eshots.get(sh.id)
 		if m == null:
-			m = MeshInstance3D.new()
-			var sp := SphereMesh.new()
-			sp.radius = Rules.ARCHER_SHOT_R * K * 1.5
-			sp.height = sp.radius * 2.0
-			m.mesh = sp
-			m.material_override = Kit.mat((look.top as Color).lerp(Color(1, 0.4, 0.2), 0.5), 2.0, 0.5, true, false)
+			# 크고 밝은 3D 탄: 검은 테두리 껍질 + 주황 몸 + 하얀 속 + 불꽃 꼬리
+			m = Node3D.new()
+			var rr: float = Rules.ARCHER_SHOT_R * K * 2.6
+			var shell := MeshInstance3D.new()
+			var s0 := SphereMesh.new()
+			s0.radius = rr * 1.18
+			s0.height = s0.radius * 2.0
+			shell.mesh = s0
+			shell.material_override = Kit.mat(Color(0.12, 0.05, 0.05), 0.0, 0.8, false, false)
+			m.add_child(shell)
+			var body := MeshInstance3D.new()
+			var s1 := SphereMesh.new()
+			s1.radius = rr
+			s1.height = rr * 2.0
+			body.mesh = s1
+			body.material_override = Kit.mat(Color(1.0, 0.42, 0.1), 2.5, 0.4, true, false)
+			m.add_child(body)
+			var core := MeshInstance3D.new()
+			var s2 := SphereMesh.new()
+			s2.radius = rr * 0.5
+			s2.height = rr
+			core.mesh = s2
+			core.material_override = Kit.mat(Color(1.0, 0.95, 0.6), 3.0, 0.3, true, false)
+			core.position = Vector3(0, rr * 0.15, rr * 0.35)
+			m.add_child(core)
+			var tail := MeshInstance3D.new()
+			var s3 := SphereMesh.new()
+			s3.radius = rr * 0.7
+			s3.height = rr * 1.4
+			tail.mesh = s3
+			tail.material_override = Kit.mat(Color(1.0, 0.25, 0.05), 2.0, 0.5, true, false)
+			tail.position = Vector3(-sh.vel.x, 0, -sh.vel.y).normalized() * rr * 1.5 if sh.has("vel") else Vector3.ZERO
+			m.add_child(tail)
 			add_child(m)
 			_eshots[sh.id] = m
-		m.position = to3(sh.pos, 0.6)
+		m.position = to3(sh.pos, 0.8)
+		m.scale = Vector3.ONE * (1.0 + 0.12 * sin(Time.get_ticks_msec() * 0.015))
 	for id in _eshots.keys():
 		if not seen.has(id):
 			(_eshots[id] as Node3D).queue_free()
