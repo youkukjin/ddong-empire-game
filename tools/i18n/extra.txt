@@ -96,3 +96,27 @@
 순위표에 점수 올리기|Post a score to the leaderboard
 원거리·포격 똥 50마리 물리치기|Defeat 50 ranged or mortar poops
 서로 다른 무대 3곳에서 한 판씩|Play one run on 3 different stages
+수집|Collection
+도감|Codex
+졸개 똥|Minion Poops
+레이드 보스|Raid Bosses
+똥 졸개|Poop Grunt
+달리기 똥|Sprinter Poop
+덩치 똥|Big Poop
+활 똥|Archer Poop
+포격 똥|Mortar Poop
+돌연변이 똥드래곤|Mutant Poop Dragon
+먹물 똥문어|Ink Poop Octopus
+가장 흔한 똥이에요. 떼로 몰려와요!|The most common poop. They come in swarms!
+발이 빨라요. 30초쯤부터 나와요.|Very fast. Shows up after about 30 seconds.
+느리지만 튼튼해요. 75초쯤부터 나와요.|Slow but tough. Shows up after about 75 seconds.
+멀리서 느린 탄을 쏴요. 탄을 보고 피해요!|Shoots slow shots from afar. Dodge them!
+멀리서 내 자리에 동그란 폭격을 예고해요.|Warns of a round bombing on your spot from afar.
+혼자 하는 레이드의 대보스예요.|The big boss of the solo raid.
+먹물을 뿌리는 레이드 보스예요.|A raid boss that sprays ink.
+5분에 나오는 마지막 보스예요.|The final boss that appears at 5 minutes.
+물리침|Defeated
+만남|Met
+처음 만난 똥을 적어요. 새 칸마다 똥전을 조금 받아요!|Log the poops you meet. Every new entry gives a few Poop Coins!
+아직 못 만났어요. 만나면 똥전 %d개!|Not met yet. Meet it for %d Poop Coins!
+도감에 새로 적혔어요! %s (똥전 +%d)|New in the Codex! %s (Poop Coins +%d)

@@ -128,6 +128,15 @@ const STAGE_BOSSES := [
 const BOSS_NAMES := {"bat": "똥 박쥐 왕", "captain": "똥 무사 대장", "golem": "바위 똥 골렘", "wyrm": "꼬마 보라 드래곤", "demon": "똥 대마왕", "mutant": "돌연변이 똥드래곤", "octo": "먹물 똥문어"}
 
 
+## 도감 칸 id (2026-12-13 [제안]): 졸개는 종류, 중간·마지막 보스는 무대 번호+종류, 레이드 보스는 종류
+func codex_id(kind: String) -> String:
+	if RAID_BOSSES.has(kind):
+		return "r_" + kind
+	if kind in ["bat", "golem", "wyrm", "captain", "demon"]:
+		return "b%d_%s" % [stage, kind]
+	return "m_" + kind
+
+
 ## 이 무대의 보스 이름
 func boss_name(kind: String) -> String:
 	if RAID_BOSSES.has(kind) and raid:
@@ -250,6 +259,7 @@ var invuln := 0.0
 var level := 1
 var xp := 0
 var kills := 0
+var codex_seen := {}    # 도감(2026-12-13 [제안]): 이번 판에 만난 똥 id -> 1 만남 / 2 물리침 (판 끝에 Codex.record_run)
 var ranged_kills := 0    # 원거리·포격 똥 처치 수 (매일 미션용)
 var coins := 0
 var weapons := {"sword": 1}          # 이름 -> 레벨
@@ -857,6 +867,8 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 	var m := int(pace())
 	var e := {"id": _next_id, "kind": kind, "pos": pos, "boss": false, "hit_cd": {}, "flash": 0.0}
 	_next_id += 1
+	if not codex_seen.has(codex_id(kind)):
+		codex_seen[codex_id(kind)] = 1
 	match kind:
 		"warrior":
 			e.hp = 12.0 + m * 6.0 + m * m * 0.4
@@ -1805,6 +1817,7 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 	if e.kind == "mortar" and float(e.get("wind", 0.0)) > 0.0:
 		ev.append({"type": "eshot_cancel", "id": e.id + 1000000})
 	kills += 1
+	codex_seen[codex_id(String(e.kind))] = 2
 	if e.kind == "archer" or e.kind == "mortar":
 		ranged_kills += 1
 	if hero_id == "ddonggun":
