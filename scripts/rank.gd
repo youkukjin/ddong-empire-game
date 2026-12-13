@@ -158,10 +158,19 @@ static func load_board(tree: SceneTree, stage: int, hard: bool, done: Callable) 
 		done.call(r))
 
 
-## 게임을 켤 때 1장 순위표를 미리 받아 두기
-static func prefetch(tree: SceneTree) -> void:
+## 게임을 켤 때 모든 무대(일반 → 어려움) 순위표를 하나씩 미리 받아 두기
+static func prefetch(tree: SceneTree, count := 10) -> void:
 	if enabled():
-		load_board(tree, 0, false, func(_r: Dictionary) -> void: pass)
+		_prefetch_next(tree, 0, count)
+
+
+static func _prefetch_next(tree: SceneTree, i: int, count: int) -> void:
+	if i >= count * 2 or not tree:
+		return
+	load_board(tree, i % count, i >= count, func(r: Dictionary) -> void:
+		if r.is_empty() and i > 0:
+			return    # 서버가 안 되면 그만 받아요
+		_prefetch_next(tree, i + 1, count))
 
 
 ## 서버 대답을 순위표 화면이 쓰는 모양으로: {top:[{rank,name,time,hero,country,mine}], me:{} }
