@@ -185,3 +185,4 @@ survivor_rules.gd `STAGE_AFFINITY`(영웅→{무대번호: 배수})·`STAGE_SHOR
 | 도감 | scripts/codex.gd(`entries()` 57칸, `state`, `record_run`, 보상 원격 codex_coin_minion/mid/final/raid, 스위치 codex), 칸 id는 survivor_rules.gd `codex_id()`·`codex_seen`(spawn_enemy/_on_kill), 판 끝 survivor.gd `_finish`가 기록해 결과 창에 알림, 저장은 save.cfg [codex] |
 | 도감 3D 모형 | scripts/view3d/codex_models.gd (`make_view` 한 칸씩 UPDATE_ONCE, 못 만난 똥은 어두운 그림자). 새 수집 그림도 이 방식으로 3D |
 | 확인·캡처 | tests/codex_test.gd, tests/collection_shots.gd |
+- 무대 전용 옷(2026-12-13 수집 2/6 [제안]): survivor_rules.gd EQUIP의 `tstage`·`theme` 항목(영웅당 10벌, 칸마다 2벌, id `칸_t무대번호_영웅`), `is_theme_outfit()`, `outfit_source()`="t무대번호"(그 무대 마지막 보스만 떨굼, 원격 outfit_p_theme), 모양 hero_models.gd `_theme_gear`(모자·신발·목걸이, 장갑·갑옷은 col 공통), 수집 화면 '옷' 탭(collection_ui.gd `_build_outfits`, 영웅별 3D 모습·칸별 진행률), 캡처 tests/theme_outfit_shots.gd. 지옥(어려움) 전용 옷은 `hard` 항목이라 따로 유지.

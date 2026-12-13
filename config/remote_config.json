@@ -53,6 +53,7 @@
   "upgrade_cost_mult": 1.2,
   "outfit_up_cost": 1.0,
   "outfit_p_mid": 0.15,
+  "outfit_p_theme": 0.25,
   "outfit_p_final": 0.30,
   "outfit_p_high": 0.20,
   "outfit_p_hard_mid": 0.06,
