@@ -207,7 +207,9 @@ func _buttons() -> void:
 	heroes.name = "Btn_캐릭터"
 	heroes.position = Vector2(30, 1128)
 	heroes.size = Vector2(320, 92)
-	heroes.pressed.connect(func() -> void: get_tree().change_scene_to_file(HERO_SCENE))
+	heroes.pressed.connect(func() -> void:
+		Rules.from_raid = true
+		get_tree().change_scene_to_file(HERO_SCENE))
 	heroes.add_child(_icon("sword", Vector2(14, 16), 58))
 	add_child(heroes)
 	var back := Cute.button("뒤로", Vector2(320, 92), 36, Cute.CARAMEL)

@@ -974,6 +974,7 @@ const RAID_BOSSES := {
 static var raid_pick := "mutant"    # 레이드 창에서 고른 보스 (한 판 시작할 때 읽어요)
 var raid_kind := "mutant"
 var raid_rings: Array = []         # 지금 예고 중인 동그라미 자리들
+static var from_raid := false      # 레이드 창에서 캐릭터 고르기로 들어왔으면 true (시작·뒤로 누르면 레이드 창으로 돌아가요)
 static var raid_mode := false      # 레이드 창이 켜 두면 서바이버 화면이 레이드로 시작해요 (한 번 쓰고 꺼요)
 var raid := false
 var raid_won := false
