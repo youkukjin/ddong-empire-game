@@ -32,5 +32,16 @@ func _run() -> void:
 	for id in ["kill_0", "boss_0", "clear_0", "run_0"]:
 		Badges.toggle_show(id)
 	check(Badges.showcase().size() == 3 and not Badges.showcase().has("kill_0"), "가득 차면 오래된 것이 내려가요")
+	var shelf0 := Badges.showcase()
+	var spare := ""
+	for g in Badges.GROUPS:
+		for t in 3:
+			var bb := Badges.get_badge("%s_%d" % [g.id, t])
+			if spare == "" and Badges.earned(bb) and not shelf0.has(String(bb.id)):
+				spare = String(bb.id)
+	if spare != "":
+		Badges.replace_show(String(shelf0[1]), spare)
+		var after := Badges.showcase()
+		check(after[1] == spare and after[0] == shelf0[0] and after[2] == shelf0[2], "칸 바꾸기는 그 자리만 바뀌어요")
 	check(Badges.earned_count() > before + 5, "여러 개 열림")
 	DirAccess.remove_absolute(Save.path)

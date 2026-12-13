@@ -405,23 +405,20 @@ class CharmRow extends Control:
 # ------------------------------------------------------------------ 배지
 var _badge_rows: Control
 var _show_bar: Control
+var _badge_sub: Label
+var _pending := ""    # 진열대가 가득 찼을 때 올리려고 고른 배지
 
 
 func _build_badges(host: Control) -> void:
+	_pending = ""
 	var sub := Label.new()
 	sub.name = "Sub"
-	sub.text = "메달을 눌러 내 진열대(3개)에 올려요. 프로필에도 보여요!"
 	sub.position = Vector2(0, 160)
 	sub.size = Vector2(720, 40)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(sub, 26, Color(0.45, 0.4, 0.55), Color.WHITE, 5)
-	Cute.fit_width(sub, 690.0, 0.6)
 	host.add_child(sub)
-	_show_bar = ShowBar.new()
-	_show_bar.name = "ShowBar"
-	_show_bar.position = Vector2(20, 204)
-	_show_bar.size = Vector2(680, 150)
-	host.add_child(_show_bar)
+	_badge_sub = sub
 	var scroll := ScrollContainer.new()
 	scroll.name = "RowScroll"
 	scroll.position = Vector2(0, 364)
@@ -441,30 +438,92 @@ func _build_badges(host: Control) -> void:
 		y += 186.0
 	_badge_rows.custom_minimum_size = Vector2(720, y + 8.0)
 	Cute.touch_scroll(scroll)
+	_refresh_badges()
+
+
+## 탭을 다시 짓지 않고(스크롤이 맨 위로 튀지 않게) 진열대와 안내문, 표시만 새로 그려요
+func _refresh_badges() -> void:
+	if _badge_sub == null or not is_instance_valid(_badge_sub):
+		return
+	if _pending != "":
+		_badge_sub.text = "가득 찼어요! 바꿀 칸을 눌러요 (다시 누르면 취소)"
+		_badge_sub.add_theme_color_override("font_color", Color(0.9, 0.4, 0.05))
+	else:
+		_badge_sub.text = "메달을 눌러 진열대(3개)에 올리고, 칸을 누르면 빼요"
+		_badge_sub.add_theme_color_override("font_color", Color(0.45, 0.4, 0.55))
+	Cute.fit_width(_badge_sub, 690.0, 0.6)
+	if _show_bar != null and is_instance_valid(_show_bar):
+		_show_bar.get_parent().remove_child(_show_bar)
+		_show_bar.queue_free()
+	_show_bar = ShowBar.new()
+	_show_bar.name = "ShowBar"
+	_show_bar.swap_mode = _pending != ""
+	_show_bar.position = Vector2(20, 204)
+	_show_bar.size = Vector2(680, 150)
+	_show_bar.slot_pressed.connect(_on_show_slot)
+	_badge_sub.get_parent().add_child(_show_bar)
+	for r in _badge_rows.get_children():
+		r.pending = _pending
+		r.queue_redraw()
+
+
+func _on_show_slot(i: int) -> void:
+	var ids := Badges.showcase()
+	if i >= ids.size():
+		return
+	Sound.play("click", 1.0, 0.0)
+	if _pending != "":
+		Badges.replace_show(String(ids[i]), _pending)
+		_pending = ""
+	else:
+		Badges.toggle_show(String(ids[i]))
+	_refresh_badges()
 
 
 func _on_badge_toggle(id: String) -> void:
 	Sound.play("click", 1.0, 0.0)
-	Badges.toggle_show(id)
-	_open("badge")
+	if _pending == id:
+		_pending = ""
+	elif not Badges.showcase().has(id) and Badges.showcase().size() >= Badges.SHOW_MAX:
+		_pending = id    # 가득 참: 어느 칸과 바꿀지 물어봐요
+	else:
+		_pending = ""
+		Badges.toggle_show(id)
+	_refresh_badges()
 
 
 class ShowBar extends Control:
+	signal slot_pressed(i: int)
+	var swap_mode := false
+
 	func _ready() -> void:
 		var ids := Badges.showcase()
 		for i in Badges.SHOW_MAX:
+			var btn := Button.new()
+			btn.flat = true
+			btn.name = "Slot_%d" % i
+			btn.position = Vector2(20 + i * 200, 6)
+			btn.size = Vector2(200, 138)
+			btn.disabled = i >= ids.size()
+			btn.pressed.connect(func() -> void: slot_pressed.emit(i))
 			if i < ids.size():
 				var b := Badges.get_badge(String(ids[i]))
 				var v := BadgeModels.make_view(String(b.shape), b.col, Vector2(120, 120))
 				v.position = Vector2(60 + i * 200, 22)
+				v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				add_child(v)
+				if swap_mode:    # 바꿀 칸이 통통 뛰어요
+					var tw := create_tween().set_loops()
+					tw.tween_property(v, "position:y", 14.0, 0.3)
+					tw.tween_property(v, "position:y", 22.0, 0.3)
+			add_child(btn)
 
 	func _draw() -> void:
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(1, 0.96, 0.85)
 		sb.set_corner_radius_all(16)
-		sb.border_color = Color(1, 0.75, 0.3)
-		sb.set_border_width_all(4)
+		sb.border_color = Color(1, 0.55, 0.1) if swap_mode else Color(1, 0.75, 0.3)
+		sb.set_border_width_all(6 if swap_mode else 4)
 		draw_style_box(sb, Rect2(Vector2.ZERO, size))
 		var ids := Badges.showcase()
 		for i in Badges.SHOW_MAX:
@@ -475,28 +534,47 @@ class ShowBar extends Control:
 			else:
 				var nm := String(Badges.get_badge(String(ids[i])).name)
 				draw_string(FONT, Vector2(cx - 90, 144), Cute.t(nm), HORIZONTAL_ALIGNMENT_CENTER, 180, Cute.fit_size(FONT, nm, 20, 180, 12), Color(0.4, 0.28, 0.2))
+				# 오른쪽 위 빨간 동그라미: 누르면 빠져요 / 바꾸기 모드에선 주황 화살표
+				var c := Vector2(cx + 56, 24)
+				draw_circle(c, 17, Color(1, 0.55, 0.1) if swap_mode else Color(0.9, 0.3, 0.3))
+				if swap_mode:
+					draw_string(FONT, Vector2(c.x - 30, c.y + 7), Cute.t("바꿔"), HORIZONTAL_ALIGNMENT_CENTER, 60, 18, Color.WHITE)
+				else:
+					draw_line(c + Vector2(-7, -7), c + Vector2(7, 7), Color.WHITE, 4.0)
+					draw_line(c + Vector2(-7, 7), c + Vector2(7, -7), Color.WHITE, 4.0)
 
 
 class BadgeRow extends Control:
 	signal toggled(id: String)
 	var group := {}
+	var pending := ""
+	var _views := {}
 
 	func _ready() -> void:
-		var shows := Badges.showcase()
 		for t in 3:
 			var b := Badges.get_badge("%s_%d" % [group.id, t])
 			var open := Badges.earned(b)
 			var v := BadgeModels.make_view(String(b.shape), b.col, Vector2(130, 110), open)
-			v.position = Vector2(186 + t * 160, 22)
+			v.position = Vector2(186 + t * 160, 30)
+			v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			add_child(v)
+			_views[String(b.id)] = v
 			var btn := Button.new()
 			btn.flat = true
-			btn.position = Vector2(186 + t * 160, 18)
+			btn.position = Vector2(186 + t * 160, 26)
 			btn.size = Vector2(130, 120)
 			btn.name = "Badge_%s_%d" % [group.id, t]
 			btn.disabled = not open
-			btn.pressed.connect(func() -> void: toggled.emit(String(b.id)))
+			btn.pressed.connect(func() -> void: _tap(String(b.id)))
 			add_child(btn)
+
+	func _tap(id: String) -> void:
+		var v: Control = _views[id]
+		v.pivot_offset = v.size * 0.5
+		var tw := create_tween()
+		tw.tween_property(v, "scale", Vector2(1.25, 1.25), 0.08)
+		tw.tween_property(v, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		toggled.emit(id)
 
 	func _draw() -> void:
 		var sb := StyleBoxFlat.new()
@@ -518,20 +596,42 @@ class BadgeRow extends Control:
 			var open := Badges.earned(b)
 			var x := 186.0 + t * 160.0
 			var need := "%s%s" % [Badges._comma(int(b.need)), group.unit]
-			draw_string(FONT, Vector2(x - 10, 152), Cute.t(need), HORIZONTAL_ALIGNMENT_CENTER, 150, Cute.fit_size(FONT, need, 20, 150, 12), Color(0.2, 0.55, 0.5) if open else Color(0.55, 0.5, 0.48))
-			if shows.has(String(b.id)):
-				draw_string(FONT, Vector2(x + 20, 20), Cute.t("진열 중"), HORIZONTAL_ALIGNMENT_CENTER, 90, 18, Color(1, 0.55, 0.1))
+			var on := shows.has(String(b.id))
+			if on:    # 올린 배지: 주황 바탕 + 큰 알약 표시
+				var hb := StyleBoxFlat.new()
+				hb.bg_color = Color(1, 0.93, 0.72)
+				hb.set_corner_radius_all(14)
+				hb.border_color = Color(1, 0.55, 0.1)
+				hb.set_border_width_all(4)
+				draw_style_box(hb, Rect2(x - 8, 4, 146, 162))
+			elif pending == String(b.id):
+				var pb := StyleBoxFlat.new()
+				pb.bg_color = Color(0.85, 0.95, 1)
+				pb.set_corner_radius_all(14)
+				pb.border_color = Color(0.2, 0.6, 0.9)
+				pb.set_border_width_all(4)
+				draw_style_box(pb, Rect2(x - 8, 4, 146, 162))
+			elif open:
+				pass
+			draw_string(FONT, Vector2(x - 10, 158), Cute.t(need), HORIZONTAL_ALIGNMENT_CENTER, 150, Cute.fit_size(FONT, need, 20, 150, 12), Color(0.2, 0.55, 0.5) if open else Color(0.55, 0.5, 0.48))
+			if on or pending == String(b.id):
+				var pill := StyleBoxFlat.new()
+				pill.bg_color = Color(1, 0.55, 0.1) if on else Color(0.2, 0.6, 0.9)
+				pill.set_corner_radius_all(12)
+				draw_style_box(pill, Rect2(x + 8, 0, 114, 28))
+				draw_string(FONT, Vector2(x + 8, 22), Cute.t("진열 중" if on else "고른 중"), HORIZONTAL_ALIGNMENT_CENTER, 114, 22, Color.WHITE)
 			elif not open:
 				var frac := float(Badges.progress(b)) / float(b.need)
-				draw_rect(Rect2(x + 10, 122, 110, 8), Color(0.92, 0.88, 0.84))
-				draw_rect(Rect2(x + 10, 122, 110.0 * frac, 8), Color(1, 0.75, 0.3))
+				draw_rect(Rect2(x + 10, 128, 110, 8), Color(0.92, 0.88, 0.84))
+				draw_rect(Rect2(x + 10, 128, 110.0 * frac, 8), Color(1, 0.75, 0.3))
 
 
 # ------------------------------------------------------------------ 무대 스티커
 func _build_stickers(host: Control) -> void:
 	var sub := Label.new()
 	sub.name = "Sub"
-	sub.text = "무대마다 숨은 스티커 3개! 난이도마다 따로 붙여요."
+	sub.text = "칸을 누르면 얻는 방법이 나와요! 판이 끝나면 붙어요."
+	sub.name = "Sub"
 	sub.position = Vector2(0, 160)
 	sub.size = Vector2(720, 40)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -552,6 +652,12 @@ func _build_stickers(host: Control) -> void:
 		r.stage = i
 		r.position = Vector2(20, y)
 		r.size = Vector2(680, 168)
+		r.picked.connect(func(st: int, lv: int, n: int) -> void:
+			Sound.play("click", 1.0, 0.0)
+			var got := Stickers.has(st, lv, n)
+			sub.text = "%s(%s): %s%s" % [Stickers.name_of(st, n), Stickers.LEVELS[lv], Stickers.cond_text(st, lv, n), " (얻었어요!)" if got else ""]
+			sub.add_theme_color_override("font_color", Color(0.2, 0.55, 0.5) if got else Color(0.9, 0.4, 0.05))
+			Cute.fit_width(sub, 690.0, 0.6))
 		rows.add_child(r)
 		y += 176.0
 	rows.custom_minimum_size = Vector2(720, y + 8.0)
@@ -560,6 +666,7 @@ func _build_stickers(host: Control) -> void:
 
 class StickerRow extends Control:
 	const PALETTE := [Color(0.95, 0.6, 0.25), Color(0.4, 0.75, 0.3), Color(0.45, 0.75, 0.95), Color(0.95, 0.35, 0.2), Color(0.65, 0.4, 0.85), Color(0.85, 0.5, 0.65), Color(0.95, 0.8, 0.25), Color(0.5, 0.8, 0.95), Color(0.35, 0.35, 0.75), Color(0.45, 0.35, 0.55)]
+	signal picked(stage: int, lv: int, n: int)
 	var stage := 0
 
 	func _ready() -> void:
@@ -568,7 +675,20 @@ class StickerRow extends Control:
 			for n in 3:
 				var v := StickerModels.make_view(n, col, lv, Vector2(70, 70), Stickers.has(stage, lv, n))
 				v.position = Vector2(14 + lv * 220 + n * 68, 70)
+				v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				add_child(v)
+				var btn := Button.new()
+				btn.flat = true
+				btn.name = "Sticker_%d_%d" % [lv, n]
+				btn.position = v.position
+				btn.size = Vector2(68, 80)
+				btn.pressed.connect(func() -> void:
+					v.pivot_offset = v.size * 0.5
+					var tw := create_tween()
+					tw.tween_property(v, "scale", Vector2(1.25, 1.25), 0.08)
+					tw.tween_property(v, "scale", Vector2.ONE, 0.14)
+					picked.emit(stage, lv, n))
+				add_child(btn)
 
 	func _draw() -> void:
 		var sb := StyleBoxFlat.new()
