@@ -43,8 +43,6 @@ fi
 # 2) 이번 빌드에만 쓰는 설정
 if [ "$KIND" = aab ]; then
   sed -i 's/^gradle_build\/export_format=.*/gradle_build\/export_format=1/' "$PRESET"
-  # 플레이용에는 시험용 비밀 버튼(똥전 가득)을 꺼요
-  sed -i 's/^const CHEAT_COINS := true/const CHEAT_COINS := false/' "$HS"
 else
   sed -i 's/^gradle_build\/export_format=.*/gradle_build\/export_format=0/' "$PRESET"
 fi

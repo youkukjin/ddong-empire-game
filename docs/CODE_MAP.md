@@ -101,7 +101,7 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 | 단계 | 방법 |
 |---|---|
 | 버전 올리기 | `export_presets.cfg` version/code·name + `scripts/app_version.gd VERSION_CODE·VERSION_NAME`(PR로 머지). 지금 124, 다음 125 이상. 폰에 실제로 보인 뒤에만 원격 latest_version_code 올리기 |
-| 빌드 | `GODOT=<godot4.7> UPLOAD_KS=<p12> UPLOAD_KS_PASS=<비번> tools/build_play_aab.sh <출력폴더 미리 만들기>/ddong-empire-vX-play.aab` (그래들, CHEAT_COINS 자동 끔) |
+| 빌드 | `GODOT=<godot4.7> UPLOAD_KS=<p12> UPLOAD_KS_PASS=<비번> tools/build_play_aab.sh <출력폴더 미리 만들기>/ddong-empire-vX-play.aab` (그래들) |
 | 준비물 | Godot 4.7 + 내보내기 템플릿(GitHub 릴리스), JDK 17, Android SDK(sdkmanager: platforms;android-36 · build-tools;36.1.0 · ndk;29.0.14206865), gradle 8.14.3(`GRADLE_DIST_URL=file://`) |
 | 흔한 실패 | 처음 내보내기가 import 직후 한 번 실패 → 다시 실행. maven 429 → 재시도 |
 | 열쇠 | 업로드 열쇠는 프로젝트 파일 `ddong-empire-game/signing/`(저장소에 절대 넣지 않기). 플레이 앱 서명 사용 |
