@@ -337,3 +337,30 @@ Normal · 지금|Normal · Now
 마지막 보스 물리치기|Defeat the final boss
 중간 보스 4마리 모두 물리치기|Defeat all 4 mid-bosses
 한 판에 적 %d마리 물리치기|Defeat %d enemies in one run
+모양|Looks
+몸 색|Body Color
+장식 모양|Decorations
+끼는 중|Equipped
+딸기 우유 똥|Strawberry Milk Poop
+블루베리 똥|Blueberry Poop
+말차 똥|Matcha Poop
+레몬 똥|Lemon Poop
+포도 똥|Grape Poop
+오렌지 똥|Orange Poop
+민트 초코 똥|Mint Choco Poop
+마시멜로 똥|Marshmallow Poop
+흑임자 똥|Black Sesame Poop
+은빛 똥|Silver Poop
+황금 똥|Golden Poop
+노을 똥|Sunset Poop
+별가루 장식|Stardust Decoration
+하트 장식|Heart Decoration
+꽃핀 장식|Flower Pin
+리본 장식|Ribbon Decoration
+천사 고리|Angel Halo
+아기 날개|Baby Wings
+새 스킨 얻음! |New skin earned! 
+보스를 물리칠 때 가끔 나와요 (돈으로 살 수 없어요)|Drops from bosses now and then (cannot be bought with money)
+중간 보스: 나올 확률 %d%% → %s|Mid-boss: %d%% chance → %s
+마지막 보스: 나올 확률 %d%% → %s|Final boss: %d%% chance → %s
+6무대부터 마지막 보스: 나올 확률 %d%% → %s|Final boss from Stage 6: %d%% chance → %s

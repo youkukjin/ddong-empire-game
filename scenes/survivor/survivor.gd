@@ -27,6 +27,7 @@ const Titles := preload("res://scripts/titles.gd")
 const Codex := preload("res://scripts/codex.gd")
 const Badges := preload("res://scripts/badges.gd")
 const Stickers := preload("res://scripts/stickers.gd")
+const Skins := preload("res://scripts/skins.gd")
 const Charms := preload("res://scenes/survivor/charms.gd")
 const Gags := preload("res://scripts/gags.gd")
 const UserLevel := preload("res://scripts/user_level.gd")
@@ -122,6 +123,9 @@ func _setup() -> void:
 			eq.append(eid)
 			eq_lv[eid] = Save.equip_level(eid)
 	rules.apply_equip(eq, eq_lv)
+	for sk_def in Skins.LIST:    # 아직 못 가진 스킨은 보스에게서 나올 수 있어요 (2026-12-13 수집)
+		if Skins.owned(String(sk_def.id)):
+			rules.skin_have.append(String(sk_def.id))
 	for oid in Rules.EQUIP:    # 아직 못 가진 이 영웅의 옷 = 이번 판에 드랍될 수 있는 옷
 		if Rules.EQUIP[oid].hero == hid and not bool(Rules.EQUIP[oid].get("retired", false)) and (rules.hard or not Rules.is_hard_outfit(String(oid))) and not Save.equip_owned(String(oid)):
 			rules.outfit_pool.append(String(oid))
@@ -1420,6 +1424,7 @@ var _result := {}
 var _ulv := {}    # 이번 판 사용자 레벨 결과 {gain, from, to, coins, info}
 var _ulv_shown := false
 var _codex_new := {"names": [], "coins": 0}    # 이번 판에 도감에 새로 적힌 똥
+var _new_skins: Array = []    # 이번 판에 새로 얻은 똥 모양 스킨
 var _new_stickers: Array = []    # 이번 판에 새로 붙은 무대 스티커
 var _new_titles: Array = []    # 이번 판에 새로 얻은 칭호
 var _doubled := false
@@ -1452,6 +1457,7 @@ func _finish(win: bool) -> void:
 			if not charms_before.has(cid):
 				_new_titles.append(String(Charms.DATA[cid].name))
 		_new_titles.append_array(Badges.check_new())    # 배지 (2026-12-13 수집)
+		_new_skins = Skins.grant(rules.skins_got)    # 이번 판에 나온 스킨
 		_new_stickers = Stickers.record_run({"stage": rules.stage, "hard": rules.hard, "hell": rules.hell, "cleared": rules.boss_defeated,
 			"kills": rules.kills, "seen": rules.codex_seen})    # 무대 스티커 (2026-12-13 수집)
 	_codex_new = Codex.record_run(rules.codex_seen, rules.raid)
@@ -1508,6 +1514,8 @@ func _show_result() -> void:
 		lines = "칭호: " + " / ".join(ts) + "\n" + lines
 	if not _new_titles.is_empty() and Titles.on():
 		lines = "새 칭호·부적·배지 얻음! " + " / ".join(_new_titles) + "\n" + lines
+	if not _new_skins.is_empty():
+		lines = "새 스킨 얻음! " + " / ".join(_new_skins) + "\n" + lines
 	if not _new_stickers.is_empty():
 		lines = "스티커 붙였어요! " + " / ".join(_new_stickers.slice(0, 3)) + "\n" + lines
 	if not _codex_new.names.is_empty():

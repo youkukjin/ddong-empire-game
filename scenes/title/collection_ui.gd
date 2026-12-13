@@ -7,6 +7,8 @@ const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const Codex := preload("res://scripts/codex.gd")
 const Save := preload("res://scripts/save_data.gd")
+const Skins := preload("res://scripts/skins.gd")
+const SkinModels := preload("res://scripts/view3d/skin_models.gd")
 const Stickers := preload("res://scripts/stickers.gd")
 const StickerModels := preload("res://scripts/view3d/sticker_models.gd")
 const Badges := preload("res://scripts/badges.gd")
@@ -38,6 +40,8 @@ func _sections() -> Array:
 		out.append({"id": "badge", "label": "배지", "got": Badges.earned_count(), "total": Badges.all().size(), "build": _build_badges})
 	if Stickers.on():
 		out.append({"id": "sticker", "label": "스티커", "got": Stickers.found(), "total": Stickers.total(), "build": _build_stickers})
+	if Skins.on():
+		out.append({"id": "skin", "label": "모양", "got": Skins.owned_count(), "total": Skins.LIST.size(), "build": _build_skins})
 	return out
 
 
@@ -571,3 +575,170 @@ class StickerRow extends Control:
 		for lv in 3:
 			var t := "%s %d/3" % [Cute.t(String(Stickers.LEVELS[lv])), Stickers.count_at(stage, lv)]
 			draw_string(FONT, Vector2(14 + lv * 220, 62), t, HORIZONTAL_ALIGNMENT_LEFT, 200, 22, Color(0.5, 0.42, 0.38))
+
+
+# ------------------------------------------------------------------ 똥 모양 스킨
+static var _skin_hero := "kid"
+
+
+func _skin_heroes() -> Array:
+	var out: Array = []
+	for h in Rules.HEROES:
+		if Skins.supports(String(h)):
+			out.append(String(h))
+	return out
+
+
+func _build_skins(host: Control) -> void:
+	var heroes := _skin_heroes()
+	if not heroes.has(_skin_hero):
+		_skin_hero = String(heroes[0])
+	var idx := heroes.find(_skin_hero)
+	# 위쪽: 고른 영웅이 스킨을 입은 3D 모습 + ◀ ▶
+	var view := HeroPreview.new()
+	view.hid = _skin_hero
+	view.position = Vector2(250, 156)
+	view.size = Vector2(220, 190)
+	view.name = "HeroPreview"
+	host.add_child(view)
+	for dir in [-1, 1]:
+		var a := Cute.button("◀" if dir < 0 else "▶", Vector2(90, 90), 36, Cute.MINT)
+		a.name = "Arrow_%d" % dir
+		a.position = Vector2(110 if dir < 0 else 520, 206)
+		a.size = Vector2(90, 90)
+		var to := String(heroes[(idx + dir + heroes.size()) % heroes.size()])
+		a.pressed.connect(func() -> void: Sound.play("click", 1.0, 0.0); _skin_hero = to; _open("skin"))
+		host.add_child(a)
+	var nm := Label.new()
+	nm.name = "HeroName"
+	nm.text = String(Rules.HEROES[_skin_hero].name)
+	nm.position = Vector2(0, 340)
+	nm.size = Vector2(720, 36)
+	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(nm, 28, Color(0.35, 0.22, 0.15), Color.WHITE, 5)
+	Cute.fit_width(nm, 690.0, 0.6)
+	host.add_child(nm)
+	var scroll := ScrollContainer.new()
+	scroll.name = "RowScroll"
+	scroll.position = Vector2(0, 384)
+	scroll.size = Vector2(720, 770)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	host.add_child(scroll)
+	var rows := Control.new()
+	scroll.add_child(rows)
+	var y := 4.0
+	var head1 := Label.new()
+	head1.text = "몸 색"
+	head1.position = Vector2(24, y)
+	head1.size = Vector2(600, 36)
+	Cute.style_label(head1, 28, Color(0.85, 0.4, 0.15), Color.WHITE, 6)
+	rows.add_child(head1)
+	y += 42.0
+	y = _skin_grid(rows, "color", y)
+	var head2 := Label.new()
+	head2.text = "장식 모양"
+	head2.position = Vector2(24, y)
+	head2.size = Vector2(600, 36)
+	Cute.style_label(head2, 28, Color(0.85, 0.4, 0.15), Color.WHITE, 6)
+	rows.add_child(head2)
+	y += 42.0
+	y = _skin_grid(rows, "deco", y)
+	# 나올 확률 공개
+	var odds := Label.new()
+	odds.name = "Odds"
+	odds.text = "보스를 물리칠 때 가끔 나와요 (돈으로 살 수 없어요)\n" + "\n".join(Skins.odds_lines())
+	odds.position = Vector2(20, y + 6.0)
+	odds.size = Vector2(680, 150)
+	odds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	Cute.style_label(odds, 22, Color(0.45, 0.4, 0.55))
+	rows.add_child(odds)
+	rows.custom_minimum_size = Vector2(720, y + 170.0)
+	Cute.touch_scroll(scroll)
+
+
+func _skin_grid(rows: Control, kind: String, y0: float) -> float:
+	var i := 0
+	for sk in Skins.LIST:
+		if String(sk.kind) != kind:
+			continue
+		var c := SkinCard.new()
+		c.skin = sk
+		c.hid = _skin_hero
+		c.position = Vector2(20 + (i % 3) * 228, y0 + (i / 3) * 176)
+		c.size = Vector2(216, 166)
+		c.chosen.connect(func(id: String) -> void: Sound.play("click", 1.0, 0.0); Skins.toggle(_skin_hero, id); _open("skin"))
+		rows.add_child(c)
+		i += 1
+	return y0 + ceil(i / 3.0) * 176.0 + 10.0
+
+
+class HeroPreview extends Control:
+	var hid := "kid"
+
+	func _ready() -> void:
+		var box := SubViewportContainer.new()
+		box.stretch = true
+		box.size = size
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var vp := SubViewport.new()
+		vp.own_world_3d = true
+		vp.transparent_bg = true
+		vp.msaa_3d = Viewport.MSAA_4X
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		box.add_child(vp)
+		var env := WorldEnvironment.new()
+		env.environment = Environment.new()
+		env.environment.background_mode = Environment.BG_CLEAR_COLOR
+		env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.environment.ambient_light_color = Color(0.8, 0.75, 0.7)
+		env.environment.ambient_light_energy = 0.5
+		vp.add_child(env)
+		var sun := DirectionalLight3D.new()
+		sun.rotation_degrees = Vector3(-40, -30, 0)
+		vp.add_child(sun)
+		var cam := Camera3D.new()
+		cam.fov = 30.0
+		vp.add_child(cam)
+		if hid == "ddonggun" or hid == "ddongyeon":
+			cam.look_at_from_position(Vector3(0, 2.2, 7.4), Vector3(0, 1.3, 0), Vector3.UP)
+		else:
+			cam.look_at_from_position(Vector3(0, 1.9, 5.6), Vector3(0, 1.08, 0), Vector3.UP)
+		var hero := HeroModels.make_dressed(hid)
+		hero.rotation.y = -0.4
+		vp.add_child(hero)
+		add_child(box)
+
+
+class SkinCard extends Control:
+	signal chosen(id: String)
+	var skin := {}
+	var hid := "kid"
+
+	func _ready() -> void:
+		var own := Skins.owned(String(skin.id))
+		var v := SkinModels.make_view(skin, Vector2(100, 100), own)
+		v.position = Vector2(58, 4)
+		add_child(v)
+		var b := Button.new()
+		b.flat = true
+		b.size = size
+		b.name = "Skin_" + String(skin.id)
+		b.disabled = not own
+		b.pressed.connect(func() -> void: chosen.emit(String(skin.id)))
+		add_child(b)
+
+	func _draw() -> void:
+		var own := Skins.owned(String(skin.id))
+		var on := Skins.equipped(hid, String(skin.kind)) == String(skin.id)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1, 1, 1) if own else Color(0.93, 0.91, 0.9)
+		sb.set_corner_radius_all(14)
+		sb.border_color = Color(0.45, 0.85, 0.6) if on else Skins.GRADE_COLORS[int(skin.grade)].lightened(0.2)
+		sb.set_border_width_all(4 if on else 3)
+		draw_style_box(sb, Rect2(Vector2.ZERO, size))
+		var nm := String(skin.name) if own else "???"
+		draw_string(FONT, Vector2(8, 128), Cute.t(nm), HORIZONTAL_ALIGNMENT_CENTER, 200, Cute.fit_size(FONT, nm, 22, 200, 13), Color(0.35, 0.22, 0.15) if own else Color(0.55, 0.52, 0.55))
+		var tag := Cute.t(String(Skins.GRADES[int(skin.grade)]))
+		if on:
+			tag = Cute.t("끼는 중")
+		draw_string(FONT, Vector2(8, 154), tag, HORIZONTAL_ALIGNMENT_CENTER, 200, 20, Color(0.2, 0.55, 0.5) if on else Skins.GRADE_COLORS[int(skin.grade)].darkened(0.2))
