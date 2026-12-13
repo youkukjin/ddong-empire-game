@@ -9,7 +9,7 @@ const Save := preload("res://scripts/save_data.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const Titles := preload("res://scripts/titles.gd")
 
-const ORDER := ["tissue", "plunger", "signal", "bidet", "freshener", "clover"]
+const ORDER := ["tissue", "plunger", "signal", "bidet", "freshener", "clover", "toothbrush", "slipper", "helmet", "pacifier", "bell", "mirror", "honey", "dice", "crown"]
 
 ## name 이름, short 한 줄, desc 쉬운 설명, cost 똥전 값, col 대표 색
 const DATA := {
@@ -25,6 +25,16 @@ const DATA := {
 		"desc": "7초마다 향기 보호막이 생겨 공격 한 번을 막고, 있는 동안 체력이 천천히 차올라요"},
 	"clover": {"key": "runs", "need": 30, "gag": "꾸준한 똥에게 행운이 와요", "name": "네잎클로버 똥 부적", "short": "똥전 UP", "col": Color(0.4, 0.85, 0.35),
 		"desc": "한 판이 끝나고 받는 똥전이 20% 늘어요"},
+	# 2026-12-13 수집 3/6 [제안]: 능력치 부적 9가지 (fx = 끼면 판 시작부터 더해지는 능력치, 크기는 원격 charm_stat_mult 로 전체 조절)
+	"toothbrush": {"key": "farts", "need": 800, "gag": "방귀 뒤엔 양치가 최고!", "name": "칫솔 부적", "short": "범위 UP", "col": Color(0.5, 0.85, 1.0), "fx": {"area": 0.10}, "desc": "공격 범위 +10%"},
+	"slipper": {"key": "runs", "need": 8, "gag": "슬리퍼 신고 슬렁슬렁 도망!", "name": "슬리퍼 부적", "short": "이동 UP", "col": Color(1.0, 0.6, 0.35), "fx": {"speed": 0.08}, "desc": "이동 속도 +8%"},
+	"helmet": {"key": "taken", "need": 3000, "gag": "맞아 본 똥이 튼튼해요", "name": "안전모 부적", "short": "방어 UP", "col": Color(1.0, 0.85, 0.2), "fx": {"armor": 0.08}, "desc": "방어력 +8%"},
+	"pacifier": {"key": "minutes", "need": 100, "gag": "쪽쪽, 오래 버티면 쑥쑥 커요", "name": "쪽쪽이 부적", "short": "경험치 UP", "col": Color(1.0, 0.7, 0.85), "fx": {"xp": 0.12}, "desc": "경험치 +12%"},
+	"bell": {"key": "bosses", "need": 5, "gag": "딸랑! 보스도 놀라 깨요", "name": "방귀 종 부적", "short": "속도 UP", "col": Color(1.0, 0.82, 0.3), "fx": {"cool": 0.08}, "desc": "공격 속도 +8%"},
+	"mirror": {"key": "clean", "need": 2, "gag": "오늘도 깔끔한 내 모습~", "name": "손거울 부적", "short": "크리 UP", "col": Color(0.8, 0.9, 1.0), "fx": {"crit": 0.06}, "desc": "크리티컬 +6%"},
+	"honey": {"key": "falls", "need": 6, "gag": "달콤하게 다시 일어나요", "name": "꿀단지 부적", "short": "회복 UP", "col": Color(1.0, 0.75, 0.2), "fx": {"regen": 0.4}, "desc": "체력 회복 +0.4/초"},
+	"dice": {"key": "kills", "need": 1500, "gag": "굴려라 굴려, 행운이 온다!", "name": "행운 주사위 부적", "short": "행운 UP", "col": Color(0.95, 0.4, 0.4), "fx": {"luck": 0.15}, "desc": "행운 +15%"},
+	"crown": {"key": "clears", "need": 5, "gag": "오늘부터 내가 똥 임금님!", "name": "작은 왕관 부적", "short": "힘 UP", "col": Color(1.0, 0.85, 0.25), "fx": {"hp": 20.0, "dmg": 0.04}, "desc": "최대 체력 +20, 공격력 +4%"},
 }
 
 
@@ -107,4 +117,6 @@ static func desc(id: String) -> String:
 			return "%d초마다 향기 보호막이 생겨 공격 한 번을 막고, 있는 동안 체력이 천천히 차올라요" % roundi(Remote.num("charm_air_cd"))
 		"clover":
 			return "한 판이 끝나고 받는 똥전이 %d%% 늘어요" % roundi(Remote.num("charm_clover") * 100.0)
+	if DATA.has(id) and DATA[id].has("fx"):
+		return String(DATA[id].desc)
 	return ""

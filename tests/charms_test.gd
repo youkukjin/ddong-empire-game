@@ -19,7 +19,7 @@ func _run() -> void:
 	Remote.cache_path = "user://no_remote_cache.json"
 	Remote.reset()
 	# ---- 미션으로만 열려요
-	check(Charms.ORDER.size() == 6, "부적 6가지")
+	check(Charms.ORDER.size() == 15, "부적 15가지")
 	for id in Charms.ORDER:
 		check(not Charms.owned(id), "처음엔 %s 잠겨 있어요" % id)
 	Charms.equip("kid", "tissue")
@@ -43,6 +43,29 @@ func _run() -> void:
 	check(Charms.equipped("kid") == "freshener", "한 칸이라 새로 끼우면 바뀌어요")
 	Charms.equip("kid", "")
 	check(Charms.equipped("kid") == "", "빼기")
+	# ---- 능력치 부적 9가지 (2026-12-13 수집)
+	for id in ["toothbrush", "slipper", "helmet", "pacifier", "bell", "mirror", "honey", "dice", "crown"]:
+		check(Charms.DATA[id].has("fx") and Rules.STAT_CHARMS[id] == Charms.DATA[id].fx, "%s 능력치 두 곳이 같아요" % id)
+		check(Charms.desc(id) != "" and Charms.need(id) == int(Charms.DATA[id].need) * 10, "%s 설명·미션" % id)
+	var rb0 := _new("kid", "")
+	var rt := _new("kid", "toothbrush")
+	check(rt.bonus.area > rb0.bonus.area, "칫솔: 공격 범위")
+	rt = _new("kid", "slipper")
+	check(rt.bonus.speed > rb0.bonus.speed, "슬리퍼: 이동 속도")
+	rt = _new("kid", "helmet")
+	check(rt.bonus.armor > rb0.bonus.armor, "안전모: 방어력")
+	rt = _new("kid", "pacifier")
+	check(rt.bonus.xp > rb0.bonus.xp, "쪽쪽이: 경험치")
+	rt = _new("kid", "bell")
+	check(rt.bonus.cool < rb0.bonus.cool, "종: 공격 속도")
+	rt = _new("kid", "mirror")
+	check(rt.crit_bonus > rb0.crit_bonus, "거울: 크리티컬")
+	rt = _new("kid", "honey")
+	check(rt.bonus.regen > rb0.bonus.regen, "꿀단지: 체력 회복")
+	rt = _new("kid", "dice")
+	check(rt.bonus.luck > rb0.bonus.luck, "주사위: 행운")
+	rt = _new("kid", "crown")
+	check(rt.max_hp == rb0.max_hp + 20.0 and rt.bonus.dmg > rb0.bonus.dmg, "왕관: 체력·공격력")
 	# ---- 휴지 한 칸: 한 번 일어나요
 	var r := _new("kid", "tissue")
 	r.hp = 0.0
