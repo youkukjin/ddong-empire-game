@@ -241,6 +241,17 @@ static func tower_start_floor() -> int:
 	return maxi(int(get_value("start", 1, "tower")), 1)
 
 
+## 체크포인트에서 저장한 스킬 세트 (같은 영웅으로 그 층에서 시작할 때만 써요)
+static func tower_snapshot() -> Dictionary:
+	var v: Variant = get_value("snap", {}, "tower")
+	return v if v is Dictionary else {}
+
+
+static func tower_set_snapshot(snap: Dictionary) -> void:
+	if not snap.is_empty():
+		set_value("snap", snap, "tower")
+
+
 static func tower_begin() -> void:
 	var n := tower_tries_today() + 1
 	var cfg := _load()
