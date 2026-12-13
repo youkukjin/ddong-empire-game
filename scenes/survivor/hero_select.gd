@@ -103,13 +103,14 @@ func _ready() -> void:
 	add_child(MenuBackdrop.new())
 	var title := Label.new()
 	title.text = "캐릭터 고르기"
-	title.position = Vector2(0, 20)
-	title.size = Vector2(720, 70)
+	title.position = Vector2(200, 20)    # 왼쪽 위 스테미나 자리 비우려고 오른쪽으로 40
+	title.size = Vector2(400, 70)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(title, 56, Color(0.93, 0.42, 0.55), Color(1, 1, 1), 12)
+	Cute.fit_width(title, 400)
 	add_child(title)
 	coin_label = Label.new()
-	coin_label.position = Vector2(0, 88)
+	coin_label.position = Vector2(40, 88)
 	coin_label.size = Vector2(720, 46)
 	coin_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(coin_label, 34, Color(0.88, 0.55, 0.1), Color(1, 1, 1), 8)
@@ -162,7 +163,7 @@ func _ready() -> void:
 		ab.pressed.connect(func() -> void: _step(d))
 		add_child(ab)
 	_go_page.call_deferred(Rules.HEROES.keys().find(Save.survivor_hero()), false)
-	var play := Cute.button("시작!", Vector2(250, 90), 36, Color(1, 0.72, 0.25))
+	var play := Cute.button("시작!", Vector2(380, 90), 36, Color(1, 0.72, 0.25))
 	play.name = "Btn_시작"
 	play.position = Vector2(16, 1110 + 60)
 	play.position.y = 1110 + 50
@@ -172,7 +173,9 @@ func _ready() -> void:
 			return
 		Stamina.gate(self, func() -> void: get_tree().change_scene_to_file(SURVIVOR_SCENE)))
 	add_child(play)
-	add_child(StaminaBadge.make(Vector2(274, 1168)))    # 스테미나 (2026-12-11 주인님 "다 안 보이네")
+	var stam := StaminaBadge.make(Vector2(8, 8))
+	stam.scale = Vector2(0.8, 0.8)
+	add_child(stam)    # 스테미나는 위쪽 (2026-12-13 주인님 "다른 게임들처럼")
 	var back := Cute.button("뒤로", Vector2(190, 90), 32, Cute.CARAMEL)
 	back.name = "Btn_뒤로"
 	back.position = Vector2(514, 1160)
