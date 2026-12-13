@@ -799,9 +799,13 @@ func _sync_enemies(rules) -> void:
 				rot = rot * Basis(Vector3.RIGHT, -sin(ks * PI) * 0.7)
 				hop = sin(ks * PI) * 0.1
 		var look: Dictionary = ENEMY_LOOKS.get(String(ST.props), ENEMY_LOOKS.yard)
-		var ki := 1 if e.kind == "runner" else (2 if e.kind == "brute" else 0)
+		var ki := 1 if (e.kind == "runner" or e.kind == "archer") else (2 if e.kind == "brute" else 0)
 		var col: Color = look.body[ki]
 		var hcol: Color = look.hat[ki]
+		if e.kind == "archer":    # 원거리 똥: 무대 색에 밝은 모자, 겨눌 때 몸이 빨개져요
+			hcol = (look.top as Color)
+			if float(e.get("wind", 0.0)) > 0.0:
+				col = col.lerp(Color(1, 0.3, 0.25), 0.6)
 		var tcol: Color = look.top
 		if float(e.get("slow_until", 0.0)) > rules.time:
 			col = col.lerp(Color(0.62, 0.86, 1.0), 0.65)
@@ -1241,6 +1245,37 @@ func bskill_warn(id: int, zones: Array) -> void:
 					g.add_child(edge)
 		_bskill[id].nodes.append({"g": g, "fill": fill, "at": float(z.at)})
 	get_tree().create_timer(3.5).timeout.connect(bskill_clear.bind(id, root))
+
+
+## 원거리 똥 예고 줄: 겨눈 방향으로 가느다란 빨간 줄 (bskill 그림을 id 음수로 재사용)
+func eshot_warn(id: int, pos: Vector2, ang: float, at: float) -> void:
+	bskill_warn(-id, [{"shape": "lane", "pos": pos, "ang": ang, "len": 900.0, "r": 12.0, "at": at, "i": 0}])
+
+
+## 날아가는 탄: rules.eshots 를 매 프레임 따라가요 (모양은 무대 졸개 색)
+var _eshots := {}
+
+
+func _sync_eshots(rules) -> void:
+	var look: Dictionary = ENEMY_LOOKS.get(String(ST.props), ENEMY_LOOKS.yard)
+	var seen := {}
+	for sh in rules.eshots:
+		seen[sh.id] = true
+		var m: MeshInstance3D = _eshots.get(sh.id)
+		if m == null:
+			m = MeshInstance3D.new()
+			var sp := SphereMesh.new()
+			sp.radius = Rules.ARCHER_SHOT_R * K * 1.5
+			sp.height = sp.radius * 2.0
+			m.mesh = sp
+			m.material_override = Kit.mat((look.top as Color).lerp(Color(1, 0.4, 0.2), 0.5), 2.0, 0.5, true, false)
+			add_child(m)
+			_eshots[sh.id] = m
+		m.position = to3(sh.pos, 0.6)
+	for id in _eshots.keys():
+		if not seen.has(id):
+			(_eshots[id] as Node3D).queue_free()
+			_eshots.erase(id)
 
 
 func _flat_disc(parent: Node3D, r: float, mat: Material) -> MeshInstance3D:
@@ -3079,6 +3114,7 @@ func sync(rules, delta: float) -> void:
 	storm_stage = rules.storm_stage
 	_place_camera()
 	_sync_enemies(rules)
+	_sync_eshots(rules)
 	# 구슬
 	var gm: MultiMesh = _gems.multimesh
 	var gn := mini(rules.gems.size(), gm.instance_count)
