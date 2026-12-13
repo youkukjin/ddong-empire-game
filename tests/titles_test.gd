@@ -43,7 +43,7 @@ func _initialize() -> void:
 	const Daily := preload("res://scripts/daily_missions.gd")
 	Daily.fake_today = "2030-01-01"
 	var td: Array = Daily.todays()
-	ok(td.size() == 3 and td == Daily.todays(), "오늘의 미션 3개, 같은 날 같음")
+	ok(td.size() == 5 and td == Daily.todays(), "오늘의 미션 5개, 같은 날 같음")
 	ok(Daily.claim(td[0]) == 0, "달성 전엔 못 받아요")
 	var c0 := Save.survivor_coins()
 	Daily.record({"farts": 500, "kills": 9000, "bosses": 12, "runs": 9, "minutes": 30})
@@ -66,12 +66,12 @@ func _initialize() -> void:
 	ok(Daily.progress(byid.d_stage) == 2 and not Daily.done(byid.d_stage), "무대 2곳은 아직")
 	ok(Daily.done(byid.d_raid) and Daily.done(byid.d_outfit) and Daily.done(byid.d_rank), "레이드·옷·순위표")
 	var c1 := Save.survivor_coins()
-	ok(Daily.claim(byid.d_raid) == 120 and Save.survivor_coins() == c1 + 120, "레이드 보상 120")
+	ok(Daily.claim(byid.d_raid) == Daily.reward(byid.d_raid) and Save.survivor_coins() == c1 + Daily.reward(byid.d_raid), "레이드 보상(배수 적용)")
 	Daily.fake_today = "2030-02-02"
 	ok(Daily.progress(byid.d_hero) == 0 and Daily.progress(byid.d_hard) == 0, "다음 날엔 0부터")
 	for d in ["2030-03-01", "2030-03-02", "2030-03-03", "2030-03-04"]:
 		Daily.fake_today = d
-		ok(Daily.todays().size() == 3, "하루 3개 유지 " + d)
+		ok(Daily.todays().size() == 5, "하루 5개 유지 " + d)
 	Daily.fake_today = ""
 	print("titles_test: ", "OK" if fails == 0 else "FAILED %d" % fails)
 	quit(1 if fails > 0 else 0)
