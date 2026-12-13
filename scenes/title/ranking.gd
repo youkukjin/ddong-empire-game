@@ -184,15 +184,23 @@ var _req := 0
 func _fill_server() -> void:
 	world = true
 	head.text = "이번 시즌 전 세계 기록"
-	_message("불러오는 중...")
 	_req += 1
 	var my := _req
 	var st := stage
 	var hd := hard
+	var old := Rank.cached(st, hd)
+	if old.is_empty():
+		_message("불러오는 중...")
+	else:
+		head.text = "이번 시즌 · %d일 남음 · %d명 (새로 받는 중)" % [int(old.get("days_left", 0)), int(old.get("total", 0))]
+		show_world(Rank.parse(old))
 	Rank.load_board(get_tree(), st, hd, func(r: Dictionary) -> void:
 		if my != _req or not is_inside_tree():
 			return    # 그 사이 다른 무대로 넘겼어요
 		if r.is_empty():
+			if not old.is_empty():
+				head.text = "이번 시즌 · 지난번에 받은 순위"
+				return
 			world = false
 			_show_local("세계 순위를 못 불러와서 이 기기 기록이에요")
 			return

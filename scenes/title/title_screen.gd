@@ -656,6 +656,7 @@ static var _notice_shown := false
 func _on_remote_config(_ok: bool) -> void:
 	PowerSaver.apply()    # 새 설정의 프레임 제한 반영
 	Stats.flush(get_tree())    # 익명 통계 보내기 (주소·스위치가 켜져 있을 때만)
+	Rank.prefetch(get_tree())
 	Rank.flush(get_tree())    # 못 올린 순위표 기록 다시 올리기
 	Rank.claim_reward(get_tree(), _on_season_reward)    # 끝난 시즌 보상 (있으면 한 번)
 	if is_inside_tree():
