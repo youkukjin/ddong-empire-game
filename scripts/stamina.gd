@@ -32,7 +32,7 @@ static func regen_sec() -> int:
 
 
 static func cost() -> int:
-	return int(Remote.num("stamina_cost_hard" if Save.survivor_hard() else "stamina_cost"))
+	return int(Remote.num("stamina_cost_hell" if Save.survivor_hell() else ("stamina_cost_hard" if Save.survivor_hard() else "stamina_cost")))
 
 
 ## 지금 가진 스테미나 (시간이 흐른 만큼 찬 값, 최대를 넘지 않아요)

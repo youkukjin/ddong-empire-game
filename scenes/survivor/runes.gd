@@ -63,6 +63,17 @@ const HARD_VALUES := {
 	"magnet": [80.0, 110.0],
 	"frost": [[0.2, 1.5], [0.28, 1.8]],
 }
+## 지옥 전용 룬 값 (영웅 등급 하나만): 어려움 영웅 룬보다 더 세요
+const HELL_VALUES := {
+	"split": 8,
+	"pierce": 7,
+	"sticky": [0.8, 4.0],
+	"echo": 1.2,
+	"giant": 2.4,
+	"chain": 8,
+	"magnet": 140.0,
+	"frost": [0.35, 2.2],
+}
 const SPLIT_HIT := 0.8    # 갈래 룬: 한 갈래의 피해
 const LEGEND_DMG := 0.3    # 전설 룬은 모두 그 스킬 피해 +30%를 더 가져요
 
@@ -133,13 +144,18 @@ const LEGENDS := {
 # ------------------------------------------------------------------ 이름과 모양
 
 static func is_hard(rid: String) -> bool:
-	return rid.ends_with("!")
+	return rid.ends_with("!") or rid.ends_with("@")
+
+
+## 지옥 전용 룬 (2026-12-13 [제안]): 아이디 끝에 "@" (예: "split:3@"). 영웅(3)만, 어려움 전용 룬보다 한 단계 더 세요
+static func is_hell(rid: String) -> bool:
+	return rid.ends_with("@")
 
 
 static func grade_of(rid: String) -> int:
 	if rid.begins_with("L:"):
 		return LEGEND
-	return int(rid.trim_suffix("!").get_slice(":", 1))
+	return int(rid.trim_suffix("!").trim_suffix("@").get_slice(":", 1))
 
 
 static func kind_of(rid: String) -> String:
@@ -165,13 +181,19 @@ static func _legend(rid: String) -> Array:
 static func name_of(rid: String) -> String:
 	if rid.begins_with("L:"):
 		return String(_legend(rid)[0])
-	return (HARD_PREFIX[grade_of(rid)] if is_hard(rid) else "") + String(KINDS[kind_of(rid)].name)
+	return _prefix(rid) + String(KINDS[kind_of(rid)].name)
 
 
 static func short_of(rid: String) -> String:
 	if rid.begins_with("L:"):
 		return String(_legend(rid)[0])
-	return (HARD_PREFIX[grade_of(rid)] if is_hard(rid) else "") + String(KINDS[kind_of(rid)].short)
+	return _prefix(rid) + String(KINDS[kind_of(rid)].short)
+
+
+static func _prefix(rid: String) -> String:
+	if is_hell(rid):
+		return "마계 "
+	return HARD_PREFIX[grade_of(rid)] if is_hard(rid) else ""
 
 
 ## 끼우면 어떻게 바뀌는지 한 줄
@@ -179,7 +201,7 @@ static func desc_of(rid: String) -> String:
 	if rid.begins_with("L:"):
 		return String(_legend(rid)[1]) + " (" + _fx_text(fx_of(rid)) + ")"
 	if is_hard(rid):
-		return String(KINDS[kind_of(rid)].desc) + ": " + _fx_text(fx_of(rid)) + " (어려움 전용)"
+		return String(KINDS[kind_of(rid)].desc) + ": " + _fx_text(fx_of(rid)) + (" (지옥 전용)" if is_hell(rid) else " (어려움 전용)")
 	return String(KINDS[kind_of(rid)].desc) + ": " + value_text(kind_of(rid), grade_of(rid))
 
 
@@ -237,7 +259,7 @@ static func fx_of(rid: String) -> Dictionary:
 		return fx
 	var kind := kind_of(rid)
 	var g := grade_of(rid)
-	var v = HARD_VALUES[kind][g - 2] if is_hard(rid) else VALUES[kind][g]
+	var v = HELL_VALUES[kind] if is_hell(rid) else (HARD_VALUES[kind][g - 2] if is_hard(rid) else VALUES[kind][g])
 	v = scaled(kind, v)
 	match kind:
 		"sticky":
@@ -350,7 +372,7 @@ static func pct_text(p: float) -> String:
 ## 판을 시작할 때 이번 판 룬을 미리 정해요.
 ## 등급마다 따로 확률을 굴리고, 높은 등급부터 많아야 rune_max 개(전설은 1개)만 남겨요.
 ## carrier: 누가 들고 있나 — "enemy"(보통 적, at_kills 번째 처치), "mid"(중간 보스), "demon"(똥 대마왕)
-static func plan_run(rng: RandomNumberGenerator, kit: Array, stage := 0, drop_mult := 1.0, hard := false) -> Array:
+static func plan_run(rng: RandomNumberGenerator, kit: Array, stage := 0, drop_mult := 1.0, hard := false, hell := false) -> Array:
 	if not enabled():
 		return []
 	var p := odds(stage)
@@ -375,12 +397,19 @@ static func plan_run(rng: RandomNumberGenerator, kit: Array, stage := 0, drop_mu
 		for g in [3, 2]:
 			if out.size() < max_per_run() and rng.randf() < hard_odds(g):
 				out.append({"rid": "%s:%d!" % [KIND_ORDER[rng.randi() % KIND_ORDER.size()], g], "carrier": "mid", "at_kills": rng.randi_range(40, 160), "done": false})
+	if hell and out.size() < max_per_run() and rng.randf() < hell_odds():    # 지옥 전용 룬: 마지막 보스(대마왕)가 들고 있어요
+		out.append({"rid": "%s:3@" % KIND_ORDER[rng.randi() % KIND_ORDER.size()], "carrier": "demon", "at_kills": rng.randi_range(40, 160), "done": false})
 	return out
 
 
 ## 어려움 전용 룬 확률 (g 2 희귀, 3 영웅): 원격 hard_rune_p_rare / hard_rune_p_epic
 static func hard_odds(g: int) -> float:
 	return Remote.num("hard_rune_p_epic" if g == 3 else "hard_rune_p_rare")
+
+
+## 지옥 전용 룬 확률 (원격 hell_rune_p)
+static func hell_odds() -> float:
+	return Remote.num("hell_rune_p")
 
 
 ## 룬을 줍자마자 주머니에 넣어요 (판을 그만둬도 남아요).
@@ -393,7 +422,7 @@ static func pick_up(rid: String) -> void:
 # ------------------------------------------------------------------ 주머니와 저장
 
 static func _key(rid: String) -> String:
-	return "rune_" + rid.replace(":", "_").replace("!", "h")
+	return "rune_" + rid.replace(":", "_").replace("!", "h").replace("@", "x")
 
 
 static func count(rid: String) -> int:

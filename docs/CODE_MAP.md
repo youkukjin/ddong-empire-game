@@ -186,3 +186,11 @@ survivor_rules.gd `STAGE_AFFINITY`(영웅→{무대번호: 배수})·`STAGE_SHOR
 | 도감 3D 모형 | scripts/view3d/codex_models.gd (`make_view` 한 칸씩 UPDATE_ONCE, 못 만난 똥은 어두운 그림자). 새 수집 그림도 이 방식으로 3D |
 | 확인·캡처 | tests/codex_test.gd, tests/collection_shots.gd |
 - 무대 전용 옷(2026-12-13 수집 2/6 [제안]): survivor_rules.gd EQUIP의 `tstage`·`theme` 항목(영웅당 10벌, 칸마다 2벌, id `칸_t무대번호_영웅`), `is_theme_outfit()`, `outfit_source()`="t무대번호"(그 무대 마지막 보스만 떨굼, 원격 outfit_p_theme), 모양 hero_models.gd `_theme_gear`(모자·신발·목걸이, 장갑·갑옷은 col 공통), 수집 화면 '옷' 탭(collection_ui.gd `_build_outfits`, 영웅별 3D 모습·칸별 진행률), 캡처 tests/theme_outfit_shots.gd. 지옥(어려움) 전용 옷은 `hard` 항목이라 따로 유지.
+
+
+## 지옥 난이도 (2026-12-13)
+- 규칙: `survivor_rules.gd` `hell`·`set_hard(on, on_hell)`·`diff()`(0/1/2), `hard_mult(key)`가 지옥이면 `hell_*` 값을 읽음 (hard_hp_mult → hell_hp_mult).
+- 저장: `save_data.gd` `survivor_hell_open()`·`survivor_hell()`·`set_survivor_hell()`·`hell_stages_open()`·`clear_hell_stage()`·`diff_stages_open()`, 기록 `hell: true`(보드 키 접두 `x`), `survivor_board(stage, hard, hell)`.
+- 룬: `runes.gd` `is_hell()`·`HELL_VALUES`·`hell_odds()`, `plan_run(..., hard, hell)`.
+- 화면: `chapter_select.gd`(난이도 단추 셋), `ranking.gd`(난이도 돌려보기), `view3d_survivor.gd`(검붉은 안개).
+- 서버 순위표: `rank.gd`의 난이도 인자가 int(0/1/2), `tools/rank-server/Code.gs`가 hard=2 처리 (고치면 Apps Script는 "새 배포"가 아니라 "새 버전").

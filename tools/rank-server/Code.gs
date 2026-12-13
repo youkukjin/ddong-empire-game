@@ -104,7 +104,7 @@ function code_(s) { return String(s || "").replace(/[^A-Za-z0-9_\-]/g, "").slice
 function submit_(p) {
   var dev = dev_(p);
   var stage = Math.floor(Number(p.stage));
-  var hard = p.hard === "1" ? 1 : 0;
+  var hard = p.hard === "2" ? 2 : (p.hard === "1" ? 1 : 0);    // 0 일반, 1 어려움, 2 지옥
   var ms = Math.floor(Number(p.ms));
   if (dev.length < 6 || !(stage >= 0 && stage < STAGES) || !(ms >= MIN_MS && ms <= MAX_MS)) return { ok: false, msg: "bad" };
   if (String(p.sig) !== sig_(dev, stage, hard, ms)) return { ok: false, msg: "sig" };
@@ -157,7 +157,7 @@ function rows_(season, stage, hard) {
 }
 
 function top_(p) {
-  var stage = Math.floor(Number(p.stage)), hard = p.hard === "1" ? 1 : 0;
+  var stage = Math.floor(Number(p.stage)), hard = p.hard === "2" ? 2 : (p.hard === "1" ? 1 : 0);
   if (!(stage >= 0 && stage < STAGES)) return { ok: false };
   var season = seasonKey_(p);
   var ck = "t" + season + "|" + stage + "|" + hard;
@@ -221,7 +221,7 @@ function reward_(p) {
       var season = names[i], key = season + "|" + dev;
       if (done.getLastRow() >= 2 && done.getRange(2, 1, done.getLastRow() - 1, 1).createTextFinder(key).matchEntireCell(true).findNext()) continue;
       var best = 101, played = false;
-      for (var stage = 0; stage < STAGES; stage++) for (var hard = 0; hard < 2; hard++) {
+      for (var stage = 0; stage < STAGES; stage++) for (var hard = 0; hard < 3; hard++) {
         var rows = rows_(season, stage, hard), idx = -1;
         for (var k = 0; k < rows.length; k++) if (rows[k].dev === dev) { idx = k; break; }
         if (idx < 0) continue;

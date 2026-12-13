@@ -2,7 +2,7 @@ extends SceneTree
 ## 밸런스 점검용 시뮬레이션 (개발용, 자동 확인 아님). 간단한 봇이 한 판을 돌려 클리어율·버틴 시간·똥전을 재요.
 ## 봇: 가까운 적에게서 도망, 아니면 구슬 쪽으로. 카드는 무작위. 사람보다 서툴러요(기준선).
 ## 실행: godot --headless --path . -s tests/balance_sim.gd -- hero=kid stage=0 hlv=1 slv=0 seeds=20
-## hero/stage 는 all 가능. hlv=캐릭터 Lv, slv=스킬 강화 Lv
+## hard=0/1/2(일반/어려움/지옥), hstar·sstar=초월 ★. hero/stage 는 all 가능. hlv=캐릭터 Lv, slv=스킬 강화 Lv
 
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const Remote := preload("res://scripts/remote_config.gd")
@@ -43,13 +43,16 @@ func _pick(r) -> int:
 func _run(hid: String, st: int, hlv: int, slv: int, sd: int, limit: float) -> Dictionary:
 	var r := Rules.new(1000 + sd)
 	r.set_stage(st)
-	r.set_hard(_arg("hard", "0") == "1")    # hard=1 이면 어려움 난이도
+	r.set_hard(_arg("hard", "0") != "0", _arg("hard", "0") == "2")    # hard=1 어려움, hard=2 지옥
 	r.set_hero(hid)
 	r.apply_hero_level(hlv)
+	r.apply_hero_star(int(_arg("hstar", "0")))    # 캐릭터 초월 ★ (2026-12-13)
 	var sk := {}
+	var sks := {}
 	for sid in Rules.kit_of(hid):
 		sk[sid] = slv
-	r.apply_skill_levels(sk)
+		sks[sid] = int(_arg("sstar", "0"))    # 스킬 초월 ★
+	r.apply_skill_levels(sk, sks)
 	var t := 0.0
 	var dt := 1.0 / 20.0
 	while t < limit and r.outcome() == Rules.Outcome.ONGOING and not (r.boss_defeated and _arg("endless", "0") == "0"):

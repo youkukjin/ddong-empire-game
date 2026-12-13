@@ -19,6 +19,7 @@ const MEDALS := [Color(1, 0.8, 0.2), Color(0.78, 0.8, 0.85), Color(0.85, 0.55, 0
 var stage := 0
 var stage_label: Label
 var hard := false    # 어려움 순위표를 보는 중 (난이도마다 따로)
+var hell := false    # 지옥 순위표를 보는 중 (hard도 같이 true, 서버 순위표만 있어요)
 var list: VBoxContainer
 var head: Label
 var scroll: ScrollContainer
@@ -36,6 +37,7 @@ func _ready() -> void:
 	Sound.ensure()
 	stage = Save.survivor_stage()
 	hard = Save.survivor_hard()
+	hell = Save.survivor_hell()
 	var bg := ColorRect.new()
 	bg.color = Cute.CREAM
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -71,10 +73,18 @@ func _ready() -> void:
 		tog.name = "Btn_난이도"
 		tog.position = Vector2(480, 52)
 		tog.pressed.connect(func() -> void:
-			hard = not hard
-			tog.text = "난이도: 어려움" if hard else "난이도: 일반"
+			# 일반 → 어려움 → (지옥이 열렸으면) 지옥 → 일반
+			if hell:
+				hard = false
+				hell = false
+			elif hard:
+				hell = Save.survivor_hell_open() and Remote.on("hell_mode")
+				hard = hell
+			else:
+				hard = true
+			tog.text = _diff_text()
 			_fill())
-		tog.text = "난이도: 어려움" if hard else "난이도: 일반"
+		tog.text = _diff_text()
 		add_child(tog)
 	head = Label.new()
 	head.position = Vector2(0, 228)
@@ -144,7 +154,7 @@ func _refresh_debug() -> void:
 	var signed := "?"
 	if get_tree().root.has_node("CloudSave"):
 		signed = "로그인됨" if get_node("/root/CloudSave").signed_in else "로그인 안 됨"
-	var avail := "" if Leaderboard.available(stage, hard) else "순위표 꺼짐(플러그인·ID 없음) · "
+	var avail := "" if (Leaderboard.available(stage, hard) and not hell) else "순위표 꺼짐(플러그인·ID 없음) · "
 	debug_line.text = "%s구글 %s · %s · %s" % [avail, signed, Leaderboard.last_submit if Leaderboard.last_submit != "" else "올린 적 없음", _loaded_note]
 
 
@@ -157,13 +167,13 @@ func _shift(d: int) -> void:
 ## 구글 연동이 되면 세계 순위 목록에 내 줄을 파란 테두리로 강조하고,
 ## 연동이 안 되거나 못 불러오면 이 기기 기록을 같은 화면에 보여 줘요.
 func _fill() -> void:
-	stage_label.text = ("[어려움] " if hard else "") + String(Rules.STAGES[stage].name)
+	stage_label.text = ("[지옥] " if hell else ("[어려움] " if hard else "")) + String(Rules.STAGES[stage].name)
 	for c in list.get_children():
 		c.queue_free()
 	if Rank.enabled():
 		_fill_server()
 		return
-	if Leaderboard.available(stage, hard):
+	if Leaderboard.available(stage, hard) and not hell:
 		world = true
 		head.text = "전 세계에서 가장 오래 버틴 기록"
 		# 지난번에 받은 순위가 있으면 바로 보여 주고, 뒤에서 새로 받아 바꿔요 (기다리는 느낌 줄이기)
@@ -187,7 +197,7 @@ func _fill_server() -> void:
 	_req += 1
 	var my := _req
 	var st := stage
-	var hd := hard
+	var hd := 2 if hell else (1 if hard else 0)
 	var old := Rank.cached(st, hd)
 	if old.is_empty():
 		_message("불러오는 중...")
@@ -263,7 +273,7 @@ func _show_local(note: String) -> void:
 	head.text = note if note != "" else "캐릭터마다 가장 오래 버틴 기록"
 	for c in list.get_children():
 		c.queue_free()
-	var board: Array = Save.survivor_board(stage, hard)
+	var board: Array = Save.survivor_board(stage, hard, hell)
 	if board.is_empty():
 		var empty := Label.new()
 		empty.text = "아직 기록이 없어요.\n서바이버 모드에서 버텨 봐요!"
@@ -302,7 +312,7 @@ func _on_board_loaded(id: String, json: String) -> void:
 	var parsed := Leaderboard.parse(json)
 	_loaded_note = "불러옴 %d명%s" % [parsed.top.size(), (", 내 순위 %d" % int(parsed.me.rank)) if not parsed.me.is_empty() else ", 내 기록 없음"]
 	_refresh_debug()
-	if parsed.top.is_empty() and parsed.me.is_empty() and not _retried.has(stage) and not Save.survivor_board(stage, hard).is_empty():
+	if parsed.top.is_empty() and parsed.me.is_empty() and not _retried.has(stage) and not Save.survivor_board(stage, hard, hell).is_empty():
 		_retried[stage] = true
 		_message("불러오는 중...")
 		var st := stage
@@ -461,3 +471,7 @@ func _hero_view(id: String, size: Vector2) -> Control:
 	tw.tween_property(hero, "rotation:y", 0.5, 1.4).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(hero, "rotation:y", -0.5, 1.4).set_trans(Tween.TRANS_SINE)
 	return box
+
+
+func _diff_text() -> String:
+	return "난이도: 지옥" if hell else ("난이도: 어려움" if hard else "난이도: 일반")

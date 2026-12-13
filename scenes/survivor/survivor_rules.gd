@@ -1455,13 +1455,22 @@ var stage := 0
 
 ## 어려움 난이도 (2026-12-06): 일반 위에 적이 더 세고 똥전·드랍이 더 좋아요. 수치는 원격 설정 hard_*
 var hard := false
+var hell := false    # 지옥 (2026-12-13): 어려움 위 세 번째 난이도. hard도 같이 true예요 (어려움 전용 옷·룬·무대 구조를 같이 써요)
 
 
-func set_hard(on: bool) -> void:
+## 난이도 번호: 0 일반, 1 어려움, 2 지옥 (순위표 서버에 보내는 값)
+func diff() -> int:
+	return 2 if hell else (1 if hard else 0)
+
+
+func set_hard(on: bool, on_hell := false) -> void:
 	hard = on and not raid
+	hell = hard and on_hell
 
 
 func hard_mult(key: String) -> float:
+	if hell:    # 지옥은 hard_* 대신 같은 이름의 hell_* 값을 써요 (hard_hp_mult → hell_hp_mult)
+		return Remote.num(key.replace("hard_", "hell_"))
 	return Remote.num(key) if hard else 1.0
 
 
