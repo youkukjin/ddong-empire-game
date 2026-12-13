@@ -105,6 +105,7 @@ func _ready() -> void:
 	prince3d = HeroModels.make("prince")
 	prince3d.scale = Vector3.ONE * 0.62
 	add_child(prince3d)
+	_build_hero_mark()
 	_build_enemy_meshes()
 	var gem_mesh := SphereMesh.new()    # 경험치는 반짝이는 다이아몬드 모양 (구슬 무기와 헷갈리지 않게)
 	gem_mesh.radial_segments = 4
@@ -2860,6 +2861,65 @@ func _add_star_aura() -> void:
 		tw2.tween_property(star, "position:y", 2.0, 1.4 + k * 0.15).from(0.2)
 
 
+## 영웅 위치 표시: 스킬 이펙트가 겹쳐도 항상 위에 그려지는 발밑 고리와 머리 위 3D 화살표 (2026-12-13 오빠 "스킬때문에 영웅이안보인다")
+var _hero_mark: Node3D
+var _hero_arrow: Node3D
+
+
+func _mark_mat(col: Color, alpha: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(col.r, col.g, col.b, alpha)
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.no_depth_test = true
+	m.render_priority = 100
+	return m
+
+
+func _build_hero_mark() -> void:
+	_hero_mark = Node3D.new()
+	add_child(_hero_mark)
+	# 발밑 고리: 하얀 테두리 + 노란 안쪽 고리 (납작한 3D 도넛)
+	for spec in [[1.15, 0.07, Color(1, 1, 1), 0.95], [0.98, 0.09, Color(1.0, 0.85, 0.2), 0.9]]:
+		var ring := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.outer_radius = spec[0]
+		tm.inner_radius = spec[0] - spec[1] * 2.0
+		tm.rings = 32
+		tm.ring_segments = 6
+		ring.mesh = tm
+		ring.material_override = _mark_mat(spec[2], spec[3])
+		ring.scale = Vector3(1, 0.25, 1)
+		ring.position = Vector3(0, 0.08, 0)
+		_hero_mark.add_child(ring)
+	# 머리 위 화살표: 아래를 가리키는 노란 원뿔 + 하얀 테두리 (둥실둥실)
+	_hero_arrow = Node3D.new()
+	_hero_mark.add_child(_hero_arrow)
+	for spec in [[0.34, Color(1, 1, 1), 0.95, 1.0], [0.26, Color(1.0, 0.8, 0.15), 1.0, 0.0]]:
+		var cone := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = spec[0]
+		cm.bottom_radius = 0.0
+		cm.height = spec[0] * 1.9
+		cm.radial_segments = 12
+		cone.mesh = cm
+		cone.material_override = _mark_mat(spec[1], spec[2])
+		cone.material_override.render_priority = 101 + int(1.0 - spec[3])
+		cone.position = Vector3(0, 0.0, 0)
+		_hero_arrow.add_child(cone)
+
+
+func _update_hero_mark() -> void:
+	if _hero_mark == null:
+		return
+	_hero_mark.position = hero3
+	var s: float = prince3d.scale.x / 0.62
+	_hero_mark.scale = Vector3.ONE * s
+	var pulse := 1.0 + 0.06 * sin(_t * 6.0)
+	_hero_mark.get_child(0).scale = Vector3(pulse, 0.25, pulse)
+	_hero_arrow.position = Vector3(0, 2.5 + 0.15 * sin(_t * 5.0), 0)
+
+
 ## 고른 캐릭터 모습으로 바꿔요
 func _swap_hero(id: String) -> void:
 	var old := prince3d
@@ -3183,6 +3243,7 @@ func sync(rules, delta: float) -> void:
 		"crown": int(rules.passives.get("crown", 0)) if rules.hero_id == "prince" else 0, "thorns": int(rules.weapons.get("thorns", 0)), "equip": rules.equip_ids})
 	hero3 = to3(rules.hero)
 	prince3d.position = hero3
+	_update_hero_mark()
 	_charm_follow(rules)
 	_hero_w = rules.hero
 	if _gag == null:
