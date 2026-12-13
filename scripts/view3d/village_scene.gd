@@ -72,7 +72,8 @@ static func build(parent: Node) -> Dictionary:
 			c.visible = false    # 하늘에 떠 있으니 발밑 그림자는 숨겨요
 	# 앞의 똥 왕자
 	var prince := Prince3D.new()
-	prince.position = Vector3(-1.5, 0.0, 1.0)
+	prince.position = Vector3(-1.8, 0.0, -4.0)    # 버튼 네 개에 가리지 않게 뒤로 (2026-12-13 "똥왕자 안보인다")
+	prince.scale = Vector3.ONE * 1.25
 	prince.cheer = false
 	view.add_child(prince)
 	prince.facing = 1.0
