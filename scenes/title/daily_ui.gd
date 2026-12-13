@@ -1,6 +1,6 @@
 extends Control
 ## 매일 미션 화면 (2026-12-06 주인님 "칭호랑 일일 미션은 분리하자"). 장 고르기의 '매일 미션' 단추로 열어요.
-## 하루 3개, 달성하면 똥전 조금. 규칙은 scripts/daily_missions.gd
+## 하루 5개, 달성하면 똥전 조금. 규칙은 scripts/daily_missions.gd
 
 const Sound := preload("res://scripts/audio/sound.gd")
 const Cute := preload("res://scripts/art/cute.gd")
@@ -23,7 +23,7 @@ func _ready() -> void:
 	Cute.paper(self)
 	MissionTabs.add(self, "daily")
 	var sub := Label.new()
-	sub.text = "하루 3개, 날마다 새로 나와요!"
+	sub.text = "하루 %d개, 날마다 새로 나와요!" % Daily.count()
 	sub.position = Vector2(0, 116)
 	sub.size = Vector2(720, 40)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

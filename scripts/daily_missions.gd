@@ -1,13 +1,13 @@
 extends RefCounted
 ## 매일 미션 (2026-12-06 주인님 "일반 미션은 없어?" → "매일 미션 3개") [제안]
 ## 하루(기기 날짜)마다 풀에서 3개가 정해지고(날짜로 고정, 앱을 다시 켜도 같아요), 달성하면 똥전을 조금 받아요.
-## 똥전 수급을 낮추라는 지시가 있어서 보상은 작게: 한 개 100~150, 하루 세 개 다 해도 약 350 (출석 똥통과 비슷한 정도).
+## 똥전 수급을 낮추라는 지시가 있어서 보상은 작게: 한 개 100~150, 하루 5개 다 해도 약 400 (2026-12-13 5개로 늘리며 보상 배수 0.7) (출석 똥통과 비슷한 정도).
 ## 저장은 [daily] 칸(날짜·판에서 모은 숫자·받은 표시)이라 클라우드 저장에 같이 가요. 날짜가 바뀌면 0부터.
 ## 켜고 끄기 switches.daily, 보상 배수 원격 daily_reward_mult(기본 1.0).
 const Save := preload("res://scripts/save_data.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const SECTION := "daily"
-const COUNT := 3
+const COUNT := 5   ## 기본 개수. 원격 daily_mission_count 로 조절(1~8)
 
 ## 미션 풀: key(Titles.record_run 의 이름과 같음), need, coins, text
 const POOL := [
@@ -52,14 +52,19 @@ static func _sync() -> void:
 		Save.set_value("date", today(), SECTION)
 
 
-## 오늘의 미션 3개 (날짜 숫자로 정해서 하루 동안 같아요. 같은 종류는 한 번만)
+## 오늘의 미션 5개(원격으로 조절) (날짜 숫자로 정해서 하루 동안 같아요. 같은 종류는 한 번만)
+static func count() -> int:
+	return clampi(int(Remote.num("daily_mission_count")), 1, 8)
+
+
 static func todays() -> Array:
+	var n := count()
 	var d := today().replace("-", "")
 	var seed_n := int(d) if d.is_valid_int() else 0
 	var out: Array = []
 	var keys := {}
 	var i := 0
-	while out.size() < COUNT and i < 200:
+	while out.size() < n and i < 400:
 		var m: Dictionary = POOL[(seed_n * 7 + i * 3 + i * i) % POOL.size()]
 		if not keys.has(m.key):
 			keys[m.key] = true
