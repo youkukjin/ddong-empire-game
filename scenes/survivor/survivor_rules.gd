@@ -827,6 +827,12 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 			e.dmg = 4.0 + m * 0.5
 			e.radius = 21.0
 			e.shot_cd = 1.2 + rng.randf() * 1.5
+		"mortar":    # 2026-12-13 포격 똥 [제안]: 멀리서 영웅 자리에 동그란 범위 폭격을 예고하고 터뜨려요
+			e.hp = 11.0 + m * 5.0 + m * m * 0.3
+			e.speed = 64.0 + m * 3.5
+			e.dmg = 5.0 + m * 0.6
+			e.radius = 23.0
+			e.shot_cd = 2.0 + rng.randf() * 2.0
 		"brute":
 			e.hp = 60.0 + m * 24.0 + m * m * 2.0
 			e.speed = 58.0 + m * 3.5
@@ -964,6 +970,8 @@ func _spawn(delta: float, ev: Array) -> void:
 			kind = "brute"
 		elif _archer_ok() and rng.randf() < Remote.num("archer_rate"):
 			kind = "archer"
+		elif _mortar_ok() and rng.randf() < Remote.num("mortar_rate"):
+			kind = "mortar"
 		spawn_enemy(kind, _edge_point())
 
 
@@ -1069,6 +1077,7 @@ func _raid_slam(ev: Array) -> void:
 const ARCHER_KEEP_MIN := 330.0
 const ARCHER_KEEP_MAX := 470.0
 const ARCHER_WIND := 0.9
+const MORTAR_WIND := 1.4
 const ARCHER_SHOT_R := 15.0
 const ARCHER_SHOT_LIFE := 4.5
 var eshots: Array = []    # {id, pos, vel, dmg, life}
@@ -1082,7 +1091,50 @@ func _archer_ok() -> bool:
 	for e in enemies:
 		if e.kind == "archer":
 			n += 1
-	return n < int(Remote.num("archer_max"))
+	# 처음엔 2마리, 45초마다 한 마리씩 늘어 archer_max까지
+	return n < mini(int(Remote.num("archer_max")), 2 + int((time - Remote.num("archer_start_sec")) / 45.0))
+
+
+## 포격 똥: 시작 mortar_start_sec 뒤부터, 처음엔 1마리, 60초마다 한 마리씩 늘어 mortar_max까지
+func _mortar_ok() -> bool:
+	if raid or not Remote.on("mortar") or time < Remote.num("mortar_start_sec"):
+		return false
+	var n := 0
+	for e in enemies:
+		if e.kind == "mortar":
+			n += 1
+	return n < mini(int(Remote.num("mortar_max")), 1 + int((time - Remote.num("mortar_start_sec")) / 60.0))
+
+
+## 포격 똥 걸음: 영웅과 거리를 두고 서서, 예고(동그라미)를 띄운 뒤 터뜨려요. 예고 동안 멈춰요.
+func _mortar_step(e: Dictionary, d: float, spd: float, delta: float, ev: Array) -> float:
+	if float(e.get("wind", 0.0)) > 0.0:
+		e.wind = float(e.wind) - delta
+		if e.wind <= 0.0:
+			e.wind = 0.0
+			var r := Remote.num("mortar_r")
+			var zone := {"shape": "circle", "pos": e.aim_pos, "r": r, "at": 0.0, "i": 0}
+			ev.append({"type": "mortar_fire", "id": e.id, "zone": zone})
+			if hero.distance_to(e.aim_pos) < r + HERO_RADIUS and invuln <= 0.0 and god_left <= 0.0 and not _charm_block(ev):
+				var guard: float = bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")
+				var taken: float = float(e.dmg) * Remote.num("mortar_dmg") * maxf(0.4, 1.0 - guard) * user_hurt * bean_def_mult()
+				hp -= taken
+				invuln = HURT_INVULN
+				ev.append({"type": "hurt", "dmg": taken, "pos": hero})
+			e.shot_cd = Remote.num("mortar_cd") * (0.85 + rng.randf() * 0.3)
+		return 0.0
+	e.shot_cd = float(e.get("shot_cd", 3.0)) - delta
+	if e.shot_cd <= 0.0 and d < 900.0 and revive_calm <= 0.0 and god_left <= 0.0:
+		e.wind = MORTAR_WIND
+		e.aim_pos = hero
+		var zone := {"shape": "circle", "pos": hero, "r": Remote.num("mortar_r"), "at": MORTAR_WIND, "i": 0}
+		ev.append({"type": "mortar_warn", "id": e.id, "zones": [zone]})
+		return 0.0
+	if d < ARCHER_KEEP_MIN + 40.0:
+		return -spd
+	if d <= ARCHER_KEEP_MAX + 40.0:
+		return 0.0
+	return spd
 
 
 ## 걸음: 양수 = 다가감, 음수 = 뒤로 물러남(부호), 0 = 서서 겨눔. 예고 중엔 멈춰요.
@@ -1502,6 +1554,11 @@ func _move_enemies(delta: float, ev: Array) -> void:
 			if spd < 0.0:
 				to = -to
 				spd = -spd
+		if e.kind == "mortar":
+			spd = _mortar_step(e, d, spd, delta, ev)
+			if spd < 0.0:
+				to = -to
+				spd = -spd
 		if flee_left > 0.0 and not e.boss:
 			to = -to    # 코를 쥐고 도망!
 			spd *= 1.3
@@ -1695,6 +1752,8 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 	enemies.erase(e)
 	if e.kind == "archer" and float(e.get("wind", 0.0)) > 0.0:
 		ev.append({"type": "eshot_cancel", "id": e.id})
+	if e.kind == "mortar" and float(e.get("wind", 0.0)) > 0.0:
+		ev.append({"type": "eshot_cancel", "id": e.id + 1000000})
 	kills += 1
 	if hero_id == "ddonggun":
 		muscle = minf(muscle + 0.004, MUSCLE_MAX + muscle_max_add)

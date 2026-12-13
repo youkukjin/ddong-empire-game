@@ -822,6 +822,15 @@ func _on_event(ev: Dictionary) -> void:
 		"eshot_warn":    # 원거리 똥이 겨눠요: 조그만 빨간 줄만 (소리 없음)
 			if view3d:
 				view3d.eshot_warn(int(ev.id), ev.pos, float(ev.ang), float(ev.at))
+		"mortar_warn":    # 포격 똥이 겨눠요: 바닥에 빨간 동그라미 (소리 작게)
+			_sfx("pop", 0.7, -14.0, 0.3)
+			if view3d:
+				view3d.bskill_warn(-(int(ev.id) + 1000000), ev.zones)
+		"mortar_fire":
+			_sfx("boom", 0.8, -10.0, 0.2)
+			shake(3.0)
+			if view3d:
+				view3d.bskill_fire(-(int(ev.id) + 1000000), ev.zone)
 		"eshot_cancel":
 			if view3d:
 				view3d.bskill_clear(-int(ev.id))
