@@ -181,6 +181,7 @@ static func parse(r: Dictionary) -> Dictionary:
 	var out := {"top": [], "me": {}}
 	var me: Dictionary = _entry(r.me) if r.get("me") is Dictionary else {}
 	var seen := {}
+	var dropped: Array = []
 	for e in r.get("top", []):
 		if e is Dictionary:
 			var row := _entry(e)
@@ -190,10 +191,21 @@ static func parse(r: Dictionary) -> Dictionary:
 				nm = "똥 용사"
 				row["name"] = nm
 			if seen.has(nm.to_lower()):
+				dropped.append(int(row.rank))
 				continue
 			seen[nm.to_lower()] = true
 			row["mine"] = not me.is_empty() and int(row.rank) == int(me.rank)
+			row["server_rank"] = int(row.rank)
 			out.top.append(row)
+	# 빠진 줄이 있어도 등수가 건너뛰지 않게 다시 매겨요 (2026-12-13 "2등은 왜 안 보여")
+	for i in out.top.size():
+		out.top[i]["rank"] = i + 1
+	if not me.is_empty():
+		var shift := 0
+		for d in dropped:
+			if d < int(me.rank):
+				shift += 1
+		me["rank"] = maxi(int(me.rank) - shift, 1)
 	out.me = me
 	return out
 
