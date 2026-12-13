@@ -63,17 +63,18 @@ static func _ym() -> String:
 	return str(days - (days + 3) % 7)    # 1970-01-01 은 목요일
 
 
-static func _key(stage: int, hard: bool) -> String:
-	return "%d|%d" % [stage, 1 if hard else 0]
+static func _key(stage: int, diff: int) -> String:
+	return "%d|%d" % [stage, diff]
 
 
 ## 한 판이 끝나면 불러요. 서버에 올리고, 실패하면 모아 둬요.
-static func submit(tree: SceneTree, stage: int, time_sec: float, hero: String, country: String, hard := false) -> void:
+static func submit(tree: SceneTree, stage: int, time_sec: float, hero: String, country: String, diff_in: Variant = 0) -> void:
+	var diff := int(diff_in)    # 예전 호출(true/false)도 받아요
 	if not enabled() or int(time_sec * 1000.0) < MIN_MS:
 		return
 	Daily.bump("rank")    # 매일 미션: 순위표에 올리기
 	var pend: Dictionary = Save.get_value("pending", {}, SECTION)
-	var k := _key(stage, hard)
+	var k := _key(stage, diff)
 	var ms := int(time_sec * 1000.0)
 	if not pend.has(k) or int(pend[k].ms) < ms or String(pend[k].ym) != _ym():
 		pend[k] = {"ms": ms, "hero": hero, "country": country, "ym": _ym()}
@@ -129,47 +130,47 @@ static var cache := {}
 static var _cache_loaded := false
 
 
-static func _ckey(stage: int, hard: bool) -> String:
-	return "%d_%d_%d" % [epoch(), stage, 1 if hard else 0]
+static func _ckey(stage: int, diff: int) -> String:
+	return "%d_%d_%d" % [epoch(), stage, diff]
 
 
-static func cached(stage: int, hard: bool) -> Dictionary:
+static func cached(stage: int, diff: int) -> Dictionary:
 	if not _cache_loaded:
 		_cache_loaded = true
 		if FileAccess.file_exists(CACHE_PATH):
 			var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(CACHE_PATH))
 			if d is Dictionary:
 				cache = d
-	var r: Variant = cache.get(_ckey(stage, hard))
+	var r: Variant = cache.get(_ckey(stage, diff))
 	return r if r is Dictionary else {}
 
 
-static func _store(stage: int, hard: bool, r: Dictionary) -> void:
-	cached(stage, hard)
-	cache[_ckey(stage, hard)] = r
+static func _store(stage: int, diff: int, r: Dictionary) -> void:
+	cached(stage, diff)
+	cache[_ckey(stage, diff)] = r
 	var f := FileAccess.open(CACHE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(cache))
 
 
 ## 순위표 받기. done(결과): {} (실패) 또는 {season, days_left, total, top:[...], me}
-static func load_board(tree: SceneTree, stage: int, hard: bool, done: Callable) -> void:
-	_call(tree, "action=top&stage=%d&hard=%d&dev=%s" % [stage, 1 if hard else 0, Coupon.device_id()], func(r: Dictionary) -> void:
+static func load_board(tree: SceneTree, stage: int, diff: int, done: Callable) -> void:
+	_call(tree, "action=top&stage=%d&hard=%d&dev=%s" % [stage, diff, Coupon.device_id()], func(r: Dictionary) -> void:
 		if not r.is_empty():
-			_store(stage, hard, r)
+			_store(stage, diff, r)
 		done.call(r))
 
 
-## 게임을 켤 때 모든 무대(일반 → 어려움) 순위표를 하나씩 미리 받아 두기
+## 게임을 켤 때 모든 무대(일반 → 어려움 → 지옥) 순위표를 하나씩 미리 받아 두기
 static func prefetch(tree: SceneTree, count := 10) -> void:
 	if enabled():
 		_prefetch_next(tree, 0, count)
 
 
 static func _prefetch_next(tree: SceneTree, i: int, count: int) -> void:
-	if i >= count * 2 or not tree:
+	if i >= count * 3 or not tree:
 		return
-	load_board(tree, i % count, i >= count, func(r: Dictionary) -> void:
+	load_board(tree, i % count, i / count, func(r: Dictionary) -> void:
 		if r.is_empty() and i > 0:
 			return    # 서버가 안 되면 그만 받아요
 		_prefetch_next(tree, i + 1, count))

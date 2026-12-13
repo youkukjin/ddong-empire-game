@@ -6,6 +6,8 @@ const Cute := preload("res://scripts/art/cute.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const Codex := preload("res://scripts/codex.gd")
+const Save := preload("res://scripts/save_data.gd")
+const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 const CodexModels := preload("res://scripts/view3d/codex_models.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
@@ -21,7 +23,22 @@ func _sections() -> Array:
 	var out: Array = []
 	if Codex.on():
 		out.append({"id": "codex", "label": "도감", "got": Codex.found(), "total": Codex.total(), "build": _build_codex})
+	var oc := _outfit_counts()
+	out.append({"id": "outfit", "label": "옷", "got": oc[0], "total": oc[1], "build": _build_outfits})
 	return out
+
+
+## 옷 모음 진행률: [가진 벌, 전체 벌] (영웅마다 낄 수 있는 옷, 옛 공용 옷은 빼요)
+func _outfit_counts() -> Array:
+	var got := 0
+	var total := 0
+	for hid in Rules.HEROES:
+		for id in Rules.EQUIP:
+			if Rules.equip_fits(String(id), String(hid)):
+				total += 1
+				if Save.equip_owned(String(id)):
+					got += 1
+	return [got, total]
 
 
 func _ready() -> void:
@@ -153,3 +170,112 @@ class CodexRow extends Control:
 		var tag := "물리침" if st == 2 else ("만남" if st == 1 else "")
 		if tag != "":
 			draw_string(FONT, Vector2(500, 38), Cute.t(tag), HORIZONTAL_ALIGNMENT_RIGHT, 160, 26, Color(0.2, 0.55, 0.5) if st == 2 else Color(0.85, 0.55, 0.15))
+
+
+# ------------------------------------------------------------------ 옷
+func _build_outfits(host: Control) -> void:
+	var sub := Label.new()
+	sub.name = "Sub"
+	sub.text = "옷은 보스를 물리치면 가끔 나와요. 영웅마다 모은 벌 수예요!"
+	sub.position = Vector2(0, 156)
+	sub.size = Vector2(720, 40)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(sub, 26, Color(0.45, 0.4, 0.55), Color.WHITE, 5)
+	Cute.fit_width(sub, 690.0, 0.6)
+	host.add_child(sub)
+	var scroll := ScrollContainer.new()
+	scroll.name = "RowScroll"
+	scroll.position = Vector2(0, 204)
+	scroll.size = Vector2(720, 950)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	host.add_child(scroll)
+	var rows := Control.new()
+	scroll.add_child(rows)
+	var y := 4.0
+	for hid in Rules.HEROES:
+		var r := OutfitRow.new()
+		r.hid = String(hid)
+		r.position = Vector2(20, y)
+		r.size = Vector2(680, 150)
+		rows.add_child(r)
+		y += 158.0
+	rows.custom_minimum_size = Vector2(720, y + 8.0)
+	Cute.touch_scroll(scroll)
+
+
+class OutfitRow extends Control:
+	var hid := ""
+	var got := 0
+	var total := 0
+	var by_slot := {}
+
+	func _ready() -> void:
+		for sl in Rules.EQUIP_SLOTS:
+			by_slot[sl] = [0, 0]
+		var worn: Array = []
+		for id in Rules.EQUIP:
+			if Rules.equip_fits(String(id), hid):
+				var sl := String(Rules.EQUIP[id].slot)
+				total += 1
+				by_slot[sl][1] += 1
+				if Save.equip_owned(String(id)):
+					got += 1
+					by_slot[sl][0] += 1
+		for sl in Rules.EQUIP_SLOTS:
+			var eq := String(Save.equipped(sl, hid))
+			if eq != "" and Rules.EQUIP.has(eq) and Save.equip_owned(eq):
+				worn.append(eq)
+		var box := SubViewportContainer.new()
+		box.stretch = true
+		box.size = Vector2(150, 150)
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var vp := SubViewport.new()
+		vp.own_world_3d = true
+		vp.transparent_bg = true
+		vp.msaa_3d = Viewport.MSAA_4X
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		box.add_child(vp)
+		var env := WorldEnvironment.new()
+		env.environment = Environment.new()
+		env.environment.background_mode = Environment.BG_CLEAR_COLOR
+		env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.environment.ambient_light_color = Color(0.8, 0.75, 0.7)
+		env.environment.ambient_light_energy = 0.5
+		vp.add_child(env)
+		var sun := DirectionalLight3D.new()
+		sun.rotation_degrees = Vector3(-40, -30, 0)
+		vp.add_child(sun)
+		var cam := Camera3D.new()
+		cam.fov = 30.0
+		vp.add_child(cam)
+		if hid == "ddonggun" or hid == "ddongyeon":
+			cam.look_at_from_position(Vector3(0, 2.2, 8.2), Vector3(0, 1.3, 0), Vector3.UP)
+		else:
+			cam.look_at_from_position(Vector3(0, 1.9, 6.4), Vector3(0, 1.08, 0), Vector3.UP)
+		var hero := HeroModels.make(hid)
+		hero.rotation.y = -0.4
+		vp.add_child(hero)
+		HeroModels.apply_gear(hero, {"equip": worn})
+		box.position = Vector2(4, 0)
+		add_child(box)
+		queue_redraw()
+
+	func _draw() -> void:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1, 1, 1)
+		sb.set_corner_radius_all(14)
+		sb.border_color = Color(0.45, 0.85, 0.6) if got >= total and total > 0 else Color(0.93, 0.85, 0.8)
+		sb.set_border_width_all(3)
+		draw_style_box(sb, Rect2(Vector2.ZERO, size))
+		var nm := String(Rules.HEROES[hid].name)
+		draw_string(FONT, Vector2(164, 40), Cute.t(nm), HORIZONTAL_ALIGNMENT_LEFT, 360, Cute.fit_size(FONT, nm, 30, 360, 20), Color(0.35, 0.22, 0.15))
+		var cnt := "%d/%d" % [got, total]
+		draw_string(FONT, Vector2(500, 40), cnt, HORIZONTAL_ALIGNMENT_RIGHT, 160, 30, Color(0.2, 0.55, 0.5) if got >= total and total > 0 else Color(0.85, 0.5, 0.15))
+		draw_rect(Rect2(164, 56, 496, 16), Color(0.92, 0.88, 0.84))
+		if total > 0:
+			draw_rect(Rect2(164, 56, 496.0 * float(got) / float(total), 16), Color(0.45, 0.85, 0.6))
+		var x := 164.0
+		for sl in Rules.EQUIP_SLOTS:
+			var t := "%s %d/%d" % [Cute.t(String(Rules.EQUIP_SLOTS[sl])), by_slot[sl][0], by_slot[sl][1]]
+			draw_string(FONT, Vector2(x, 112), t, HORIZONTAL_ALIGNMENT_LEFT, 98, 20, Color(0.5, 0.42, 0.38))
+			x += 100.0

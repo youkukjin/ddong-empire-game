@@ -586,7 +586,7 @@ var user_hurt := 1.0
 
 
 func damage_mult() -> float:
-	return bonus.dmg * float(HERO_POWER.get(hero_id, 1.0)) * (god_dmg() if god_left > 0.0 else 1.0) * (1.0 + muscle) * charm_dmg() * user_atk * bean_atk_mult()
+	return bonus.dmg * float(HERO_POWER.get(hero_id, 1.0)) * (god_dmg() if god_left > 0.0 else 1.0) * (1.0 + muscle) * charm_dmg() * user_atk * bean_atk_mult() * hero_star_atk
 
 
 ## 캐릭터별 기본 피해 보정 (2026-12-03 균형 점검): 시작 스킬 모양 때문에 생기는 세기 차이를 맞춰요.
@@ -1603,13 +1603,22 @@ var stage := 0
 
 ## 어려움 난이도 (2026-12-06): 일반 위에 적이 더 세고 똥전·드랍이 더 좋아요. 수치는 원격 설정 hard_*
 var hard := false
+var hell := false    # 지옥 (2026-12-13): 어려움 위 세 번째 난이도. hard도 같이 true예요 (어려움 전용 옷·룬·무대 구조를 같이 써요)
 
 
-func set_hard(on: bool) -> void:
+## 난이도 번호: 0 일반, 1 어려움, 2 지옥 (순위표 서버에 보내는 값)
+func diff() -> int:
+	return 2 if hell else (1 if hard else 0)
+
+
+func set_hard(on: bool, on_hell := false) -> void:
 	hard = on and not raid
+	hell = hard and on_hell
 
 
 func hard_mult(key: String) -> float:
+	if hell:    # 지옥은 hard_* 대신 같은 이름의 hell_* 값을 써요 (hard_hp_mult → hell_hp_mult)
+		return Remote.num(key.replace("hard_", "hell_"))
 	return Remote.num(key) if hard else 1.0
 
 
@@ -1893,6 +1902,7 @@ func damage(e: Dictionary, amount: float, ev: Array, knock := 0.0) -> void:
 		knock = maxf(knock, 30.0)
 	var key := _src if _src != "" else "etc"
 	dmg *= 1.0 + SKILL_DMG_PER * int(skill_up.get(key, 0))    # 스킬 강화
+	dmg *= 1.0 + Remote.num("star_dmg") * int(skill_star.get(key, 0))    # 스킬 초월 ★ (단계마다 +4%)
 	dmg *= 1.0 + _rune(key, "dmg")    # 전설 룬 피해
 	dmg *= Remote.num("hero_dmg_mult")    # 영웅 전체 피해 배수(원격)
 	dmg *= affinity()    # 무대 궁합
@@ -2063,7 +2073,7 @@ func _ready_weapon(id: String, base: float, delta: float) -> bool:
 	_cd[id] = float(_cd.get(id, 0.0)) - delta
 	if _cd[id] > 0.0:
 		return false
-	_cd[id] = _cool(maxf(base, 0.15)) / maxf(1.0 + _rune(id, "cool"), 0.5)    # 룬: 더 빨리(또는 느리게) 쏴요
+	_cd[id] = _cool(maxf(base, 0.15)) / maxf(1.0 + _rune(id, "cool"), 0.5) / (1.0 + STAR3_COOL if int(skill_star.get(id, 0)) >= 3 else 1.0)    # 룬: 더 빨리(또는 느리게) 쏴요
 	if bonus.amount > 0 and ECHO_WEAPONS.has(id):
 		_echo[id] = [int(bonus.amount), ECHO_GAP]
 	if evolved.has(id):
@@ -2360,6 +2370,9 @@ func _weapons(delta: float, ev: Array) -> void:
 func _shoot(kind: String, from: Vector2, dir: Vector2, speed: float, life: float, r: float, dmg: float, pierce: int, color: Color, extra := {}) -> void:
 	var sh := {"kind": kind, "pos": from, "vel": dir * speed, "life": life, "r": r, "dmg": dmg, "pierce": pierce, "hit": {}, "freeze": 1.0, "color": color}
 	sh.merge(extra, true)
+	if int(skill_star.get(_src, 0)) >= SKILL_STAR_MAX:    # ★5: 스킬이 금빛으로 빛나요 (2026-12-13)
+		sh.color = Color(sh.color).lerp(Color(1.0, 0.82, 0.25), 0.65)
+		sh.gold = true
 	shots.append(sh)
 
 
@@ -2865,10 +2878,10 @@ const DMG_LINE := {
 ## 업그레이드 카드 설명: 레벨에 따라 피해가 얼마나 오르는지 적어요 (2026-11-29 사용자: "자세히, 피해가 얼마나 오르는지")
 ## 강화창 전투력: 판 기록이 없어도 보이게, 스킬 피해 공식으로 계산해요 (2026-11-29 사용자: "데미지를 만들어서 스킬창에 두라니깐")
 ## = 판에서 최고 레벨일 때 한 방 피해 × 강화 보너스 × 10
-static func skill_power(id: String, up_lv: int) -> int:
+static func skill_power(id: String, up_lv: int, star := 0) -> int:
 	var d: Array = DMG_LINE.get(id, [10, 4])
 	var hit := float(d[0]) + float(d[1]) * MAX_LEVEL
-	return int(round(hit * (1.0 + SKILL_DMG_PER * up_lv) * 10.0))
+	return int(round(hit * (1.0 + SKILL_DMG_PER * up_lv) * (1.0 + Remote.num("star_dmg") * star) * 10.0))
 
 
 static func skill_hit(id: String, up_lv: int) -> int:
@@ -3002,7 +3015,7 @@ func _apply_trait(id: String) -> void:
 
 ## 캐릭터 강화 (2026-11-29 사용자: "똥대장간은 빼고 각 캐릭 강하게, 각 캐릭마다 별도로 렙업").
 ## 똥전으로 캐릭터마다 따로 Lv을 올려요. 한 Lv마다 그 똥에 맞는 능력이 조금씩 올라요.
-const HERO_LV_MAX := 50    # 2026-11-29 사용자 "레벨을 더 늘려, 무한 모드에서 적도 강해지니": 20 → 30 → 50
+const HERO_LV_MAX := 100    # 2026-12-13 주인님 "초월 케릭은 100렙까지": 50 → 100 (비용은 기존 곡선 이어서). 이전: 20 → 30 → 50
 const HERO_GROWTH := {
 	"kid": {"hp": 4.0, "dmg": 0.03, "xp": 0.02},
 	"runny": {"hp": 4.0, "dmg": 0.03, "speed": 0.015},
@@ -3025,7 +3038,11 @@ static func _lv_cost(lv: int) -> int:
 
 
 static func hero_lv_cost(lv: int) -> int:
-	return _lv_cost(lv)    # 2026-12-06 주인님 "강화 똥전 1.2배"
+	# 2026-12-13 주인님 "50 이후부터는 똥전 사용량 많이 늘려": Lv50부터 기존 곡선 x (3 + 0.1 x (Lv-50)) (원격 high_cost_mult/high_cost_step)
+	var c := _lv_cost(lv)
+	if lv >= 50:
+		c = roundi(float(c) * (Remote.num("high_cost_mult") + Remote.num("high_cost_step") * float(lv - 50)))
+	return c    # 2026-12-06 주인님 "강화 똥전 1.2배"
 
 
 ## "체력 +4, 공격력 +3%" 처럼 한 Lv에 오르는 것
@@ -3044,13 +3061,17 @@ static func _pct(v: float) -> String:
 
 ## 캐릭터 Lv 효과 (Lv 1은 그대로, Lv 2부터 한 단계씩)
 ## 스킬별 강화 (2026-11-29 사용자: "캐릭터 강하게에서 스킬별 강화도"): 캐릭터마다, 스킬마다 Lv 0~5, Lv마다 그 스킬 피해 +5%
-const SKILL_LV_MAX := 30    # 2026-12-06 주인님 "30렙까지": 20 → 30. 이전: 2026-11-29 사용자 "레벨을 더 늘려": 5 → 10 → 20
+const SKILL_LV_MAX := 50    # 2026-12-13 주인님 "스킬도 50렙까지": 30 → 50 (Lv31~50 비용은 기존 곡선 그대로 이어서). 이전 2026-12-06: 20 → 30
 const SKILL_DMG_PER := 0.05    # 2026-11-29 사용자 "15%면 너무 높아 5%로"
 var skill_up: Dictionary = {}    # {스킬 id: 강화 Lv}
 
 
 static func skill_lv_cost(lv: int) -> int:
-	return _lv_cost(lv)    # 2026-12-06 강화 똥전 ×1.2 (원격). 이전 2026-11-29 사용자 "스킬강화 똥전 소모 더": 20+20lv → 40+40lv 
+	# 2026-12-13 주인님 "스킬은 30 이후 사용량 더 늘려": Lv30부터 기존 곡선 x (2 + 0.1 x (Lv-30)) (원격 skill_high_cost_mult/step)
+	var c := _lv_cost(lv)
+	if lv >= 30:
+		c = roundi(float(c) * (Remote.num("skill_high_cost_mult") + Remote.num("skill_high_cost_step") * float(lv - 30)))
+	return c    # 2026-12-06 강화 똥전 ×1.2 (원격). 이전 2026-11-29 사용자 "스킬강화 똥전 소모 더": 20+20lv → 40+40lv 
 
 
 ## 캐릭터마다 무기 수는 같고(6개) 스타일만 달라요. 강화 비용도 같아요.
@@ -3062,8 +3083,36 @@ static func kit_of(hid: String) -> Array:
 	return HERO_KITS.get(hid, WEAPONS.keys())
 
 
-func apply_skill_levels(levels: Dictionary) -> void:
+func apply_skill_levels(levels: Dictionary, stars := {}) -> void:
 	skill_up = levels.duplicate()
+	skill_star = stars.duplicate()
+
+
+## 초월 (2026-12-13 [제안]): 스킬 Lv50 다음 ★1~5, 캐릭터 Lv100 다음 ★1~3. 수치는 원격 star_* 로 조절
+const SKILL_STAR_MAX := 5
+const HERO_STAR_MAX := 3
+const STAR3_AREA := 0.15    # ★3: 그 스킬 범위 +15%
+const STAR3_COOL := 0.14    # ★3: 그 스킬 더 자주 쏴요 (+14%)
+var skill_star: Dictionary = {}    # {스킬 id: 초월 ★}
+var hero_star := 0
+var hero_star_atk := 1.0
+
+
+static func skill_star_cost(star: int) -> int:
+	return int(Remote.num("star_skill_cost")) * (star + 1)    # ★1 5,000 → ★5 25,000
+
+
+static func hero_star_cost(star: int) -> int:
+	return [30000, 50000, 80000][clampi(star, 0, 2)]
+
+
+## 캐릭터 초월: 체력·공격 +3%씩 (★3은 몸에 빛)
+func apply_hero_star(n: int) -> void:
+	hero_star = n
+	var m := 1.0 + Remote.num("star_hero") * n
+	max_hp *= m
+	hp = max_hp
+	hero_star_atk = m
 
 
 func apply_hero_level(lv: int) -> void:
@@ -3222,6 +3271,87 @@ const EQUIP := {
 	"glove_ddongyeon_a": {"slot": "glove", "hero": "ddongyeon", "name": "은하 광택 장갑", "desc": "행운 +10%", "cost": 420, "col": Color(0.7, 0.55, 1.0), "fx": {"luck": 0.10}},
 	"glove_ddongyeon_b": {"slot": "glove", "hero": "ddongyeon", "name": "별빛 파워 글러브", "desc": "공격 범위 +7%", "cost": 700, "col": Color(0.4, 0.95, 0.9), "fx": {"area": 0.07}},
 	# 어려움 전용 옷 (2026-12-06 주인님 "옷장옷 어려움난이도에서 구하는 것들도 넣어줘") [제안]: 영웅당 5벌(칸마다 1벌), 어려움에서만 보스가 줘요. 모자·장갑·신발=영웅급, 갑옷·목걸이=전설급
+	# 2026-12-13 수집: 무대 전용 옷 [제안] — 그 무대 마지막 보스가 가끔 떨어뜨려요 (영웅당 10벌, 칸마다 2벌, 모양은 hero_models _theme_gear)
+	"hat_t1_kid": {"slot": "hat", "hero": "kid", "tstage": 1, "theme": "moss", "name": "이끼 쪼꼬미 모자", "desc": "최대 체력 +10", "cost": 700, "col": Color(0.45, 0.75, 0.3), "fx": {"hp": 10.0}},
+	"hat_t2_kid": {"slot": "hat", "hero": "kid", "tstage": 2, "theme": "ice", "name": "눈꽃 쪼꼬미 모자", "desc": "공격 범위 +6%", "cost": 800, "col": Color(0.7, 0.9, 1.0), "fx": {"area": 0.06}},
+	"glove_t3_kid": {"slot": "glove", "hero": "kid", "tstage": 3, "theme": "ember", "name": "불똥 쪼꼬미 장갑", "desc": "공격력 +5%", "cost": 700, "col": Color(1.0, 0.6, 0.2), "fx": {"dmg": 0.05}},
+	"glove_t4_kid": {"slot": "glove", "hero": "kid", "tstage": 4, "theme": "thorn", "name": "가시 쪼꼬미 장갑", "desc": "공격력 +5%, 크리티컬 +2%", "cost": 800, "col": Color(0.6, 0.3, 0.85), "fx": {"dmg": 0.05, "crit": 0.02}},
+	"shoe_t5_kid": {"slot": "shoe", "hero": "kid", "tstage": 5, "theme": "nest", "name": "둥지 쪼꼬미 신발", "desc": "이동 속도 +5%", "cost": 700, "col": Color(0.7, 0.5, 0.3), "fx": {"speed": 0.05}},
+	"shoe_t7_kid": {"slot": "shoe", "hero": "kid", "tstage": 7, "theme": "cloud", "name": "구름 쪼꼬미 신발", "desc": "이동 속도 +4%, 줍는 거리 +10%", "cost": 800, "col": Color(0.9, 0.95, 1.0), "fx": {"speed": 0.04, "magnet": 0.1}},
+	"armor_t6_kid": {"slot": "armor", "hero": "kid", "tstage": 6, "theme": "gold", "name": "황금 쪼꼬미 갑옷", "desc": "방어력 +7%, 최대 체력 +8", "cost": 900, "col": Color(1.0, 0.82, 0.3), "fx": {"armor": 0.07, "hp": 8.0}},
+	"armor_t8_kid": {"slot": "armor", "hero": "kid", "tstage": 8, "theme": "star", "name": "별빛 쪼꼬미 갑옷", "desc": "방어력 +6%, 최대 체력 +14", "cost": 1000, "col": Color(0.45, 0.4, 0.9), "fx": {"armor": 0.06, "hp": 14.0}},
+	"acc_t0_kid": {"slot": "acc", "hero": "kid", "tstage": 0, "theme": "gate", "name": "성문 쪼꼬미 목걸이", "desc": "체력 회복 +0.25/초", "cost": 700, "col": Color(0.8, 0.8, 0.85), "fx": {"regen": 0.25}},
+	"acc_t9_kid": {"slot": "acc", "hero": "kid", "tstage": 9, "theme": "shadow", "name": "그림자 쪼꼬미 목걸이", "desc": "체력 회복 +0.30/초", "cost": 1000, "col": Color(0.35, 0.25, 0.5), "fx": {"regen": 0.3}},
+	"hat_t1_runny": {"slot": "hat", "hero": "runny", "tstage": 1, "theme": "moss", "name": "이끼 쌩쌩이 모자", "desc": "경험치 +7%", "cost": 700, "col": Color(0.45, 0.75, 0.3), "fx": {"xp": 0.07}},
+	"hat_t2_runny": {"slot": "hat", "hero": "runny", "tstage": 2, "theme": "ice", "name": "눈꽃 쌩쌩이 모자", "desc": "행운 +12%", "cost": 800, "col": Color(0.7, 0.9, 1.0), "fx": {"luck": 0.12}},
+	"glove_t3_runny": {"slot": "glove", "hero": "runny", "tstage": 3, "theme": "ember", "name": "불똥 쌩쌩이 장갑", "desc": "공격력 +4%, 크리티컬 +2%", "cost": 700, "col": Color(1.0, 0.6, 0.2), "fx": {"dmg": 0.04, "crit": 0.02}},
+	"glove_t4_runny": {"slot": "glove", "hero": "runny", "tstage": 4, "theme": "thorn", "name": "가시 쌩쌩이 장갑", "desc": "공격력 +6%", "cost": 800, "col": Color(0.6, 0.3, 0.85), "fx": {"dmg": 0.06}},
+	"shoe_t5_runny": {"slot": "shoe", "hero": "runny", "tstage": 5, "theme": "nest", "name": "둥지 쌩쌩이 신발", "desc": "최대 체력 +12", "cost": 700, "col": Color(0.7, 0.5, 0.3), "fx": {"hp": 12.0}},
+	"shoe_t7_runny": {"slot": "shoe", "hero": "runny", "tstage": 7, "theme": "cloud", "name": "구름 쌩쌩이 신발", "desc": "이동 속도 +6%", "cost": 800, "col": Color(0.9, 0.95, 1.0), "fx": {"speed": 0.06}},
+	"armor_t6_runny": {"slot": "armor", "hero": "runny", "tstage": 6, "theme": "gold", "name": "황금 쌩쌩이 갑옷", "desc": "방어력 +6%, 최대 체력 +12", "cost": 900, "col": Color(1.0, 0.82, 0.3), "fx": {"armor": 0.06, "hp": 12.0}},
+	"armor_t8_runny": {"slot": "armor", "hero": "runny", "tstage": 8, "theme": "star", "name": "별빛 쌩쌩이 갑옷", "desc": "방어력 +7%, 최대 체력 +10", "cost": 1000, "col": Color(0.45, 0.4, 0.9), "fx": {"armor": 0.07, "hp": 10.0}},
+	"acc_t0_runny": {"slot": "acc", "hero": "runny", "tstage": 0, "theme": "gate", "name": "성문 쌩쌩이 목걸이", "desc": "행운 +10%", "cost": 700, "col": Color(0.8, 0.8, 0.85), "fx": {"luck": 0.1}},
+	"acc_t9_runny": {"slot": "acc", "hero": "runny", "tstage": 9, "theme": "shadow", "name": "그림자 쌩쌩이 목걸이", "desc": "행운 +14%", "cost": 1000, "col": Color(0.35, 0.25, 0.5), "fx": {"luck": 0.14}},
+	"hat_t1_gassy": {"slot": "hat", "hero": "gassy", "tstage": 1, "theme": "moss", "name": "이끼 뿌웅이 모자", "desc": "공격 범위 +5%", "cost": 700, "col": Color(0.45, 0.75, 0.3), "fx": {"area": 0.05}},
+	"hat_t2_gassy": {"slot": "hat", "hero": "gassy", "tstage": 2, "theme": "ice", "name": "눈꽃 뿌웅이 모자", "desc": "크리티컬 +5%", "cost": 800, "col": Color(0.7, 0.9, 1.0), "fx": {"crit": 0.05}},
+	"glove_t3_gassy": {"slot": "glove", "hero": "gassy", "tstage": 3, "theme": "ember", "name": "불똥 뿌웅이 장갑", "desc": "공격력 +5%", "cost": 700, "col": Color(1.0, 0.6, 0.2), "fx": {"dmg": 0.05}},
+	"glove_t4_gassy": {"slot": "glove", "hero": "gassy", "tstage": 4, "theme": "thorn", "name": "가시 뿌웅이 장갑", "desc": "공격력 +5%, 크리티컬 +2%", "cost": 800, "col": Color(0.6, 0.3, 0.85), "fx": {"dmg": 0.05, "crit": 0.02}},
+	"shoe_t5_gassy": {"slot": "shoe", "hero": "gassy", "tstage": 5, "theme": "nest", "name": "둥지 뿌웅이 신발", "desc": "이동 속도 +5%", "cost": 700, "col": Color(0.7, 0.5, 0.3), "fx": {"speed": 0.05}},
+	"shoe_t7_gassy": {"slot": "shoe", "hero": "gassy", "tstage": 7, "theme": "cloud", "name": "구름 뿌웅이 신발", "desc": "이동 속도 +5%, 공격 속도 +3%", "cost": 800, "col": Color(0.9, 0.95, 1.0), "fx": {"speed": 0.05, "cool": 0.03}},
+	"armor_t6_gassy": {"slot": "armor", "hero": "gassy", "tstage": 6, "theme": "gold", "name": "황금 뿌웅이 갑옷", "desc": "방어력 +7%, 최대 체력 +8", "cost": 900, "col": Color(1.0, 0.82, 0.3), "fx": {"armor": 0.07, "hp": 8.0}},
+	"armor_t8_gassy": {"slot": "armor", "hero": "gassy", "tstage": 8, "theme": "star", "name": "별빛 뿌웅이 갑옷", "desc": "방어력 +6%, 최대 체력 +14", "cost": 1000, "col": Color(0.45, 0.4, 0.9), "fx": {"armor": 0.06, "hp": 14.0}},
+	"acc_t0_gassy": {"slot": "acc", "hero": "gassy", "tstage": 0, "theme": "gate", "name": "성문 뿌웅이 목걸이", "desc": "체력 회복 +0.25/초", "cost": 700, "col": Color(0.8, 0.8, 0.85), "fx": {"regen": 0.25}},
+	"acc_t9_gassy": {"slot": "acc", "hero": "gassy", "tstage": 9, "theme": "shadow", "name": "그림자 뿌웅이 목걸이", "desc": "크리티컬 +5%", "cost": 1000, "col": Color(0.35, 0.25, 0.5), "fx": {"crit": 0.05}},
+	"hat_t1_icy": {"slot": "hat", "hero": "icy", "tstage": 1, "theme": "moss", "name": "이끼 꽁꽁이 모자", "desc": "최대 체력 +10", "cost": 700, "col": Color(0.45, 0.75, 0.3), "fx": {"hp": 10.0}},
+	"hat_t2_icy": {"slot": "hat", "hero": "icy", "tstage": 2, "theme": "ice", "name": "눈꽃 꽁꽁이 모자", "desc": "공격 범위 +6%", "cost": 800, "col": Color(0.7, 0.9, 1.0), "fx": {"area": 0.06}},
+	"glove_t3_icy": {"slot": "glove", "hero": "icy", "tstage": 3, "theme": "ember", "name": "불똥 꽁꽁이 장갑", "desc": "공격력 +4%, 크리티컬 +2%", "cost": 700, "col": Color(1.0, 0.6, 0.2), "fx": {"dmg": 0.04, "crit": 0.02}},
+	"glove_t4_icy": {"slot": "glove", "hero": "icy", "tstage": 4, "theme": "thorn", "name": "가시 꽁꽁이 장갑", "desc": "공격력 +6%", "cost": 800, "col": Color(0.6, 0.3, 0.85), "fx": {"dmg": 0.06}},
+	"shoe_t5_icy": {"slot": "shoe", "hero": "icy", "tstage": 5, "theme": "nest", "name": "둥지 꽁꽁이 신발", "desc": "최대 체력 +12", "cost": 700, "col": Color(0.7, 0.5, 0.3), "fx": {"hp": 12.0}},
+	"shoe_t7_icy": {"slot": "shoe", "hero": "icy", "tstage": 7, "theme": "cloud", "name": "구름 꽁꽁이 신발", "desc": "이동 속도 +4%, 줍는 거리 +10%", "cost": 800, "col": Color(0.9, 0.95, 1.0), "fx": {"speed": 0.04, "magnet": 0.1}},
+	"armor_t6_icy": {"slot": "armor", "hero": "icy", "tstage": 6, "theme": "gold", "name": "황금 꽁꽁이 갑옷", "desc": "방어력 +6%, 최대 체력 +12", "cost": 900, "col": Color(1.0, 0.82, 0.3), "fx": {"armor": 0.06, "hp": 12.0}},
+	"armor_t8_icy": {"slot": "armor", "hero": "icy", "tstage": 8, "theme": "star", "name": "별빛 꽁꽁이 갑옷", "desc": "방어력 +7%, 최대 체력 +10", "cost": 1000, "col": Color(0.45, 0.4, 0.9), "fx": {"armor": 0.07, "hp": 10.0}},
+	"acc_t0_icy": {"slot": "acc", "hero": "icy", "tstage": 0, "theme": "gate", "name": "성문 꽁꽁이 목걸이", "desc": "행운 +10%", "cost": 700, "col": Color(0.8, 0.8, 0.85), "fx": {"luck": 0.1}},
+	"acc_t9_icy": {"slot": "acc", "hero": "icy", "tstage": 9, "theme": "shadow", "name": "그림자 꽁꽁이 목걸이", "desc": "공격력 +6%", "cost": 1000, "col": Color(0.35, 0.25, 0.5), "fx": {"dmg": 0.06}},
+	"hat_t1_rock": {"slot": "hat", "hero": "rock", "tstage": 1, "theme": "moss", "name": "이끼 우직돌 모자", "desc": "경험치 +7%", "cost": 700, "col": Color(0.45, 0.75, 0.3), "fx": {"xp": 0.07}},
+	"hat_t2_rock": {"slot": "hat", "hero": "rock", "tstage": 2, "theme": "ice", "name": "눈꽃 우직돌 모자", "desc": "행운 +12%", "cost": 800, "col": Color(0.7, 0.9, 1.0), "fx": {"luck": 0.12}},
+	"glove_t3_rock": {"slot": "glove", "hero": "rock", "tstage": 3, "theme": "ember", "name": "불똥 우직돌 장갑", "desc": "공격력 +5%", "cost": 700, "col": Color(1.0, 0.6, 0.2), "fx": {"dmg": 0.05}},
+	"glove_t4_rock": {"slot": "glove", "hero": "rock", "tstage": 4, "theme": "thorn", "name": "가시 우직돌 장갑", "desc": "공격력 +5%, 크리티컬 +2%", "cost": 800, "col": Color(0.6, 0.3, 0.85), "fx": {"dmg": 0.05, "crit": 0.02}},
+	"shoe_t5_rock": {"slot": "shoe", "hero": "rock", "tstage": 5, "theme": "nest", "name": "둥지 우직돌 신발", "desc": "이동 속도 +5%", "cost": 700, "col": Color(0.7, 0.5, 0.3), "fx": {"speed": 0.05}},
+	"shoe_t7_rock": {"slot": "shoe", "hero": "rock", "tstage": 7, "theme": "cloud", "name": "구름 우직돌 신발", "desc": "이동 속도 +6%", "cost": 800, "col": Color(0.9, 0.95, 1.0), "fx": {"speed": 0.06}},
+	"armor_t6_rock": {"slot": "armor", "hero": "rock", "tstage": 6, "theme": "gold", "name": "황금 우직돌 갑옷", "desc": "방어력 +7%, 최대 체력 +8", "cost": 900, "col": Color(1.0, 0.82, 0.3), "fx": {"armor": 0.07, "hp": 8.0}},
+	"armor_t8_rock": {"slot": "armor", "hero": "rock", "tstage": 8, "theme": "star", "name": "별빛 우직돌 갑옷", "desc": "방어력 +6%, 최대 체력 +14", "cost": 1000, "col": Color(0.45, 0.4, 0.9), "fx": {"armor": 0.06, "hp": 14.0}},
+	"acc_t0_rock": {"slot": "acc", "hero": "rock", "tstage": 0, "theme": "gate", "name": "성문 우직돌 목걸이", "desc": "체력 회복 +0.25/초", "cost": 700, "col": Color(0.8, 0.8, 0.85), "fx": {"regen": 0.25}},
+	"acc_t9_rock": {"slot": "acc", "hero": "rock", "tstage": 9, "theme": "shadow", "name": "그림자 우직돌 목걸이", "desc": "체력 회복 +0.30/초", "cost": 1000, "col": Color(0.35, 0.25, 0.5), "fx": {"regen": 0.3}},
+	"hat_t1_prince": {"slot": "hat", "hero": "prince", "tstage": 1, "theme": "moss", "name": "이끼 금똥왕 모자", "desc": "공격 범위 +5%", "cost": 700, "col": Color(0.45, 0.75, 0.3), "fx": {"area": 0.05}},
+	"hat_t2_prince": {"slot": "hat", "hero": "prince", "tstage": 2, "theme": "ice", "name": "눈꽃 금똥왕 모자", "desc": "크리티컬 +5%", "cost": 800, "col": Color(0.7, 0.9, 1.0), "fx": {"crit": 0.05}},
+	"glove_t3_prince": {"slot": "glove", "hero": "prince", "tstage": 3, "theme": "ember", "name": "불똥 금똥왕 장갑", "desc": "공격력 +4%, 크리티컬 +2%", "cost": 700, "col": Color(1.0, 0.6, 0.2), "fx": {"dmg": 0.04, "crit": 0.02}},
+	"glove_t4_prince": {"slot": "glove", "hero": "prince", "tstage": 4, "theme": "thorn", "name": "가시 금똥왕 장갑", "desc": "공격력 +6%", "cost": 800, "col": Color(0.6, 0.3, 0.85), "fx": {"dmg": 0.06}},
+	"shoe_t5_prince": {"slot": "shoe", "hero": "prince", "tstage": 5, "theme": "nest", "name": "둥지 금똥왕 신발", "desc": "최대 체력 +12", "cost": 700, "col": Color(0.7, 0.5, 0.3), "fx": {"hp": 12.0}},
+	"shoe_t7_prince": {"slot": "shoe", "hero": "prince", "tstage": 7, "theme": "cloud", "name": "구름 금똥왕 신발", "desc": "이동 속도 +5%, 공격 속도 +3%", "cost": 800, "col": Color(0.9, 0.95, 1.0), "fx": {"speed": 0.05, "cool": 0.03}},
+	"armor_t6_prince": {"slot": "armor", "hero": "prince", "tstage": 6, "theme": "gold", "name": "황금 금똥왕 갑옷", "desc": "방어력 +6%, 최대 체력 +12", "cost": 900, "col": Color(1.0, 0.82, 0.3), "fx": {"armor": 0.06, "hp": 12.0}},
+	"armor_t8_prince": {"slot": "armor", "hero": "prince", "tstage": 8, "theme": "star", "name": "별빛 금똥왕 갑옷", "desc": "방어력 +7%, 최대 체력 +10", "cost": 1000, "col": Color(0.45, 0.4, 0.9), "fx": {"armor": 0.07, "hp": 10.0}},
+	"acc_t0_prince": {"slot": "acc", "hero": "prince", "tstage": 0, "theme": "gate", "name": "성문 금똥왕 목걸이", "desc": "행운 +10%", "cost": 700, "col": Color(0.8, 0.8, 0.85), "fx": {"luck": 0.1}},
+	"acc_t9_prince": {"slot": "acc", "hero": "prince", "tstage": 9, "theme": "shadow", "name": "그림자 금똥왕 목걸이", "desc": "행운 +14%", "cost": 1000, "col": Color(0.35, 0.25, 0.5), "fx": {"luck": 0.14}},
+	"hat_t1_ddonggun": {"slot": "hat", "hero": "ddonggun", "tstage": 1, "theme": "moss", "name": "이끼 똥건 모자", "desc": "최대 체력 +10", "cost": 700, "col": Color(0.45, 0.75, 0.3), "fx": {"hp": 10.0}},
+	"hat_t2_ddonggun": {"slot": "hat", "hero": "ddonggun", "tstage": 2, "theme": "ice", "name": "눈꽃 똥건 모자", "desc": "공격 범위 +6%", "cost": 800, "col": Color(0.7, 0.9, 1.0), "fx": {"area": 0.06}},
+	"glove_t3_ddonggun": {"slot": "glove", "hero": "ddonggun", "tstage": 3, "theme": "ember", "name": "불똥 똥건 장갑", "desc": "공격력 +5%", "cost": 700, "col": Color(1.0, 0.6, 0.2), "fx": {"dmg": 0.05}},
+	"glove_t4_ddonggun": {"slot": "glove", "hero": "ddonggun", "tstage": 4, "theme": "thorn", "name": "가시 똥건 장갑", "desc": "공격력 +5%, 크리티컬 +2%", "cost": 800, "col": Color(0.6, 0.3, 0.85), "fx": {"dmg": 0.05, "crit": 0.02}},
+	"shoe_t5_ddonggun": {"slot": "shoe", "hero": "ddonggun", "tstage": 5, "theme": "nest", "name": "둥지 똥건 신발", "desc": "이동 속도 +5%", "cost": 700, "col": Color(0.7, 0.5, 0.3), "fx": {"speed": 0.05}},
+	"shoe_t7_ddonggun": {"slot": "shoe", "hero": "ddonggun", "tstage": 7, "theme": "cloud", "name": "구름 똥건 신발", "desc": "이동 속도 +4%, 줍는 거리 +10%", "cost": 800, "col": Color(0.9, 0.95, 1.0), "fx": {"speed": 0.04, "magnet": 0.1}},
+	"armor_t6_ddonggun": {"slot": "armor", "hero": "ddonggun", "tstage": 6, "theme": "gold", "name": "황금 똥건 갑옷", "desc": "방어력 +7%, 최대 체력 +8", "cost": 900, "col": Color(1.0, 0.82, 0.3), "fx": {"armor": 0.07, "hp": 8.0}},
+	"armor_t8_ddonggun": {"slot": "armor", "hero": "ddonggun", "tstage": 8, "theme": "star", "name": "별빛 똥건 갑옷", "desc": "방어력 +6%, 최대 체력 +14", "cost": 1000, "col": Color(0.45, 0.4, 0.9), "fx": {"armor": 0.06, "hp": 14.0}},
+	"acc_t0_ddonggun": {"slot": "acc", "hero": "ddonggun", "tstage": 0, "theme": "gate", "name": "성문 똥건 목걸이", "desc": "체력 회복 +0.25/초", "cost": 700, "col": Color(0.8, 0.8, 0.85), "fx": {"regen": 0.25}},
+	"acc_t9_ddonggun": {"slot": "acc", "hero": "ddonggun", "tstage": 9, "theme": "shadow", "name": "그림자 똥건 목걸이", "desc": "크리티컬 +5%", "cost": 1000, "col": Color(0.35, 0.25, 0.5), "fx": {"crit": 0.05}},
+	"hat_t1_ddongyeon": {"slot": "hat", "hero": "ddongyeon", "tstage": 1, "theme": "moss", "name": "이끼 똥연 모자", "desc": "경험치 +7%", "cost": 700, "col": Color(0.45, 0.75, 0.3), "fx": {"xp": 0.07}},
+	"hat_t2_ddongyeon": {"slot": "hat", "hero": "ddongyeon", "tstage": 2, "theme": "ice", "name": "눈꽃 똥연 모자", "desc": "행운 +12%", "cost": 800, "col": Color(0.7, 0.9, 1.0), "fx": {"luck": 0.12}},
+	"glove_t3_ddongyeon": {"slot": "glove", "hero": "ddongyeon", "tstage": 3, "theme": "ember", "name": "불똥 똥연 장갑", "desc": "공격력 +4%, 크리티컬 +2%", "cost": 700, "col": Color(1.0, 0.6, 0.2), "fx": {"dmg": 0.04, "crit": 0.02}},
+	"glove_t4_ddongyeon": {"slot": "glove", "hero": "ddongyeon", "tstage": 4, "theme": "thorn", "name": "가시 똥연 장갑", "desc": "공격력 +6%", "cost": 800, "col": Color(0.6, 0.3, 0.85), "fx": {"dmg": 0.06}},
+	"shoe_t5_ddongyeon": {"slot": "shoe", "hero": "ddongyeon", "tstage": 5, "theme": "nest", "name": "둥지 똥연 신발", "desc": "최대 체력 +12", "cost": 700, "col": Color(0.7, 0.5, 0.3), "fx": {"hp": 12.0}},
+	"shoe_t7_ddongyeon": {"slot": "shoe", "hero": "ddongyeon", "tstage": 7, "theme": "cloud", "name": "구름 똥연 신발", "desc": "이동 속도 +6%", "cost": 800, "col": Color(0.9, 0.95, 1.0), "fx": {"speed": 0.06}},
+	"armor_t6_ddongyeon": {"slot": "armor", "hero": "ddongyeon", "tstage": 6, "theme": "gold", "name": "황금 똥연 갑옷", "desc": "방어력 +6%, 최대 체력 +12", "cost": 900, "col": Color(1.0, 0.82, 0.3), "fx": {"armor": 0.06, "hp": 12.0}},
+	"armor_t8_ddongyeon": {"slot": "armor", "hero": "ddongyeon", "tstage": 8, "theme": "star", "name": "별빛 똥연 갑옷", "desc": "방어력 +7%, 최대 체력 +10", "cost": 1000, "col": Color(0.45, 0.4, 0.9), "fx": {"armor": 0.07, "hp": 10.0}},
+	"acc_t0_ddongyeon": {"slot": "acc", "hero": "ddongyeon", "tstage": 0, "theme": "gate", "name": "성문 똥연 목걸이", "desc": "행운 +10%", "cost": 700, "col": Color(0.8, 0.8, 0.85), "fx": {"luck": 0.1}},
+	"acc_t9_ddongyeon": {"slot": "acc", "hero": "ddongyeon", "tstage": 9, "theme": "shadow", "name": "그림자 똥연 목걸이", "desc": "공격력 +6%", "cost": 1000, "col": Color(0.35, 0.25, 0.5), "fx": {"dmg": 0.06}},
 	"hat_h_kid": {"slot": "hat", "hero": "kid", "hard": true, "name": "불꽃 새싹 모자", "desc": "경험치 +8%", "cost": 750, "col": Color(1, 0.45, 0.15), "fx": {"xp": 0.08}},
 	"glove_h_kid": {"slot": "glove", "hero": "kid", "hard": true, "name": "용암 털장갑", "desc": "공격력 +6%", "cost": 750, "col": Color(1, 0.45, 0.15), "fx": {"dmg": 0.06}},
 	"shoe_h_kid": {"slot": "shoe", "hero": "kid", "hard": true, "name": "불똥 장화", "desc": "이동 +6%, 체력 +8", "cost": 750, "col": Color(1, 0.45, 0.15), "fx": {"speed": 0.06, "hp": 8.0}},
@@ -3831,7 +3961,7 @@ func _rune(sid: String, k: String) -> float:
 ## 지금 스킬의 공격 범위 (거대 룬이면 커져요)
 func _ar() -> float:
 	var g := _rune(_src, "giant")
-	return bonus.area * (g if g > 0.0 else 1.0) * (1.0 + muscle * 0.5)    # 근육은 범위엔 절반만 (최대 +10%)
+	return bonus.area * (g if g > 0.0 else 1.0) * (1.0 + muscle * 0.5) * (1.0 + STAR3_AREA if int(skill_star.get(_src, 0)) >= 3 else 1.0)    # 근육은 범위엔 절반만 (최대 +10%)
 
 
 func _rune_ready(key: String, gap: float) -> bool:
@@ -4042,6 +4172,8 @@ static func _trim(v: float) -> String:
 
 ## 옷이 나오는 곳: "mid" 중간 보스(일반·고급), "final" 마지막 보스(희귀·영웅), "high" 무대 6번부터 마지막 보스(전설)
 static func outfit_source(id: String) -> String:
+	if is_theme_outfit(id):    # 무대 전용 옷: 그 무대 마지막 보스
+		return "t%d" % int(EQUIP[id].tstage)
 	if is_hard_outfit(id):    # 어려움 전용: 모자·장갑·신발은 중간 보스, 갑옷·목걸이는 마지막 보스
 		return "hard_mid" if outfit_grade(id) <= 3 else "hard_final"
 	var g := outfit_grade(id)
@@ -4050,11 +4182,17 @@ static func outfit_source(id: String) -> String:
 	return "final" if g <= 3 else "high"
 
 
+static func is_theme_outfit(id: String) -> bool:
+	return EQUIP.has(id) and EQUIP[id].has("tstage")
+
+
 static func is_hard_outfit(id: String) -> bool:
 	return EQUIP.has(id) and bool(EQUIP[id].get("hard", false))
 
 
 static func outfit_source_text(id: String) -> String:
+	if is_theme_outfit(id):
+		return "%s 마지막 보스" % String(STAGES[int(EQUIP[id].tstage)].name)
 	if is_hard_outfit(id):
 		return "어려움의 " + ("중간 보스" if outfit_source(id) == "hard_mid" else "마지막 보스")
 	return String(OUTFIT_GRADES[outfit_grade(id)].from)
@@ -4070,6 +4208,8 @@ func _outfit_drop(e: Dictionary) -> void:
 		want.append("high")
 		p = Remote.num("outfit_p_high")
 	_outfit_roll(e, want, p)
+	if e.kind == "demon":    # 무대 전용 옷 (2026-12-13 수집): 이 무대 마지막 보스에서만
+		_outfit_roll(e, ["t%d" % stage], Remote.num("outfit_p_theme"))
 	if hard:    # 어려움 전용 옷은 따로 굴려요 (일반 난이도·레이드에서는 풀에 없어요)
 		_outfit_roll(e, ["hard_mid"] if e.kind != "demon" else ["hard_final"], Remote.num("outfit_p_hard_mid") if e.kind != "demon" else Remote.num("outfit_p_hard_final"))
 

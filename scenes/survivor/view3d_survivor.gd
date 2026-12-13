@@ -13,6 +13,7 @@ const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 const Icon3D := preload("res://scenes/survivor/icon3d.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const Gags := preload("res://scripts/gags.gd")
+const Save := preload("res://scripts/save_data.gd")
 const Sound := preload("res://scripts/audio/sound.gd")
 
 const K := 0.01
@@ -90,11 +91,14 @@ func _ready() -> void:
 	setup(Color(0.08, 0.03, 0.1), Color(0.4, 0.1, 0.12), Color(0.6, 0.55, 0.7), Color(1, 0.92, 0.85), 1.0)
 	sun.rotation_degrees = Vector3(-60, -30, 0)
 	sun.directional_shadow_max_distance = 30.0
+	var fog_col: Color = ST.fog
+	if Save.survivor_hell():    # 지옥: 하늘과 안개가 검붉은 불꽃 색 (2026-12-13)
+		fog_col = fog_col.lerp(Color(0.55, 0.06, 0.12), 0.55)
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(ST.fog).darkened(0.15)
+	env.background_color = fog_col.darkened(0.15)
 	# 멀리 위쪽은 어둑한 안개로 (적이 갑자기 나타나 보이지 않게)
 	env.fog_enabled = true
-	env.fog_light_color = ST.fog
+	env.fog_light_color = fog_col
 	env.fog_density = 0.045
 	env.fog_sky_affect = 0.0
 	_build_yard()
@@ -2773,6 +2777,61 @@ func _step_fx(delta: float) -> void:
 
 # ------------------------------------------------------------------ 매 프레임
 
+## 캐릭터 초월 ★3: 몸에 금빛 3D 오라 (2026-12-13). 빛 구슬 하나 + 도는 고리 둘 + 위로 오르는 별빛
+var hero_star := 0
+
+
+func set_hero_star(n: int) -> void:
+	hero_star = n
+	_add_star_aura()
+
+
+func _add_star_aura() -> void:
+	if prince3d == null or hero_star < 3:
+		return
+	var old := prince3d.get_node_or_null("StarAura")
+	if old:
+		old.free()
+	var aura := Node3D.new()
+	aura.name = "StarAura"
+	prince3d.add_child(aura)
+	var gold := Color(1.0, 0.8, 0.25)
+	var orb := MeshInstance3D.new()
+	var sph := SphereMesh.new()
+	sph.radius = 1.0
+	sph.height = 2.0
+	orb.mesh = sph
+	orb.position = Vector3(0, 1.0, 0)
+	orb.scale = Vector3(1.15, 1.45, 1.15)
+	orb.material_override = Kit.mat(Color(gold, 0.16), 1.2, 0.5, true, false)
+	aura.add_child(orb)
+	for k in 2:
+		var ring := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.95 + k * 0.12
+		tm.outer_radius = 1.03 + k * 0.12
+		ring.mesh = tm
+		ring.position = Vector3(0, 0.25 + k * 0.9, 0)
+		ring.material_override = Kit.mat(gold.lightened(0.2), 1.8, 0.5, true, false)
+		aura.add_child(ring)
+		var tw := ring.create_tween().set_loops()
+		tw.tween_property(ring, "position:y", 0.25 + (1 - k) * 0.9 + 0.5, 1.6 + k * 0.4).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(ring, "position:y", 0.25 + k * 0.9, 1.6 + k * 0.4).set_trans(Tween.TRANS_SINE)
+	for k in 5:
+		var star := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radial_segments = 4
+		sm.rings = 2
+		star.mesh = sm
+		star.scale = Vector3.ONE * 0.09
+		star.material_override = Kit.mat(Color(1, 0.95, 0.6), 2.2, 0.5, true, false)
+		var ang := TAU * k / 5.0
+		star.position = Vector3(cos(ang) * 0.8, 0.2, sin(ang) * 0.8)
+		aura.add_child(star)
+		var tw2 := star.create_tween().set_loops()
+		tw2.tween_property(star, "position:y", 2.0, 1.4 + k * 0.15).from(0.2)
+
+
 ## 고른 캐릭터 모습으로 바꿔요
 func _swap_hero(id: String) -> void:
 	var old := prince3d
@@ -2782,6 +2841,7 @@ func _swap_hero(id: String) -> void:
 	add_child(prince3d)
 	prince3d.position = old.position
 	old.queue_free()
+	_add_star_aura()
 	_hook_gag()
 
 
@@ -3443,7 +3503,7 @@ static func make_rune(n: Node3D, rid: String) -> Node3D:
 	beam.transparency = 0.7
 	var glow := Kit.sphere(n, 0.6 + g * 0.08, c, Vector3(0, 0.02, 0), Vector3(1, 0.08, 1), 0.8, false)
 	glow.transparency = 0.4
-	_item_label(n, ("어려움 " if Runes.is_hard(rid) else "") + "%s 룬" % Runes.grade_name(rid), c.lightened(0.35), 2.0)
+	_item_label(n, (("지옥 " if Runes.is_hell(rid) else "어려움 ") if Runes.is_hard(rid) else "") + "%s 룬" % Runes.grade_name(rid), c.lightened(0.35), 2.0)
 	return n
 
 

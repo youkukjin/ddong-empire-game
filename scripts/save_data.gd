@@ -336,6 +336,8 @@ static func hard_stages_open() -> int:
 
 ## 어려움에서 이 무대를 깼을 때 다음 무대를 열어요. 새로 열렸으면 true. (count = 전체 무대 수)
 static func clear_hard_stage(i: int, count: int) -> bool:
+	if i + 1 >= count:    # 어려움 10번 무대를 깼어요 → 지옥 난이도가 열려요 (2026-12-13)
+		set_value("hard_all_clear", true, "survivor")
 	var open := mini(hard_stages_open(), count)
 	if i + 2 > open and i + 1 < count:
 		set_value("hard_stages_open", i + 2, "survivor")
@@ -355,6 +357,58 @@ static func survivor_hard() -> bool:
 
 static func set_survivor_hard(on: bool) -> void:
 	set_value("hard", on and survivor_hard_open(), "survivor")
+	set_value("hell", false, "survivor")    # 일반·어려움을 고르면 지옥은 꺼요
+
+
+## 지옥 난이도 (2026-12-13 주인님, [제안]): 어려움 10번 무대를 깨면 열려요. 일반 > 어려움 > 지옥
+static func survivor_hell_open() -> bool:
+	if bool(get_value("hard_all_clear", false, "survivor")):
+		return true
+	var best: Dictionary = get_value("board", {}, "survivor")    # 예전에 어려움 10번을 깬 기록이 있으면 열려요
+	for k in best:
+		var e: Dictionary = best[k]
+		if bool(e.get("hard", false)) and not bool(e.get("hell", false)) and bool(e.get("cleared", false)) and int(e.get("stage", 0)) >= 9:
+			return true
+	return false
+
+
+## 지금 고른 난이도가 지옥인지 (어려움도 같이 켜져 있어야 해요)
+static func survivor_hell() -> bool:
+	return survivor_hard() and survivor_hell_open() and bool(get_value("hell", false, "survivor")) and preload("res://scripts/remote_config.gd").on("hell_mode")
+
+
+static func set_survivor_hell(on: bool) -> void:
+	if on and survivor_hell_open():
+		set_value("hard", true, "survivor")
+		set_value("hell", true, "survivor")
+	else:
+		set_value("hell", false, "survivor")
+
+
+## 지옥에서 열린 무대 수 (지옥 1장은 처음부터, N번을 깨야 N+1번)
+static func hell_stages_open() -> int:
+	var n := int(get_value("hell_stages_open", 1, "survivor"))
+	var best: Dictionary = get_value("board", {}, "survivor")
+	for k in best:
+		var e: Dictionary = best[k]
+		if bool(e.get("hell", false)) and bool(e.get("cleared", false)):
+			n = maxi(n, int(e.get("stage", 0)) + 2)
+	return mini(n, 10)
+
+
+static func clear_hell_stage(i: int, count: int) -> bool:
+	var open := mini(hell_stages_open(), count)
+	if i + 2 > open and i + 1 < count:
+		set_value("hell_stages_open", i + 2, "survivor")
+		return true
+	return false
+
+
+## 지금 고른 난이도의 열린 무대 수
+static func diff_stages_open() -> int:
+	if survivor_hell():
+		return hell_stages_open()
+	return hard_stages_open() if survivor_hard() else survivor_stages_open()
 
 
 ## 내 이름(닉네임)과 나라 (순위표에 보여요)
@@ -426,6 +480,31 @@ static func level_up_hero(hid: String, cost: int) -> bool:
 		return false
 	set_value("coins", survivor_coins() - cost, "survivor")
 	set_value("hero_lv_" + hid, hero_level(hid) + 1, "survivor")
+	return true
+
+
+## 초월 (2026-12-13): 스킬 Lv50 다음 ★1~5, 캐릭터 Lv100 다음 ★1~3
+static func skill_star(hid: String, sid: String) -> int:
+	return int(get_value("star_%s_%s" % [hid, sid], 0, "survivor"))
+
+
+static func star_up_skill(hid: String, sid: String, cost: int) -> bool:
+	if survivor_coins() < cost:
+		return false
+	set_value("coins", survivor_coins() - cost, "survivor")
+	set_value("star_%s_%s" % [hid, sid], skill_star(hid, sid) + 1, "survivor")
+	return true
+
+
+static func hero_star(hid: String) -> int:
+	return int(get_value("hstar_" + hid, 0, "survivor"))
+
+
+static func star_up_hero(hid: String, cost: int) -> bool:
+	if survivor_coins() < cost:
+		return false
+	set_value("coins", survivor_coins() - cost, "survivor")
+	set_value("hstar_" + hid, hero_star(hid) + 1, "survivor")
 	return true
 
 
@@ -551,7 +630,7 @@ static func _add_board(entry: Dictionary) -> bool:
 	if not entry.has("hero"):
 		return false
 	var best: Dictionary = get_value("board", {}, "survivor")
-	var key := "%s%d|%s" % ["h" if entry.get("hard", false) else "", int(entry.get("stage", 0)), String(entry.hero)]
+	var key := "%s%d|%s" % [("x" if entry.get("hell", false) else "h") if entry.get("hard", false) else "", int(entry.get("stage", 0)), String(entry.hero)]
 	if best.has(key) and float(best[key].time) >= float(entry.time):
 		return false
 	best[key] = entry
@@ -575,12 +654,12 @@ static func sync_board_season() -> bool:
 
 
 ## 한 무대의 순위 (오래 버틴 순, 캐릭터마다 한 줄)
-static func survivor_board(stage: int, hard := false) -> Array:
+static func survivor_board(stage: int, hard := false, hell := false) -> Array:
 	sync_board_season()
 	var best: Dictionary = get_value("board", {}, "survivor")
 	var out: Array = []
 	for k in best:
-		if int(best[k].get("stage", 0)) == stage and bool(best[k].get("hard", false)) == hard:
+		if int(best[k].get("stage", 0)) == stage and bool(best[k].get("hard", false)) == hard and bool(best[k].get("hell", false)) == (hard and hell):
 			out.append(best[k])
 	out.sort_custom(func(a, b): return float(a.time) > float(b.time))
 	return out
@@ -588,7 +667,7 @@ static func survivor_board(stage: int, hard := false) -> Array:
 
 ## 이번 판이 무대 순위에서 몇 위인지 (이 캐릭터 최고 기록일 때만, 아니면 0)
 static func board_place(entry: Dictionary) -> int:
-	var board := survivor_board(int(entry.get("stage", 0)), bool(entry.get("hard", false)))
+	var board := survivor_board(int(entry.get("stage", 0)), bool(entry.get("hard", false)), bool(entry.get("hell", false)))
 	for i in board.size():
 		var e: Dictionary = board[i]
 		if String(e.get("hero", "")) == String(entry.get("hero", "")) and is_equal_approx(float(e.time), float(entry.time)):

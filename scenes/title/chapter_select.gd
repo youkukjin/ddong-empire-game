@@ -31,11 +31,11 @@ func _ready() -> void:
 	Sound.ensure()
 	add_child(MenuBackdrop.new())
 	var title := Label.new()
-	title.text = "[어려움 모드]" if Save.survivor_hard() else "무대 고르기"
+	title.text = "[지옥 모드]" if Save.survivor_hell() else ("[어려움 모드]" if Save.survivor_hard() else "무대 고르기")
 	title.position = Vector2(0, 78)
 	title.size = Vector2(720, 64)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Cute.style_label(title, 58, Color(0.85, 0.15, 0.12) if Save.survivor_hard() else Cute.PINK.darkened(0.15), Color.WHITE, 12)
+	Cute.style_label(title, 58, (Color(0.55, 0.12, 0.8) if Save.survivor_hell() else Color(0.85, 0.15, 0.12)) if Save.survivor_hard() else Cute.PINK.darkened(0.15), Color.WHITE, 12)
 	title.add_theme_font_size_override("font_size", 52)
 	add_child(title)
 	add_child(StaminaBadge.make(Vector2(480, 12)))    # 스테미나 (2026-12-06 아드님 제안, 2026-12-11 다시 보임)
@@ -53,9 +53,10 @@ func _ready() -> void:
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		frame.size = story.size
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.9, 0.1, 0.1, 0.12)
-		sb.set_border_width_all(10)
-		sb.border_color = Color(0.86, 0.15, 0.12)
+		var hell_frame := Save.survivor_hell()    # 지옥: 보라·검붉은 틀 + 불꽃 색 안개
+		sb.bg_color = Color(0.45, 0.05, 0.6, 0.22) if hell_frame else Color(0.9, 0.1, 0.1, 0.12)
+		sb.set_border_width_all(14 if hell_frame else 10)
+		sb.border_color = Color(0.5, 0.1, 0.75) if hell_frame else Color(0.86, 0.15, 0.12)
 		sb.set_corner_radius_all(40)
 		frame.add_theme_stylebox_override("panel", sb)
 		story.add_child(frame)
@@ -63,22 +64,25 @@ func _ready() -> void:
 	var coins := Save.survivor_coins()
 	var best := Save.survivor_best()
 	var hard := Save.survivor_hard()
-	# 어려움은 무대를 순서대로 열어요: 잠긴 무대도 볼 수는 있지만 시작은 못 해요
-	var open_n := Save.hard_stages_open() if hard else Save.survivor_stages_open()
+	var hell := Save.survivor_hell()
+	# 어려움·지옥은 무대를 순서대로 열어요: 잠긴 무대도 볼 수는 있지만 시작은 못 해요
+	var open_n := Save.diff_stages_open()
 	var stage := clampi(Save.survivor_stage(), 0, SurvivorRules.STAGES.size() - 1) if hard else mini(Save.survivor_stage(), open_n - 1)
 	var locked := stage >= open_n
 	var st: Dictionary = SurvivorRules.STAGES[stage]
 	# 어려움은 줄 수를 줄이고 수치는 원격 설정에서 읽어요 (2026-12-06 주인님 "빨간 상자가 옆으로 넘어가네")
 	var best_line := "(최고 %d:%02d, 똥전 %d)" % [int(best) / 60, int(best) % 60, coins] if (coins > 0 or best > 0.0) else ""
 	var label: String
-	if hard:
+	if hell:
+		label = "[지옥] 무대 %d: %s\n체력 ×%s · 공격 ×%s · 똥전 ×%s" % [stage + 1, st.name, _num(Remote.num("hell_hp_mult")), _num(Remote.num("hell_dmg_mult")), _num(Remote.num("hell_coin_mult"))]
+	elif hard:
 		label = "[어려움] 무대 %d: %s\n체력 ×%s · 공격 ×%s · 똥전 ×%s" % [stage + 1, st.name, _num(Remote.num("hard_hp_mult")), _num(Remote.num("hard_dmg_mult")), _num(Remote.num("hard_coin_mult"))]
 	else:
 		label = "무대 %d: %s\n똥전 ×%.1f · 적 세기 ×%.2f" % [stage + 1, st.name, float(st.get("coin", 1.0)), float(st.mult)]
 	if best_line != "":
 		label += "\n" + best_line
 	if locked:
-		label = "[어려움] 무대 %d: %s\n[잠김]\n앞 무대를 클리어하세요" % [stage + 1, st.name]
+		label = "[%s] 무대 %d: %s\n[잠김]\n앞 무대를 클리어하세요" % ["지옥" if hell else "어려움", stage + 1, st.name]
 	# 안내 상자(짧게 2~3줄)는 ◀ ▶ 사이에, 시작은 아래 큰 노란 단추 (2026-12-06 주인님 시안)
 	var info := Label.new()
 	info.name = "StageInfo"
@@ -89,7 +93,7 @@ func _ready() -> void:
 	info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	info.clip_text = true
 	Cute.style_label(info, 30, Color.WHITE, Color(0, 0, 0, 0.35), 4)
-	info.add_theme_stylebox_override("normal", Cute.round_box(Color(0.82, 0.18, 0.16) if hard else Color(0.95, 0.55, 0.18), 30, Cute.COCOA, 5))
+	info.add_theme_stylebox_override("normal", Cute.round_box((Color(0.42, 0.1, 0.55) if hell else Color(0.82, 0.18, 0.16)) if hard else Color(0.95, 0.55, 0.18), 30, Cute.COCOA, 5))
 	add_child(info)
 	# 무대 궁합 (2026-12-13): 고른 영웅이 이 무대에서 강한지 약한지 바로 보이게 안내 상자 아래 한 줄
 	var aff_hid := Save.survivor_hero()
@@ -123,24 +127,36 @@ func _ready() -> void:
 		toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		Cute.style_label(toast, 25, Color(0.8, 0.2, 0.18), Color.WHITE, 6)
 		add_child(toast)
-		for is_hard in [false, true]:
-			var d := Cute.button("어려움" if is_hard else ("Normal" if Cute.I18n.is_en() else "일반"), Vector2(250, 62), 34, (Color(0.86, 0.22, 0.2) if is_hard else Cute.MINT) if (unlocked or not is_hard) else Color(0.6, 0.55, 0.55))
-			d.name = "Btn_어려움" if is_hard else "Btn_일반"
-			d.position = Vector2(360 if is_hard else 110, 438)
-			d.custom_minimum_size = Vector2(250, 62)
-			d.size = Vector2(250, 62)
-			if hard == is_hard and (unlocked or not is_hard):
-				d.text = ("어려움" if is_hard else ("Normal" if Cute.I18n.is_en() else "일반")) + " · 지금"
+		var hell_on := Remote.on("hell_mode")
+		var hell_unlocked := Save.survivor_hell_open()
+		var cur := 2 if hell else (1 if hard else 0)
+		for lv in (3 if hell_on else 2):    # 0 일반 / 1 어려움 / 2 지옥 (2026-12-13 지옥 추가)
+			var names := [("Normal" if Cute.I18n.is_en() else "일반"), "어려움", "지옥"]
+			var open_it: bool = lv == 0 or (lv == 1 and unlocked) or (lv == 2 and hell_unlocked)
+			var cols := [Cute.MINT, Color(0.86, 0.22, 0.2), Color(0.45, 0.12, 0.6)]
+			var d := Cute.button(names[lv], Vector2(206, 62), 32 if lv < 2 else 34, cols[lv] if open_it else Color(0.6, 0.55, 0.55))
+			d.name = "Btn_" + names[lv] if lv > 0 else "Btn_일반"
+			d.position = Vector2(30 + lv * 236 if hell_on else (110 + lv * 250), 438)
+			d.size = Vector2(206 if hell_on else 250, 62)
+			d.custom_minimum_size = d.size
+			if cur == lv and open_it:
+				d.text = names[lv] + " · 지금"
+				d.add_theme_font_size_override("font_size", 28)
 				d.modulate = Color(1, 1, 1)
-			elif unlocked or not is_hard:
+			elif open_it:
 				d.modulate = Color(1, 1, 1, 0.6)
-			if is_hard and not unlocked:
-				d.text = "어려움 (잠김)"
-				d.pressed.connect(func() -> void: toast.text = "일반 난이도 전 무대를 클리어하면 열려요")
+			if not open_it:
+				d.text = names[lv] + " (잠김)"
+				d.add_theme_font_size_override("font_size", 28)
+				var why := "일반 난이도 전 무대를 클리어하면 열려요" if lv == 1 else "어려움 10번 무대를 클리어하면 열려요"
+				d.pressed.connect(func() -> void: toast.text = why)
 			else:
 				d.pressed.connect(func() -> void:    # 지금 고른 쪽도 흐리게 안 하고 선명하게 둬요
-					if hard != is_hard:
-						Save.set_survivor_hard(is_hard)
+					if cur != lv:
+						if lv == 2:
+							Save.set_survivor_hell(true)
+						else:
+							Save.set_survivor_hard(lv == 1)
 						get_tree().reload_current_scene())
 			add_child(d)
 	# 무대 바꾸기 (열린 무대만)

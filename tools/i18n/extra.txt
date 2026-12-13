@@ -120,3 +120,116 @@
 처음 만난 똥을 적어요. 새 칸마다 똥전을 조금 받아요!|Log the poops you meet. Every new entry gives a few Poop Coins!
 아직 못 만났어요. 만나면 똥전 %d개!|Not met yet. Meet it for %d Poop Coins!
 도감에 새로 적혔어요! %s (똥전 +%d)|New in the Codex! %s (Poop Coins +%d)
+초월 ★%d\n%d 똥전|Transcend ★%d\n%d Poop Coins
+초월 ★%d\n%s 똥전|Transcend ★%d\n%s Poop Coins
+Lv %d ★%d 최고!|Lv %d ★%d Max!
+%s 초월 ★%d! 체력·공격 +%d%%|%s transcended ★%d! HP & attack +%d%%
+  몸에 금빛이 감돌아요|  A golden aura surrounds the body
+초월 ★%d 피해 +%d%%|Transcend ★%d  Damage +%d%%
+ · 범위 +15%·빠르게| · Area +15%, faster
+%s 초월 ★%d! 전투력 %s → %s|%s transcended ★%d! Power %s → %s
+  범위·속도도 올라요|  Area and speed rise too
+초월|Transcend
+옷|Outfits
+옷은 보스를 물리치면 가끔 나와요. 영웅마다 모은 벌 수예요!|Outfits sometimes drop from bosses. Here is how many each hero has!
+무대 보스|Stage boss
+이끼 쪼꼬미 모자|Moss Tiny Hat
+눈꽃 쪼꼬미 모자|Snowflake Tiny Hat
+불똥 쪼꼬미 장갑|Ember Tiny Gloves
+가시 쪼꼬미 장갑|Thorn Tiny Gloves
+둥지 쪼꼬미 신발|Nest Tiny Shoes
+구름 쪼꼬미 신발|Cloud Tiny Shoes
+황금 쪼꼬미 갑옷|Golden Tiny Armor
+별빛 쪼꼬미 갑옷|Starlight Tiny Armor
+성문 쪼꼬미 목걸이|Gate Tiny Necklace
+그림자 쪼꼬미 목걸이|Shadow Tiny Necklace
+이끼 쌩쌩이 모자|Moss Zippy Hat
+눈꽃 쌩쌩이 모자|Snowflake Zippy Hat
+불똥 쌩쌩이 장갑|Ember Zippy Gloves
+가시 쌩쌩이 장갑|Thorn Zippy Gloves
+둥지 쌩쌩이 신발|Nest Zippy Shoes
+구름 쌩쌩이 신발|Cloud Zippy Shoes
+황금 쌩쌩이 갑옷|Golden Zippy Armor
+별빛 쌩쌩이 갑옷|Starlight Zippy Armor
+성문 쌩쌩이 목걸이|Gate Zippy Necklace
+그림자 쌩쌩이 목걸이|Shadow Zippy Necklace
+이끼 뿌웅이 모자|Moss Puffy Hat
+눈꽃 뿌웅이 모자|Snowflake Puffy Hat
+불똥 뿌웅이 장갑|Ember Puffy Gloves
+가시 뿌웅이 장갑|Thorn Puffy Gloves
+둥지 뿌웅이 신발|Nest Puffy Shoes
+구름 뿌웅이 신발|Cloud Puffy Shoes
+황금 뿌웅이 갑옷|Golden Puffy Armor
+별빛 뿌웅이 갑옷|Starlight Puffy Armor
+성문 뿌웅이 목걸이|Gate Puffy Necklace
+그림자 뿌웅이 목걸이|Shadow Puffy Necklace
+이끼 꽁꽁이 모자|Moss Frosty Hat
+눈꽃 꽁꽁이 모자|Snowflake Frosty Hat
+불똥 꽁꽁이 장갑|Ember Frosty Gloves
+가시 꽁꽁이 장갑|Thorn Frosty Gloves
+둥지 꽁꽁이 신발|Nest Frosty Shoes
+구름 꽁꽁이 신발|Cloud Frosty Shoes
+황금 꽁꽁이 갑옷|Golden Frosty Armor
+별빛 꽁꽁이 갑옷|Starlight Frosty Armor
+성문 꽁꽁이 목걸이|Gate Frosty Necklace
+그림자 꽁꽁이 목걸이|Shadow Frosty Necklace
+이끼 우직돌 모자|Moss Rocky Hat
+눈꽃 우직돌 모자|Snowflake Rocky Hat
+불똥 우직돌 장갑|Ember Rocky Gloves
+가시 우직돌 장갑|Thorn Rocky Gloves
+둥지 우직돌 신발|Nest Rocky Shoes
+구름 우직돌 신발|Cloud Rocky Shoes
+황금 우직돌 갑옷|Golden Rocky Armor
+별빛 우직돌 갑옷|Starlight Rocky Armor
+성문 우직돌 목걸이|Gate Rocky Necklace
+그림자 우직돌 목걸이|Shadow Rocky Necklace
+이끼 금똥왕 모자|Moss Goldpoo King Hat
+눈꽃 금똥왕 모자|Snowflake Goldpoo King Hat
+불똥 금똥왕 장갑|Ember Goldpoo King Gloves
+가시 금똥왕 장갑|Thorn Goldpoo King Gloves
+둥지 금똥왕 신발|Nest Goldpoo King Shoes
+구름 금똥왕 신발|Cloud Goldpoo King Shoes
+황금 금똥왕 갑옷|Golden Goldpoo King Armor
+별빛 금똥왕 갑옷|Starlight Goldpoo King Armor
+성문 금똥왕 목걸이|Gate Goldpoo King Necklace
+그림자 금똥왕 목걸이|Shadow Goldpoo King Necklace
+이끼 똥건 모자|Moss Mighty Hat
+눈꽃 똥건 모자|Snowflake Mighty Hat
+불똥 똥건 장갑|Ember Mighty Gloves
+가시 똥건 장갑|Thorn Mighty Gloves
+둥지 똥건 신발|Nest Mighty Shoes
+구름 똥건 신발|Cloud Mighty Shoes
+황금 똥건 갑옷|Golden Mighty Armor
+별빛 똥건 갑옷|Starlight Mighty Armor
+성문 똥건 목걸이|Gate Mighty Necklace
+그림자 똥건 목걸이|Shadow Mighty Necklace
+이끼 똥연 모자|Moss Cosmo Hat
+눈꽃 똥연 모자|Snowflake Cosmo Hat
+불똥 똥연 장갑|Ember Cosmo Gloves
+가시 똥연 장갑|Thorn Cosmo Gloves
+둥지 똥연 신발|Nest Cosmo Shoes
+구름 똥연 신발|Cloud Cosmo Shoes
+황금 똥연 갑옷|Golden Cosmo Armor
+별빛 똥연 갑옷|Starlight Cosmo Armor
+성문 똥연 목걸이|Gate Cosmo Necklace
+그림자 똥연 목걸이|Shadow Cosmo Necklace
+[지옥 모드]|[Hell Mode]
+[지옥 난이도]\n|[Hell Mode]\n
+[지옥] 무대 %d: %s\n체력 ×%s · 공격 ×%s · 똥전 ×%s|[Hell] Stage %d: %s\nHP ×%s · Attack ×%s · Poop Coins ×%s
+[%s] 무대 %d: %s\n[잠김]\n앞 무대를 클리어하세요|[%s] Stage %d: %s\n[Locked]\nClear the previous stage
+지옥|Hell
+어려움|Hard
+어려움 · 지금|Hard · Now
+지옥 · 지금|Hell · Now
+일반 · 지금|Normal · Now
+Normal · 지금|Normal · Now
+지옥 (잠김)|Hell (Locked)
+어려움 10번 무대를 클리어하면 열려요|Unlocks when you clear Stage 10 on Hard
+난이도: 지옥|Difficulty: Hell
+지옥 새 무대 열림: |New Hell stage unlocked: 
+ (지옥)| (Hell)
+ (지옥 전용)| (Hell only)
+지옥 전용|Hell only
+어려움·지옥 전용 룬 (합칠 수 없어요)\n어려움에서 아주 가끔, 지옥 마지막 보스는 더 센 룬을 들고 있어요|Hard/Hell-only runes (can't be merged)\nVery rare on Hard; the final boss on Hell carries stronger ones
+마계 |Demon-realm 
+지옥 |Hell 

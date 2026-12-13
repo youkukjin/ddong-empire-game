@@ -341,8 +341,12 @@ func _refresh() -> void:
 		var lv := Save.hero_level(id)
 		up.visible = open
 		skill_buttons[id].visible = open
-		if lv >= Rules.HERO_LV_MAX:
-			up.text = "Lv %d 최고!" % lv
+		var hst := Save.hero_star(id)
+		if lv >= Rules.HERO_LV_MAX and hst < Rules.HERO_STAR_MAX:
+			up.text = Cute.t("초월 ★%d\n%d 똥전") % [hst + 1, Rules.hero_star_cost(hst)]
+			up.disabled = Save.survivor_coins() < Rules.hero_star_cost(hst)
+		elif lv >= Rules.HERO_LV_MAX:
+			up.text = Cute.t("Lv %d ★%d 최고!") % [lv, hst]
 			up.disabled = true
 		else:
 			up.text = "강하게 Lv%d\n%d 똥전" % [lv + 1, Rules.hero_lv_cost(lv)]
@@ -357,7 +361,12 @@ func _refresh() -> void:
 			tile.lv = slv
 			tile.cost = Rules.skill_cost_of(id, slv)
 			tile.maxed = slv >= Rules.SKILL_LV_MAX
-			tile.can = not tile.maxed and Save.survivor_coins() >= tile.cost
+			tile.star = Save.skill_star(id, String(sid))
+			if tile.maxed:
+				tile.cost = Rules.skill_star_cost(tile.star)
+				tile.can = tile.star < Rules.SKILL_STAR_MAX and Save.survivor_coins() >= tile.cost
+			else:
+				tile.can = Save.survivor_coins() >= tile.cost
 			tile.queue_redraw()
 			for k in Runes.SLOT_COUNT:
 				var gem: RuneGem = rune_buttons[id][String(sid) + "_" + str(k)]
@@ -386,7 +395,17 @@ func _refresh() -> void:
 
 func _level_up(id: String) -> void:
 	var lv := Save.hero_level(id)
-	if lv >= Rules.HERO_LV_MAX or not Save.level_up_hero(id, Rules.hero_lv_cost(lv)):
+	if lv >= Rules.HERO_LV_MAX:    # 초월 (2026-12-13)
+		var hs := Save.hero_star(id)
+		if hs >= Rules.HERO_STAR_MAX or not Save.star_up_hero(id, Rules.hero_star_cost(hs)):
+			Sound.play("hurt", 1.3, -6.0)
+			return
+		Sound.play("build", 1.0, -2.0)
+		Sound.play("coin", 1.2, -6.0)
+		_note.text = Cute.t("%s 초월 ★%d! 체력·공격 +%d%%") % [Cute.t(String(Rules.HEROES[id].name)), hs + 1, roundi(Remote.num("star_hero") * 100.0 * (hs + 1))] + (Cute.t("  몸에 금빛이 감돌아요") if hs + 1 >= 3 else "")
+		_refresh()
+		return
+	if not Save.level_up_hero(id, Rules.hero_lv_cost(lv)):
 		Sound.play("hurt", 1.3, -6.0)
 		return
 	Sound.play("build", 1.1, -2.0)
@@ -459,7 +478,7 @@ func _open_skills(id: String) -> void:
 		nm.add_theme_constant_override("line_spacing", -2)
 		Cute.style_label(nm, 18 if rh > 120 else 14, CREAM, Color(1, 1, 1), 5)
 		box.add_child(nm)
-		# 룬 칸 (2026-12-06): 강화 Lv10·20·30에 하나씩, 총 3칸
+		# 룬 칸 (2026-12-06): 강화 Lv10·30·50에 하나씩, 총 3칸
 		var sh := (rh - 20.0) / 3.0
 		for k in Runes.SLOT_COUNT:
 			var rb := Cute.button("", Vector2(126, sh), 15, Color(0.75, 0.75, 0.8))
@@ -517,7 +536,11 @@ func _refresh_skills() -> void:
 		# 전투력은 스킬 피해 공식으로 계산 (판 기록이 없어도 0이 아니에요, 2026-11-29 사용자)
 		var rp := Runes.power_pct(_panel_hero, String(sid))
 		var power := Rules.skill_power(String(sid), lv) * (100 + rp) / 100    # 끼운 룬도 전투력에 더해요
+		var star := Save.skill_star(_panel_hero, String(sid))
+		power = Rules.skill_power(String(sid), lv, star) * (100 + rp) / 100
 		var best_t := "한 방 피해 %d (+%d%%)" % [Rules.skill_hit(String(sid), lv), roundi(lv * Rules.SKILL_DMG_PER * 100.0)]
+		if star > 0:
+			best_t += "\n" + Cute.t("초월 ★%d 피해 +%d%%") % [star, roundi(star * Remote.num("star_dmg") * 100.0)] + (Cute.t(" · 범위 +15%·빠르게") if star >= 3 else "")
 		if rp > 0:
 			best_t += "\n룬 전투력 +%d%%" % rp
 		for k in Runes.SLOT_COUNT:
@@ -537,7 +560,10 @@ func _refresh_skills() -> void:
 		nm.text = "%s  Lv %d/%d\n★ 전투력 %s\n%s" % [Rules.weapon_name_for(_panel_hero, String(sid)), lv, Rules.SKILL_LV_MAX, _comma(power), best_t]
 		Cute.fit_width(nm, 276)
 		var b: Button = box.get_node("SkUp_" + String(sid))
-		if lv >= Rules.SKILL_LV_MAX:
+		if lv >= Rules.SKILL_LV_MAX and star < Rules.SKILL_STAR_MAX:
+			b.text = Cute.t("초월 ★%d\n%s 똥전") % [star + 1, _comma(Rules.skill_star_cost(star))]
+			b.disabled = Save.survivor_coins() < Rules.skill_star_cost(star)
+		elif lv >= Rules.SKILL_LV_MAX:
 			b.text = "최고!"
 			b.disabled = true
 		else:
@@ -588,7 +614,18 @@ func _comma(n: int) -> String:
 
 func _skill_up(sid: String) -> void:
 	var lv := Save.skill_level(_panel_hero, sid)
-	if lv >= Rules.SKILL_LV_MAX or not Save.level_up_skill(_panel_hero, sid, Rules.skill_cost_of(_panel_hero, lv)):
+	if lv >= Rules.SKILL_LV_MAX:    # 초월 (2026-12-13): Lv50 다음 ★1~5
+		var st := Save.skill_star(_panel_hero, sid)
+		if st >= Rules.SKILL_STAR_MAX or not Save.star_up_skill(_panel_hero, sid, Rules.skill_star_cost(st)):
+			Sound.play("hurt", 1.3, -6.0)
+			return
+		Sound.play("build", 1.3, -2.0)
+		Sound.play("coin", 1.2, -6.0)
+		_note.text = Cute.t("%s 초월 ★%d! 전투력 %s → %s") % [Cute.t(Rules.weapon_name_for(_panel_hero, sid)), st + 1, _comma(Rules.skill_power(sid, lv, st)), _comma(Rules.skill_power(sid, lv, st + 1))] + (Cute.t("  범위·속도도 올라요") if st + 1 == 3 else "")
+		_refresh_skills()
+		coin_label.text = "똥전 %d" % Save.survivor_coins()
+		return
+	if not Save.level_up_skill(_panel_hero, sid, Rules.skill_cost_of(_panel_hero, lv)):
 		Sound.play("hurt", 1.3, -6.0)
 		return
 	Sound.play("build", 1.2, -2.0)
@@ -802,6 +839,7 @@ class SkillTile extends Button:
 	var cost := 0
 	var can := false
 	var maxed := false
+	var star := 0
 	var icon_view: Control = null
 
 	func _ready() -> void:
@@ -823,9 +861,9 @@ class SkillTile extends Button:
 		var x := 80.0
 		var w := size.x - x - 8.0
 		draw_string(FONT, Vector2(x, 26), nm, HORIZONTAL_ALIGNMENT_LEFT, w, Cute.fit_size(FONT, nm, 20, w, 14), CREAM)
-		draw_string(FONT, Vector2(x, 54), "Lv %d" % lv, HORIZONTAL_ALIGNMENT_LEFT, w, 26, Color(0.25, 0.6, 0.25) if not maxed else Color(0.85, 0.55, 0.05))
-		var ct := Cute.t("최고!") if maxed else ("UP  " + HeroRow._fmt(cost))
-		var cc := Color(0.85, 0.55, 0.05) if maxed else (Color(0.2, 0.62, 0.2) if can else Color(0.6, 0.55, 0.5))
+		draw_string(FONT, Vector2(x, 54), ("Lv %d  ★%d" % [lv, star]) if star > 0 else ("Lv %d" % lv), HORIZONTAL_ALIGNMENT_LEFT, w, 26, Color(0.25, 0.6, 0.25) if not maxed else Color(0.85, 0.55, 0.05))
+		var ct := Cute.t("최고!") if maxed and star >= 5 else ((Cute.t("초월") + " " + HeroRow._fmt(cost)) if maxed else ("UP  " + HeroRow._fmt(cost)))
+		var cc := (Color(0.85, 0.55, 0.05) if star >= 5 or not can else Color(0.2, 0.62, 0.2)) if maxed else (Color(0.2, 0.62, 0.2) if can else Color(0.6, 0.55, 0.5))
 		draw_string(FONT, Vector2(x, 78), ct, HORIZONTAL_ALIGNMENT_LEFT, w, 20, cc)
 
 

@@ -95,7 +95,7 @@ func _setup() -> void:
 	Rules.raid_mode = false
 	var tower_run: bool = Rules.tower_mode    # 탑 창에서 왔으면 한 번만 탑으로
 	Rules.tower_mode = false
-	rules.set_hard(Save.survivor_hard() and not raid_run and not tower_run)
+	rules.set_hard(Save.survivor_hard() and not raid_run and not tower_run, Save.survivor_hell() and not tower_run)
 	rules.set_stage(Rules.RAID_STAGE if raid_run else (Rules.TOWER_STAGE if tower_run else mini(Save.survivor_stage(), _open_stages() - 1)))
 	Sound.survivor_music = "raid" if raid_run else String(Rules.STAGES[rules.stage].music)
 	Sound.storm_music(false)
@@ -104,10 +104,13 @@ func _setup() -> void:
 		hid = "kid"
 	rules.set_hero(hid)
 	rules.apply_hero_level(Save.hero_level(hid))    # 캐릭터마다 따로 올린 Lv
+	rules.apply_hero_star(Save.hero_star(hid))    # 캐릭터 초월 ★
 	var sk := {}
+	var sks := {}
 	for sid in Rules.kit_of(hid):
 		sk[sid] = Save.skill_level(hid, sid)
-	rules.apply_skill_levels(sk)    # 스킬별 강화
+		sks[sid] = Save.skill_star(hid, sid)
+	rules.apply_skill_levels(sk, sks)    # 스킬별 강화
 	Save.migrate_equip_split(Rules.retired_equip())
 	var eq: Array = []
 	var eq_lv := {}
@@ -123,13 +126,15 @@ func _setup() -> void:
 	rules.apply_title(Titles.current_fx(), Titles.power())    # 단 칭호
 	rules.apply_charm(Charms.equipped(hid))    # 끼운 부적 (영웅마다 한 개)
 	rules.apply_runes(Runes.fx_for_hero(hid))    # 끼운 룬
-	rules.rune_plan = Runes.plan_run(rules.rng, Rules.kit_of(hid), rules.stage, 1.0, rules.hard)    # 이번 판에 나올 룬
+	rules.rune_plan = Runes.plan_run(rules.rng, Rules.kit_of(hid), rules.stage, 1.0, rules.hard, rules.hell)    # 이번 판에 나올 룬
 	_runes_full = Runes.all_filled(hid)
 	if raid_run:
 		rules.start_raid(raid_kind)
 	if tower_run:
 		rules.start_tower(Save.tower_start_floor())
 	add_view3d(View)
+	if view3d:
+		view3d.set_hero_star(rules.hero_star)    # 캐릭터 초월 ★3: 금빛 오라
 	_build_hud()
 	# 긴 폰·태블릿 (2026-12-01 주인님 "화면에 꽉 안 차네"): 위 표시는 위 끝, 아래 버튼은 아래 끝,
 	# 카드·결과·멈춤 창은 가운데. 적이 나오는 테두리도 더 보이는 만큼 넓혀요.
@@ -760,7 +765,10 @@ func _on_event(ev: Dictionary) -> void:
 		"endless":
 			_sfx("roar", 0.8, -10.0)
 			impact(CENTER + Vector2(0, -240), "무한 모드!", Color(1, 0.4, 0.35), 2.0)
-			if rules.hard:
+			if rules.hell:
+				if Save.clear_hell_stage(rules.stage, Rules.STAGES.size()) and view3d:    # 지옥도 따로 순서대로 열려요
+					view3d.comic(CENTER + Vector2(0, 60), "지옥 새 무대 열림: " + String(Rules.STAGES[rules.stage + 1].name), Color(0.8, 0.45, 1.0), 0.9)
+			elif rules.hard:
 				if Save.clear_hard_stage(rules.stage, Rules.STAGES.size()) and view3d:    # 어려움은 따로 순서대로 열려요
 					view3d.comic(CENTER + Vector2(0, 60), "어려움 새 무대 열림: " + String(Rules.STAGES[rules.stage + 1].name), Color(1, 0.6, 0.55), 0.9)
 			elif Save.clear_survivor_stage(rules.stage, Rules.STAGES.size()) and view3d:
@@ -1418,7 +1426,7 @@ var _new_outfits := {}    # 이번 판에 처음 얻은 옷
 
 ## 지금 난이도에서 열린 무대 수 (어려움은 어려움 기준)
 func _open_stages() -> int:
-	return Save.hard_stages_open() if Save.survivor_hard() else Save.survivor_stages_open()
+	return Save.diff_stages_open()
 
 
 func _finish(win: bool) -> void:
@@ -1430,7 +1438,7 @@ func _finish(win: bool) -> void:
 	var best: bool = Save.record_survivor(earned, rules.time, win)
 	_ulv = {}
 	if not rules.raid:    # 사용자 레벨 경험치 (2026-12-06 아드님 제안)
-		_ulv = UserLevel.add_xp(UserLevel.gain_of_run(rules.kills, rules.time, rules.hard))
+		_ulv = UserLevel.add_xp(UserLevel.gain_of_run(rules.kills, rules.time, rules.hard, rules.hell))
 	if not rules.raid:    # 칭호 미션 숫자 모으기 (레이드는 빼요)
 		Daily.record_run_extra({"hard": rules.hard, "hero": rules.hero_id, "stage": rules.stage,
 			"ranged": rules.ranged_kills, "runefull_clear": _runes_full and rules.boss_defeated})
@@ -1447,11 +1455,11 @@ func _finish(win: bool) -> void:
 		if float(rules.dmg_by[k]) > float(Save.get_value(dk, 0, "survivor")):
 			Save.set_value(dk, int(rules.dmg_by[k]), "survivor")
 	var entry := {"time": rules.time, "level": rules.level, "kills": rules.kills, "cleared": win,
-		"name": Save.nickname(), "country": Save.country(), "hero": rules.hero_id, "stage": rules.stage, "hard": rules.hard,
+		"name": Save.nickname(), "country": Save.country(), "hero": rules.hero_id, "stage": rules.stage, "hard": rules.hard, "hell": rules.hell,
 		"date": Time.get_date_string_from_system()}
 	Save.add_survivor_rank(entry)
-	Rank.submit(get_tree(), rules.stage, rules.time, rules.hero_id, Save.country(), rules.hard)    # 서버 순위표 (주소가 있을 때)
-	if not Rank.enabled():
+	Rank.submit(get_tree(), rules.stage, rules.time, rules.hero_id, Save.country(), rules.diff())    # 서버 순위표 (주소가 있을 때)
+	if not Rank.enabled() and not rules.hell:    # 구글 순위표에는 지옥 판이 없어요 (서버 순위표만)
 		Leaderboard.submit(rules.stage, rules.time, rules.hero_id, Save.country(), rules.hard)    # 세계 순위표 ([제안], 구글 연동 때만)
 	var place: int = Save.board_place(entry)
 	Sound.jingle(win or place == 1)
@@ -1480,8 +1488,10 @@ func _show_result() -> void:
 	if place > 0:
 		lines += "\n순위 %d위!%s" % [place, " 새 기록!" if best else ""]
 	lines += "\n\n" + damage_text(rules.damage_report())
-	lines += "\n\n" + rank_text(place, rules.stage, 3, rules.hard)
-	if rules.hard:
+	lines += "\n\n" + rank_text(place, rules.stage, 3, rules.diff())
+	if rules.hell:
+		lines = "[지옥 난이도]\n" + lines
+	elif rules.hard:
 		lines = "[어려움 난이도]\n" + lines
 	var items_box := _items_box()
 	var title := "무한 모드에서 쓰러졌어요!" if win else "쓰러졌어요!"
@@ -1604,9 +1614,9 @@ static func big_num(v: float) -> String:
 
 
 ## 이 무대 순위표 (5위까지, 캐릭터마다 한 줄, 이번 판은 ▶ 표시)
-static func rank_text(place: int, stage := 0, top := 5, hard := false) -> String:
-	var out: Array = ["%s%s 순위표" % [String(Rules.STAGES[stage].name), " (어려움)" if hard else ""]]
-	var ranks: Array = Save.survivor_board(stage, hard)
+static func rank_text(place: int, stage := 0, top := 5, diff := 0) -> String:
+	var out: Array = ["%s%s 순위표" % [String(Rules.STAGES[stage].name), [" (어려움)", " (지옥)"][diff - 1] if diff > 0 else ""]]
+	var ranks: Array = Save.survivor_board(stage, diff >= 1, diff == 2)
 	for i in mini(ranks.size(), top):
 		var r: Dictionary = ranks[i]
 		out.append("%s%d위  %s  %s  %s%s" % ["▶ " if i + 1 == place else "", i + 1, String(Rules.HEROES[String(r.hero)].name), time_text(float(r.time)), String(r.get("name", Save.nickname())), "  ★" if r.get("cleared", false) else ""])
@@ -1707,7 +1717,7 @@ func _on_rune(rid: String, pos: Vector2) -> void:
 	Runes.pick_up(rid)
 	var g := Runes.grade_of(rid)
 	var col := Runes.color_of(rid)
-	var text := "룬 획득! %s %s%s" % [Runes.grade_name(rid), Runes.name_of(rid), " (어려움 전용)" if Runes.is_hard(rid) else ""]
+	var text := "룬 획득! %s %s%s" % [Runes.grade_name(rid), Runes.name_of(rid), " (%s)" % ("지옥 전용" if Runes.is_hell(rid) else "어려움 전용") if Runes.is_hard(rid) else ""]
 	if g == Runes.LEGEND:
 		Sound.play("win", 1.0, 0.0)
 		Sound.play("roar", 1.3, -6.0)

@@ -81,7 +81,7 @@ static func _card(e: Dictionary) -> Control:
 	c.e = e
 	c.custom_minimum_size = CARD
 	c.mouse_filter = Control.MOUSE_FILTER_PASS
-	c.name = "Item_%s" % String(e.id).replace(":", "_").replace("!", "H")
+	c.name = "Item_%s" % String(e.id).replace(":", "_").replace("!", "H").replace("@", "X")
 	if e.kind == "outfit":    # 옷은 3D 모델을 돌려 보여 줘요
 		var chip := OutfitChip3D.new()
 		chip.oid = String(e.id)

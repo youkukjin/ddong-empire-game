@@ -170,7 +170,7 @@ func _fill_bag() -> void:
 	# 어려움 전용 룬 (합쳐서는 못 만들어요, 어려움 난이도 중간 보스가 아주 가끔)
 	var hrow := _card(Vector2(624, 90))
 	hrow.name = "HardRuneHead"
-	_label(hrow, Vector2(16, 6), Vector2(600, 78), "어려움 전용 룬 (합칠 수 없어요)\n어려움 난이도에서만 아주 가끔 나와요", 22, Color(0.85, 0.2, 0.2))
+	_label(hrow, Vector2(16, 6), Vector2(600, 78), "어려움·지옥 전용 룬 (합칠 수 없어요)\n어려움에서 아주 가끔, 지옥 마지막 보스는 더 센 룬을 들고 있어요", 22, Color(0.85, 0.2, 0.2))
 	var hany := false
 	for o in Runes.owned():
 		var hrid := String(o[0])
@@ -178,7 +178,7 @@ func _fill_bag() -> void:
 			continue
 		hany = true
 		var hr := _card(Vector2(624, 120))
-		hr.name = "HardRune_" + hrid.replace(":", "_").replace("!", "h")
+		hr.name = "HardRune_" + hrid.replace(":", "_").replace("!", "h").replace("@", "x")
 		var hchip := RuneChip.new()
 		hchip.rid = hrid
 		hchip.position = Vector2(8, 28)
@@ -361,8 +361,9 @@ class RuneChip extends Control:
 			draw_circle(mid + Vector2(sx * r * 0.32 - r * 0.04, r * 0.1), r * 0.05, Color.WHITE)
 			draw_circle(mid + Vector2(sx * r * 0.55, r * 0.42), r * 0.1, Color(1, 0.5, 0.6, 0.6))
 		if Runes.is_hard(rid):    # 어려움 전용: 빨간 뿔
+			var horn := Color(0.55, 0.1, 0.75) if Runes.is_hell(rid) else Color(0.9, 0.15, 0.1)    # 지옥: 보라 뿔
 			for sx in [-1.0, 1.0]:
-				draw_colored_polygon(PackedVector2Array([mid + Vector2(sx * r * 0.45, -r * 1.05), mid + Vector2(sx * r * 0.95, -r * 1.75), mid + Vector2(sx * r * 0.85, -r * 0.75)]), Color(0.9, 0.15, 0.1))
+				draw_colored_polygon(PackedVector2Array([mid + Vector2(sx * r * 0.45, -r * 1.05), mid + Vector2(sx * r * 0.95, -r * 1.75), mid + Vector2(sx * r * 0.85, -r * 0.75)]), horn)
 		if Runes.grade_of(rid) == Runes.LEGEND:
 			var top := mid + Vector2(0, -r * 1.35)
 			draw_colored_polygon(PackedVector2Array([top + Vector2(-r * 0.5, 0), top + Vector2(-r * 0.4, -r * 0.45), top + Vector2(-r * 0.15, -r * 0.15), top + Vector2(0, -r * 0.55), top + Vector2(r * 0.15, -r * 0.15), top + Vector2(r * 0.4, -r * 0.45), top + Vector2(r * 0.5, 0)]), Color(1, 0.85, 0.2))
