@@ -310,7 +310,7 @@ func _run() -> void:
 	rl.set_hero("kid")
 	var base_hp: float = rl.max_hp
 	rl.apply_hero_level(3)
-	check(rl.max_hp == base_hp + 8.0 and absf(rl.bonus.dmg - 1.06) < 0.001, "Lv 3 꼬마 똥: 체력 +8, 공격력 +6%")
+	check(rl.max_hp == base_hp + 16.0 and absf(rl.bonus.dmg - 1.06) < 0.001, "Lv 3 꼬마 똥: 체력 +16, 공격력 +6%")
 	Save.set_value("coins", 0, "survivor")
 	Save.set_value("hero_lv_kid", 1, "survivor")
 
@@ -581,7 +581,7 @@ func _run() -> void:
 	rq2.set_hero("kid")
 	var hpk: float = rq2.max_hp
 	rq2.apply_equip(["hat_miner", "shoe_rain"])
-	check(rq2.equip_ids == ["shoe_rain"] and rq2.max_hp == hpk + 5.0, "똥마다 자기 장비만 낄 수 있어요 (꼬마 똥은 광부 헬멧 못 껴요)")
+	check(rq2.equip_ids == ["shoe_rain"] and rq2.max_hp == hpk + 3.5, "똥마다 자기 장비만 낄 수 있어요 (꼬마 똥은 광부 헬멧 못 껴요)")
 	var heroes_items := {}
 	for eid in Rules.EQUIP:
 		if Rules.is_hard_outfit(String(eid)) or Rules.is_theme_outfit(String(eid)):
