@@ -751,7 +751,7 @@ func _build_skins(host: Control) -> void:
 	var scroll := ScrollContainer.new()
 	scroll.name = "RowScroll"
 	scroll.position = Vector2(0, 384)
-	scroll.size = Vector2(720, 770)
+	scroll.size = Vector2(720, 520)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	host.add_child(scroll)
 	var rows := Control.new()
@@ -773,16 +773,16 @@ func _build_skins(host: Control) -> void:
 	rows.add_child(head2)
 	y += 42.0
 	y = _skin_grid(rows, "deco", y)
-	# 나올 확률 공개
+	# 나올 확률 공개: 스크롤 밖 고정 칸이라 아래가 잘리지 않아요
 	var odds := Label.new()
 	odds.name = "Odds"
 	odds.text = "보스를 물리칠 때 가끔 나와요 (돈으로 살 수 없어요)\n" + "\n".join(Skins.odds_lines())
-	odds.position = Vector2(20, y + 6.0)
-	odds.size = Vector2(680, 150)
+	odds.position = Vector2(20, 908)
+	odds.size = Vector2(680, 250)
 	odds.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Cute.style_label(odds, 22, Color(0.45, 0.4, 0.55))
-	rows.add_child(odds)
-	rows.custom_minimum_size = Vector2(720, y + 170.0)
+	host.add_child(odds)
+	rows.custom_minimum_size = Vector2(720, y + 10.0)
 	Cute.touch_scroll(scroll)
 
 
