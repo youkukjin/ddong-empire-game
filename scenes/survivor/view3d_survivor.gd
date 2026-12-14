@@ -1,4 +1,5 @@
 extends "res://scripts/view3d/stage_view.gd"
+const PowerSaver := preload("res://scripts/power_saver.gd")
 const I18n := preload("res://scripts/i18n.gd")
 ## 서바이버 3D 무대 (제안): 5장 성 안 마당을 위에서 비스듬히 내려다봐요.
 ## 카메라가 왕자를 따라가요. 마당 1픽셀 = 3D K 단위.
@@ -3422,6 +3423,11 @@ func on_flee(rules) -> void:
 
 func sync(rules, delta: float) -> void:
 	_t += delta
+	if PowerSaver.low_fx() and _fx.size() > 50:    # 효과 줄이기: 오래된 효과부터 치워서 적이 많을 때도 가벼워요
+		for _i in _fx.size() - 50:
+			var old_fx: Dictionary = _fx.pop_front()
+			if is_instance_valid(old_fx.get("node")):
+				(old_fx.node as Node).queue_free()
 	_evo_spot = maxf(_evo_spot - delta, 0.0)
 	if prince3d.get_meta("hero", "prince") != rules.hero_id:
 		_swap_hero(rules.hero_id)
