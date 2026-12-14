@@ -8,6 +8,7 @@ extends RefCounted
 const Skins := preload("res://scripts/skins.gd")
 const Gags := preload("res://scripts/gags.gd")
 const Remote := preload("res://scripts/remote_config.gd")
+const CollBonus := preload("res://scripts/collection_bonus.gd")
 const UserLevel := preload("res://scripts/user_level.gd")    # 원격 설정 (자잘한 숫자 조정)
 
 const ARENA := 4000.0                 # 마당 한 변 (가운데가 0,0). 둘레는 성벽이에요
@@ -486,8 +487,10 @@ func set_hero(id: String) -> void:
 	if not HEROES.has(id):
 		return
 	hero_id = id
-	user_atk = UserLevel.atk_mult()
-	user_hurt = UserLevel.hurt_mult()
+	user_atk = UserLevel.atk_mult() * CollBonus.atk_mult()
+	user_hurt = UserLevel.hurt_mult() * CollBonus.hurt_mult()
+	coll_coin = CollBonus.coin_mult()
+	coll_xp = CollBonus.xp_mult()
 	var h: Dictionary = HEROES[id]
 	max_hp = float(h.hp)
 	hp = max_hp
@@ -601,6 +604,8 @@ var muscle_max_add := 0.0    # 특성 '근육 똥'으로 늘어나요
 ## 사용자 레벨 보너스 (판을 시작할 때 한 번 읽어요: 공격력 배수, 받는 피해 배수)
 var user_atk := 1.0
 var user_hurt := 1.0
+var coll_coin := 1.0    # 수집 보유 효과: 똥전 배수, 경험치 배수 (collection_bonus.gd)
+var coll_xp := 1.0
 
 
 func damage_mult() -> float:
@@ -3713,7 +3718,7 @@ func _collect(delta: float, ev: Array) -> void:
 			g.pos += to.normalized() * minf(d, 520.0 * delta)
 		if d < HERO_RADIUS + 10.0:
 			gems.erase(g)
-			xp_frac += float(g.value) * bonus.xp * Remote.num("xp_mult") * hard_mult("hard_xp_mult") * ((0.8 if hero_id == "kid" else 0.5) if god_left > 0.0 else 1.0)    # 각성 중엔 경험치가 덜 들어와요
+			xp_frac += float(g.value) * bonus.xp * Remote.num("xp_mult") * coll_xp * hard_mult("hard_xp_mult") * ((0.8 if hero_id == "kid" else 0.5) if god_left > 0.0 else 1.0)    # 각성 중엔 경험치가 덜 들어와요
 			xp += int(xp_frac)
 			xp_frac -= int(xp_frac)
 			ev.append({"type": "gem"})
@@ -3862,7 +3867,7 @@ func earned_coins() -> int:
 	# 2026-12-06 주인님 "똥전수급이 높네": 센 무대일수록 보상이 너무 가파르게 올라 → 무대 배수에 지수(기본 0.7)
 	var cm := pow(float(STAGES[stage].get("coin", 1.0)), Remote.num("coin_stage_pow"))
 	var clover := 1.0 + Remote.num("charm_clover") if charm == "clover" else 1.0    # 네잎클로버 똥 부적
-	return int(base * cm * Remote.num("coin_mult") * hard_mult("hard_coin_mult") * clover)
+	return int(base * cm * Remote.num("coin_mult") * coll_coin * hard_mult("hard_coin_mult") * clover)
 
 
 ## 무대·원격 배율을 곱하기 전 똥전 (주운 똥전 + 처치 + 버틴 분)

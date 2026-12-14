@@ -7,6 +7,9 @@ const LevelUI := preload("res://scenes/title/level_ui.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 
 
+const CollBonus := preload("res://scripts/collection_bonus.gd")
+
+
 func _run() -> void:
 	Remote.cache_path = "user://test_remote_ulv.json"
 	DirAccess.remove_absolute(Remote.cache_path)
@@ -26,7 +29,7 @@ func _run() -> void:
 	check(int(UserLevel.info().need) == 0, "최고 레벨은 바가 가득")
 	var rules = Rules.new()
 	rules.set_hero("prince")
-	check(is_equal_approx(rules.user_atk, 2.0) and is_equal_approx(rules.user_hurt, 0.5), "한 판 시작에 보너스를 읽어요")
+	check(is_equal_approx(rules.user_atk, 2.0 * CollBonus.atk_mult()) and is_equal_approx(rules.user_hurt, 0.5 * CollBonus.hurt_mult()), "한 판 시작에 보너스를 읽어요")
 	check(LevelUI.result_text({"gain": 120, "from": 4, "to": 5, "coins": 100, "info": {"level": 5, "into": 20, "need": 100}}).contains("Lv.4 → Lv.5"), "결과 창에 레벨업 글")
 	# 옛 기록 보정
 	DirAccess.remove_absolute(Save.path)

@@ -107,6 +107,10 @@ const NUMBERS := {
 	"daily_reward_mult": [0.7, 0.0, 5.0],   # 매일 미션 똥전 보상 배수
 	"codex_coin_minion": [20.0, 0.0, 500.0], "codex_coin_mid": [30.0, 0.0, 500.0],    # 도감 새 칸 보상(똥전)
 	"codex_coin_final": [60.0, 0.0, 1000.0], "codex_coin_raid": [80.0, 0.0, 1000.0],
+	"cb_codex_each": [0.001, 0.0, 0.01], "cb_codex_full": [0.03, 0.0, 0.2],        # 수집 보유 효과: 도감 칸당 공격력, 다 모으면 더
+	"cb_badge_each": [0.0015, 0.0, 0.01], "cb_badge_full": [0.03, 0.0, 0.2],      # 배지 개당 방어력
+	"cb_sticker_each": [0.001, 0.0, 0.01], "cb_sticker_full": [0.03, 0.0, 0.2],   # 스티커 개당 똥전 획득
+	"cb_skin_each": [0.003, 0.0, 0.02], "cb_skin_full": [0.03, 0.0, 0.2],         # 모양 개당 경험치
 	"title_power": [1.0, 0.0, 3.0],         # 칭호 효과 크기 배수
 	"reroll_free": [1.0, 0.0, 10.0],        # 레벨업 카드 다시 뽑기: 한 판에 무료 횟수
 	"reroll_ads": [2.0, 0.0, 10.0],         # 무료를 다 쓴 뒤 광고 보고 더 뽑는 횟수 (한 판에)
@@ -242,6 +246,7 @@ const SWITCHES := {
 	"skins": true,           # 똥 모양 스킨 (몸 색·장식 꾸미기, 보스 드랍)
 	"stickers": true,        # 무대 스티커 (무대마다 숨은 3개 x 난이도 3단계)
 	"badges": true,          # 배지 (업적 메달, 진열대)
+	"collection_bonus": true,    # 수집 보유 효과 (도감·배지·스티커·모양을 모으면 작은 보너스)
 	"codex": true,           # 똥 도감 (만난 똥 기록, 처음 만나면 작은 똥전)
 	"titles": true,          # 칭호 미션 (달성하면 칭호, 끼면 작은 효과)
 	"charms": true,         # 코믹 부적 6가지 (끼운 부적 효과). 끄면 부적이 안 먹혀요
