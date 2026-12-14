@@ -49,10 +49,12 @@ var _got: Array = []
 
 
 func _run() -> void:
-	check(AdConfig.use_test(), "지금은 시험용 광고만 써요 (주인님 결정)")
-	check(AdConfig.app_id() == "ca-app-pub-3940256099942544~3347511713", "앱 ID는 구글 공식 시험용이에요")
-	check(AdConfig.rewarded_unit("revive") == "ca-app-pub-3940256099942544/5224354917", "보상형 광고 단위도 시험용이에요")
-	check(AdConfig.PROD_APP_ID == "", "진짜 애드몹 ID는 아직 비어 있어요")
+	check(not AdConfig.use_test(), "진짜 광고 ID를 써요 (시험 광고 끔)")
+	check(AdConfig.app_id() == AdConfig.PROD_APP_ID and AdConfig.PROD_APP_ID.contains("~"), "앱 ID는 진짜예요")
+	for pl in ["revive", "double_coins", "reroll", "raid", "tower", "stamina"]:
+		var u := AdConfig.rewarded_unit(pl)
+		check(u.begins_with("ca-app-pub-7483366124661064/"), "%s 광고 단위가 진짜 ID예요" % pl)
+		check(u != AdConfig.TEST_REWARDED, "%s 가 시험용이 아니에요" % pl)
 
 	var root_node := Node.new()
 	root.add_child(root_node)

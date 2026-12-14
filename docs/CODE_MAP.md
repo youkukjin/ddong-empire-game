@@ -63,7 +63,7 @@ Godot 4.7 / GDScript. 규칙 숫자는 `*_rules.gd`에 모여 있어요. 게임 
 | `scripts/stats.gd` | 익명 통계: `Stats.count("ad_revive"/"run")`로 날짜별 횟수를 save [stats] pending에 모으고, 처음 화면이 원격 설정을 받은 뒤 `Stats.flush`가 서버(`tools/stats-server/Code.gs`, 구글 시트)로 보내요(성공하면 비움, 실패하면 남김). 광고는 `ads.gd` `_end`, 판은 `survivor.gd` `_setup`에서 셈. 주소 `stats_url`, 스위치 `stats`. 설명 docs/stats.md, 시험 stats_test + fake_stats_server.py |
 | `scripts/remote_config.gd` (`Remote`) | `fetch/refetch`, `num(key)`, `on(switch)`, `boss_hp_mult`, `attend_rewards`, `notice`, `update_available`. 범위·키 목록 `NUMBERS/SWITCHES`. 파일 틀리면 전체 무시 |
 | `scripts/play_update.gd` (오토로드 PlayUpdate) | 인앱 즉시 업데이트, 플러그인 `DdongUpdate` |
-| `scripts/ads.gd` + `ad_config.gd` | 보상형 광고 `show_rewarded(parent, place, done)`, places: revive·double_coins·reroll. `USE_TEST_ADS=true`. 광고 호출은 ads.gd 한 곳 |
+| `scripts/ads.gd` + `ad_config.gd` | 보상형 광고 `show_rewarded(parent, place, done)`, places: revive·double_coins·reroll·raid·tower·stamina. 진짜 ID 적용(`USE_TEST_ADS=false`), 원격 switches.test_ads 로 시험 광고 전환. 광고 호출은 ads.gd 한 곳 |
 | `scripts/attendance.gd` | 30일 출석 `claim()`, `sync_season()` |
 | `scripts/app_version.gd` | `VERSION_CODE`·`VERSION_NAME`(export_presets.cfg와 같아야 함, 빌드 스크립트가 자동으로 맞춤). 처음 화면 오른쪽 아래 `VersionLabel`이 "v0.25.19 (137)"로 보여 줌 |
 
