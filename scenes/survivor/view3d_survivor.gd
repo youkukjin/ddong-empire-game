@@ -1308,24 +1308,88 @@ func _aim_mark(e, base: Vector3, s: float) -> void:
 			arrow.rotation.z = PI / 2.0
 			arm.add_child(arrow)
 		else:
-			var barrel := MeshInstance3D.new()    # 대포통
-			var bc := CylinderMesh.new()
-			bc.top_radius = 0.22
-			bc.bottom_radius = 0.32
-			bc.height = 1.0
-			barrel.mesh = bc
-			barrel.material_override = Kit.mat(Color(0.25, 0.25, 0.3), 0.0, 0.4, false, true)
-			barrel.position = Vector3(0.7, 0.0, 0)
-			barrel.rotation.z = -PI / 2.0 + 0.5
-			arm.add_child(barrel)
+			# 한눈에 대포: 굵은 쇠 포신(입구 쪽 굵은 테) + 뒤쪽 둥근 꼬리 + 나무 받침대 + 바퀴 둘 + 입구의 불꽃
+			var iron := Kit.mat(Color(0.2, 0.21, 0.26), 0.0, 0.3, false, true)
+			var brass := Kit.mat(Color(0.85, 0.62, 0.2), 0.3, 0.35, false, true)
+			var cn := Node3D.new()
+			cn.position = Vector3(0.35, 0.0, 0)
+			arm.add_child(cn)
+			var tube := Node3D.new()    # 포신 (+X 방향, 입구가 살짝 위로)
+			tube.position = Vector3(0, 0.12, 0)
+			tube.rotation.z = 0.3
+			cn.add_child(tube)
+			var bm := MeshInstance3D.new()
+			var bcy := CylinderMesh.new()
+			bcy.top_radius = 0.2
+			bcy.bottom_radius = 0.27
+			bcy.height = 1.1
+			bm.mesh = bcy
+			bm.material_override = iron
+			bm.position = Vector3(0.5, 0, 0)
+			bm.rotation.z = -PI / 2.0
+			tube.add_child(bm)
+			var tail := MeshInstance3D.new()    # 뒤쪽 둥근 꼬리
+			var ts := SphereMesh.new()
+			ts.radius = 0.27
+			ts.height = 0.54
+			tail.mesh = ts
+			tail.material_override = iron
+			tail.position = Vector3(-0.05, 0, 0)
+			tube.add_child(tail)
+			for ring_x in [0.15, 1.02]:    # 놋쇠 테
+				var rg := MeshInstance3D.new()
+				var tm := TorusMesh.new()
+				tm.inner_radius = 0.2
+				tm.outer_radius = 0.3
+				rg.mesh = tm
+				rg.material_override = brass
+				rg.position = Vector3(ring_x, 0, 0)
+				rg.rotation.z = PI / 2.0
+				tube.add_child(rg)
+			var hole := MeshInstance3D.new()    # 까만 입구 + 불꽃
+			var hm := CylinderMesh.new()
+			hm.top_radius = 0.17
+			hm.bottom_radius = 0.17
+			hm.height = 0.04
+			hole.mesh = hm
+			hole.material_override = Kit.mat(Color(0.02, 0.02, 0.03), 0.0, 0.9, false, true)
+			hole.position = Vector3(1.07, 0, 0)
+			hole.rotation.z = -PI / 2.0
+			tube.add_child(hole)
 			var mouth := MeshInstance3D.new()
 			var ms := SphereMesh.new()
-			ms.radius = 0.2
-			ms.height = 0.4
+			ms.radius = 0.15
+			ms.height = 0.3
 			mouth.mesh = ms
 			mouth.material_override = Kit.mat(Color(1.0, 0.55, 0.1), 3.0, 0.4, true, false)
-			mouth.position = Vector3(1.15, 0.25, 0)
-			arm.add_child(mouth)
+			mouth.position = Vector3(1.18, 0, 0)
+			tube.add_child(mouth)
+			var cart := MeshInstance3D.new()    # 나무 받침대
+			var cb := BoxMesh.new()
+			cb.size = Vector3(0.9, 0.14, 0.5)
+			cart.mesh = cb
+			cart.material_override = wood
+			cart.position = Vector3(0.35, -0.2, 0)
+			cn.add_child(cart)
+			for wz in [-0.3, 0.3]:    # 바퀴
+				var wh := MeshInstance3D.new()
+				var wc := CylinderMesh.new()
+				wc.top_radius = 0.26
+				wc.bottom_radius = 0.26
+				wc.height = 0.1
+				wh.mesh = wc
+				wh.material_override = wood
+				wh.position = Vector3(0.3, -0.2, wz)
+				wh.rotation.x = PI / 2.0
+				cn.add_child(wh)
+				var hub := MeshInstance3D.new()
+				var hs := SphereMesh.new()
+				hs.radius = 0.09
+				hs.height = 0.18
+				hub.mesh = hs
+				hub.material_override = brass
+				hub.position = Vector3(0.3, -0.2, wz * 1.12)
+				cn.add_child(hub)
 		var orb := MeshInstance3D.new()    # 머리 위 경고 구슬
 		orb.name = "orb"
 		var os := SphereMesh.new()
