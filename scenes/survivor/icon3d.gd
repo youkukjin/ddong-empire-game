@@ -24,7 +24,7 @@ static func make_view(id: String, size: Vector2, spin := 0.6) -> SubViewportCont
 	var vp := SubViewport.new()
 	vp.own_world_3d = true
 	vp.transparent_bg = true
-	vp.msaa_3d = Viewport.MSAA_4X
+	vp.msaa_3d = Viewport.MSAA_2X    # 작은 그림이라 2배면 충분 (여러 개가 동시에 그려져서 가볍게)
 	box.add_child(vp)
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()

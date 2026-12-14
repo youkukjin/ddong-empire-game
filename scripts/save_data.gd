@@ -8,10 +8,22 @@ const NameFilter := preload("res://scripts/name_filter.gd")
 static var path := "user://save.cfg"
 
 
+## 저장 파일을 매번 다시 읽으면 강화창처럼 값을 수백 번 읽는 화면이 느려져서(렉),
+## 읽은 것을 기억해 두고 파일이 바뀐 것이 보일 때만 다시 읽어요. (2026-12-14)
+static var _cache: ConfigFile = null
+static var _cache_path := ""
+static var _cache_mtime := -1
+
+
 static func _load() -> ConfigFile:
-	var cfg := ConfigFile.new()
-	cfg.load(path)  # 파일이 없으면 빈 상태로 시작해요
-	return cfg
+	var mt := int(FileAccess.get_modified_time(path)) if FileAccess.file_exists(path) else 0
+	if _cache == null or _cache_path != path or _cache_mtime != mt:
+		var cfg := ConfigFile.new()
+		cfg.load(path)  # 파일이 없으면 빈 상태로 시작해요
+		_cache = cfg
+		_cache_path = path
+		_cache_mtime = mt
+	return _cache
 
 
 static func get_value(key: String, default_value: Variant, section := "progress") -> Variant:
@@ -32,6 +44,9 @@ static var on_saved := Callable()
 static func _store(cfg: ConfigFile) -> void:
 	cfg.set_value("meta", "saved_at", int(Time.get_unix_time_from_system()))
 	cfg.save(path)
+	_cache = cfg
+	_cache_path = path
+	_cache_mtime = int(FileAccess.get_modified_time(path)) if FileAccess.file_exists(path) else 0
 	if on_saved.is_valid():
 		on_saved.call()
 
@@ -131,6 +146,7 @@ static func import_text(text: String) -> bool:
 	var cfg := ConfigFile.new()
 	if text.is_empty() or cfg.parse(text) != OK:
 		return false
+	_cache = null
 	return cfg.save(path) == OK
 
 
