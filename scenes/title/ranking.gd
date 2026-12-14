@@ -14,9 +14,11 @@ const Remote := preload("res://scripts/remote_config.gd")
 const Leaderboard := preload("res://scripts/leaderboard.gd")
 const Rank := preload("res://scripts/rank.gd")
 const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
+const TOWER_SCENE := "res://scenes/survivor/tower_select.tscn"
 const MEDALS := [Color(1, 0.8, 0.2), Color(0.78, 0.8, 0.85), Color(0.85, 0.55, 0.3)]
 
 var stage := 0
+var _tower_only := false    # 탑 창에서 열었어요: 무한의 탑 순위표만, 닫으면 탑 창으로
 var stage_label: Label
 var hard := false    # 어려움 순위표를 보는 중 (난이도마다 따로)
 var hell := false    # 지옥 순위표를 보는 중 (hard도 같이 true, 서버 순위표만 있어요)
@@ -38,6 +40,12 @@ func _ready() -> void:
 	stage = Save.survivor_stage()
 	hard = Save.survivor_hard()
 	hell = Save.survivor_hell()
+	_tower_only = Rules.rank_from_tower
+	Rules.rank_from_tower = false
+	if _tower_only:
+		stage = Rules.STAGES.size()
+		hard = false
+		hell = false
 	var bg := ColorRect.new()
 	bg.color = Cute.CREAM
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -60,6 +68,8 @@ func _ready() -> void:
 	next.position = Vector2(590, 140)
 	next.pressed.connect(_shift.bind(1))
 	add_child(next)
+	prev.visible = not _tower_only
+	next.visible = not _tower_only
 	stage_label = Label.new()
 	stage_label.name = "StageName"
 	stage_label.position = Vector2(140, 140)
@@ -68,7 +78,7 @@ func _ready() -> void:
 	stage_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	Cute.style_label(stage_label, 38, Cute.COCOA)
 	add_child(stage_label)
-	if Save.survivor_hard_open() and Remote.on("hard_mode"):
+	if not _tower_only and Save.survivor_hard_open() and Remote.on("hard_mode"):
 		var tog := Cute.button("난이도: 일반", Vector2(210, 44), 22, Cute.MINT)
 		tog.name = "Btn_난이도"
 		tog.position = Vector2(480, 52)
@@ -103,10 +113,10 @@ func _ready() -> void:
 	list.custom_minimum_size = Vector2(640, 0)
 	list.add_theme_constant_override("separation", 14)
 	scroll.add_child(list)
-	var back := Cute.button("처음으로", Vector2(300, 96), 36, Cute.PINK)
+	var back := Cute.button("탑으로" if _tower_only else "처음으로", Vector2(300, 96), 36, Cute.PINK)
 	back.name = "Btn_처음으로"
 	back.position = Vector2(210, 1140)
-	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(TITLE_SCENE))
+	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(TOWER_SCENE if _tower_only else TITLE_SCENE))
 	add_child(back)
 	debug_line = Label.new()
 	debug_line.name = "DebugLine"

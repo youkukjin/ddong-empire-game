@@ -15,6 +15,7 @@ const RaidSelect := preload("res://scenes/survivor/raid_select.gd")
 const Tower3D := preload("res://scripts/view3d/tower_3d.gd")
 const SURVIVOR_SCENE := "res://scenes/survivor/survivor.tscn"
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
+const RANK_SCENE := "res://scenes/title/ranking.tscn"
 const HERO_SCENE := "res://scenes/survivor/hero_select.tscn"
 
 var _go: Button
@@ -166,19 +167,26 @@ func _buttons() -> void:
 	_note.size = Vector2(660, 40)
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_note)
-	var heroes := Cute.button("캐릭터 고르기", Vector2(320, 92), 36, Cute.MINT)
+	var heroes := Cute.button("캐릭터", Vector2(206, 92), 34, Cute.MINT)
 	heroes.name = "Btn_캐릭터"
 	heroes.position = Vector2(30, 1128)
-	heroes.size = Vector2(320, 92)
+	heroes.size = Vector2(206, 92)
 	heroes.pressed.connect(func() -> void:
 		Rules.from_tower = true
 		get_tree().change_scene_to_file(HERO_SCENE))
-	heroes.add_child(_icon("sword", Vector2(14, 16), 58))
 	add_child(heroes)
-	var back := Cute.button("뒤로", Vector2(320, 92), 36, Cute.CARAMEL)
+	var rank := Cute.button("순위표", Vector2(206, 92), 34, Color(0.95, 0.7, 0.2))
+	rank.name = "Btn_순위표"
+	rank.position = Vector2(257, 1128)
+	rank.size = Vector2(206, 92)
+	rank.pressed.connect(func() -> void:
+		Rules.rank_from_tower = true
+		get_tree().change_scene_to_file(RANK_SCENE))
+	add_child(rank)
+	var back := Cute.button("뒤로", Vector2(206, 92), 34, Cute.CARAMEL)
 	back.name = "Btn_뒤로"
-	back.position = Vector2(370, 1128)
-	back.size = Vector2(320, 92)
+	back.position = Vector2(484, 1128)
+	back.size = Vector2(206, 92)
 	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(SELECT_SCENE))
 	add_child(back)
 	_refresh()
