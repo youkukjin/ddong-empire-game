@@ -19,15 +19,11 @@ const POOL := [
 	{"id": "d_runs", "key": "runs", "need": 5, "coins": 100, "text": "서바이버 5판 하기"},
 	{"id": "d_runs2", "key": "runs", "need": 8, "coins": 150, "text": "서바이버 8판 하기"},
 	{"id": "d_time", "key": "minutes", "need": 25, "coins": 120, "text": "합쳐서 25분 버티기"},
-	## 2026-12-13 새 미션 8개 [제안] (오빠 "제안한 것 다 넣어봐"). "set": true 는 서로 다른 것의 수를 세요.
-	{"id": "d_hard", "key": "hard", "need": 1, "coins": 150, "text": "어려움 모드로 한 판 하기"},
+	## 2026-12-14 오빠 "안 맞는 미션 삭제": 어려움·룬 풀장착·순위표·무대 3곳 미션 뺌(초반엔 못 열거나 서버·운에 달림). 2026-12-13 새 미션 8개 [제안] (오빠 "제안한 것 다 넣어봐"). "set": true 는 서로 다른 것의 수를 세요.
 	{"id": "d_raid", "key": "raids", "need": 1, "coins": 120, "text": "레이드 보스에 도전하기"},
-	{"id": "d_rune", "key": "runefull", "need": 1, "coins": 100, "text": "룬을 모두 끼우고 한 판 클리어"},
 	{"id": "d_outfit", "key": "outfit", "need": 1, "coins": 80, "text": "옷 강화 한 번 하기"},
 	{"id": "d_hero", "key": "heroes", "need": 2, "coins": 100, "text": "영웅 2명으로 한 판씩 하기", "set": true},
-	{"id": "d_rank", "key": "rank", "need": 1, "coins": 100, "text": "순위표에 점수 올리기"},
 	{"id": "d_ranged", "key": "ranged", "need": 50, "coins": 120, "text": "원거리·포격 똥 50마리 물리치기"},
-	{"id": "d_stage", "key": "stages", "need": 3, "coins": 200, "text": "서로 다른 무대 3곳에서 한 판씩", "set": true},
 ]
 
 ## 확인용: 비워 두면 기기의 오늘 날짜
@@ -132,11 +128,5 @@ static func record_run_extra(x: Dictionary) -> void:
 	if not on():
 		return
 	_sync()
-	var add := {"ranged": int(x.get("ranged", 0))}
-	if bool(x.get("hard", false)):
-		add["hard"] = 1
-	if bool(x.get("runefull_clear", false)):
-		add["runefull"] = 1
-	record(add)
+	record({"ranged": int(x.get("ranged", 0))})
 	_add_set("heroes", String(x.get("hero", "")))
-	_add_set("stages", int(x.get("stage", 0)))
