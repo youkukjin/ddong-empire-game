@@ -98,7 +98,7 @@ func _info_card() -> void:
 	var rows_r := [
 		["ticket", "도전 횟수", "오늘 %d / %d 남음" % [left, int(Remote.num("tower_daily_limit"))], Color(0.5, 0.3, 0.8) if left > 0 else Color(0.8, 0.2, 0.25)],
 		["gift", "무료 기회", ("하루 %d번" % free) if Save.tower_tries_today() < free else "오늘 무료는 썼어요", Cute.COCOA],
-		["chest", "층 보상", "층마다 똥전 %d부터 점점 늘고, 5층마다 %d배" % [int(Remote.num("tower_coin_floor")), int(Remote.num("tower_coin_boss"))], Cute.COCOA],
+		["chest", "층 보상", "똥전 %d부터 점점 늘고\n5층마다 %d배" % [int(Remote.num("tower_coin_floor")), int(Remote.num("tower_coin_boss"))], Cute.COCOA],
 		["heart", "새 기록 보상", "%s 룬 · %d층마다" % [Runes.GRADES[int(Remote.num("tower_rune_grade"))].name, every], Cute.COCOA],
 	]
 	var lcol := _col(card, 14)
