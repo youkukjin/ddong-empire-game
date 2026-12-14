@@ -2978,7 +2978,7 @@ func _build_hero_mark() -> void:
 	_hero_mark = Node3D.new()
 	add_child(_hero_mark)
 	# 발밑 고리: 하얀 테두리 + 노란 안쪽 고리 (납작한 3D 도넛)
-	for spec in [[1.15, 0.07, Color(1, 1, 1), 0.95], [0.98, 0.09, Color(1.0, 0.85, 0.2), 0.9]]:
+	for spec in [[0.95, 0.035, Color(1, 1, 1), 0.6], [0.88, 0.045, Color(1.0, 0.85, 0.2), 0.55]]:
 		var ring := MeshInstance3D.new()
 		var tm := TorusMesh.new()
 		tm.outer_radius = spec[0]
@@ -2987,6 +2987,9 @@ func _build_hero_mark() -> void:
 		tm.ring_segments = 6
 		ring.mesh = tm
 		ring.material_override = _mark_mat(spec[2], spec[3])
+		# 고리는 캐릭터 뒤로: 몸이 고리를 가려서 캐릭터가 또렷하게 보여요 (2026-12-14 오빠 "케릭에 겹쳐보이자나")
+		ring.material_override.no_depth_test = false
+		ring.material_override.render_priority = 0
 		ring.scale = Vector3(1, 0.25, 1)
 		ring.position = Vector3(0, 0.08, 0)
 		_hero_mark.add_child(ring)
