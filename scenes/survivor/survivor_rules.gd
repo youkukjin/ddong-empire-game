@@ -253,7 +253,7 @@ const BASE_WEAPONS := ["sword", "chain", "fist", "bomb", "flies", "beam", "boome
 const PASSIVES := {
 	"power": {"name": "힘", "desc": "공격력 +12%", "max": 5},
 	"swift": {"name": "민첩", "desc": "이동 속도 +10%", "max": 5},
-	"heart": {"name": "체력", "desc": "최대 체력 +5%, 바로 회복", "max": 5},
+	"heart": {"name": "체력", "desc": "최대 체력 +25, 바로 회복", "max": 5},
 	"magnet": {"name": "자석", "desc": "구슬 줍는 거리 +30%", "max": 5},
 	"dumbbell": {"name": "아령", "desc": "공격 속도 +8%", "max": 5},
 	"cape": {"name": "왕 망토", "desc": "공격 범위 +12%", "max": 5},
@@ -3231,11 +3231,11 @@ const EQUIP := {
 	"shoe_slipper": {"slot": "shoe", "hero": "", "retired": true, "name": "삼선 슬리퍼", "desc": "이동 속도 +3%", "cost": 100, "fx": {"speed": 0.03}},
 	"shoe_sneaker": {"slot": "shoe", "hero": "", "retired": true, "name": "번쩍 운동화", "desc": "이동 +4%, 줍는 거리 +8%", "cost": 300, "fx": {"speed": 0.04, "magnet": 0.08}},
 	"shoe_spring": {"slot": "shoe", "hero": "", "retired": true, "name": "스프링 신발", "desc": "이동 +3%, 공격 속도 +3%", "cost": 600, "fx": {"speed": 0.03, "cool": 0.03}},
-	"shoe_rain": {"slot": "shoe", "hero": "kid", "name": "풍덩 장화", "desc": "이동 +4%, 체력 +1%", "cost": 250, "fx": {"speed": 0.04, "hp": 1.0}},
+	"shoe_rain": {"slot": "shoe", "hero": "kid", "name": "풍덩 장화", "desc": "이동 +4%, 체력 +5", "cost": 250, "fx": {"speed": 0.04, "hp_flat": 5.0}},
 	"shoe_flipper": {"slot": "shoe", "hero": "runny", "name": "첨벙 오리발", "desc": "이동 속도 +6%", "cost": 300, "fx": {"speed": 0.06}},
 	"shoe_cork": {"slot": "shoe", "hero": "gassy", "name": "뿡뿡 고무신", "desc": "공격 속도 +4%", "cost": 350, "fx": {"cool": 0.04}},
 	"shoe_skate": {"slot": "shoe", "hero": "icy", "name": "쌩쌩 스케이트", "desc": "이동 속도 +7%", "cost": 400, "fx": {"speed": 0.07}},
-	"shoe_boot": {"slot": "shoe", "hero": "rock", "name": "쿵쿵 쇠 장화", "desc": "체력 +3%", "cost": 400, "fx": {"hp": 3.0}},
+	"shoe_boot": {"slot": "shoe", "hero": "rock", "name": "쿵쿵 쇠 장화", "desc": "체력 +12", "cost": 400, "fx": {"hp_flat": 12.0}},
 	"shoe_royal": {"slot": "shoe", "hero": "prince", "name": "반짝 금장화", "desc": "이동 +4%, 공격 속도 +3%", "cost": 600, "fx": {"speed": 0.04, "cool": 0.03}},
 	"acc_duck": {"slot": "acc", "hero": "", "retired": true, "name": "고무 오리", "desc": "행운 +10%", "cost": 150, "fx": {"luck": 0.1}},
 	"acc_scarf": {"slot": "acc", "hero": "", "retired": true, "name": "휴지 목도리", "desc": "체력 회복 +0.2/초", "cost": 350, "fx": {"regen": 0.2}},
@@ -3247,7 +3247,7 @@ const EQUIP := {
 	"acc_pickaxe": {"slot": "acc", "hero": "rock", "name": "쩍쩍 곡괭이", "desc": "공격력 +6%", "cost": 450, "fx": {"dmg": 0.06}},
 	"acc_medal": {"slot": "acc", "hero": "prince", "name": "황금 훈장", "desc": "크리티컬 +4%", "cost": 700, "fx": {"crit": 0.04}},
 	"hat_headband": {"slot": "hat", "hero": "ddonggun", "name": "땀 머리띠", "desc": "공격력 +5%", "cost": 450, "fx": {"dmg": 0.05}},
-	"shoe_gym": {"slot": "shoe", "hero": "ddonggun", "name": "쿵쿵 헬스화", "desc": "체력 +3%", "cost": 400, "fx": {"hp": 3.0}},
+	"shoe_gym": {"slot": "shoe", "hero": "ddonggun", "name": "쿵쿵 헬스화", "desc": "체력 +12", "cost": 400, "fx": {"hp_flat": 12.0}},
 	"acc_shaker": {"slot": "acc", "hero": "ddonggun", "name": "단백질 쉐이커", "desc": "체력 회복 +0.25/초", "cost": 450, "fx": {"regen": 0.25}},
 	"hat_antenna": {"slot": "hat", "hero": "ddongyeon", "name": "반짝 안테나", "desc": "행운 +12%", "cost": 450, "fx": {"luck": 0.12}},
 	"shoe_ufo": {"slot": "shoe", "hero": "ddongyeon", "name": "둥실 UFO 신발", "desc": "이동 속도 +6%", "cost": 400, "fx": {"speed": 0.06}},
@@ -3258,28 +3258,28 @@ const EQUIP := {
 	"acc_sling": {"slot": "acc", "hero": "kid", "name": "꼬마 새총", "desc": "공격력 +4%", "cost": 350, "fx": {"dmg": 0.04}},
 	"hat_goggles": {"slot": "hat", "hero": "runny", "name": "첨벙 물안경", "desc": "크리티컬 +4%", "cost": 350, "fx": {"crit": 0.04}},
 	"shoe_jet": {"slot": "shoe", "hero": "runny", "name": "로켓 분사 신발", "desc": "이동 속도 +7%", "cost": 450, "fx": {"speed": 0.07}},
-	"acc_tube": {"slot": "acc", "hero": "runny", "name": "빙글 튜브", "desc": "최대 체력 +2%", "cost": 350, "fx": {"hp": 2.0}},
+	"acc_tube": {"slot": "acc", "hero": "runny", "name": "빙글 튜브", "desc": "최대 체력 +10", "cost": 350, "fx": {"hp_flat": 10.0}},
 	"hat_cloud": {"slot": "hat", "hero": "gassy", "name": "뭉게 방귀 구름", "desc": "공격 범위 +6%", "cost": 400, "fx": {"area": 0.06}},
 	"shoe_smoke": {"slot": "shoe", "hero": "gassy", "name": "퐁퐁 연기 신발", "desc": "이동 +4%, 줍는 거리 +8%", "cost": 400, "fx": {"speed": 0.04, "magnet": 0.08}},
 	"acc_beans": {"slot": "acc", "hero": "gassy", "name": "콩 주머니", "desc": "공격력 +5%", "cost": 400, "fx": {"dmg": 0.05}},
 	"hat_snowman": {"slot": "hat", "hero": "icy", "name": "눈사람 높은 모자", "desc": "방어력 +5%", "cost": 400, "fx": {"armor": 0.05}},
-	"shoe_snowshoe": {"slot": "shoe", "hero": "icy", "name": "뽀드득 눈신", "desc": "최대 체력 +2%", "cost": 400, "fx": {"hp": 2.0}},
+	"shoe_snowshoe": {"slot": "shoe", "hero": "icy", "name": "뽀드득 눈신", "desc": "최대 체력 +10", "cost": 400, "fx": {"hp_flat": 10.0}},
 	"acc_frost": {"slot": "acc", "hero": "icy", "name": "눈꽃 목걸이", "desc": "공격 속도 +4%", "cost": 500, "fx": {"cool": 0.04}},
 	"hat_horn": {"slot": "hat", "hero": "rock", "name": "뿔 달린 바위 투구", "desc": "공격력 +5%", "cost": 500, "fx": {"dmg": 0.05}},
 	"shoe_rubble": {"slot": "shoe", "hero": "rock", "name": "자갈 덩이 신발", "desc": "방어력 +5%", "cost": 450, "fx": {"armor": 0.05}},
 	"acc_shield": {"slot": "acc", "hero": "rock", "name": "이끼 돌 방패", "desc": "방어력 +6%", "cost": 550, "fx": {"armor": 0.06}},
 	"hat_laurel": {"slot": "hat", "hero": "prince", "name": "금빛 월계관", "desc": "경험치 +8%", "cost": 650, "fx": {"xp": 0.08}},
-	"shoe_velvet": {"slot": "shoe", "hero": "prince", "name": "벨벳 왕실 신발", "desc": "줍는 거리 +10%, 체력 +2%", "cost": 650, "fx": {"magnet": 0.1, "hp": 2.0}},
+	"shoe_velvet": {"slot": "shoe", "hero": "prince", "name": "벨벳 왕실 신발", "desc": "줍는 거리 +10%, 체력 +8", "cost": 650, "fx": {"magnet": 0.1, "hp_flat": 8.0}},
 	"acc_scepter": {"slot": "acc", "hero": "prince", "name": "보석 왕홀", "desc": "공격력 +6%", "cost": 800, "fx": {"dmg": 0.06}},
 	"hat_barbell": {"slot": "hat", "hero": "ddonggun", "name": "머리 위 바벨", "desc": "방어력 +5%", "cost": 500, "fx": {"armor": 0.05}},
-	"shoe_weight": {"slot": "shoe", "hero": "ddonggun", "name": "발목 모래주머니", "desc": "방어력 +4%, 체력 +1%", "cost": 450, "fx": {"armor": 0.04, "hp": 1.0}},
+	"shoe_weight": {"slot": "shoe", "hero": "ddonggun", "name": "발목 모래주머니", "desc": "방어력 +4%, 체력 +6", "cost": 450, "fx": {"armor": 0.04, "hp_flat": 6.0}},
 	"acc_dumbbell": {"slot": "acc", "hero": "ddonggun", "name": "쇠 아령", "desc": "공격력 +6%", "cost": 500, "fx": {"dmg": 0.06}},
 	"hat_saturn": {"slot": "hat", "hero": "ddongyeon", "name": "토성 고리 왕관", "desc": "크리티컬 +4%", "cost": 500, "fx": {"crit": 0.04}},
 	"shoe_jetboot": {"slot": "shoe", "hero": "ddongyeon", "name": "푸른 제트 부츠", "desc": "공격 속도 +4%", "cost": 500, "fx": {"cool": 0.04}},
 	"acc_raygun": {"slot": "acc", "hero": "ddongyeon", "name": "별빛 광선총", "desc": "공격력 +5%", "cost": 550, "fx": {"dmg": 0.05}},
 	# 2026-12-06 주인님 "옷장 옷도 캐릭 특성에 맞춰서 더": 영웅마다 칸에 하나씩 더 → 9벌
 	"hat_graduate": {"slot": "hat", "hero": "kid", "name": "졸업 사각모", "desc": "경험치 +7%", "cost": 400, "fx": {"xp": 0.07}},
-	"shoe_growth": {"slot": "shoe", "hero": "kid", "name": "쑥쑥 키높이 신발", "desc": "최대 체력 +2%", "cost": 350, "fx": {"hp": 2.0}},
+	"shoe_growth": {"slot": "shoe", "hero": "kid", "name": "쑥쑥 키높이 신발", "desc": "최대 체력 +10", "cost": 350, "fx": {"hp_flat": 10.0}},
 	"acc_backpack": {"slot": "acc", "hero": "kid", "name": "꼬마 책가방", "desc": "줍는 거리 +12%", "cost": 400, "fx": {"magnet": 0.12}},
 	"hat_shower": {"slot": "hat", "hero": "runny", "name": "보송 샤워 캡", "desc": "최대 체력 +2%", "cost": 400, "fx": {"hp": 2.0}},
 	"shoe_surf": {"slot": "shoe", "hero": "runny", "name": "파도타기 서핑 신발", "desc": "이동 +5%, 공격 속도 +3%", "cost": 500, "fx": {"speed": 0.05, "cool": 0.03}},
@@ -3291,14 +3291,14 @@ const EQUIP := {
 	"shoe_iceblock": {"slot": "shoe", "hero": "icy", "name": "꽁꽁 얼음 블록 신발", "desc": "방어력 +5%", "cost": 450, "fx": {"armor": 0.05}},
 	"acc_snowglobe": {"slot": "acc", "hero": "icy", "name": "눈보라 스노볼", "desc": "공격 범위 +6%", "cost": 500, "fx": {"area": 0.06}},
 	"hat_crystal": {"slot": "hat", "hero": "rock", "name": "반짝 수정 투구", "desc": "크리티컬 +4%", "cost": 550, "fx": {"crit": 0.04}},
-	"shoe_moss": {"slot": "shoe", "hero": "rock", "name": "이끼 낀 바위 신발", "desc": "최대 체력 +3%", "cost": 500, "fx": {"hp": 3.0}},
+	"shoe_moss": {"slot": "shoe", "hero": "rock", "name": "이끼 낀 바위 신발", "desc": "최대 체력 +12", "cost": 500, "fx": {"hp_flat": 12.0}},
 	"acc_hammer": {"slot": "acc", "hero": "rock", "name": "묵직 돌 망치", "desc": "공격력 +6%", "cost": 550, "fx": {"dmg": 0.06}},
 	"hat_royalcrown": {"slot": "hat", "hero": "prince", "name": "금빛 큰 왕관", "desc": "공격 속도 +4%", "cost": 700, "fx": {"cool": 0.04}},
 	"shoe_gemboot": {"slot": "shoe", "hero": "prince", "name": "보석 박힌 장화", "desc": "크리티컬 +4%", "cost": 700, "fx": {"crit": 0.04}},
 	"acc_cape": {"slot": "acc", "hero": "prince", "name": "붉은 망토 브로치", "desc": "체력 회복 +0.3/초", "cost": 750, "fx": {"regen": 0.3}},
 	"hat_towel": {"slot": "hat", "hero": "ddonggun", "name": "땀 닦는 목수건 두건", "desc": "체력 회복 +0.25/초", "cost": 500, "fx": {"regen": 0.25}},
 	"shoe_rope": {"slot": "shoe", "hero": "ddonggun", "name": "줄넘기 운동화", "desc": "이동 +4%, 공격 속도 +3%", "cost": 500, "fx": {"speed": 0.04, "cool": 0.03}},
-	"acc_belt": {"slot": "acc", "hero": "ddonggun", "name": "챔피언 벨트", "desc": "최대 체력 +3%, 방어력 +3%", "cost": 600, "fx": {"hp": 3.0, "armor": 0.03}},
+	"acc_belt": {"slot": "acc", "hero": "ddonggun", "name": "챔피언 벨트", "desc": "최대 체력 +12, 방어력 +3%", "cost": 600, "fx": {"hp_flat": 12.0, "armor": 0.03}},
 	"hat_spacehelm": {"slot": "hat", "hero": "ddongyeon", "name": "별빛 우주 헬멧", "desc": "방어력 +5%", "cost": 550, "fx": {"armor": 0.05}},
 	"shoe_float": {"slot": "shoe", "hero": "ddongyeon", "name": "둥실 무중력 신발", "desc": "이동 +5%, 줍는 거리 +8%", "cost": 550, "fx": {"speed": 0.05, "magnet": 0.08}},
 	"acc_drone": {"slot": "acc", "hero": "ddongyeon", "name": "꼬마 UFO 드론", "desc": "줍는 거리 +12%, 행운 +6%", "cost": 600, "fx": {"magnet": 0.12, "luck": 0.06}},
@@ -3349,7 +3349,7 @@ const EQUIP := {
 	"hat_t2_runny": {"slot": "hat", "hero": "runny", "tstage": 2, "theme": "ice", "name": "눈꽃 쌩쌩이 모자", "desc": "행운 +12%", "cost": 800, "col": Color(0.7, 0.9, 1.0), "fx": {"luck": 0.12}},
 	"glove_t3_runny": {"slot": "glove", "hero": "runny", "tstage": 3, "theme": "ember", "name": "불똥 쌩쌩이 장갑", "desc": "공격력 +4%, 크리티컬 +2%", "cost": 700, "col": Color(1.0, 0.6, 0.2), "fx": {"dmg": 0.04, "crit": 0.02}},
 	"glove_t4_runny": {"slot": "glove", "hero": "runny", "tstage": 4, "theme": "thorn", "name": "가시 쌩쌩이 장갑", "desc": "공격력 +6%", "cost": 800, "col": Color(0.6, 0.3, 0.85), "fx": {"dmg": 0.06}},
-	"shoe_t5_runny": {"slot": "shoe", "hero": "runny", "tstage": 5, "theme": "nest", "name": "둥지 쌩쌩이 신발", "desc": "최대 체력 +3%", "cost": 700, "col": Color(0.7, 0.5, 0.3), "fx": {"hp": 3.0}},
+	"shoe_t5_runny": {"slot": "shoe", "hero": "runny", "tstage": 5, "theme": "nest", "name": "둥지 쌩쌩이 신발", "desc": "최대 체력 +12", "cost": 700, "col": Color(0.7, 0.5, 0.3), "fx": {"hp_flat": 12.0}},
 	"shoe_t7_runny": {"slot": "shoe", "hero": "runny", "tstage": 7, "theme": "cloud", "name": "구름 쌩쌩이 신발", "desc": "이동 속도 +6%", "cost": 800, "col": Color(0.9, 0.95, 1.0), "fx": {"speed": 0.06}},
 	"armor_t6_runny": {"slot": "armor", "hero": "runny", "tstage": 6, "theme": "gold", "name": "황금 쌩쌩이 갑옷", "desc": "방어력 +6%, 최대 체력 +3%", "cost": 900, "col": Color(1.0, 0.82, 0.3), "fx": {"armor": 0.06, "hp": 3.0}},
 	"armor_t8_runny": {"slot": "armor", "hero": "runny", "tstage": 8, "theme": "star", "name": "별빛 쌩쌩이 갑옷", "desc": "방어력 +7%, 최대 체력 +2%", "cost": 1000, "col": Color(0.45, 0.4, 0.9), "fx": {"armor": 0.07, "hp": 2.0}},
@@ -3369,7 +3369,7 @@ const EQUIP := {
 	"hat_t2_icy": {"slot": "hat", "hero": "icy", "tstage": 2, "theme": "ice", "name": "눈꽃 꽁꽁이 모자", "desc": "공격 범위 +6%", "cost": 800, "col": Color(0.7, 0.9, 1.0), "fx": {"area": 0.06}},
 	"glove_t3_icy": {"slot": "glove", "hero": "icy", "tstage": 3, "theme": "ember", "name": "불똥 꽁꽁이 장갑", "desc": "공격력 +4%, 크리티컬 +2%", "cost": 700, "col": Color(1.0, 0.6, 0.2), "fx": {"dmg": 0.04, "crit": 0.02}},
 	"glove_t4_icy": {"slot": "glove", "hero": "icy", "tstage": 4, "theme": "thorn", "name": "가시 꽁꽁이 장갑", "desc": "공격력 +6%", "cost": 800, "col": Color(0.6, 0.3, 0.85), "fx": {"dmg": 0.06}},
-	"shoe_t5_icy": {"slot": "shoe", "hero": "icy", "tstage": 5, "theme": "nest", "name": "둥지 꽁꽁이 신발", "desc": "최대 체력 +3%", "cost": 700, "col": Color(0.7, 0.5, 0.3), "fx": {"hp": 3.0}},
+	"shoe_t5_icy": {"slot": "shoe", "hero": "icy", "tstage": 5, "theme": "nest", "name": "둥지 꽁꽁이 신발", "desc": "최대 체력 +12", "cost": 700, "col": Color(0.7, 0.5, 0.3), "fx": {"hp_flat": 12.0}},
 	"shoe_t7_icy": {"slot": "shoe", "hero": "icy", "tstage": 7, "theme": "cloud", "name": "구름 꽁꽁이 신발", "desc": "이동 속도 +4%, 줍는 거리 +10%", "cost": 800, "col": Color(0.9, 0.95, 1.0), "fx": {"speed": 0.04, "magnet": 0.1}},
 	"armor_t6_icy": {"slot": "armor", "hero": "icy", "tstage": 6, "theme": "gold", "name": "황금 꽁꽁이 갑옷", "desc": "방어력 +6%, 최대 체력 +3%", "cost": 900, "col": Color(1.0, 0.82, 0.3), "fx": {"armor": 0.06, "hp": 3.0}},
 	"armor_t8_icy": {"slot": "armor", "hero": "icy", "tstage": 8, "theme": "star", "name": "별빛 꽁꽁이 갑옷", "desc": "방어력 +7%, 최대 체력 +2%", "cost": 1000, "col": Color(0.45, 0.4, 0.9), "fx": {"armor": 0.07, "hp": 2.0}},
@@ -3389,7 +3389,7 @@ const EQUIP := {
 	"hat_t2_prince": {"slot": "hat", "hero": "prince", "tstage": 2, "theme": "ice", "name": "눈꽃 금똥왕 모자", "desc": "크리티컬 +5%", "cost": 800, "col": Color(0.7, 0.9, 1.0), "fx": {"crit": 0.05}},
 	"glove_t3_prince": {"slot": "glove", "hero": "prince", "tstage": 3, "theme": "ember", "name": "불똥 금똥왕 장갑", "desc": "공격력 +4%, 크리티컬 +2%", "cost": 700, "col": Color(1.0, 0.6, 0.2), "fx": {"dmg": 0.04, "crit": 0.02}},
 	"glove_t4_prince": {"slot": "glove", "hero": "prince", "tstage": 4, "theme": "thorn", "name": "가시 금똥왕 장갑", "desc": "공격력 +6%", "cost": 800, "col": Color(0.6, 0.3, 0.85), "fx": {"dmg": 0.06}},
-	"shoe_t5_prince": {"slot": "shoe", "hero": "prince", "tstage": 5, "theme": "nest", "name": "둥지 금똥왕 신발", "desc": "최대 체력 +3%", "cost": 700, "col": Color(0.7, 0.5, 0.3), "fx": {"hp": 3.0}},
+	"shoe_t5_prince": {"slot": "shoe", "hero": "prince", "tstage": 5, "theme": "nest", "name": "둥지 금똥왕 신발", "desc": "최대 체력 +12", "cost": 700, "col": Color(0.7, 0.5, 0.3), "fx": {"hp_flat": 12.0}},
 	"shoe_t7_prince": {"slot": "shoe", "hero": "prince", "tstage": 7, "theme": "cloud", "name": "구름 금똥왕 신발", "desc": "이동 속도 +5%, 공격 속도 +3%", "cost": 800, "col": Color(0.9, 0.95, 1.0), "fx": {"speed": 0.05, "cool": 0.03}},
 	"armor_t6_prince": {"slot": "armor", "hero": "prince", "tstage": 6, "theme": "gold", "name": "황금 금똥왕 갑옷", "desc": "방어력 +6%, 최대 체력 +3%", "cost": 900, "col": Color(1.0, 0.82, 0.3), "fx": {"armor": 0.06, "hp": 3.0}},
 	"armor_t8_prince": {"slot": "armor", "hero": "prince", "tstage": 8, "theme": "star", "name": "별빛 금똥왕 갑옷", "desc": "방어력 +7%, 최대 체력 +2%", "cost": 1000, "col": Color(0.45, 0.4, 0.9), "fx": {"armor": 0.07, "hp": 2.0}},
@@ -3409,7 +3409,7 @@ const EQUIP := {
 	"hat_t2_ddongyeon": {"slot": "hat", "hero": "ddongyeon", "tstage": 2, "theme": "ice", "name": "눈꽃 똥연 모자", "desc": "행운 +12%", "cost": 800, "col": Color(0.7, 0.9, 1.0), "fx": {"luck": 0.12}},
 	"glove_t3_ddongyeon": {"slot": "glove", "hero": "ddongyeon", "tstage": 3, "theme": "ember", "name": "불똥 똥연 장갑", "desc": "공격력 +4%, 크리티컬 +2%", "cost": 700, "col": Color(1.0, 0.6, 0.2), "fx": {"dmg": 0.04, "crit": 0.02}},
 	"glove_t4_ddongyeon": {"slot": "glove", "hero": "ddongyeon", "tstage": 4, "theme": "thorn", "name": "가시 똥연 장갑", "desc": "공격력 +6%", "cost": 800, "col": Color(0.6, 0.3, 0.85), "fx": {"dmg": 0.06}},
-	"shoe_t5_ddongyeon": {"slot": "shoe", "hero": "ddongyeon", "tstage": 5, "theme": "nest", "name": "둥지 똥연 신발", "desc": "최대 체력 +3%", "cost": 700, "col": Color(0.7, 0.5, 0.3), "fx": {"hp": 3.0}},
+	"shoe_t5_ddongyeon": {"slot": "shoe", "hero": "ddongyeon", "tstage": 5, "theme": "nest", "name": "둥지 똥연 신발", "desc": "최대 체력 +12", "cost": 700, "col": Color(0.7, 0.5, 0.3), "fx": {"hp_flat": 12.0}},
 	"shoe_t7_ddongyeon": {"slot": "shoe", "hero": "ddongyeon", "tstage": 7, "theme": "cloud", "name": "구름 똥연 신발", "desc": "이동 속도 +6%", "cost": 800, "col": Color(0.9, 0.95, 1.0), "fx": {"speed": 0.06}},
 	"armor_t6_ddongyeon": {"slot": "armor", "hero": "ddongyeon", "tstage": 6, "theme": "gold", "name": "황금 똥연 갑옷", "desc": "방어력 +6%, 최대 체력 +3%", "cost": 900, "col": Color(1.0, 0.82, 0.3), "fx": {"armor": 0.06, "hp": 3.0}},
 	"armor_t8_ddongyeon": {"slot": "armor", "hero": "ddongyeon", "tstage": 8, "theme": "star", "name": "별빛 똥연 갑옷", "desc": "방어력 +7%, 최대 체력 +2%", "cost": 1000, "col": Color(0.45, 0.4, 0.9), "fx": {"armor": 0.07, "hp": 2.0}},
@@ -3417,7 +3417,7 @@ const EQUIP := {
 	"acc_t9_ddongyeon": {"slot": "acc", "hero": "ddongyeon", "tstage": 9, "theme": "shadow", "name": "그림자 똥연 목걸이", "desc": "공격력 +6%", "cost": 1000, "col": Color(0.35, 0.25, 0.5), "fx": {"dmg": 0.06}},
 	"hat_h_kid": {"slot": "hat", "hero": "kid", "hard": true, "name": "불꽃 새싹 모자", "desc": "경험치 +8%", "cost": 750, "col": Color(1, 0.45, 0.15), "fx": {"xp": 0.08}},
 	"glove_h_kid": {"slot": "glove", "hero": "kid", "hard": true, "name": "용암 털장갑", "desc": "공격력 +6%", "cost": 750, "col": Color(1, 0.45, 0.15), "fx": {"dmg": 0.06}},
-	"shoe_h_kid": {"slot": "shoe", "hero": "kid", "hard": true, "name": "불똥 장화", "desc": "이동 +6%, 체력 +2%", "cost": 750, "col": Color(1, 0.45, 0.15), "fx": {"speed": 0.06, "hp": 2.0}},
+	"shoe_h_kid": {"slot": "shoe", "hero": "kid", "hard": true, "name": "불똥 장화", "desc": "이동 +6%, 체력 +8", "cost": 750, "col": Color(1, 0.45, 0.15), "fx": {"speed": 0.06, "hp_flat": 8.0}},
 	"armor_h_kid": {"slot": "armor", "hero": "kid", "hard": true, "name": "화염 새싹 조끼", "desc": "공격력 +8%, 체력 +3%", "cost": 1000, "col": Color(1, 0.45, 0.15), "fx": {"dmg": 0.08, "hp": 3.0}},
 	"acc_h_kid": {"slot": "acc", "hero": "kid", "hard": true, "name": "불씨 사탕 목걸이", "desc": "체력 회복 +0.35/초", "cost": 1000, "col": Color(1, 0.45, 0.15), "fx": {"regen": 0.35}},
 	"hat_h_runny": {"slot": "hat", "hero": "runny", "hard": true, "name": "용암 양동이", "desc": "공격 범위 +7%", "cost": 750, "col": Color(0.9, 0.25, 0.15), "fx": {"area": 0.07}},
@@ -3437,7 +3437,7 @@ const EQUIP := {
 	"acc_h_icy": {"slot": "acc", "hero": "icy", "hard": true, "name": "붉은 고드름 목걸이", "desc": "공격력 +7%", "cost": 1000, "col": Color(0.9, 0.3, 0.35), "fx": {"dmg": 0.07}},
 	"hat_h_rock": {"slot": "hat", "hero": "rock", "hard": true, "name": "용암 광부 헬멧", "desc": "방어력 +8%", "cost": 750, "col": Color(0.8, 0.25, 0.1), "fx": {"armor": 0.08}},
 	"glove_h_rock": {"slot": "glove", "hero": "rock", "hard": true, "name": "불주먹 바위장갑", "desc": "공격력 +8%", "cost": 750, "col": Color(0.8, 0.25, 0.1), "fx": {"dmg": 0.08}},
-	"shoe_h_rock": {"slot": "shoe", "hero": "rock", "hard": true, "name": "활화산 쇠장화", "desc": "체력 +3%", "cost": 750, "col": Color(0.8, 0.25, 0.1), "fx": {"hp": 3.0}},
+	"shoe_h_rock": {"slot": "shoe", "hero": "rock", "hard": true, "name": "활화산 쇠장화", "desc": "체력 +16", "cost": 750, "col": Color(0.8, 0.25, 0.1), "fx": {"hp_flat": 16.0}},
 	"armor_h_rock": {"slot": "armor", "hero": "rock", "hard": true, "name": "마그마 대갑옷", "desc": "방어력 +9%, 체력 +3%", "cost": 1000, "col": Color(0.8, 0.25, 0.1), "fx": {"armor": 0.09, "hp": 3.0}},
 	"acc_h_rock": {"slot": "acc", "hero": "rock", "hard": true, "name": "불꽃 곡괭이 목걸이", "desc": "공격력 +8%", "cost": 1000, "col": Color(0.8, 0.25, 0.1), "fx": {"dmg": 0.08}},
 	"hat_h_prince": {"slot": "hat", "hero": "prince", "hard": true, "name": "불꽃 왕관", "desc": "공격력 +7%", "cost": 750, "col": Color(0.7, 0.08, 0.12), "fx": {"dmg": 0.07}},
@@ -3516,12 +3516,14 @@ static func set_of_hero(hid: String) -> String:
 
 ## 세트 능력치 글 ("공격력 +3%, 체력 +2%")
 static func fx_text(fx: Dictionary) -> String:
-	var names := {"hp": "체력", "crit": "크리티컬", "speed": "이동 속도", "armor": "방어력", "dmg": "공격력", "area": "공격 범위", "xp": "경험치", "magnet": "줍는 거리", "cool": "공격 속도", "luck": "행운", "regen": "체력 회복"}
+	var names := {"hp": "체력", "hp_flat": "체력", "crit": "크리티컬", "speed": "이동 속도", "armor": "방어력", "dmg": "공격력", "area": "공격 범위", "xp": "경험치", "magnet": "줍는 거리", "cool": "공격 속도", "luck": "행운", "regen": "체력 회복"}
 	var parts: Array = []
 	for k in fx:
 		var v := float(fx[k]) * set_mult()
 		var nm := String(names.get(String(k), String(k)))
-		if String(k) == "hp":
+		if String(k) == "hp_flat":
+			parts.append("%s +%s" % [nm, _trim(v)])
+		elif String(k) == "hp":
 			parts.append("%s +%s%%" % [nm, _trim(v)])
 		elif String(k) == "regen":
 			parts.append("%s +%s/초" % [nm, _trim(v)])
@@ -3579,6 +3581,9 @@ func _add_fx(fx: Dictionary, em: float) -> void:
 	for k in fx:
 		var amt := float(fx[k]) * em
 		match String(k):
+			"hp_flat":
+				max_hp += amt
+				hp += amt
 			"hp":
 				var add := hp_base() * amt / 100.0    # 체력 옵션은 영웅 기본 체력의 % (2026-12-14 주인님 "아이템 체력템 퍼센트로")
 				max_hp += add
@@ -3843,8 +3848,8 @@ func _apply_passive(id: String) -> void:
 		"swift":
 			bonus.speed += 0.10
 		"heart":
-			max_hp += hp_base() * 0.05
-			hp += hp_base() * 0.05
+			max_hp += 25.0
+			hp += 25.0
 		"magnet":
 			bonus.magnet += 0.30
 		"dumbbell":
