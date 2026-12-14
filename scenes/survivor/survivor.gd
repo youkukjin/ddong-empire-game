@@ -1332,6 +1332,20 @@ func _tower_give_up() -> void:
 	_finish_tower()
 
 
+## 깬 층 똥전 합: 층이 높을수록 조금씩 늘고, 5층 단위 보스 층은 배수 [제안]
+func _tower_floor_coins(from_floor: int, to_floor: int) -> int:
+	var base := Remote.num("tower_coin_floor")
+	var grow := Remote.num("tower_coin_grow")
+	var boss := Remote.num("tower_coin_boss")
+	var total := 0.0
+	for f in range(from_floor, to_floor + 1):
+		var c := base * (1.0 + grow * float(f - 1))
+		if f % 5 == 0:
+			c *= boss
+		total += c
+	return int(round(total))
+
+
 ## 탑이 끝났어요 (쓰러지거나 포기): 깬 층만큼 똥전, 처음 넘은 10층마다 룬 1개 (최고 기록 갱신 때만)
 func _finish_tower() -> void:
 	if phase == Phase.RESULT:
@@ -1344,7 +1358,7 @@ func _finish_tower() -> void:
 	var cleared: int = rules.tower_floor - 1    # 마지막으로 깬 층
 	var gained := maxi(cleared - rules.tower_start + 1, 0)    # 이번 도전에서 깬 층 수
 	var old_best := Save.tower_best()
-	var coins: int = int(round(float(gained) * Remote.num("tower_coin_floor"))) + rules.coins
+	var coins: int = _tower_floor_coins(rules.tower_start, cleared) + rules.coins
 	Save.set_value("coins", Save.survivor_coins() + coins, "survivor")
 	var runes: Array = []
 	var every := maxi(int(Remote.num("tower_rune_every")), 1)
