@@ -1369,7 +1369,7 @@ func _sync_eshots(rules) -> void:
 		if m == null:
 			# 진짜 화살: 금속 촉 + 나무 몸대 + 빨간 깃 3장 + 은은한 빛 꼬리 (앞쪽 +X, 날아가는 방향으로 돌려요)
 			m = Node3D.new()
-			var rr: float = Rules.ARCHER_SHOT_R * K * 2.6
+			var rr: float = Rules.ARCHER_SHOT_R * K * 1.1  # 2.6 -> 1.1 (오빠 "화살 너무 커")
 			var L := rr * 4.2
 			var arrow := Node3D.new()
 			arrow.name = "arrow"
@@ -1409,8 +1409,8 @@ func _sync_eshots(rules) -> void:
 			var trail := MeshInstance3D.new()
 			var tc := CylinderMesh.new()
 			tc.top_radius = rr * 0.04
-			tc.bottom_radius = rr * 0.5
-			tc.height = L * 1.1
+			tc.bottom_radius = rr * 0.3
+			tc.height = L * 0.6
 			trail.mesh = tc
 			var tm := StandardMaterial3D.new()
 			tm.albedo_color = Color(1.0, 0.8, 0.35, 0.28)
@@ -1418,7 +1418,7 @@ func _sync_eshots(rules) -> void:
 			tm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			trail.material_override = tm
 			trail.rotation.z = PI / 2.0
-			trail.position = Vector3(-L * 0.95, 0, 0)
+			trail.position = Vector3(-L * 0.7, 0, 0)
 			arrow.add_child(trail)
 			if sh.has("vel"):
 				arrow.rotation.y = -atan2(float(sh.vel.y), float(sh.vel.x))
@@ -3014,7 +3014,7 @@ func _build_hero_mark() -> void:
 	# 머리 위 화살표: 아래를 가리키는 노란 원뿔 + 하얀 테두리 (둥실둥실)
 	_hero_arrow = Node3D.new()
 	_hero_mark.add_child(_hero_arrow)
-	for spec in [[0.34, Color(1, 1, 1), 0.95, 1.0], [0.26, Color(1.0, 0.8, 0.15), 1.0, 0.0]]:
+	for spec in [[0.15, Color(1, 1, 1), 0.95, 1.0], [0.115, Color(1.0, 0.8, 0.15), 1.0, 0.0]]:
 		var cone := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
 		cm.top_radius = spec[0]
@@ -3036,7 +3036,7 @@ func _update_hero_mark() -> void:
 	_hero_mark.scale = Vector3.ONE * s
 	var pulse := 1.0 + 0.06 * sin(_t * 6.0)
 	_hero_mark.get_child(0).scale = Vector3(pulse, 0.25, pulse)
-	_hero_arrow.position = Vector3(0, 2.5 + 0.15 * sin(_t * 5.0), 0)
+	_hero_arrow.position = Vector3(0, 2.3 + 0.1 * sin(_t * 5.0), 0)
 
 
 ## 고른 캐릭터 모습으로 바꿔요
