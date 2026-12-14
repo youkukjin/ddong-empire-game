@@ -166,7 +166,7 @@
 | fps_normal / fps_saver | 60 / 30 | 초당 최대 그림 수(발열). 설정 창 '절전 모드'가 켜지면 saver. switches.power_save_default(false)로 처음 값 조절 |
 | late_start_min·late_hp_mult·late_dmg_mult | 8 / 1.15 / 1.1 | 8분 이후 나오는 적 체력·공격 배수 |
 | storm_late_min·storm_late_mult | 9 / 1.5 | 9분부터 폭풍 3단계 피해 배수 |
-| normal_late_off | 1 | 1이면 일반 난이도는 위 두 점프(8분 후반 적 보정, 9분 폭풍 배수)를 뺌. 어려움·지옥·탑은 그대로 |
+| normal_late_off | 1 | 1이면 8분 후반 적 보정(late_*)은 일반·어려움·지옥에서 빠지고, 9분 폭풍 배수는 일반에서만 빠짐 |
 | storm_start_min / storm_step_min / storm_dmg1~3 | 6 / 1 / 0.3·0.5·0.8 | 똥 폭풍 1단계 시작(분)·단계 간격(분)·단계별 피해(%/초) |
 | ad_coin_mult | 2.0 | 광고 보상 배수 |
 | coin_stage_pow / coin_endless_frac | 0.7 / 0.25 | 무대 똥전 배수 지수, 무한 구간 똥전 비율 |

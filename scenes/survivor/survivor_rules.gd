@@ -998,7 +998,7 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 				e.dash = 4.0
 	var pm := power_mult() * stage_mult()
 	# 2026-12-06 주인님 "8분부터 적들 더강해지고": 8분 이후에 나오는 적은 체력·공격이 한 단계 더 세요 (원격 late_start_min·late_hp_mult·late_dmg_mult)
-	var late := time >= Remote.num("late_start_min") * 60.0 and not tower and not _normal_late_off()
+	var late := time >= Remote.num("late_start_min") * 60.0 and not tower and not raid and Remote.num("normal_late_off") < 0.5
 	e.hp *= (Remote.num("late_hp_mult") if late else 1.0)
 	e.dmg *= (Remote.num("late_dmg_mult") if late else 1.0)
 	e.hp *= pm * Remote.num("enemy_hp_mult") * (Remote.boss_hp_mult(kind) if e.boss else 1.0) * hard_mult("hard_hp_mult") * normal_mult("normal_hp_mult")
