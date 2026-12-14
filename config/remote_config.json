@@ -7,6 +7,8 @@
   "hard_dmg_mult": 3.04,
   "enemy_hp_mult": 1.1,
   "enemy_dmg_mult": 1.15,
+  "normal_hp_mult": 0.9,
+  "normal_dmg_mult": 0.9,
   "coin_mult": 1.0,
   "awaken_sec": 5,
   "xp_mult": 1.0,

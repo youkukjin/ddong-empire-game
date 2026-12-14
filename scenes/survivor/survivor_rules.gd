@@ -1000,8 +1000,8 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 	var late := time >= Remote.num("late_start_min") * 60.0 and not tower
 	e.hp *= (Remote.num("late_hp_mult") if late else 1.0)
 	e.dmg *= (Remote.num("late_dmg_mult") if late else 1.0)
-	e.hp *= pm * Remote.num("enemy_hp_mult") * (Remote.boss_hp_mult(kind) if e.boss else 1.0) * hard_mult("hard_hp_mult")
-	e.dmg *= sqrt(stage_mult()) * power_mult() * Remote.num("enemy_dmg_mult") * hard_mult("hard_dmg_mult")
+	e.hp *= pm * Remote.num("enemy_hp_mult") * (Remote.boss_hp_mult(kind) if e.boss else 1.0) * hard_mult("hard_hp_mult") * normal_mult("normal_hp_mult")
+	e.dmg *= sqrt(stage_mult()) * power_mult() * Remote.num("enemy_dmg_mult") * hard_mult("hard_dmg_mult") * normal_mult("normal_dmg_mult")
 	if e.boss and not raid:
 		e.hp *= STAGE_BOSS_HP[stage] * Remote.num("boss_stage_mult")
 		e.dmg *= STAGE_BOSS_DMG[stage] * Remote.num("boss_dmg_mult")
@@ -1677,6 +1677,11 @@ func hard_mult(key: String) -> float:
 	if hell:    # 지옥은 hard_* 대신 같은 이름의 hell_* 값을 써요 (hard_hp_mult → hell_hp_mult)
 		return Remote.num(key.replace("hard_", "hell_"))
 	return Remote.num(key) if hard else 1.0
+
+
+## 일반 난이도에서만 곱하는 배수 (2026-12-14 오빠 "일반 0.9만큼 난이도 내려"): 어려움·지옥·탑·레이드는 그대로예요
+func normal_mult(key: String) -> float:
+	return 1.0 if (hard or tower or raid) else Remote.num(key)
 
 
 func set_stage(i: int) -> void:
