@@ -1080,7 +1080,8 @@ func _apply_stick() -> void:
 	if d.length() > r:    # 손가락이 너무 멀리 가면 받침이 따라와요
 		_origin = _finger - d.normalized() * r
 		d = _finger - _origin
-	move = d / r if d.length() > PowerSaver.stick_dead() else Vector2.ZERO
+	# 데드존만 넘으면 살짝 끌어도 무조건 최대 속도 (2026-12-14 오빠 지시)
+	move = d.normalized() if d.length() > PowerSaver.stick_dead() else Vector2.ZERO
 
 
 func _on_paused() -> void:

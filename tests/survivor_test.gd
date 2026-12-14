@@ -46,6 +46,10 @@ func _run() -> void:
 	check(s.move.x > 0.5 and absf(s.move.y) < 0.2, "다른 손가락 끌기는 스틱 값을 안 바꿔요")
 	touch(s, Vector2(520, 400), false)
 	check(not s._touching and s.move == Vector2.ZERO, "스틱 손가락을 떼면 멈춰요")
+	touch(s, Vector2(400, 400), true)
+	drag(s, Vector2(420, 400))
+	check(is_equal_approx(s.move.length(), 1.0), "살짝만 끌어도 최대 속도")
+	touch(s, Vector2(420, 400), false)
 	# 데드존·감도 (기본값은 예전 느낌)
 	check(is_equal_approx(PowerSaver.stick_sens(), 1.0) and is_equal_approx(PowerSaver.stick_dead(), 8.0), "스틱 기본값은 감도 1.0, 데드존 8")
 	# 접는 정보 글
