@@ -64,7 +64,7 @@
 | `raid_time` / `raid_daily_limit` | 300 / 3 | 60~900초 / 0~50 | 제한 시간, 보스마다 하루 도전 횟수 (0이면 막음) |
 | `switches.stamina` | true | true/false | 스테미나(서바이버 한 판에 5(어려움 6), 2분에 1 회복, 최대 30). false면 제한도 표시도 없어요 (저장된 값은 그대로) |
 | `stamina_max` / `stamina_regen_sec` | 30 / 120 | 5~999 / 5~3600초 | 최대 스테미나 / 1 회복에 걸리는 시간 |
-| `stamina_cost` / `stamina_cost_hard` | 5 / 6 | 0~100 | 일반 / 어려움 한 판 비용 |
+| `stamina_cost` / `stamina_cost_hard` / `stamina_cost_hell` | 5 / 6 / 7 | 0~100 | 일반 / 어려움 / 지옥 한 판 비용 |
 | `stamina_ad_gain` / `stamina_ad_daily` | 5 / 5 | 0~100 | 광고 한 번에 채워 주는 양(0이면 광고 충전 없음) / 하루 광고 충전 횟수 |
 | `switches.raid` | true | true/false | 레이드 도전 막기 (`switches.ads`가 꺼지면 광고가 필요한 도전도 못 해요) |
 | `attendance_season` | 1 | 1 ~ 100000 | **출석 시즌 번호.** 숫자를 올리면(예: 1 → 2) 모든 사람의 출석 칸이 1일째로 돌아가요. 받은 똥전은 그대로예요. 앱을 켜서 새 설정을 받은 뒤 적용되고, 클라우드 저장에서 불러온 기록도 똑같이 되돌려요. 오늘 이미 연 사람은 내일 1일째를 받아요. 숫자를 내리면 아무 일도 없어요 |
