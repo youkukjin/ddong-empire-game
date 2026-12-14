@@ -201,3 +201,5 @@ survivor_rules.gd `STAGE_AFFINITY`(영웅→{무대번호: 배수})·`STAGE_SHOR
 - 똥 모양 스킨(2026-12-13 수집 6/6 [제안]): scripts/skins.gd(`LIST` 18개 = 몸 색 12 + 장식 6, 등급·`roll(src,have,rng)` 드랍·`odds_lines()` 확률 공개·영웅마다 색 1+장식 1 `toggle`, 저장 [skins], 금똥왕은 제외 `NO_SKIN`), 영웅 3D 적용 hero_models.gd `make()`가 HeroPoop `skin_color/skin_cols/skin_deco` 설정 → `_ready`에서 색·`SkinModels.deco`, 장식 모양·미리보기 scripts/view3d/skin_models.gd, 드랍 survivor_rules.gd `_skin_drop`(보스 처치 때 옷과 따로 굴림, `skin_have`·`skins_got`)·survivor.gd가 판 끝에 `Skins.grant`, 수집 '모양' 탭 collection_ui.gd(`_build_skins`, 영웅 ◀▶ 미리보기), 원격 skin_p_mid·skin_p_final·switch skins, 확인 tests/skins_test.gd·캡처 tests/skin_shots.gd
 - 원거리 탄 보이기(2026-12-13): view3d_survivor.gd `_sync_eshots` — 탄을 2.6배 크게, 노란 반투명 윤곽 빛 껍질+주황 빛 몸+하얀 속+꼬리 3D, 숨쉬듯 커졌다 작아짐
 - 쏘는 적 표시(2026-12-13): view3d_survivor.gd `_aim_mark/_aim_cleanup` — 겨누는(wind>0) 원거리 똥 머리 앞에 금빛 3D 활+시위+화살, 포격 똥은 대포통, 머리 위 깜빡이는 빨간 구슬. 예고 줄은 가늘게(r 5)·길이 560. 캡처 tests/archer_boss_shots.gd
+
+- scripts/collection_bonus.gd: 수집 보유 효과(도감 공격·배지 방어·스티커 똥전·모양 경험치). survivor_rules set_hero가 읽고, scenes/title/collection_ui.gd _show_bonus()가 합계 창을 그려요.

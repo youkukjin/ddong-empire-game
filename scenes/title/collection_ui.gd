@@ -17,6 +17,7 @@ const Charms := preload("res://scenes/survivor/charms.gd")
 const CharmModels := preload("res://scenes/survivor/charm_models.gd")
 const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 const CodexModels := preload("res://scripts/view3d/codex_models.gd")
+const CBonus := preload("res://scripts/collection_bonus.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const Kit3 := preload("res://scripts/view3d/kit3d.gd")
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
@@ -84,11 +85,129 @@ func _ready() -> void:
 	back.position = Vector2(210, 1170)
 	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(TITLE_SCENE))
 	add_child(back)
+	if CBonus.on():    # 수집 보유 효과 합계 (2026-12-14 오빠 "수집품에도 효과")
+		var bb := Cute.button("내 보너스", Vector2(190, 90), 30, Color(1, 0.62, 0.3))
+		bb.name = "Btn_보너스"
+		bb.position = Vector2(500, 1170)
+		bb.pressed.connect(func() -> void: Sound.play("click", 1.0, 0.0); _show_bonus())
+		add_child(bb)
 	var secs := _sections()
 	var ids: Array = []
 	for s in secs:
 		ids.append(s.id)
 	_open(last_tab if ids.has(last_tab) else (String(ids[0]) if not ids.is_empty() else ""))
+
+
+## 수집 보유 효과 창: 도감·배지·스티커·모양을 모은 만큼 받는 보너스 (원격 설정 cb_*)
+func _show_bonus() -> void:
+	var old := get_node_or_null("BonusPop")
+	if old != null:
+		old.queue_free()
+	var pop := Control.new()
+	pop.name = "BonusPop"
+	pop.size = Vector2(720, 1280)
+	add_child(pop)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.55)
+	dim.size = Vector2(720, 1280)
+	pop.add_child(dim)
+	var panel := Panel.new()
+	panel.add_theme_stylebox_override("panel", Cute.panel_style())
+	panel.position = Vector2(30, 190)
+	panel.size = Vector2(660, 860)
+	pop.add_child(panel)
+	var t := Label.new()
+	t.text = "수집 보너스"
+	t.position = Vector2(0, 14)
+	t.size = Vector2(660, 56)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(t, 40, Color(0.85, 0.4, 0.15), Color.WHITE, 7)
+	panel.add_child(t)
+	var y := 84.0
+	var total_lines := CBonus.lines()
+	for ln in total_lines:
+		var row := BonusRow.new()
+		row.info = ln
+		row.position = Vector2(20, y)
+		row.size = Vector2(620, 136)
+		panel.add_child(row)
+		y += 148.0
+	var note := Label.new()
+	note.text = "모을수록 커지고, 다 모으면 완성 보너스가 한 번 더 붙어요. 옷·부적은 낄 때 따로 능력치가 있어요."
+	note.position = Vector2(24, 694)
+	note.size = Vector2(612, 64)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	Cute.style_label(note, 22, Color(0.45, 0.4, 0.55))
+	Cute.fit_wrap(note, 64.0, 0.7)
+	panel.add_child(note)
+	var close := Cute.button("닫기", Vector2(220, 76), 30, Cute.CARAMEL)
+	close.name = "Btn_닫기"
+	close.position = Vector2(220, 766)
+	close.pressed.connect(func() -> void: Sound.play("click", 1.0, 0.0); pop.queue_free())
+	panel.add_child(close)
+	Cute.input_shield(pop)
+
+
+class BonusRow extends Control:
+	var info := {}
+
+	func _ready() -> void:
+		var v: Control
+		match String(info.kind):
+			"codex":
+				v = CodexModels.make_view("bat", Color(0.55, 0.38, 0.25), Vector2(110, 110))
+			"badge":
+				v = BadgeModels.make_view("trophy", Color(1.0, 0.78, 0.2), Vector2(110, 110))
+			"sticker":
+				v = StickerModels.make_view(0, Color(1.0, 0.78, 0.2), 0, Vector2(100, 100))
+			_:
+				v = SkinModels.make_view(Skins.get_skin("c_gold"), Vector2(110, 110))
+		v.position = Vector2(10, 12)
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(v)
+		var a := Label.new()
+		a.text = String(info.name)
+		a.position = Vector2(140, 14)
+		a.size = Vector2(190, 44)
+		Cute.style_label(a, 32, Color(0.35, 0.25, 0.2), Color.WHITE, 5)
+		Cute.fit_width(a, 190.0, 0.6)
+		add_child(a)
+		var cn := Label.new()
+		cn.text = "%d/%d" % [int(info.got), int(info.total)]
+		cn.position = Vector2(330, 18)
+		cn.size = Vector2(120, 40)
+		Cute.style_label(cn, 28, Color(0.45, 0.4, 0.55), Color.WHITE, 4)
+		add_child(cn)
+		var b := Label.new()
+		b.text = "%s 효과" % String(info.effect)
+		b.position = Vector2(140, 66)
+		b.size = Vector2(300, 36)
+		Cute.style_label(b, 26, Color(0.45, 0.4, 0.55), Color.WHITE, 4)
+		Cute.fit_width(b, 300.0, 0.6)
+		add_child(b)
+		if bool(info.full):
+			var f := Label.new()
+			f.text = "완성 보너스 포함!"
+			f.position = Vector2(140, 100)
+			f.size = Vector2(300, 30)
+			Cute.style_label(f, 22, Color(0.9, 0.5, 0.1), Color.WHITE, 4)
+			add_child(f)
+		var p := Label.new()
+		p.name = "Pct"
+		p.text = CBonus.pct_text(float(info.bonus))
+		p.position = Vector2(440, 30)
+		p.size = Vector2(170, 76)
+		p.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		Cute.style_label(p, 52, Color(0.2, 0.6, 0.25), Color.WHITE, 8)
+		add_child(p)
+
+	func _draw() -> void:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1, 0.96, 0.85)
+		sb.set_corner_radius_all(18)
+		sb.border_color = Color(1, 0.75, 0.3)
+		sb.set_border_width_all(4)
+		draw_style_box(sb, Rect2(Vector2.ZERO, size))
 
 
 func _open(id: String, defer := false) -> void:
