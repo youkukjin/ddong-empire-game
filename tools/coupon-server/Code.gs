@@ -3,7 +3,7 @@
 var PASSWORD = "__PASSWORD__";
 
 var ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-var MAX_COINS = 100000, MAX_RUNES = 3, MAX_RUNE_GRADE = 2, MAX_PEOPLE = 500;
+var MAX_COINS = 1000000, MAX_RUNES = 3, MAX_RUNE_GRADE = 2, MAX_PEOPLE = 500;
 var PRESETS = {
   coins1000: { coins: 1000, rn: 0, rg: 0, name: "똥전 1,000" },
   coins5000: { coins: 5000, rn: 0, rg: 0, name: "똥전 5,000" },
@@ -138,7 +138,7 @@ button.small{width:auto;padding:6px 12px;font-size:14px;background:#f1e4cf;color
 <button class="opt" data-p="coins5000">똥전 5,000</button>
 <button class="opt" data-p="rune">룬 하나</button>
 <button class="opt" data-p="custom">똥전 직접 정하기</button>
-<input id="coins" type="number" min="1" max="100000" value="2000" placeholder="똥전 개수 (최대 100,000)" class="hidden">
+<input id="coins" type="number" min="1" max="1000000" value="2000" placeholder="똥전 개수 (최대 1,000,000)" class="hidden">
 <h2>2. 몇 명까지 받을 수 있나요?</h2>
 <input id="people" type="number" min="0" max="500" value="100" placeholder="명 수 (비우면 제한 없음)">
 <div class="hint">비우거나 0이면 제한 없음 (최대 500명)</div>
