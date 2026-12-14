@@ -1357,6 +1357,7 @@ func _finish_tower() -> void:
 		runes.append(rid)
 	Save.tower_end(cleared, rules.tower_checkpoint_new)
 	Save.tower_set_snapshot(rules.tower_snapshot)
+	Rank.submit_tower(get_tree(), Save.tower_best(), rules.hero_id, Save.country())    # 탑 순위표 (주소가 있을 때)
 	var record := cleared > old_best
 	Sound.jingle(record)
 	if view3d:

@@ -1174,7 +1174,7 @@ func tower_power() -> float:
 	return (1.0 + f * Remote.num("tower_lin") + Remote.num("tower_acc") * pow(f, 1.7)) * pow(Remote.num("tower_streak_mult"), tower_streak())
 
 
-## 이번 도전에서 쓰러지지 않고 연속으로 깬 층이 10개 늘 때마다 1단계 [제안: 2026-12-13 "10층 연속 깨면 많이 쎄지게"]
+## 이번 도전에서 쓰러지지 않고 연속으로 올라간 층이 3개 늘 때마다 1단계 [제안: 2026-12-14 오빠 "3층을 올라가면 굉장히 강해지고"]
 func tower_streak() -> int:
 	return mini(maxi(tower_floor - tower_start, 0) / maxi(int(Remote.num("tower_streak_floors")), 1), 15)    # 숫자가 터지지 않게 15단계에서 멈춰요
 

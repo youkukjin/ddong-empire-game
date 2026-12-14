@@ -159,7 +159,7 @@ func _refresh_debug() -> void:
 
 
 func _shift(d: int) -> void:
-	stage = posmod(stage + d, Rules.STAGES.size())
+	stage = posmod(stage + d, Rules.STAGES.size() + 1)    # 맨 끝은 무한의 탑
 	_fill()
 
 
@@ -167,11 +167,18 @@ func _shift(d: int) -> void:
 ## 구글 연동이 되면 세계 순위 목록에 내 줄을 파란 테두리로 강조하고,
 ## 연동이 안 되거나 못 불러오면 이 기기 기록을 같은 화면에 보여 줘요.
 func _fill() -> void:
-	stage_label.text = ("[지옥] " if hell else ("[어려움] " if hard else "")) + String(Rules.STAGES[stage].name)
+	if _is_tower():
+		stage_label.text = "무한의 탑"
+	else:
+		stage_label.text = ("[지옥] " if hell else ("[어려움] " if hard else "")) + String(Rules.STAGES[stage].name)
 	for c in list.get_children():
 		c.queue_free()
 	if Rank.enabled():
 		_fill_server()
+		return
+	if _is_tower():
+		world = false
+		_message("무한의 탑 순위표는 서버 순위표가 켜지면 볼 수 있어요.\n내 최고 기록: %d층" % Save.tower_best())
 		return
 	if Leaderboard.available(stage, hard) and not hell:
 		world = true
@@ -187,6 +194,10 @@ func _fill() -> void:
 	_show_local("구글 연동을 하면 세계 순위도 함께 보여요")
 
 
+func _is_tower() -> bool:
+	return stage >= Rules.STAGES.size()
+
+
 ## 서버 순위표 (닉네임 표시, 주마다 시즌). 받는 동안 이 기기 기록은 안 보여 줘요.
 var _req := 0
 
@@ -197,7 +208,7 @@ func _fill_server() -> void:
 	_req += 1
 	var my := _req
 	var st := stage
-	var hd := 2 if hell else (1 if hard else 0)
+	var hd := 0 if _is_tower() else (2 if hell else (1 if hard else 0))    # 탑은 난이도 없이 하나
 	var old := Rank.cached(st, hd)
 	if old.is_empty():
 		_message("불러오는 중...")
@@ -212,7 +223,7 @@ func _fill_server() -> void:
 				head.text = "이번 시즌 · 지난번에 받은 순위"
 				return
 			world = false
-			_show_local("세계 순위를 못 불러와서 이 기기 기록이에요")
+			_message("세계 순위를 못 불러왔어요.\n내 최고 기록: %d층" % Save.tower_best()) if _is_tower() else _show_local("세계 순위를 못 불러와서 이 기기 기록이에요")
 			return
 		head.text = "이번 시즌 · %d일 남음 · %d명" % [int(r.get("days_left", 0)), int(r.get("total", 0))]
 		show_world(Rank.parse(r)))
@@ -253,7 +264,7 @@ func _show_rewards() -> void:
 	Cute.style_label(t, 38, Color(0.35, 0.2, 0.12))
 	col.add_child(t)
 	var note := Label.new()
-	note.text = "시즌은 일주일(월요일 0시에 새로 시작)이에요. 끝나면 무대·난이도 순위표 중 가장 좋은 순위로 똥전을 한 번 받아요."
+	note.text = "시즌은 일주일(월요일 0시에 새로 시작)이에요. 끝나면 무대·난이도·무한의 탑 순위표 중 가장 좋은 순위로 똥전을 한 번 받아요."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Cute.style_label(note, 22, Color(0.5, 0.38, 0.3))
 	col.add_child(note)
@@ -427,11 +438,11 @@ func _row(place: int, r: Dictionary) -> Control:
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(right)
 	var t := Label.new()
-	t.text = StageBase.time_text(float(r.time))
+	t.text = ("%d층" % int(r.get("floor", 0))) if _is_tower() else StageBase.time_text(float(r.time))
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	Cute.style_label(t, 40, Color(0.85, 0.4, 0.2))
 	right.add_child(t)
-	if r.get("cleared", false):
+	if r.get("cleared", false) and not _is_tower():
 		var star := Label.new()
 		star.text = ("드래곤" if String(Rules.STAGES[stage].get("final", "")) != "" else "대마왕") + " 처치 ★"
 		star.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
