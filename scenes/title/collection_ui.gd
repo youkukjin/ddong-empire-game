@@ -398,10 +398,11 @@ class OutfitRow extends Control:
 			cam.look_at_from_position(Vector3(0, 2.2, 8.2), Vector3(0, 1.3, 0), Vector3.UP)
 		else:
 			cam.look_at_from_position(Vector3(0, 1.9, 6.4), Vector3(0, 1.08, 0), Vector3.UP)
+		# 몸(_body)·머리 높이(_top)는 화면에 올라온 뒤(ready)에 생겨서, 그 뒤에 입혀야 옷이 몸에 붙어요
 		var hero := HeroModels.make(hid)
 		hero.rotation.y = -0.4
 		vp.add_child(hero)
-		HeroModels.apply_gear(hero, {"equip": worn})
+		hero.ready.connect(func(): HeroModels.apply_gear(hero, {"equip": worn}), CONNECT_ONE_SHOT)
 		box.position = Vector2(4, 0)
 		add_child(box)
 		queue_redraw()
