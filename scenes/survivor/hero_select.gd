@@ -775,16 +775,21 @@ func _process(_dt: float) -> void:
 		return
 	var target := -float(_scroll.scroll_horizontal) / 720.0 * TAU / float(Rules.HEROES.size())
 	_ring.rotation.y = lerp_angle(_ring.rotation.y, target, 0.25)
-	_page_label.text = "%d / %d" % [_page() + 1, Rules.HEROES.size()]
+	var pt := "%d / %d" % [_page() + 1, Rules.HEROES.size()]
+	if _page_label.text != pt:
+		_page_label.text = pt
 	_icons_near(_page())
 
 
 ## 스킬 3D 그림은 보이는 카드(와 양옆)에만 만들어요. 멀어지면 지워서 폰이 버거워지지 않게
 var _icon_page := -1
+var _icons_paused := false
 func _icons_near(p: int) -> void:
-	if p == _icon_page:
+	var panel_open := _panel != null
+	if p == _icon_page and panel_open == _icons_paused:
 		return
 	_icon_page = p
+	_icons_paused = panel_open
 	var ids := Rules.HEROES.keys()
 	for i in ids.size():
 		var near := absi(i - p) <= 1
@@ -797,6 +802,15 @@ func _icons_near(p: int) -> void:
 			elif not near and tile.icon_view != null:
 				tile.icon_view.queue_free()
 				tile.icon_view = null
+			# 지금 보이는 카드(와 창이 안 덮을 때)만 계속 그려요. 나머지는 멈춰서 폰이 가벼워져요 (2026-12-14 렉)
+			if tile.icon_view != null:
+				var vp := tile.icon_view.get_child(0) as SubViewport
+				if panel_open:
+					vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+				elif i != p:
+					vp.render_target_update_mode = SubViewport.UPDATE_ONCE    # 옆 카드는 한 번만 그려 둬요
+				else:
+					vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 
 
 ## 스킬 타일: 왼쪽 3D 그림, 오른쪽 이름·큰 Lv·다음 비용. 누르면 레벨업.
