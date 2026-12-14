@@ -1367,47 +1367,65 @@ func _sync_eshots(rules) -> void:
 		seen[sh.id] = true
 		var m: Node3D = _eshots.get(sh.id)
 		if m == null:
-			# 크고 밝은 3D 탄: 노란 윤곽 빛 껍질 + 주황 몸 + 하얀 속 + 불꽃 꼬리
+			# 진짜 화살: 금속 촉 + 나무 몸대 + 빨간 깃 3장 + 은은한 빛 꼬리 (앞쪽 +X, 날아가는 방향으로 돌려요)
 			m = Node3D.new()
 			var rr: float = Rules.ARCHER_SHOT_R * K * 2.6
-			var shell := MeshInstance3D.new()
-			var s0 := SphereMesh.new()
-			s0.radius = rr * 1.45
-			s0.height = s0.radius * 2.0
-			shell.mesh = s0
-			var sm := StandardMaterial3D.new()    # 반투명 노란 윤곽 빛
-			sm.albedo_color = Color(1.0, 0.95, 0.3, 0.4)
-			sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			shell.material_override = sm
-			m.add_child(shell)
-			var body := MeshInstance3D.new()
-			var s1 := SphereMesh.new()
-			s1.radius = rr
-			s1.height = rr * 2.0
-			body.mesh = s1
-			body.material_override = Kit.mat(Color(1.0, 0.42, 0.1), 2.5, 0.4, true, false)
-			m.add_child(body)
-			var core := MeshInstance3D.new()
-			var s2 := SphereMesh.new()
-			s2.radius = rr * 0.5
-			s2.height = rr
-			core.mesh = s2
-			core.material_override = Kit.mat(Color(1.0, 0.95, 0.6), 3.0, 0.3, true, false)
-			core.position = Vector3(0, rr * 0.15, rr * 0.35)
-			m.add_child(core)
-			var tail := MeshInstance3D.new()
-			var s3 := SphereMesh.new()
-			s3.radius = rr * 0.7
-			s3.height = rr * 1.4
-			tail.mesh = s3
-			tail.material_override = Kit.mat(Color(1.0, 0.25, 0.05), 2.0, 0.5, true, false)
-			tail.position = Vector3(-sh.vel.x, 0, -sh.vel.y).normalized() * rr * 1.5 if sh.has("vel") else Vector3.ZERO
-			m.add_child(tail)
+			var L := rr * 4.2
+			var arrow := Node3D.new()
+			arrow.name = "arrow"
+			m.add_child(arrow)
+			var shaft := MeshInstance3D.new()
+			var sc := CylinderMesh.new()
+			sc.top_radius = rr * 0.16
+			sc.bottom_radius = rr * 0.16
+			sc.height = L
+			sc.radial_segments = 10
+			shaft.mesh = sc
+			shaft.material_override = Kit.mat(Color(0.95, 0.72, 0.3), 0.9, 0.45, false, true)
+			shaft.rotation.z = PI / 2.0
+			arrow.add_child(shaft)
+			var head := MeshInstance3D.new()
+			var hc := CylinderMesh.new()
+			hc.top_radius = 0.0
+			hc.bottom_radius = rr * 0.55
+			hc.height = rr * 1.5
+			hc.radial_segments = 4
+			head.mesh = hc
+			head.material_override = Kit.mat(Color(0.85, 0.9, 1.0), 1.4, 0.2, false, true)
+			head.rotation.z = -PI / 2.0
+			head.position = Vector3(L * 0.5 + rr * 0.6, 0, 0)
+			arrow.add_child(head)
+			var fmat := Kit.mat(Color(1.0, 0.25, 0.2), 1.6, 0.5, false, true)
+			for fi in 3:
+				var fin := MeshInstance3D.new()
+				var fb := BoxMesh.new()
+				fb.size = Vector3(rr * 1.2, rr * 0.05, rr * 0.7)
+				fin.mesh = fb
+				fin.material_override = fmat
+				fin.position = Vector3(-L * 0.5 + rr * 0.55, 0, 0)
+				fin.rotation.x = fi * PI / 3.0
+				fin.position += Vector3(0, 0, 0)
+				arrow.add_child(fin)
+			var trail := MeshInstance3D.new()
+			var tc := CylinderMesh.new()
+			tc.top_radius = rr * 0.04
+			tc.bottom_radius = rr * 0.5
+			tc.height = L * 1.1
+			trail.mesh = tc
+			var tm := StandardMaterial3D.new()
+			tm.albedo_color = Color(1.0, 0.8, 0.35, 0.28)
+			tm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			tm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			trail.material_override = tm
+			trail.rotation.z = PI / 2.0
+			trail.position = Vector3(-L * 0.95, 0, 0)
+			arrow.add_child(trail)
+			if sh.has("vel"):
+				arrow.rotation.y = -atan2(float(sh.vel.y), float(sh.vel.x))
 			add_child(m)
 			_eshots[sh.id] = m
 		m.position = to3(sh.pos, 0.8)
-		m.scale = Vector3.ONE * (1.0 + 0.12 * sin(Time.get_ticks_msec() * 0.015))
+		m.scale = Vector3.ONE
 	for id in _eshots.keys():
 		if not seen.has(id):
 			(_eshots[id] as Node3D).queue_free()

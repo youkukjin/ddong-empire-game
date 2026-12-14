@@ -23,7 +23,7 @@ func _main() -> void:
 		Save.set_survivor_stage(c[0])
 		paused = false
 		change_scene_to_file("res://scenes/survivor/survivor.tscn")
-		for i in 6:
+		for i in 20:
 			await process_frame
 		var sv = current_scene
 		sv.skip_intro()
@@ -45,7 +45,7 @@ func _main() -> void:
 		Save.set_survivor_stage(c[0])
 		paused = false
 		change_scene_to_file("res://scenes/survivor/survivor.tscn")
-		for i in 6:
+		for i in 20:
 			await process_frame
 		var sv = current_scene
 		sv.skip_intro()
