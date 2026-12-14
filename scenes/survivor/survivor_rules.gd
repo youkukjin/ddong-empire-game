@@ -1120,6 +1120,7 @@ const TOWER_CONDS := ["", "fast", "swarm", "tough"]    # 층 조건: 보통 / �
 const TOWER_COND_NAME := {"": "", "fast": "빠른 적 층", "swarm": "떼거리 층", "tough": "단단한 적 층"}
 const TOWER_BOSS_KINDS := ["bat", "golem", "wyrm", "captain"]
 static var tower_mode := false       # 탑 창이 켜 두면 서바이버 화면이 탑으로 시작해요 (한 번 쓰고 꺼요)
+static var rank_from_tower := false    # 탑 창의 '순위표' 버튼으로 순위표에 들어왔으면 true (닫으면 탑 창으로)
 static var from_tower := false       # 탑 창에서 캐릭터 고르기로 들어왔으면 true
 var tower := false
 var tower_floor := 1
