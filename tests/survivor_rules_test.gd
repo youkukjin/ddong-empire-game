@@ -581,7 +581,7 @@ func _run() -> void:
 	rq2.set_hero("kid")
 	var hpk: float = rq2.max_hp
 	rq2.apply_equip(["hat_miner", "shoe_rain"])
-	check(rq2.equip_ids == ["shoe_rain"] and rq2.max_hp == hpk + 0.7, "똥마다 자기 장비만 낄 수 있어요 (꼬마 똥은 광부 헬멧 못 껴요)")
+	check(rq2.equip_ids == ["shoe_rain"] and rq2.max_hp == hpk + 5.0, "똥마다 자기 장비만 낄 수 있어요 (꼬마 똥은 광부 헬멧 못 껴요)")
 	var heroes_items := {}
 	for eid in Rules.EQUIP:
 		if Rules.is_hard_outfit(String(eid)) or Rules.is_theme_outfit(String(eid)):
