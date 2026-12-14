@@ -14,6 +14,7 @@ const DeathPortrait := preload("res://scenes/survivor/death_portrait.gd")
 const Ads := preload("res://scripts/ads.gd")
 const Leaderboard := preload("res://scripts/leaderboard.gd")
 const Rank := preload("res://scripts/rank.gd")
+const PowerSaver := preload("res://scripts/power_saver.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const Stats := preload("res://scripts/stats.gd")
 const FlagIcon := preload("res://scripts/art/flag_icon.gd")
@@ -82,7 +83,6 @@ var boss_labels: Array = []
 var boss_bars: Array = []
 var skills_label: Label
 var dmg_label: Label    # 게임 중 스킬별 피해 (2026-11-29 사용자: "게임 중에도 어떤 스킬이 데미지를 얼마나 주고 있는지")
-var _dmg_t := 0.0
 var hp_text: Label
 
 
@@ -271,6 +271,22 @@ func _build_hud() -> void:
 	skills_label.size = Vector2(480, 110)
 	skills_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	skills_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	# 아래쪽 스킬·피해 글은 스틱과 겹치지 않게 오른쪽 아래로 옮기고, 버튼으로 접고 펼쳐요 (기본: 접힘)
+	dmg_label.position = Vector2(340, 940)
+	dmg_label.size = Vector2(360, 130)
+	dmg_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	skills_label.position = Vector2(300, 1070)
+	skills_label.size = Vector2(400, 110)
+	skills_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_info_open = bool(Save.get_value("hud_info_open", false, "display"))
+	_info_btn = Cute.button("", Vector2(128, 56), 22, Color(0.6, 0.75, 1.0))
+	_info_btn.position = Vector2(572, 1190)
+	_info_btn.pressed.connect(func() -> void:
+		_info_open = not _info_open
+		Save.set_value("hud_info_open", _info_open, "display")
+		_apply_info_open())
+	hud_root.add_child(_info_btn)
+	_apply_info_open()
 	var nav := ItemNav.new()    # 떨어진 아이템 길잡이 화살표
 	nav.set_meta("_fit_done", true)    # 화면 전체에 그려요 (긴 폰 맞춤에서 옮기지 않게)
 	nav.stage = self
@@ -386,17 +402,17 @@ func _refresh_hud() -> void:
 		impact(CENTER + Vector2(0, -200), "신기록! 계속 버텨요!", Color(1, 0.85, 0.3), 1.2)
 		_sfx("power", 1.3, -2.0)
 	info_label.text = "Lv %d   물리친 적 %d" % [rules.level, rules.kills]
-	var parts: Array = []
-	for id in rules.weapons:
-		parts.append((Rules.WEAPONS[id].evo + "★") if rules.evolved.has(id) else "%s%d" % [rules.weapon_name(id), rules.weapons[id]])
-	for id in rules.passives:
-		parts.append("%s%d" % [rules.passive_name(id), rules.passives[id]])
-	for id in rules.traits:
-		parts.append("%s×%d" % [Rules.TRAITS[id].name, rules.traits[id]])
-	skills_label.text = "  ".join(parts)
-	_dmg_t -= get_process_delta_time()
-	if _dmg_t <= 0.0:
-		_dmg_t = 0.5
+	_skills_t -= get_process_delta_time()
+	if _info_open and _skills_t <= 0.0:    # 접혀 있으면 만들지 않고, 펼쳤어도 0.3초에 한 번만 (매 프레임 글 만들기 방지)
+		_skills_t = 0.3
+		var parts: Array = []
+		for id in rules.weapons:
+			parts.append((Rules.WEAPONS[id].evo + "★") if rules.evolved.has(id) else "%s%d" % [rules.weapon_name(id), rules.weapons[id]])
+		for id in rules.passives:
+			parts.append("%s%d" % [rules.passive_name(id), rules.passives[id]])
+		for id in rules.traits:
+			parts.append("%s×%d" % [Rules.TRAITS[id].name, rules.traits[id]])
+		skills_label.text = "  ".join(parts)
 		var rep: Array = rules.damage_report()
 		var total := 0.0
 		for r in rep:
@@ -555,7 +571,8 @@ func _play_process(delta: float) -> void:
 		float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)),
 		float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)) - float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)))
 	var dir: Vector2 = move if keys == Vector2.ZERO else keys.normalized()
-	var events: Array = rules.tick(delta * (view3d.evo_slow() if view3d else 1.0), dir)
+	# 프레임이 한 번 늦어져도 한 걸음이 갑자기 커지지 않게 (뚝 끊겼다 튀는 느낌 방지)
+	var events: Array = rules.tick(minf(delta, 0.05) * (view3d.evo_slow() if view3d else 1.0), dir)
 	for ev in events:
 		_on_event(ev)
 	while not rules.outfit_drop_fx.is_empty():
@@ -1014,6 +1031,17 @@ func _fit_storm_edge() -> void:
 		(_storm_edge.material as ShaderMaterial).set_shader_parameter("aspect", _storm_edge.size.x / _storm_edge.size.y)
 
 
+var _info_open := false
+var _skills_t := 0.0
+var _info_btn: Button
+
+
+func _apply_info_open() -> void:
+	dmg_label.visible = _info_open
+	skills_label.visible = _info_open
+	_info_btn.text = "정보 접기" if _info_open else "정보 보기"
+
+
 var _touch_idx := 0
 var _held_idx := -1             # 카드 창이 뜬 채로 계속 누르고 있는 손가락 (닫히면 조이스틱이 이어져요)
 var _held_pos := Vector2.ZERO
@@ -1029,22 +1057,30 @@ func _play_input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
+			if _touching:
+				return    # 이미 한 손가락이 스틱을 잡고 있으면 다른 손가락은 무시 (스틱이 끊기지 않게)
 			_touching = true
 			_touch_idx = event.index
 			_origin = event.position
 			_finger = event.position
 			move = Vector2.ZERO
-		else:
+		elif _touching and event.index == _touch_idx:
 			_touching = false
 			move = Vector2.ZERO
-	elif event is InputEventScreenDrag and _touching:
+	elif event is InputEventScreenDrag and _touching and event.index == _touch_idx:
 		_finger = event.position
-		var d: Vector2 = _finger - _origin
-		# 손가락이 너무 멀리 가면 받침이 따라와요
-		if d.length() > JOY_R:
-			_origin = _finger - d.normalized() * JOY_R
-			d = _finger - _origin
-		move = d / JOY_R if d.length() > 8.0 else Vector2.ZERO
+		_apply_stick()
+
+
+## 손가락 위치 -> 이동 방향. 입력이 들어오는 순간 바로 최신 값으로 바꿔요 (프레임을 기다리지 않아요).
+## 감도(받침 반지름)와 데드존은 설정 창에서 고르고, 기본값은 예전 느낌 그대로예요.
+func _apply_stick() -> void:
+	var r: float = JOY_R / PowerSaver.stick_sens()
+	var d: Vector2 = _finger - _origin
+	if d.length() > r:    # 손가락이 너무 멀리 가면 받침이 따라와요
+		_origin = _finger - d.normalized() * r
+		d = _finger - _origin
+	move = d / r if d.length() > PowerSaver.stick_dead() else Vector2.ZERO
 
 
 func _on_paused() -> void:
@@ -1734,9 +1770,14 @@ class Joystick extends Control:
 	func _draw() -> void:
 		if not on:
 			return
-		draw_circle(origin, 90.0, Color(1, 1, 1, 0.14))
-		draw_arc(origin, 90.0, 0, TAU, 48, Color(1, 1, 1, 0.5), 4.0)
-		draw_circle(finger, 38.0, Color(1, 0.85, 0.4, 0.55))
+		# 화면 가장자리에서 받침이 잘리지 않게, 그림만 안쪽으로 밀어요 (움직임 계산은 그대로)
+		var m := 90.0 + 8.0
+		var sz := get_viewport_rect().size if get_viewport() else Vector2(720, 1280)
+		var shown := Vector2(clampf(origin.x, m, maxf(m, sz.x - m)), clampf(origin.y, m, maxf(m, sz.y - m)))
+		var f := finger + (shown - origin)
+		draw_circle(shown, 90.0, Color(1, 1, 1, 0.14))
+		draw_arc(shown, 90.0, 0, TAU, 48, Color(1, 1, 1, 0.5), 4.0)
+		draw_circle(f, 38.0, Color(1, 0.85, 0.4, 0.55))
 
 
 ## 보스가 옷을 떨어뜨렸어요: 바로 옷장에 들어가요

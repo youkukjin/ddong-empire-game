@@ -2,6 +2,7 @@ extends "res://tests/test_base.gd"
 ## 서바이버 화면 자동 확인이에요: 장 고르기에서 들어가서 끌어 움직이고, 카드를 고르고, 끝까지 가요.
 ## 실행: godot --headless --path . -s tests/survivor_test.gd
 const Ads := preload("res://scripts/ads.gd")
+const PowerSaver := preload("res://scripts/power_saver.gd")
 
 
 func _run() -> void:
@@ -26,6 +27,32 @@ func _run() -> void:
 	var x: float = s.rules.hero.x
 	await frames(10)
 	check(absf(s.rules.hero.x - x) < 1.0, "손을 떼면 멈춰요")
+
+	# 두 번째 손가락은 스틱을 끊지 않아요 (2026-12-14 점검 의견)
+	touch(s, Vector2(400, 400), true)
+	drag(s, Vector2(520, 400))
+	var e2 := InputEventScreenTouch.new()
+	e2.index = 1
+	e2.position = Vector2(100, 100)
+	e2.pressed = true
+	s._play_input(e2)
+	e2.pressed = false
+	s._play_input(e2)
+	check(s._touching and s.move.x > 0.5, "다른 손가락을 댔다 떼도 스틱이 이어져요")
+	var e3 := InputEventScreenDrag.new()
+	e3.index = 1
+	e3.position = Vector2(100, 900)
+	s._play_input(e3)
+	check(s.move.x > 0.5 and absf(s.move.y) < 0.2, "다른 손가락 끌기는 스틱 값을 안 바꿔요")
+	touch(s, Vector2(520, 400), false)
+	check(not s._touching and s.move == Vector2.ZERO, "스틱 손가락을 떼면 멈춰요")
+	# 데드존·감도 (기본값은 예전 느낌)
+	check(is_equal_approx(PowerSaver.stick_sens(), 1.0) and is_equal_approx(PowerSaver.stick_dead(), 8.0), "스틱 기본값은 감도 1.0, 데드존 8")
+	# 접는 정보 글
+	check(s._info_btn != null and not s.skills_label.visible, "하단 정보 글은 처음에 접혀 있어요")
+	s._info_btn.pressed.emit()
+	check(s.skills_label.visible and s.dmg_label.visible, "버튼으로 펼쳐요")
+	s._info_btn.pressed.emit()
 
 	# 레벨업 카드
 	s.rules.gems.append({"pos": s.rules.hero, "value": 30})

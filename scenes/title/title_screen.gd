@@ -366,7 +366,7 @@ func _open_sound_settings() -> void:
 	add_child(shade)
 	_sound_panel = shade
 	var box := PanelContainer.new()
-	box.position = Vector2(80, 320)
+	box.position = Vector2(80, 130)
 	box.size = Vector2(560, 570)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(1, 0.97, 0.9)
@@ -440,6 +440,34 @@ func _open_sound_settings() -> void:
 	saver.custom_minimum_size = Vector2(480, 64)
 	saver.toggled.connect(func(on: bool) -> void: PowerSaver.set_saver(on))
 	col.add_child(saver)
+	var lowfx := CheckButton.new()
+	lowfx.name = "Check_효과줄이기"
+	lowfx.text = "효과 줄이기"
+	lowfx.button_pressed = PowerSaver.low_fx()
+	for k in ["font_color", "font_pressed_color", "font_hover_color"]:
+		lowfx.add_theme_color_override(k, Color(0.35, 0.2, 0.12))
+	lowfx.add_theme_font_size_override("font_size", 30)
+	lowfx.custom_minimum_size = Vector2(480, 64)
+	lowfx.toggled.connect(func(on: bool) -> void: PowerSaver.set_low_fx(on))
+	col.add_child(lowfx)
+	for item in [["스틱 감도", PowerSaver.stick_sens(), 0.6, 1.6, 0.1, "Slider_감도"], ["스틱 데드존", PowerSaver.stick_dead(), 0.0, 30.0, 2.0, "Slider_데드존"]]:
+		var sl2 := HSlider.new()
+		sl2.name = String(item[5])
+		sl2.min_value = float(item[2])
+		sl2.max_value = float(item[3])
+		sl2.step = float(item[4])
+		sl2.value = float(item[1])
+		sl2.custom_minimum_size = Vector2(480, 44)
+		var lab2 := Label.new()
+		lab2.text = String(item[0])
+		Cute.style_label(lab2, 28, Color(0.35, 0.2, 0.12))
+		col.add_child(lab2)
+		col.add_child(sl2)
+		sl2.value_changed.connect(func(v: float) -> void:
+			if String(item[5]) == "Slider_감도":
+				PowerSaver.set_stick_sens(v)
+			else:
+				PowerSaver.set_stick_dead(v))
 	var hint := Label.new()
 	hint.text = "폰이 뜨거우면 켜 보세요. 조금 덜 부드러워요."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART    # 영어는 길어서 줄을 바꿔요

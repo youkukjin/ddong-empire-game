@@ -30,3 +30,29 @@ static func target_fps() -> int:
 ## 앱을 켤 때, 원격 설정을 받았을 때, 설정을 바꿀 때 불러요.
 static func apply() -> void:
 	Engine.max_fps = target_fps()
+
+
+## ---- 스틱 감도·데드존·효과 줄이기 (2026-12-14 플레이 점검 의견) ----
+## 기본값은 예전 느낌 그대로예요 (감도 1.0, 데드존 8픽셀, 효과 줄이기 꺼짐).
+static func stick_sens() -> float:
+	return clampf(float(Save.get_value("stick_sens", 1.0, "display")), 0.6, 1.6)
+
+
+static func set_stick_sens(v: float) -> void:
+	Save.set_value("stick_sens", clampf(v, 0.6, 1.6), "display")
+
+
+static func stick_dead() -> float:
+	return clampf(float(Save.get_value("stick_dead", 8.0, "display")), 0.0, 30.0)
+
+
+static func set_stick_dead(v: float) -> void:
+	Save.set_value("stick_dead", clampf(v, 0.0, 30.0), "display")
+
+
+static func low_fx() -> bool:
+	return int(Save.get_value("low_fx", 0, "display")) == 1
+
+
+static func set_low_fx(on: bool) -> void:
+	Save.set_value("low_fx", 1 if on else 0, "display")
