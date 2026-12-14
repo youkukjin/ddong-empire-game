@@ -16,6 +16,7 @@ const SALT := "ddong-rank-v1"    # 서버(Code.gs)와 같아야 해요. 앱 안�
 const SECTION := "rank"
 const TIMEOUT := 12.0
 const MIN_MS := 5000
+const TOWER_STAGE := 10    # 무한의 탑 순위표 번호 (무대 0~9 다음). 점수는 깬 층수(밀리초 자리에 층수를 넣어요)
 const TIERS := ["top1", "top10", "top30", "top50", "join"]
 const TIER_NAMES := {"top1": "상위 1%", "top10": "상위 10%", "top30": "상위 30%", "top50": "상위 50%", "join": "참여"}
 
@@ -78,6 +79,19 @@ static func submit(tree: SceneTree, stage: int, time_sec: float, hero: String, c
 	var ms := int(time_sec * 1000.0)
 	if not pend.has(k) or int(pend[k].ms) < ms or String(pend[k].ym) != _ym():
 		pend[k] = {"ms": ms, "hero": hero, "country": country, "ym": _ym()}
+		Save.set_value("pending", pend, SECTION)
+	flush(tree)
+
+
+## 무한의 탑이 끝나면 불러요: 최고로 깬 층을 서버 순위표(탑)에 올려요 [제안: 2026-12-14 "무한의 탑도 순위표에, 시즌 똥전"]
+static func submit_tower(tree: SceneTree, floors: int, hero: String, country: String) -> void:
+	if not enabled() or floors < 1:
+		return
+	Daily.bump("rank")
+	var pend: Dictionary = Save.get_value("pending", {}, SECTION)
+	var k := _key(TOWER_STAGE, 0)
+	if not pend.has(k) or int(pend[k].ms) < floors or String(pend[k].ym) != _ym():
+		pend[k] = {"ms": floors, "hero": hero, "country": country, "ym": _ym()}
 		Save.set_value("pending", pend, SECTION)
 	flush(tree)
 
@@ -169,6 +183,8 @@ static func prefetch(tree: SceneTree, count := 10) -> void:
 
 static func _prefetch_next(tree: SceneTree, i: int, count: int) -> void:
 	if i >= count * 3 or not tree:
+		if i == count * 3 and tree:
+			load_board(tree, TOWER_STAGE, 0, func(_r: Dictionary) -> void: pass)    # 무한의 탑 순위표도 미리
 		return
 	load_board(tree, i % count, i / count, func(r: Dictionary) -> void:
 		if r.is_empty() and i > 0:
@@ -212,7 +228,7 @@ static func parse(r: Dictionary) -> Dictionary:
 
 static func _entry(e: Dictionary) -> Dictionary:
 	return {"rank": int(e.get("rank", 0)), "name": String(e.get("name", "")), "time": float(e.get("score", 0)) / 1000.0,
-		"hero": String(e.get("hero", "")), "country": String(e.get("country", ""))}
+		"hero": String(e.get("hero", "")), "country": String(e.get("country", "")), "floor": int(e.get("score", 0))}
 
 
 ## 이 등급의 보상 똥전 (원격 설정)

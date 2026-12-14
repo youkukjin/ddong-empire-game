@@ -109,10 +109,10 @@ func _run() -> void:
 func _streak_check() -> void:
 	var r := _new_rules(1)
 	var base := r.tower_power()
-	r.tower_floor = 11
-	var f := 10.0
+	r.tower_floor = 4
+	var f := 3.0
 	var plain := 1.0 + f * Remote.num("tower_lin") + Remote.num("tower_acc") * pow(f, 1.7)
-	check(r.tower_streak() == 1, "10층 연속이면 1단계")
+	check(r.tower_streak() == 1, "3층 연속이면 1단계")
 	check(absf(r.tower_power() - plain * Remote.num("tower_streak_mult")) < 0.001, "연속 단계마다 배수가 곱해져요")
 	check(base < r.tower_power(), "더 세져요")
 	var c := _new_rules(11)

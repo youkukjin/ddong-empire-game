@@ -5,7 +5,9 @@
 // 받는 것: 무작위 기기 번호, 닉네임(욕설은 걸러요), 영웅, 나라, 버틴 시간. 그게 전부예요.
 var SALT = "ddong-rank-v1";           // scripts/rank.gd 의 SALT 와 같아야 해요
 var TZ = "Asia/Seoul";
-var STAGES = 10;
+var STAGES = 10;                      // 무대 0~9. 번호 10 은 무한의 탑 순위표 (점수 = 깬 층수, 난이도는 항상 0)
+var TOWER = 10;
+var MAX_TOWER = 100000;
 var MIN_MS = 5000;                    // 5초보다 짧은 기록은 버려요
 var MAX_MS = 3 * 3600 * 1000;         // 3시간보다 긴 기록은 버려요
 var TOP_N = 20;
@@ -106,7 +108,10 @@ function submit_(p) {
   var stage = Math.floor(Number(p.stage));
   var hard = p.hard === "2" ? 2 : (p.hard === "1" ? 1 : 0);    // 0 일반, 1 어려움, 2 지옥
   var ms = Math.floor(Number(p.ms));
-  if (dev.length < 6 || !(stage >= 0 && stage < STAGES) || !(ms >= MIN_MS && ms <= MAX_MS)) return { ok: false, msg: "bad" };
+  var tower = stage === TOWER;
+  if (tower) hard = 0;
+  var msOk = tower ? (ms >= 1 && ms <= MAX_TOWER) : (ms >= MIN_MS && ms <= MAX_MS);
+  if (dev.length < 6 || !(stage >= 0 && stage <= STAGES) || !msOk) return { ok: false, msg: "bad" };
   if (String(p.sig) !== sig_(dev, stage, hard, ms)) return { ok: false, msg: "sig" };
   var cache = CacheService.getScriptCache();
   var ck = "n" + dev;
@@ -158,7 +163,8 @@ function rows_(season, stage, hard) {
 
 function top_(p) {
   var stage = Math.floor(Number(p.stage)), hard = p.hard === "2" ? 2 : (p.hard === "1" ? 1 : 0);
-  if (!(stage >= 0 && stage < STAGES)) return { ok: false };
+  if (!(stage >= 0 && stage <= STAGES)) return { ok: false };
+  if (stage === TOWER) hard = 0;
   var season = seasonKey_(p);
   var ck = "t" + season + "|" + stage + "|" + hard;
   var cache = CacheService.getScriptCache();
@@ -221,7 +227,7 @@ function reward_(p) {
       var season = names[i], key = season + "|" + dev;
       if (done.getLastRow() >= 2 && done.getRange(2, 1, done.getLastRow() - 1, 1).createTextFinder(key).matchEntireCell(true).findNext()) continue;
       var best = 101, played = false;
-      for (var stage = 0; stage < STAGES; stage++) for (var hard = 0; hard < 3; hard++) {
+      for (var stage = 0; stage <= STAGES; stage++) for (var hard = 0; hard < 3; hard++) {
         var rows = rows_(season, stage, hard), idx = -1;
         for (var k = 0; k < rows.length; k++) if (rows[k].dev === dev) { idx = k; break; }
         if (idx < 0) continue;

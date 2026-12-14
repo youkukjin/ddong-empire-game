@@ -63,6 +63,17 @@ func _run() -> void:
 	check(parsed.top[0].hero == "ddongyeon" and not parsed.me.is_empty() and parsed.top[0].mine, "내 줄이 표시돼요")
 	check(int(got.days_left) == 9, "남은 날을 받아요")
 
+	# 무한의 탑 순위표: 층수가 점수, 더 낮은 층은 덮지 않아요
+	Rank.submit_tower(self, 0, "prince", "KR")
+	check(Save.get_value("pending", {}, "rank").is_empty(), "0층은 안 올려요")
+	Rank.submit_tower(self, 23, "prince", "KR")
+	await create_timer(2.0).timeout
+	var tbox := {}
+	Rank.load_board(self, Rank.TOWER_STAGE, 0, func(r: Dictionary) -> void: tbox.r = r)
+	await create_timer(1.5).timeout
+	var tp := Rank.parse(tbox.get("r", {}))
+	check(tp.top.size() == 1 and int(tp.top[0].floor) == 23, "탑 순위표에 23층이 보여요")
+
 	# 시즌 보상: 한 번만
 	var rbox := {}
 	Rank.claim_reward(self, func(r: Dictionary) -> void: rbox.r = r)
