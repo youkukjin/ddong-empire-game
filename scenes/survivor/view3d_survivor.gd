@@ -2912,8 +2912,8 @@ func _step_fx(delta: float) -> void:
 			"puff_out":    # 방귀 뭉치가 둘레로 확 퍼져요
 				var ko: float = 1.0 - (1.0 - k) * (1.0 - k)
 				node.position = hero3 + Vector3(0, 0.35 + ko * 0.25, 0) + f.dir * f.r * ko
-				node.scale = Vector3.ONE * f.s * (0.6 + ko * 0.9)
-				_fade(node, maxf(k - 0.45, 0.0) / 0.55)
+				node.scale = Vector3.ONE * f.s * 0.6 * (0.6 + ko * 0.9)    # 0.6배: 캐릭터·적 가림 줄이기 (오빠 "스킬 쓸 때 안 보여")
+				_fade(node, clampf(0.3 + maxf(k - 0.15, 0.0) / 0.85 * 0.7, 0.3, 1.0))
 				continue
 		var gi := node as GeometryInstance3D
 		if gi:
