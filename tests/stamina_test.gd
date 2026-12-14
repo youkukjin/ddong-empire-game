@@ -15,29 +15,29 @@ func _initialize() -> void:
 	DirAccess.remove_absolute(Save.path)
 	Stamina.now_override = 1000000
 	check(Stamina.current() == 30, "저장이 없으면 가득 30")
-	check(Stamina.spend() and Stamina.current() == 25, "한 판에 5 씀")
+	check(Stamina.spend() and Stamina.current() == 24, "한 판에 6 씀")
 	Stamina.now_override += 119
-	check(Stamina.current() == 25 and Stamina.seconds_to_next() == 1, "119초엔 아직 25, 1초 남음")
+	check(Stamina.current() == 24 and Stamina.seconds_to_next() == 1, "119초엔 아직 24, 1초 남음")
 	Stamina.now_override += 1
-	check(Stamina.current() == 26, "2분에 +1")
+	check(Stamina.current() == 25, "2분에 +1")
 	Stamina.now_override += 1200
 	check(Stamina.current() == 30, "오프라인 20분 지나면 가득, 최대 30 넘지 않음")
 	Stamina.now_override += 99999
 	check(Stamina.current() == 30 and Stamina.seconds_to_next() == 0, "오래 지나도 30")
-	for i in 6:
+	for i in 5:
 		Stamina.spend()
 	check(Stamina.current() == 0 and not Stamina.can_start(), "30 다 쓰면 0, 시작 불가")
 	check(not Stamina.spend() and Stamina.current() == 0, "모자라면 안 쓰고 false")
-	Stamina.now_override += 299
-	check(Stamina.current() == 4 and not Stamina.can_start(), "299초 후 4, 5 미만이라 불가")
+	Stamina.now_override += 719
+	check(Stamina.current() == 5 and not Stamina.can_start(), "719초 후 5, 6 미만이라 불가")
 	Stamina.now_override += 1
-	check(Stamina.current() == 5 and Stamina.can_start(), "300초 후 5, 가능")
+	check(Stamina.current() == 6 and Stamina.can_start(), "720초 후 6, 가능")
 	var t := Stamina.now_override
 	Stamina.now_override -= 5000
-	check(Stamina.current() <= 5, "시계를 뒤로 돌려도 안 늘어요")
+	check(Stamina.current() <= 6, "시계를 뒤로 돌려도 안 늘어요")
 	Stamina.now_override = t
 	Stamina.add(5)
-	check(Stamina.current() == 10, "광고 충전 +5")
+	check(Stamina.current() == 11, "광고 충전 +5")
 	Stamina.add(100)
 	check(Stamina.current() == 30, "충전해도 최대 30까지")
 	check(Stamina.ad_left_today() == 5, "하루 광고 5번")
