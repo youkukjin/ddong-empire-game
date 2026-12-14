@@ -14,7 +14,7 @@ func _initialize() -> void:
 func _main() -> void:
 	var a := OS.get_cmdline_user_args()
 	var first := int(a[0]) if a.size() > 0 else 1
-	for tier in [[1, 0], [20, 10], [50, 20]]:
+	for tier in [[1, 0], [20, 10], [50, 20], [100, 50]]:
 		var line := "영웅Lv%d 스킬Lv%d:" % [tier[0], tier[1]]
 		for hid in ["kid", "prince", "gassy", "rock"]:
 			var floors := 0.0

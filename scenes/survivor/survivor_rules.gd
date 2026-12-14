@@ -56,6 +56,21 @@ static func storm_rate_at(t: float) -> float:
 	return r
 
 
+## 탑 똥폭풍 [제안: 2026-12-14 "첫층은 그대로, 한 층 올라가면 1단계, 3단계까지"]: 1층 없음, 2층 1단계, 3층 2단계, 4층부터 3단계 유지. 원격 tower_storm 0이면 끔
+func tower_storm_stage() -> int:
+	if not tower or Remote.num("tower_storm") < 0.5:
+		return 0
+	return clampi(tower_floor - 1, 0, 3)
+
+
+## 탑 폭풍 피해 (1초에 최대 체력 비율): 일반 폭풍 단계 표 × 원격 tower_storm_mult (기본 0.4, 층이 짧아서 약하게)
+func tower_storm_rate() -> float:
+	var s := tower_storm_stage()
+	if s == 0:
+		return 0.0
+	return Remote.num("storm_dmg%d" % s) / 100.0 * Remote.num("tower_storm_mult")
+
+
 ## 화면에 보여 줄 폭풍 시작 시각 (예: "7분", "7분 30초")
 static func storm_label() -> String:
 	var t := int(round(storm_time()))
@@ -839,14 +854,14 @@ func tick(delta: float, move: Vector2) -> Array:
 	var ot := overtime()
 	hp = minf(max_hp, hp + (REGEN + bonus.regen) / (1.0 + ot * 0.8) * delta)
 	# 무한 모드의 똥 폭풍: 가만히 있어도 체력이 점점 더 빨리 줄어요 (갑옷도 소용없어요)
-	var ns := 0 if tower else storm_stage_at(time)    # 탑에는 똥폭풍이 없어요
+	var ns := tower_storm_stage() if tower else storm_stage_at(time)    # 탑은 층 번호로 폭풍 단계가 정해져요
 	if ns > storm_stage:
 		storm_stage = ns
 		ev.append({"type": "storm", "stage": ns})
 		_charm_storm(ns, ev)
 	revive_calm = maxf(revive_calm - delta, 0.0)
 	if ns > 0 and god_left <= 0.0 and revive_calm <= 0.0:
-		hp -= max_hp * storm_rate_at(time) * delta
+		hp -= max_hp * (tower_storm_rate() if tower else storm_rate_at(time)) * delta
 	god_left = maxf(god_left - delta, 0.0)
 	# 왕자 움직이기
 	if move.length() > 0.05:
@@ -1171,7 +1186,7 @@ func tower_big_boss() -> bool:
 ## 층이 오를수록 끝없이 세져요: 1 + 완만한 직선 + 가속 항
 func tower_power() -> float:
 	var f := float(tower_floor - 1)
-	return (1.0 + f * Remote.num("tower_lin") + Remote.num("tower_acc") * pow(f, 1.7)) * pow(Remote.num("tower_streak_mult"), tower_streak())
+	return (1.0 + f * Remote.num("tower_lin") + Remote.num("tower_acc") * pow(f, 1.7)) * pow(Remote.num("tower_streak_mult"), tower_streak()) * pow(1.0 + Remote.num("tower_ramp"), minf(f, 40.0))
 
 
 ## 이번 도전에서 쓰러지지 않고 연속으로 올라간 층이 3개 늘 때마다 1단계 [제안: 2026-12-14 오빠 "3층을 올라가면 굉장히 강해지고"]
