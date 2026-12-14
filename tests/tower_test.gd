@@ -18,6 +18,7 @@ func _new_rules(first: int) -> Rules:
 
 func _run() -> void:
 	_streak_check()
+	_storm_check()
 	var r := _new_rules(1)
 	check(r.tower and r.tower_floor == 1, "1층에서 시작")
 	var secs := Remote.num("tower_floor_sec")
@@ -113,7 +114,21 @@ func _streak_check() -> void:
 	var f := 3.0
 	var plain := 1.0 + f * Remote.num("tower_lin") + Remote.num("tower_acc") * pow(f, 1.7)
 	check(r.tower_streak() == 1, "3층 연속이면 1단계")
-	check(absf(r.tower_power() - plain * Remote.num("tower_streak_mult")) < 0.001, "연속 단계마다 배수가 곱해져요")
+	check(absf(r.tower_power() - plain * Remote.num("tower_streak_mult") * pow(1.0 + Remote.num("tower_ramp"), f)) < 0.001, "연속 단계마다 배수가 곱해져요")
 	check(base < r.tower_power(), "더 세져요")
 	var c := _new_rules(11)
 	check(c.tower_streak() == 0, "체크포인트에서 새로 시작하면 연속은 0부터")
+
+
+func _storm_check() -> void:
+	var r := _new_rules(1)
+	check(r.tower_storm_stage() == 0 and r.tower_storm_rate() == 0.0, "탑 1층은 폭풍 없음")
+	var want := [0, 1, 2, 3, 3, 3]
+	for f in range(1, 7):
+		r.tower_floor = f
+		check(r.tower_storm_stage() == want[f - 1], "탑 %d층 폭풍 %d단계" % [f, want[f - 1]])
+	r.tower_floor = 3
+	check(r.tower_storm_rate() > 0.0, "탑 3층 폭풍 피해 있음")
+	Remote._data["tower_storm"] = 0.0
+	check(r.tower_storm_stage() == 0, "원격으로 끄면 폭풍 없음")
+	Remote.reset()
