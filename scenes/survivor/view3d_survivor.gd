@@ -1284,8 +1284,8 @@ func _aim_mark(e, base: Vector3, s: float) -> void:
 				cm.height = 0.5
 				seg.mesh = cm
 				seg.material_override = Kit.mat(Color(1.0, 0.8, 0.3), 0.8, 0.5, false, true)
-				seg.position = Vector3(0.95 - cos(a0) * 0.65, 0, sin(a0) * 0.65)
-				seg.basis = Basis(Vector3.UP, a0) * Basis(Vector3.RIGHT, PI / 2.0)
+				seg.position = Vector3(0.35 + cos(a0) * 0.65, 0, sin(a0) * 0.65)
+				seg.basis = Basis(Vector3.UP, -a0) * Basis(Vector3.RIGHT, PI / 2.0)
 				arm.add_child(seg)
 			var str_ := MeshInstance3D.new()    # 시위
 			var sc := CylinderMesh.new()
@@ -1294,7 +1294,7 @@ func _aim_mark(e, base: Vector3, s: float) -> void:
 			sc.height = 1.35
 			str_.mesh = sc
 			str_.material_override = Kit.mat(Color(1, 1, 0.9), 1.5, 0.4, true, false)
-			str_.position = Vector3(0.52, 0, 0)
+			str_.position = Vector3(0.64, 0, 0)
 			str_.rotation.x = PI / 2.0
 			arm.add_child(str_)
 			var arrow := MeshInstance3D.new()    # 걸린 화살
@@ -1304,7 +1304,7 @@ func _aim_mark(e, base: Vector3, s: float) -> void:
 			ac.height = 1.0
 			arrow.mesh = ac
 			arrow.material_override = glow
-			arrow.position = Vector3(0.85, 0, 0)
+			arrow.position = Vector3(1.15, 0, 0)
 			arrow.rotation.z = PI / 2.0
 			arm.add_child(arrow)
 		else:
