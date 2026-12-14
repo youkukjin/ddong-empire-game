@@ -33,4 +33,8 @@ func _main() -> void:
 	for i in 70:
 		await process_frame
 	root.get_viewport().get_texture().get_image().save_png(out + "/1-arrow.png")
+	sv.view3d.on_fart(240.0)
+	for i in 12:
+		await process_frame
+	root.get_viewport().get_texture().get_image().save_png(out + "/2-fart.png")
 	quit(0)
