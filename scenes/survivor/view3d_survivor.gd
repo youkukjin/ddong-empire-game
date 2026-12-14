@@ -3052,6 +3052,11 @@ func _hook_gag() -> void:
 	_gag.fog.connect(on_fart_fog)
 
 
+func _comic_avoid() -> Rect2:
+	var c := screen_of(_hero_w) - view_offset
+	return Rect2(c - Vector2(62, 105), Vector2(124, 150))
+
+
 func _on_gag_said(word: String, col: Color, big: bool) -> void:
 	comic(screen_of(_hero_w) + Vector2(randf_range(-30, 30), -95.0 if big else -80.0), word, col, 0.75 if big else 0.45)
 

@@ -154,6 +154,11 @@ func flash(color: Color, alpha := 0.35) -> void:
 var comic_scale := 1.0    # 효과 글자 크기 배수 (서바이버는 작게)
 
 
+## 글자가 피해 갈 캐릭터 몸 영역 (화면 좌표, fx_layer 기준). 기본은 없음.
+func _comic_avoid() -> Rect2:
+	return Rect2()
+
+
 func comic(p: Vector2, text: String, color: Color, power := 1.0) -> void:
 	if not fx_layer:
 		return
@@ -176,6 +181,13 @@ func comic(p: Vector2, text: String, color: Color, power := 1.0) -> void:
 	var view := get_viewport().get_visible_rect().size
 	p -= view_offset
 	l.position = Vector2(clampf(p.x - sz.x * 0.5, 10, maxf(view.x - sz.x - 10, 10)), clampf(p.y - sz.y * 0.5 - 40, 100, maxf(view.y - sz.y - 10, 100)))
+	# 캐릭터 몸을 글자가 덮으면 옆으로 비켜 서요 (2026-12-14 오빠 "케릭에 겹쳐보이자나")
+	var avoid := _comic_avoid()
+	if avoid.size != Vector2.ZERO and avoid.intersects(Rect2(l.position, sz)):
+		var cx := avoid.get_center().x
+		l.position.x = (avoid.end.x + 8.0) if l.position.x + sz.x * 0.5 >= cx else (avoid.position.x - sz.x - 8.0)
+		l.position.x = clampf(l.position.x, 4.0, maxf(view.x - sz.x - 4.0, 4.0))
+		l.modulate.a = 0.85
 	l.rotation = randf_range(-0.22, 0.22)
 	l.scale = Vector2.ONE * (1.0 + 1.2 * comic_scale)
 	var tw := l.create_tween()
