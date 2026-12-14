@@ -34,7 +34,7 @@ const DATA := {
 	"mirror": {"key": "clean", "need": 2, "gag": "오늘도 깔끔한 내 모습~", "name": "손거울 부적", "short": "크리 UP", "col": Color(0.8, 0.9, 1.0), "fx": {"crit": 0.06}, "desc": "크리티컬 +6%"},
 	"honey": {"key": "falls", "need": 6, "gag": "달콤하게 다시 일어나요", "name": "꿀단지 부적", "short": "회복 UP", "col": Color(1.0, 0.75, 0.2), "fx": {"regen": 0.4}, "desc": "체력 회복 +0.4/초"},
 	"dice": {"key": "kills", "need": 1500, "gag": "굴려라 굴려, 행운이 온다!", "name": "행운 주사위 부적", "short": "행운 UP", "col": Color(0.95, 0.4, 0.4), "fx": {"luck": 0.15}, "desc": "행운 +15%"},
-	"crown": {"key": "clears", "need": 5, "gag": "오늘부터 내가 똥 임금님!", "name": "작은 왕관 부적", "short": "힘 UP", "col": Color(1.0, 0.85, 0.25), "fx": {"hp": 20.0, "dmg": 0.04}, "desc": "최대 체력 +20, 공격력 +4%"},
+	"crown": {"key": "clears", "need": 5, "gag": "오늘부터 내가 똥 임금님!", "name": "작은 왕관 부적", "short": "힘 UP", "col": Color(1.0, 0.85, 0.25), "fx": {"hp": 20.0, "dmg": 0.04}, "desc": "최대 체력 +20%, 공격력 +4%"},
 }
 
 
