@@ -52,7 +52,8 @@ static func storm_rate_at(t: float) -> float:
 		var step := Remote.num("storm_step_min") * 60.0
 		r *= 1.0 + 0.25 * maxf(t - storm_time() - 2.0 * step, 0.0) / step
 		# 2026-12-06 주인님 "폭풍3단계도 9분부터는 더강해져": 9분부터 피해가 한 단계 더 세져요 (원격 storm_late_min·storm_late_mult)
-		if t >= Remote.num("storm_late_min") * 60.0:
+		# 2026-12-14 오빠 "일반 모드에선 갑자기 강해지는 거 빼자": 일반 난이도는 이 점프를 빼요 (원격 normal_late_off 1)
+		if t >= Remote.num("storm_late_min") * 60.0 and not _normal_late_off():
 			r *= Remote.num("storm_late_mult")
 	return r
 
@@ -997,7 +998,7 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 				e.dash = 4.0
 	var pm := power_mult() * stage_mult()
 	# 2026-12-06 주인님 "8분부터 적들 더강해지고": 8분 이후에 나오는 적은 체력·공격이 한 단계 더 세요 (원격 late_start_min·late_hp_mult·late_dmg_mult)
-	var late := time >= Remote.num("late_start_min") * 60.0 and not tower
+	var late := time >= Remote.num("late_start_min") * 60.0 and not tower and not _normal_late_off()
 	e.hp *= (Remote.num("late_hp_mult") if late else 1.0)
 	e.dmg *= (Remote.num("late_dmg_mult") if late else 1.0)
 	e.hp *= pm * Remote.num("enemy_hp_mult") * (Remote.boss_hp_mult(kind) if e.boss else 1.0) * hard_mult("hard_hp_mult") * normal_mult("normal_hp_mult")
@@ -1681,6 +1682,10 @@ func hard_mult(key: String) -> float:
 
 
 ## 일반 난이도에서만 곱하는 배수 (2026-12-14 오빠 "일반 0.9만큼 난이도 내려"): 어려움·지옥·탑·레이드는 그대로예요
+func _normal_late_off() -> bool:
+	return Remote.num("normal_late_off") > 0.5 and not (hard or tower or raid)
+
+
 func normal_mult(key: String) -> float:
 	return 1.0 if (hard or tower or raid) else Remote.num(key)
 
