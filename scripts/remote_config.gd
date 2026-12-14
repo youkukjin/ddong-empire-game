@@ -21,7 +21,9 @@ static var cache_path := "user://remote_config.json"
 const RAID_HP_DEFAULT := 36000.0    # tests/raid_sim.gd: 가장 강하게 키운 꽁꽁이·뿌웅이가 약 4분에 주는 피해
 const NUMBERS := {
 	"enemy_hp_mult": [1.0, 0.3, 3.0],       # 서바이버 모든 적 체력 배수
-	"enemy_dmg_mult": [1.0, 0.3, 3.0],      # 서바이버 모든 적 공격력 배수
+	"enemy_dmg_mult": [1.0, 0.3, 3.0],
+	"normal_hp_mult": [1.0, 0.3, 3.0],      # 일반 난이도만 적 체력 배수 (어려움·지옥·탑·레이드 제외)
+	"normal_dmg_mult": [1.0, 0.3, 3.0],     # 일반 난이도만 적 공격력 배수      # 서바이버 모든 적 공격력 배수
 	"coin_mult": [1.0, 0.0, 5.0],           # 서바이버 한 판에 받는 똥전 배수
 	"awaken_sec": [5.0, 3.0, 12.0],         # 서바이버 각성 지속 시간(초)
 	"xp_mult": [1.0, 0.3, 3.0],             # 서바이버 경험치 배수
