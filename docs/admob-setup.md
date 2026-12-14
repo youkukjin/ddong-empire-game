@@ -2,7 +2,7 @@
 
 ## 지금 상태 (2026-11-30)
 - 주인님 결정: "일단 똥제국은 테스트광고만 나가게 하자"
-- 게임에는 **구글 공식 시험용 광고**만 나와요. 화면에 "Test Ad"라고 쓰여 있고, 돈은 들어오지 않아요.
+- 2026-12-15부터 **진짜 광고 ID**가 들어가 있어요. 오빠 폰에서 진짜 광고를 직접 누르면 안 돼요. 시험할 땐 원격 설정 `switches.test_ads`를 true로 켜면 시험용 광고가 나와요.
 - 광고는 보상형 하나만: 쓰러졌을 때 "광고 보고 이어하기", 끝났을 때 "광고 보고 똥전 2배 받기".
 - 끝까지 봐야만 선물을 줘요. 중간에 닫거나 광고가 없으면 선물 없이 돌아가요.
 
@@ -11,7 +11,7 @@
 | 맞춤 광고 | 끔 (모든 요청에 npa=1) | `android-plugin/ddong-admob/.../DdongAdMob.java` |
 | 광고 ID 권한 | 뺌 (AD_ID, 샌드박스 권한 3개) | `android-plugin/ddong-admob/src/main/AndroidManifest.xml` |
 | 광고 내용 등급 | PG까지 | `DdongAdMob.java` |
-| 앱 ID / 광고 단위 ID | 구글 시험용 | `scripts/ad_config.gd` |
+| 앱 ID / 광고 단위 ID | 진짜 ID (시험은 test_ads 스위치) | `scripts/ad_config.gd` |
 | 광고 SDK | play-services-ads 25.5.0 | `scripts/ad_config.gd` |
 
 ## 진짜 광고로 바꿀 때 주인님이 할 일
