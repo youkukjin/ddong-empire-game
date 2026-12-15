@@ -364,6 +364,50 @@ Normal · 지금|Normal · Now
 중간 보스: 나올 확률 %d%% → %s|Mid-boss: %d%% chance → %s
 마지막 보스: 나올 확률 %d%% → %s|Final boss: %d%% chance → %s
 6무대부터 마지막 보스: 나올 확률 %d%% → %s|Final boss from Stage 6: %d%% chance → %s
+옷은 살 수 없고 보스를 물리치면 땅에 떨어져요 (주워야 해요)\n아직 못 가진 이 똥의 옷만 나와요\n\n중간 보스 한 마리: %d%%\n   일반·고급 옷\n마지막 보스(대마왕·드래곤): %d%%\n   희귀·영웅 옷\n무대 6번부터 마지막 보스: %d%%\n   전설 옷\n\n어려움 전용 옷 (어려움에서만):\n중간 보스 %s%%: 모자·장갑·신발\n마지막 보스 %s%%: 갑옷·목걸이\n\n지옥 전용 옷 (지옥에서만, 전부 전설):\n중간 보스 %s%%: 모자·장갑·신발\n마지막 보스 %s%%: 갑옷·목걸이\n\n칸: 모자·장갑·신발·갑옷·목걸이 / 레이드에서는 안 나와요|Outfits can't be bought, they drop on the ground when you defeat bosses (pick them up!)\nOnly outfits for this poop that you don't have yet drop\n\nOne mid-boss: %d%%\n   Common/Uncommon outfits\nFinal boss (Demon King/Dragon): %d%%\n   Rare/Hero outfits\nFinal boss from Stage 6: %d%%\n   Legendary outfits\n\nHard Mode-only outfits (Hard Mode only):\nMid-boss %s%%: hat, gloves, shoes\nFinal boss %s%%: armor, necklace\n\nHell-only outfits (Hell only, all Legendary):\nMid-boss %s%%: hat, gloves, shoes\nFinal boss %s%%: armor, necklace\n\nSlots: hat, gloves, shoes, armor, necklace / They don't drop in Raids
+지옥불 새싹 모자|Hellfire Sprout Hat
+마그마 꽃장갑|Magma Flower Gloves
+재투성이 장화|Ashen Boots
+지옥 덩굴 조끼|Hell Vine Vest
+타오르는 사탕 목걸이|Blazing Candy Necklace
+심연 양동이|Abyss Bucket
+지옥 고무장갑|Hell Rubber Gloves
+유황 오리발|Sulfur Flippers
+피바다 비옷|Bloodsea Raincoat
+끓는 심연 목걸이|Boiling Abyss Necklace
+유황 방독면|Sulfur Gas Mask
+지옥 폭탄 장갑|Hell Bomb Gloves
+불지옥 고무신|Hellfire Rubber Shoes
+용암 쿠션 갑옷|Lava Cushion Armor
+지옥불 풍선 목걸이|Hellfire Balloon Necklace
+지옥 얼음 왕관|Hell Ice Crown
+화염 빙하 장갑|Flame Glacier Gloves
+용암 스케이트|Lava Skates
+불지옥 빙하 갑옷|Hellfire Glacier Armor
+핏빛 고드름 목걸이|Bloody Icicle Necklace
+지옥 광부 헬멧|Hell Miner Helmet
+화산 바위장갑|Volcano Rock Gloves
+불지옥 쇠장화|Hellfire Iron Boots
+용암 철벽 갑옷|Lava Bulwark Armor
+마그마 곡괭이 목걸이|Magma Pickaxe Necklace
+지옥 마왕 왕관|Hell Demon-King Crown
+암흑 왕실 장갑|Dark Royal Gloves
+불지옥 금장화|Hellfire Gold Boots
+지옥 군주의 갑옷|Hell Lord's Armor
+검은 불꽃 훈장|Black Flame Medal
+지옥 챔피언 머리띠|Hell Champion Headband
+화산 복싱 글러브|Volcano Boxing Gloves
+불지옥 런닝화|Hellfire Running Shoes
+지옥 철근 갑옷|Hell Rebar Armor
+불타는 챔피언 벨트|Burning Champion Belt
+지옥 우주 헬멧|Hell Space Helmet
+핏빛 은하 장갑|Bloody Galaxy Gloves
+유성 부스터 신발|Meteor Booster Shoes
+지옥 블랙홀 갑옷|Hell Black Hole Armor
+붉은 달 목걸이|Red Moon Necklace
+지옥 전용|Hell only
+지옥에서|In Hell
+지옥의 |Hell's 
 아직 열리지 않은 나라예요|This country isn't open yet
 # 2026-12-15 무한의 탑·시즌 보상·수집 보너스 등 영어 번역 뒤에 생긴 글
 범위 UP|Range UP

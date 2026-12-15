@@ -63,6 +63,8 @@
   "outfit_p_high": 0.20,
   "outfit_p_hard_mid": 0.06,
   "outfit_p_hard_final": 0.10,
+  "outfit_p_hell_mid": 0.05,
+  "outfit_p_hell_final": 0.08,
   "hard_rune_p_rare": 0.015,
   "hard_rune_p_epic": 0.006,
   "hell_hp_mult": 13.0,

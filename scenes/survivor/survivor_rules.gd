@@ -3461,6 +3461,47 @@ const EQUIP := {
 	"shoe_h_ddongyeon": {"slot": "shoe", "hero": "ddongyeon", "hard": true, "name": "혜성 부스터 신발", "desc": "이동 속도 +8%", "cost": 750, "col": Color(0.8, 0.15, 0.4), "fx": {"speed": 0.08}},
 	"armor_h_ddongyeon": {"slot": "armor", "hero": "ddongyeon", "hard": true, "name": "블랙홀 갑옷", "desc": "방어력 +8%, 체력 +3%", "cost": 1000, "col": Color(0.8, 0.15, 0.4), "fx": {"armor": 0.08, "hp": 3.0}},
 	"acc_h_ddongyeon": {"slot": "acc", "hero": "ddongyeon", "hard": true, "name": "붉은 토성 목걸이", "desc": "공격 범위 +8%, 공격 속도 +4%", "cost": 1000, "col": Color(0.8, 0.15, 0.4), "fx": {"area": 0.08, "cool": 0.04}},
+	# 지옥 전용 옷 (2026-12-15 오빠 "지옥난이도에서 구할 수 있는 거") [제안]: 영웅마다 5벌, 어려움 옷의 약 1.4배, 전부 전설 등급, 지옥에서만 떨어져요
+	"hat_x_kid": {"slot": "hat", "hero": "kid", "hard": true, "hell": true, "name": "지옥불 새싹 모자", "desc": "경험치 +11.2%", "cost": 1100, "col": Color(0.55, 0.16, 0.36), "fx": {"xp": 0.112}},
+	"glove_x_kid": {"slot": "glove", "hero": "kid", "hard": true, "hell": true, "name": "마그마 꽃장갑", "desc": "공격력 +8.4%", "cost": 1100, "col": Color(0.55, 0.16, 0.36), "fx": {"dmg": 0.084}},
+	"shoe_x_kid": {"slot": "shoe", "hero": "kid", "hard": true, "hell": true, "name": "재투성이 장화", "desc": "이동 +8.4%, 체력 +8", "cost": 1100, "col": Color(0.55, 0.16, 0.36), "fx": {"speed": 0.084, "hp_flat": 8}},
+	"armor_x_kid": {"slot": "armor", "hero": "kid", "hard": true, "hell": true, "name": "지옥 덩굴 조끼", "desc": "공격력 +11.2%, 체력 +4.2%", "cost": 1500, "col": Color(0.55, 0.16, 0.36), "fx": {"dmg": 0.112, "hp": 4.2}},
+	"acc_x_kid": {"slot": "acc", "hero": "kid", "hard": true, "hell": true, "name": "타오르는 사탕 목걸이", "desc": "체력 회복 +0.35/초", "cost": 1500, "col": Color(0.55, 0.16, 0.36), "fx": {"regen": 0.35}},
+	"hat_x_runny": {"slot": "hat", "hero": "runny", "hard": true, "hell": true, "name": "심연 양동이", "desc": "공격 범위 +9.8%", "cost": 1100, "col": Color(0.50, 0.09, 0.36), "fx": {"area": 0.098}},
+	"glove_x_runny": {"slot": "glove", "hero": "runny", "hard": true, "hell": true, "name": "지옥 고무장갑", "desc": "이동 +8.4%", "cost": 1100, "col": Color(0.50, 0.09, 0.36), "fx": {"speed": 0.084}},
+	"shoe_x_runny": {"slot": "shoe", "hero": "runny", "hard": true, "hell": true, "name": "유황 오리발", "desc": "이동 +11.2%", "cost": 1100, "col": Color(0.50, 0.09, 0.36), "fx": {"speed": 0.112}},
+	"armor_x_runny": {"slot": "armor", "hero": "runny", "hard": true, "hell": true, "name": "피바다 비옷", "desc": "체력 +4.2%, 공격 속도 +7%", "cost": 1500, "col": Color(0.50, 0.09, 0.36), "fx": {"hp": 4.2, "cool": 0.07}},
+	"acc_x_runny": {"slot": "acc", "hero": "runny", "hard": true, "hell": true, "name": "끓는 심연 목걸이", "desc": "행운 +21%", "cost": 1500, "col": Color(0.50, 0.09, 0.36), "fx": {"luck": 0.21}},
+	"hat_x_gassy": {"slot": "hat", "hero": "gassy", "hard": true, "hell": true, "name": "유황 방독면", "desc": "방어력 +9.8%, 체력 +1.4%", "cost": 1100, "col": Color(0.47, 0.10, 0.33), "fx": {"armor": 0.098, "hp": 1.4}},
+	"glove_x_gassy": {"slot": "glove", "hero": "gassy", "hard": true, "hell": true, "name": "지옥 폭탄 장갑", "desc": "공격력 +8.4%", "cost": 1100, "col": Color(0.47, 0.10, 0.33), "fx": {"dmg": 0.084}},
+	"shoe_x_gassy": {"slot": "shoe", "hero": "gassy", "hard": true, "hell": true, "name": "불지옥 고무신", "desc": "공격 속도 +8.4%", "cost": 1100, "col": Color(0.47, 0.10, 0.33), "fx": {"cool": 0.084}},
+	"armor_x_gassy": {"slot": "armor", "hero": "gassy", "hard": true, "hell": true, "name": "용암 쿠션 갑옷", "desc": "방어력 +11.2%, 공격 속도 +7%", "cost": 1500, "col": Color(0.47, 0.10, 0.33), "fx": {"armor": 0.112, "cool": 0.07}},
+	"acc_x_gassy": {"slot": "acc", "hero": "gassy", "hard": true, "hell": true, "name": "지옥불 풍선 목걸이", "desc": "공격 범위 +11.2%", "cost": 1500, "col": Color(0.47, 0.10, 0.33), "fx": {"area": 0.112}},
+	"hat_x_icy": {"slot": "hat", "hero": "icy", "hard": true, "hell": true, "name": "지옥 얼음 왕관", "desc": "크리티컬 +8.4%", "cost": 1100, "col": Color(0.50, 0.10, 0.46), "fx": {"crit": 0.084}},
+	"glove_x_icy": {"slot": "glove", "hero": "icy", "hard": true, "hell": true, "name": "화염 빙하 장갑", "desc": "방어력 +8.4%", "cost": 1100, "col": Color(0.50, 0.10, 0.46), "fx": {"armor": 0.084}},
+	"shoe_x_icy": {"slot": "shoe", "hero": "icy", "hard": true, "hell": true, "name": "용암 스케이트", "desc": "이동 +11.2%", "cost": 1100, "col": Color(0.50, 0.10, 0.46), "fx": {"speed": 0.112}},
+	"armor_x_icy": {"slot": "armor", "hero": "icy", "hard": true, "hell": true, "name": "불지옥 빙하 갑옷", "desc": "방어력 +11.2%, 크리티컬 +7%", "cost": 1500, "col": Color(0.50, 0.10, 0.46), "fx": {"armor": 0.112, "crit": 0.07}},
+	"acc_x_icy": {"slot": "acc", "hero": "icy", "hard": true, "hell": true, "name": "핏빛 고드름 목걸이", "desc": "공격력 +9.8%", "cost": 1500, "col": Color(0.50, 0.10, 0.46), "fx": {"dmg": 0.098}},
+	"hat_x_rock": {"slot": "hat", "hero": "rock", "hard": true, "hell": true, "name": "지옥 광부 헬멧", "desc": "방어력 +11.2%", "cost": 1100, "col": Color(0.44, 0.09, 0.33), "fx": {"armor": 0.112}},
+	"glove_x_rock": {"slot": "glove", "hero": "rock", "hard": true, "hell": true, "name": "화산 바위장갑", "desc": "공격력 +11.2%", "cost": 1100, "col": Color(0.44, 0.09, 0.33), "fx": {"dmg": 0.112}},
+	"shoe_x_rock": {"slot": "shoe", "hero": "rock", "hard": true, "hell": true, "name": "불지옥 쇠장화", "desc": "체력 +16", "cost": 1100, "col": Color(0.44, 0.09, 0.33), "fx": {"hp_flat": 16}},
+	"armor_x_rock": {"slot": "armor", "hero": "rock", "hard": true, "hell": true, "name": "용암 철벽 갑옷", "desc": "방어력 +12.6%, 체력 +4.2%", "cost": 1500, "col": Color(0.44, 0.09, 0.33), "fx": {"armor": 0.126, "hp": 4.2}},
+	"acc_x_rock": {"slot": "acc", "hero": "rock", "hard": true, "hell": true, "name": "마그마 곡괭이 목걸이", "desc": "공격력 +11.2%", "cost": 1500, "col": Color(0.44, 0.09, 0.33), "fx": {"dmg": 0.112}},
+	"hat_x_prince": {"slot": "hat", "hero": "prince", "hard": true, "hell": true, "name": "지옥 마왕 왕관", "desc": "공격력 +9.8%", "cost": 1100, "col": Color(0.39, 0.03, 0.34), "fx": {"dmg": 0.098}},
+	"glove_x_prince": {"slot": "glove", "hero": "prince", "hard": true, "hell": true, "name": "암흑 왕실 장갑", "desc": "크리티컬 +8.4%", "cost": 1100, "col": Color(0.39, 0.03, 0.34), "fx": {"crit": 0.084}},
+	"shoe_x_prince": {"slot": "shoe", "hero": "prince", "hard": true, "hell": true, "name": "불지옥 금장화", "desc": "이동 +7%, 공격 속도 +5.6%", "cost": 1100, "col": Color(0.39, 0.03, 0.34), "fx": {"speed": 0.07, "cool": 0.056}},
+	"armor_x_prince": {"slot": "armor", "hero": "prince", "hard": true, "hell": true, "name": "지옥 군주의 갑옷", "desc": "공격력 +11.2%, 방어력 +9.8%", "cost": 1500, "col": Color(0.39, 0.03, 0.34), "fx": {"dmg": 0.112, "armor": 0.098}},
+	"acc_x_prince": {"slot": "acc", "hero": "prince", "hard": true, "hell": true, "name": "검은 불꽃 훈장", "desc": "크리티컬 +8.4%, 공격력 +5.6%", "cost": 1500, "col": Color(0.39, 0.03, 0.34), "fx": {"crit": 0.084, "dmg": 0.056}},
+	"hat_x_ddonggun": {"slot": "hat", "hero": "ddonggun", "hard": true, "hell": true, "name": "지옥 챔피언 머리띠", "desc": "공격력 +8.4%", "cost": 1100, "col": Color(0.47, 0.03, 0.33), "fx": {"dmg": 0.084}},
+	"glove_x_ddonggun": {"slot": "glove", "hero": "ddonggun", "hard": true, "hell": true, "name": "화산 복싱 글러브", "desc": "공격력 +11.2%", "cost": 1100, "col": Color(0.47, 0.03, 0.33), "fx": {"dmg": 0.112}},
+	"shoe_x_ddonggun": {"slot": "shoe", "hero": "ddonggun", "hard": true, "hell": true, "name": "불지옥 런닝화", "desc": "이동 +9.8%", "cost": 1100, "col": Color(0.47, 0.03, 0.33), "fx": {"speed": 0.098}},
+	"armor_x_ddonggun": {"slot": "armor", "hero": "ddonggun", "hard": true, "hell": true, "name": "지옥 철근 갑옷", "desc": "방어력 +11.2%, 체력 +4.2%", "cost": 1500, "col": Color(0.47, 0.03, 0.33), "fx": {"armor": 0.112, "hp": 4.2}},
+	"acc_x_ddonggun": {"slot": "acc", "hero": "ddonggun", "hard": true, "hell": true, "name": "불타는 챔피언 벨트", "desc": "공격력 +9.8%", "cost": 1500, "col": Color(0.47, 0.03, 0.33), "fx": {"dmg": 0.098}},
+	"hat_x_ddongyeon": {"slot": "hat", "hero": "ddongyeon", "hard": true, "hell": true, "name": "지옥 우주 헬멧", "desc": "행운 +16.8%", "cost": 1100, "col": Color(0.44, 0.05, 0.48), "fx": {"luck": 0.168}},
+	"glove_x_ddongyeon": {"slot": "glove", "hero": "ddongyeon", "hard": true, "hell": true, "name": "핏빛 은하 장갑", "desc": "공격 범위 +9.8%", "cost": 1100, "col": Color(0.44, 0.05, 0.48), "fx": {"area": 0.098}},
+	"shoe_x_ddongyeon": {"slot": "shoe", "hero": "ddongyeon", "hard": true, "hell": true, "name": "유성 부스터 신발", "desc": "이동 +11.2%", "cost": 1100, "col": Color(0.44, 0.05, 0.48), "fx": {"speed": 0.112}},
+	"armor_x_ddongyeon": {"slot": "armor", "hero": "ddongyeon", "hard": true, "hell": true, "name": "지옥 블랙홀 갑옷", "desc": "방어력 +11.2%, 체력 +4.2%", "cost": 1500, "col": Color(0.44, 0.05, 0.48), "fx": {"armor": 0.112, "hp": 4.2}},
+	"acc_x_ddongyeon": {"slot": "acc", "hero": "ddongyeon", "hard": true, "hell": true, "name": "붉은 달 목걸이", "desc": "공격 범위 +11.2%, 공격 속도 +5.6%", "cost": 1500, "col": Color(0.44, 0.05, 0.48), "fx": {"area": 0.112, "cool": 0.056}},
 	"armor_ddongyeon_a": {"slot": "armor", "hero": "ddongyeon", "name": "우주 비행복", "desc": "방어력 +5%", "cost": 520, "col": Color(0.85, 0.9, 1.0), "fx": {"armor": 0.05}},
 	"armor_ddongyeon_b": {"slot": "armor", "hero": "ddongyeon", "name": "은하 수호 갑옷", "desc": "방어력 +6%, 행운 +10%", "cost": 900, "col": Color(0.55, 0.4, 0.9), "fx": {"armor": 0.06, "luck": 0.10}},
 }
@@ -4285,6 +4326,8 @@ static func _trim(v: float) -> String:
 static func outfit_source(id: String) -> String:
 	if is_theme_outfit(id):    # 무대 전용 옷: 그 무대 마지막 보스
 		return "t%d" % int(EQUIP[id].tstage)
+	if is_hell_outfit(id):    # 지옥 전용: 모자·장갑·신발은 중간 보스, 갑옷·목걸이는 마지막 보스
+		return "hell_mid" if int(EQUIP[id].cost) <= 1100 else "hell_final"
 	if is_hard_outfit(id):    # 어려움 전용: 모자·장갑·신발은 중간 보스, 갑옷·목걸이는 마지막 보스
 		return "hard_mid" if outfit_grade(id) <= 3 else "hard_final"
 	var g := outfit_grade(id)
@@ -4297,6 +4340,10 @@ static func is_theme_outfit(id: String) -> bool:
 	return EQUIP.has(id) and EQUIP[id].has("tstage")
 
 
+static func is_hell_outfit(id: String) -> bool:
+	return EQUIP.has(id) and bool(EQUIP[id].get("hell", false))
+
+
 static func is_hard_outfit(id: String) -> bool:
 	return EQUIP.has(id) and bool(EQUIP[id].get("hard", false))
 
@@ -4304,6 +4351,8 @@ static func is_hard_outfit(id: String) -> bool:
 static func outfit_source_text(id: String) -> String:
 	if is_theme_outfit(id):
 		return "%s 마지막 보스" % String(STAGES[int(EQUIP[id].tstage)].name)
+	if is_hell_outfit(id):
+		return "지옥의 " + ("중간 보스" if outfit_source(id) == "hell_mid" else "마지막 보스")
 	if is_hard_outfit(id):
 		return "어려움의 " + ("중간 보스" if outfit_source(id) == "hard_mid" else "마지막 보스")
 	return String(OUTFIT_GRADES[outfit_grade(id)].from)
@@ -4331,6 +4380,8 @@ func _outfit_drop(e: Dictionary) -> void:
 	_outfit_roll(e, want, p)
 	if e.kind == "demon":    # 무대 전용 옷 (2026-12-13 수집): 이 무대 마지막 보스에서만
 		_outfit_roll(e, ["t%d" % stage], Remote.num("outfit_p_theme"))
+	if hell:    # 지옥 전용 옷 (2026-12-15): 지옥에서만 풀에 들어와요
+		_outfit_roll(e, ["hell_mid"] if e.kind != "demon" else ["hell_final"], Remote.num("outfit_p_hell_mid") if e.kind != "demon" else Remote.num("outfit_p_hell_final"))
 	if hard:    # 어려움 전용 옷은 따로 굴려요 (일반 난이도·레이드에서는 풀에 없어요)
 		_outfit_roll(e, ["hard_mid"] if e.kind != "demon" else ["hard_final"], Remote.num("outfit_p_hard_mid") if e.kind != "demon" else Remote.num("outfit_p_hard_final"))
 
@@ -4338,7 +4389,7 @@ func _outfit_drop(e: Dictionary) -> void:
 func _outfit_roll(e: Dictionary, want: Array, p: float) -> void:
 	var cand: Array = []
 	for id in outfit_pool:
-		if want.has(outfit_source(String(id))) and (hard or not is_hard_outfit(String(id))):
+		if want.has(outfit_source(String(id))) and (hard or not is_hard_outfit(String(id))) and (hell or not is_hell_outfit(String(id))):
 			cand.append(id)
 	if cand.is_empty() or rng.randf() >= minf(p * hard_mult("hard_drop_mult"), 1.0):
 		return

@@ -36,7 +36,7 @@ static func entries(rune_ids: Array, outfit_ids: Array, eaten: Dictionary, new_r
 			continue
 		seen[k] = out.size()
 		var g := Rules.outfit_grade(k)
-		out.append({"kind": "outfit", "id": k, "count": 1, "new": new_outfits.has(k), "hard": Rules.is_hard_outfit(k),
+		out.append({"kind": "outfit", "id": k, "count": 1, "new": new_outfits.has(k), "hard": Rules.is_hard_outfit(k), "hell": Rules.is_hell_outfit(k),
 			"name": String(Rules.EQUIP[k].name), "color": Rules.OUTFIT_GRADES[g].color, "grade": g})
 	for k in ITEM_ORDER:
 		if int(eaten.get(k, 0)) > 0:
@@ -184,7 +184,7 @@ class ItemCard extends Control:
 		draw_string_outline(FONT, Vector2(5, 106), Cute.t(nm), HORIZONTAL_ALIGNMENT_CENTER, size.x - 10.0, ns, 5, Color(1, 1, 1))
 		draw_string(FONT, Vector2(5, 106), Cute.t(nm), HORIZONTAL_ALIGNMENT_CENTER, size.x - 10.0, ns, Color(0.43, 0.26, 0.17))
 		if e.kind != "rune":
-			var gl := "어려움 전용" if e.hard else ("" if e.kind == "item" else String(Rules.OUTFIT_GRADES[int(e.grade)].name))
+			var gl := "지옥 전용" if e.get("hell", false) else "어려움 전용" if e.hard else ("" if e.kind == "item" else String(Rules.OUTFIT_GRADES[int(e.grade)].name))
 			if gl != "":
 				draw_string(FONT, Vector2(5, 124), Cute.t(gl), HORIZONTAL_ALIGNMENT_CENTER, size.x - 10.0, 17, Color(0.85, 0.15, 0.1) if e.hard else col.darkened(0.2))
 		elif e.hard:

@@ -127,7 +127,7 @@ func _setup() -> void:
 		if Skins.owned(String(sk_def.id)):
 			rules.skin_have.append(String(sk_def.id))
 	for oid in Rules.EQUIP:    # 아직 못 가진 이 영웅의 옷 = 이번 판에 드랍될 수 있는 옷
-		if Rules.EQUIP[oid].hero == hid and not bool(Rules.EQUIP[oid].get("retired", false)) and (rules.hard or not Rules.is_hard_outfit(String(oid))) and not Save.equip_owned(String(oid)):
+		if Rules.EQUIP[oid].hero == hid and not bool(Rules.EQUIP[oid].get("retired", false)) and (rules.hard or not Rules.is_hard_outfit(String(oid))) and (rules.hell or not Rules.is_hell_outfit(String(oid))) and not Save.equip_owned(String(oid)):
 			rules.outfit_pool.append(String(oid))
 	rules.apply_title(Titles.current_fx(), Titles.power())    # 단 칭호
 	rules.apply_charm(Charms.equipped(hid))    # 끼운 부적 (영웅마다 한 개)

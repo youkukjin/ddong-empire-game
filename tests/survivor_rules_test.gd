@@ -625,14 +625,34 @@ func _run() -> void:
 	check(got_t, "무대 전용 옷이 실제로 떨어져요")
 	# 어려움 전용 옷 (2026-12-06): 영웅마다 칸마다 1벌, 어려움에서만 떨어져요
 	var hard_ok := true
+	var hell_ok := true
 	for hh in Rules.HEROES:
 		for sl in Rules.EQUIP_SLOTS:
 			var hc := 0
+			var hl := 0
 			for eid in Rules.EQUIP:
-				if Rules.is_hard_outfit(String(eid)) and Rules.EQUIP[eid].hero == String(hh) and Rules.EQUIP[eid].slot == sl:
+				if Rules.is_hard_outfit(String(eid)) and not Rules.is_hell_outfit(String(eid)) and Rules.EQUIP[eid].hero == String(hh) and Rules.EQUIP[eid].slot == sl:
 					hc += 1
+				if Rules.is_hell_outfit(String(eid)) and Rules.EQUIP[eid].hero == String(hh) and Rules.EQUIP[eid].slot == sl:
+					hl += 1
 			hard_ok = hard_ok and hc == 1
+			hell_ok = hell_ok and hl == 1 and Rules.outfit_grade(sl + "_x_" + String(hh)) == 4
 	check(hard_ok, "영웅마다 어려움 전용 옷이 칸마다 1벌 (영웅당 5벌)")
+	check(hell_ok, "영웅마다 지옥 전용 옷이 칸마다 1벌, 전부 전설 (영웅당 5벌)")
+	check(Rules.outfit_source("hat_x_kid") == "hell_mid" and Rules.outfit_source("acc_x_kid") == "hell_final", "지옥 전용 옷 나오는 곳")
+	for kind in ["normal", "hard", "hell"]:
+		var hr := Rules.new(62)
+		hr.set_hero("kid")
+		hr.set_hard(kind != "normal", kind == "hell")
+		hr.outfit_pool = ["hat_x_kid", "acc_x_kid"]
+		var hb := {"boss": true, "kind": "demon", "pos": Vector2.ZERO}
+		var got := false
+		for _i in 400:
+			hr.outfit_pool = ["hat_x_kid", "acc_x_kid"]
+			hr.items.clear()
+			hr._outfit_roll(hb, ["hell_final"], 1.0)
+			got = got or not hr.items.is_empty()
+		check(got == (kind == "hell"), "지옥 옷은 지옥에서만 떨어져요: " + kind)
 	check(Rules.outfit_source("hat_h_kid") == "hard_mid" and Rules.outfit_source("armor_h_kid") == "hard_final" and Rules.outfit_grade("hat_h_kid") == 3 and Rules.outfit_grade("armor_h_kid") == 4, "어려움 전용 옷 나오는 곳·등급")
 	var hd := Rules.new(61)
 	hd.set_hero("kid")
