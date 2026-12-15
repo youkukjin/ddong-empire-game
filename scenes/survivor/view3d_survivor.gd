@@ -784,7 +784,7 @@ func _god_sparkle(p: Vector3, size: float, col: Color, life := 0.35) -> void:
 	_fx.append({"node": n, "life": life, "max": life, "kind": "puff", "s": size})
 
 
-## 스킬이 터질 때 각성 빛깔 별 부채 + 얇은 빛 고리 (효과 수 제한)
+## 스킬이 터질 때 각성 빛깔 별 부채 (효과 수 제한, 고리는 헷갈려서 뺌 12-15)
 func _god_accent(p: Vector3, r: float) -> void:
 	if not _god_on or _god_fx_cd > 0.0 or _fx.size() > 90:
 		return
@@ -794,15 +794,6 @@ func _god_accent(p: Vector3, r: float) -> void:
 	for k in n:
 		var a := k * TAU / n + randf() * 0.4
 		_god_sparkle(p + Vector3(cos(a), 0.5, sin(a)) * r * 0.7, 0.34, col, 0.4)
-	var ring := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.9
-	tm.outer_radius = 1.0
-	ring.mesh = tm
-	ring.material_override = _fx_mat(Color(col.r, col.g, col.b, 0.85), 2.4)
-	ring.position = p + Vector3(0, 0.12, 0)
-	add_child(ring)
-	_fx.append({"node": ring, "life": 0.4, "max": 0.4, "kind": "ring", "r": maxf(r, 0.8)})
 
 
 func _put(mm: MultiMesh, i: int, basis: Basis, origin: Vector3, color: Color) -> void:
