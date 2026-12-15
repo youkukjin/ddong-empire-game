@@ -13,6 +13,8 @@ const Runes := preload("res://scenes/survivor/runes.gd")
 const RuneUI := preload("res://scenes/survivor/rune_ui.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const CharmUI := preload("res://scenes/survivor/charm_ui.gd")
+const SkinUI := preload("res://scenes/survivor/skin_ui.gd")
+const Skins := preload("res://scripts/skins.gd")
 ## 캐릭터 칸에 보이는 짧은 무기 이름
 const SHORT := {"sword": "검", "chain": "철퇴", "fist": "주먹", "bomb": "폭탄", "flies": "파리", "beam": "광선", "boomerang": "부메랑", "cloud": "방귀", "lightning": "번개", "thorns": "가시", "puddle": "웅덩이", "ice": "얼음", "headbutt": "박치기"}
 const Stamina := preload("res://scripts/stamina.gd")
@@ -263,25 +265,40 @@ func _row(id: String, pos: Vector2) -> void:
 			gem.pressed.connect(_chip_rune.bind(id, sid, k))
 			row.add_child(gem)
 			rune_buttons[id][sid + "_" + str(k)] = gem
-	var sk := Cute.button("스킬 강화", Vector2(212, 80), 28, Color(0.5, 0.7, 1.0))
+	# 버튼 줄: 스킬 강화·옷장·부적(+모양). 모양(스킨)이 되는 영웅은 4칸, 아니면 3칸
+	var four := Skins.on() and Skins.supports(id)
+	var bw := 154.0 if four else 212.0
+	var gap := 10.0 if four else 14.0
+	var fs := 26 if four else 28
+	var sk := Cute.button("스킬 강화", Vector2(bw, 80), fs, Color(0.5, 0.7, 1.0))
 	sk.name = "Skill_" + id
 	sk.position = Vector2(12, by)
 	sk.pressed.connect(_open_skills.bind(id))
 	row.add_child(sk)
 	skill_buttons[id] = sk
+	var slot := 1
 	# 옷장: 스킬 강화처럼 이 캐릭터마다 따로 (2026-11-29 사용자 "서로의 옷장 따로 스킬처럼")
-	var wd := Cute.button("옷장", Vector2(212, 80), 28, Color(0.75, 0.55, 0.85))
+	var wd := Cute.button("옷장", Vector2(bw, 80), fs, Color(0.75, 0.55, 0.85))
 	wd.name = "Wardrobe_" + id
-	wd.position = Vector2(238, by)
+	wd.position = Vector2(12 + slot * (bw + gap), by)
 	wd.pressed.connect(_open_wardrobe.bind(id))
 	row.add_child(wd)
+	slot += 1
 	# 부적: 캐릭터마다 한 개 (2026-12-06 주인님). 미션을 깬 부적만 끼워요
 	if Remote.on("charms"):
-		var cb := Cute.button("부적", Vector2(212, 80), 28, Color(1.0, 0.75, 0.35))
+		var cb := Cute.button("부적", Vector2(bw, 80), fs, Color(1.0, 0.75, 0.35))
 		cb.name = "Charm_" + id
-		cb.position = Vector2(464, by)
+		cb.position = Vector2(12 + slot * (bw + gap), by)
 		cb.pressed.connect(_open_charm.bind(id))
 		row.add_child(cb)
+		slot += 1
+	# 모양(스킨): 수집한 몸 색·장식을 여기서 바로 입혀요 (2026-12-15 오빠)
+	if four:
+		var mb := Cute.button("모양", Vector2(bw, 80), fs, Color(0.4, 0.8, 0.7))
+		mb.name = "Skin_" + id
+		mb.position = Vector2(12 + slot * (bw + gap), by)
+		mb.pressed.connect(_open_skin.bind(id))
+		row.add_child(mb)
 	rows[id] = row
 
 
@@ -597,6 +614,25 @@ func _open_wardrobe(hid: String) -> void:
 func _open_charm(hid: String) -> void:
 	Sound.play("click", 1.1, -6.0)
 	CharmUI.open(self, hid).closed.connect(_refresh)
+
+
+## 모양(스킨) 창을 이 창 위에 띄워요. 닫으면 캐릭터 그림을 새로 입혀요
+func _open_skin(hid: String) -> void:
+	Sound.play("click", 1.1, -6.0)
+	SkinUI.open(self, hid).closed.connect(_refresh_hero_view.bind(hid))
+
+
+func _refresh_hero_view(hid: String) -> void:
+	var row: Control = rows[hid]
+	for c in row.get_children():
+		if c is SubViewportContainer:
+			row.remove_child(c)
+			c.queue_free()
+			var v := _hero_view(hid, Vector2(150, 128))
+			row.add_child(v)
+			row.move_child(v, 0)
+			break
+	_refresh()
 
 
 ## 숫자에 쉼표 (12345 → 12,345)

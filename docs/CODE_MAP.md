@@ -190,7 +190,7 @@ survivor_rules.gd `STAGE_AFFINITY`(영웅→{무대번호: 배수})·`STAGE_SHOR
 ## 수집 (2026-12-13 [제안], 오빠 "죄다 넣어줘")
 | 찾는 것 | 위치 |
 |---|---|
-| 수집 화면(탭: 도감·…) | scenes/title/collection_ui.gd(`_sections()`에 한 줄 + `_build_xxx`로 탭 추가), 처음 화면 아래 줄 `Btn_수집`(title_screen.gd `_add_collection_button`, `_fit_small_row`가 5개 단추 폭 맞춤) |
+| 수집 화면(탭: 도감·…) | scenes/title/collection_ui.gd(`_sections()`에 한 줄 + `_build_xxx`로 탭 추가), 스테이지 선택 화면 맨 아래 `Btn_수집`(chapter_select.gd, 뒤로가기 옆; 처음 화면에서는 뺌), 캐릭터 고르기 `모양` 단추는 hero_select.gd `_open_skin`+scenes/survivor/skin_ui.gd(`SkinUI.open`, 수집 화면의 `SkinCard`·`HeroPreview` 재사용), 확인 tests/hero_skin_shots.gd |
 | 도감 | scripts/codex.gd(`entries()` 57칸, `state`, `record_run`, 보상 원격 codex_coin_minion/mid/final/raid, 스위치 codex), 칸 id는 survivor_rules.gd `codex_id()`·`codex_seen`(spawn_enemy/_on_kill), 판 끝 survivor.gd `_finish`가 기록해 결과 창에 알림, 저장은 save.cfg [codex] |
 | 도감 3D 모형 | scripts/view3d/codex_models.gd (`make_view` 한 칸씩 UPDATE_ONCE, 못 만난 똥은 어두운 그림자). 새 수집 그림도 이 방식으로 3D |
 | 확인·캡처 | tests/codex_test.gd, tests/collection_shots.gd |
