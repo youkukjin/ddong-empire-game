@@ -4029,6 +4029,15 @@ func apply_charm(id: String) -> void:
 		_add_fx(stat_fx, Remote.num("charm_stat_mult"))
 
 
+## 끼운 몸 색 효과 (2026-12-15). coin 은 똥전 배수에 곱해요
+func apply_skin_fx(fx: Dictionary) -> void:
+	for k in fx:
+		if String(k) == "coin":
+			coll_coin *= 1.0 + float(fx[k])
+		else:
+			_add_fx({k: fx[k]}, 1.0)
+
+
 func charm_dmg() -> float:
 	return 1.0 + Remote.num("charm_signal_up") if charm_buff > 0.0 else 1.0
 

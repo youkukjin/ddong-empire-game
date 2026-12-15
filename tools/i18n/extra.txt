@@ -575,6 +575,9 @@ Normal · 지금|Normal · Now
 크기|Size
 %s의 모양|%s's Looks
 누르면 입고, 한 번 더 누르면 벗어요 (%d/%d개 모았어요)|Tap to wear, tap again to take off (%d/%d collected)
+쿨타임 단축|Faster Cooldown
+최대 체력|Max HP
+치명타|Crit
 전설 룬 (스킬 하나 전용, 합쳐서는 못 만들어요)\n끼우면 그 스킬 전투력 +%d%%, 피해도 +30%%\n또 얻으면 별이 늘어요 (5개마다 별 색이 바뀜)|Legendary Rune (for one skill only, can't be merged)\nEquip: that skill's power +%d%%, damage +30%%\nGet it again to earn stars (color changes every 5)
 노란 별|Yellow Star
 보라 별|Purple Star
