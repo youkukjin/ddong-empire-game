@@ -43,7 +43,7 @@ static func storm_stage_at(t: float) -> int:
 
 
 ## 폭풍 피해 (1초에 최대 체력 비율). 3단계부터는 단계 간격마다 25%씩 더 세져요
-static func storm_rate_at(t: float) -> float:
+static func storm_rate_at(t: float, late_off := false) -> float:
 	var s := storm_stage_at(t)
 	if s == 0:
 		return 0.0
@@ -53,7 +53,7 @@ static func storm_rate_at(t: float) -> float:
 		r *= 1.0 + 0.25 * maxf(t - storm_time() - 2.0 * step, 0.0) / step
 		# 2026-12-06 주인님 "폭풍3단계도 9분부터는 더강해져": 9분부터 피해가 한 단계 더 세져요 (원격 storm_late_min·storm_late_mult)
 		# 2026-12-14 오빠 "일반 모드에선 갑자기 강해지는 거 빼자": 일반 난이도는 이 점프를 빼요 (원격 normal_late_off 1)
-		if t >= Remote.num("storm_late_min") * 60.0 and not _normal_late_off():
+		if t >= Remote.num("storm_late_min") * 60.0 and not late_off:
 			r *= Remote.num("storm_late_mult")
 	return r
 
@@ -867,7 +867,7 @@ func tick(delta: float, move: Vector2) -> Array:
 		_charm_storm(ns, ev)
 	revive_calm = maxf(revive_calm - delta, 0.0)
 	if ns > 0 and god_left <= 0.0 and revive_calm <= 0.0:
-		hp -= max_hp * (tower_storm_rate() if tower else storm_rate_at(time)) * delta
+		hp -= max_hp * (tower_storm_rate() if tower else storm_rate_at(time, _normal_late_off())) * delta
 	god_left = maxf(god_left - delta, 0.0)
 	# 왕자 움직이기
 	if move.length() > 0.05:
