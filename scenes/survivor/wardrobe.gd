@@ -8,6 +8,7 @@ const Cute := preload("res://scripts/art/cute.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const Daily := preload("res://scripts/daily_missions.gd")
+const StarBadge := preload("res://scripts/star_badge.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 const Stamina := preload("res://scripts/stamina.gd")
@@ -273,6 +274,7 @@ func _refresh() -> void:
 		var lv := Save.equip_level(id)
 		var cost := Rules.outfit_up_cost(id, lv)
 		row.lv = lv
+		row.stars = Save.equip_dup(id)
 		u.visible = row.owned
 		if cost <= 0:
 			u.text = "최고!"
@@ -280,6 +282,7 @@ func _refresh() -> void:
 		else:
 			u.text = "강화 %d" % cost
 			u.disabled = Save.survivor_coins() < cost
+
 		row.queue_redraw()
 	if hero:
 		HeroModels.apply_gear(hero, {"equip": current_equip()})
@@ -367,6 +370,7 @@ class EquipRow extends Control:
 	var owned := false
 	var worn := false
 	var lv := 0
+	var stars := 0    # 같은 옷을 또 얻은 별 (5개마다 노란 별 -> 보라 별 -> 무지개 별)
 
 	func _draw() -> void:
 		var sb := StyleBoxFlat.new()
@@ -381,9 +385,15 @@ class EquipRow extends Control:
 		var nc: Color = gr.color.darkened(0.2)    # 이름 빛깔 = 등급 (룬처럼)
 		# 2026-11-30 주인님 "글씨가 너무 작다": 이름 28, 효과 글씨 24 안팎 (칸에 맞게 조금 줄어들 수 있어요)
 		var label := String(e.name) + (" +%d" % lv if lv > 0 else "")    # 강화한 옷은 이름 뒤에 단계
-		var ns := Cute.fit_size(FONT, label, 28, 176, 20)
-		draw_string_outline(FONT, Vector2(14, 34), Cute.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, ns, 5, Color(1, 1, 1))
-		draw_string(FONT, Vector2(14, 34), Cute.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, ns, nc)
+		var nx := 14.0
+		if stars > 0:
+			var ti: Array = StarBadge.tier_of(stars)
+			StarBadge.draw(self, Vector2(22, 22), 13.0, int(ti[0]))
+			draw_string(FONT, Vector2(18, 28), str(ti[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.25, 0.1, 0.05))
+			nx = 40.0
+		var ns := Cute.fit_size(FONT, label, 28, 176 - (nx - 14.0), 20)
+		draw_string_outline(FONT, Vector2(nx, 34), Cute.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, ns, 5, Color(1, 1, 1))
+		draw_string(FONT, Vector2(nx, 34), Cute.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, ns, nc)
 		var dtxt := Rules.outfit_desc(id, lv)    # 지금 단계의 효과
 		var ds := Cute.fit_size(FONT, dtxt, 24, 220, 16)
 		draw_string(FONT, Vector2(198, 33), Cute.t(dtxt), HORIZONTAL_ALIGNMENT_LEFT, -1, ds, Color(0.2, 0.55, 0.5))

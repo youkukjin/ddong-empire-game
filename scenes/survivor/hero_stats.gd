@@ -17,12 +17,14 @@ static func of(hid: String) -> Dictionary:
 	r.apply_hero_star(Save.hero_star(hid))
 	var eq: Array = []
 	var eq_lv := {}
+	var eq_star := {}
 	for slot in Rules.EQUIP_SLOTS:
 		var eid := Save.equipped(slot, hid)
 		if eid != "" and Save.equip_owned(eid):
 			eq.append(eid)
 			eq_lv[eid] = Save.equip_level(eid)
-	r.apply_equip(eq, eq_lv)
+			eq_star[eid] = Save.equip_dup(eid)
+	r.apply_equip(eq, eq_lv, eq_star)
 	r.apply_title(Titles.current_fx(), Titles.power())
 	r.apply_charm(Charms.equipped(hid))
 	var atk: float = r.damage_mult() * Remote_num("hero_dmg_mult")

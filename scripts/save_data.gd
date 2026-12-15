@@ -576,6 +576,18 @@ static func grant_equip(id: String) -> bool:
 	return true
 
 
+## 전설 옷을 또 얻은 횟수 (2026-12-15 오빠 "옷도 전설 똑같이": 전설 룬처럼 같은 전설 옷을 또 얻으면 레벨업)
+static func equip_dup(id: String) -> int:
+	return int(get_value("eq_dup_" + id, 0, "survivor"))
+
+
+static func add_equip_dup(id: String, max_dup: int) -> bool:
+	if equip_dup(id) >= max_dup:
+		return false
+	set_value("eq_dup_" + id, equip_dup(id) + 1, "survivor")
+	return true
+
+
 ## 옷 강화 단계 (0부터, 2026-12-06 주인님 "옷도 강화 가능하게"). 옛 저장엔 없으니 0.
 static func equip_level(id: String) -> int:
 	return int(get_value("eq_lv_" + id, 0, "survivor"))

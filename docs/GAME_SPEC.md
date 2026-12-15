@@ -414,3 +414,6 @@
 - 옷·부적은 이미 능력치가 있어서 그대로. 합계는 판 시작 때 한 번 읽어요(survivor_rules set_hero: user_atk·user_hurt에 곱, coll_coin·coll_xp).
 - 원격 설정 cb_<codex|badge|sticker|skin>_each / _full, 스위치 collection_bonus. 코드 scripts/collection_bonus.gd
 - 화면: 수집 화면 아래 '내 보너스' 단추 → 종류별 3D 그림·모은 수·보너스 %. 확인 tests/collection_bonus_test.gd, 캡처 tests/collection_bonus_shots.gd
+
+## 같은 것 또 얻으면 별 · 다른 영웅 것도 줍기 (2026-12-15 [제안])
+전설 옷·전설 룬을 또 얻으면 별이 늘고(5개마다 노란→보라→무지개 별, 최고 15개), 효과는 옷은 칸마다·룬은 종류마다 달라요. 다른 영웅의 옷(outfit_other_p 0.2)·전설 룬(rune_other_p 0.5)도 떨어지고, 약한 영웅(쪼꼬미·뿌웅이 ×1.6, 꽁꽁이 ×1.1)은 별 효과가 더 커요. 표·예상 판 수·원격 설정은 docs/stars.md.
