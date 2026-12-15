@@ -365,3 +365,167 @@ Normal · 지금|Normal · Now
 마지막 보스: 나올 확률 %d%% → %s|Final boss: %d%% chance → %s
 6무대부터 마지막 보스: 나올 확률 %d%% → %s|Final boss from Stage 6: %d%% chance → %s
 아직 열리지 않은 나라예요|This country isn't open yet
+# 2026-12-15 무한의 탑·시즌 보상·수집 보너스 등 영어 번역 뒤에 생긴 글
+범위 UP|Range UP
+이동 UP|Move UP
+방어 UP|Defense UP
+경험치 UP|XP UP
+속도 UP|Speed UP
+크리 UP|Crit UP
+회복 UP|Regen UP
+행운 UP|Luck UP
+힘 UP|Power UP
+최대 체력 +4%, 공격력 +4%|Max HP +4%, Attack +4%
+이동 속도 %d%%|Move speed %d%%
+강한 곳|Strong at
+약한 곳|Weak at
+공격력 콩|Attack Bean
+방어력 콩|Defense Bean
+무한의 탑\n\n%d층부터 시작해요!\n층은 끝없이 올라가요.|Endless Tower\n\nStart from floor %d!\nThe floors climb forever.
+어떻게 할까요?\n\n• %d초 버티면 다음 층, 층을 깰 때 체력이 조금 차요\n• 5층마다 중간 보스, 10층마다 대마왕을 잡아요\n• 10층을 깨면 체크포인트! 스킬도 저장돼서 다음엔 거기서 시작해요\n• 층이 오를수록 적이 계속 세져요\n• 쓰러지면 끝, 깬 층만큼 보상을 받아요|How to play\n\n• Survive %d sec to reach the next floor; a little HP comes back each floor\n• A mid-boss every 5 floors, a Demon King every 10 floors\n• Clear floor 10 for a checkpoint! Your skills are saved too, so you restart from there\n• Enemies keep getting stronger as floors go up\n• You're out when you fall, and you get rewards for the floors you cleared
+\n무대 궁합 좋음! 이 무대에선 더 강해요 (+%d%%)|\nStage match: good! Stronger on this stage (+%d%%)
+\n무대 궁합 별로... 이 무대에선 조금 약해요 (%d%%)|\nStage match: bad... A bit weaker on this stage (%d%%)
+똥제국 서바이버\n\n%s에 똥 무사들이 끝없이 몰려와요!\n1분 40초마다 중간 보스, 5분을 버티면 %s이 나타나요.%s|Poop Survivor\n\nPoop warriors keep swarming in at %s!\nA mid-boss every 1 min 40 sec; survive 5 minutes and %s appears.%s
+%d층|Floor %d
+최고 %d층|Best floor %d
+보스 층!|Boss floor!
+공격력 콩 %d초|Attack Bean %d sec
+방어력 콩 %d초|Defense Bean %d sec
+공격력 콩! 힘이 불끈!|Attack Bean! Feeling strong!
+방어력 콩! 단단~해!|Defense Bean! So sturdy~!
+%d층 돌파!|Floor %d cleared!
+%d층 체크포인트!|Floor %d checkpoint!
+%d층 연속! 적이 거세졌다!!|Floor %d in a row! Enemies got fiercer!!
+%d층: %s|Floor %d: %s
+정보 접기|Hide Info
+정보 보기|Show Info
+%d층까지 올랐어요!%s\n이번에 깬 층 %d개   똥전 +%d|You reached floor %d!%s\nFloors cleared this time: %d   Poop Coins +%d
+ 새 최고 기록!| New best record!
+\n보상 룬: |\nReward rune: 
+\n다음 도전은 %d층부터 시작해요|\nNext challenge starts from floor %d
+무한의 탑 기록|Endless Tower Record
+탑 창으로|To Tower Window
+버틴 시간 %s   레벨 %d   물리친 적 %d|Time survived %s   Level %d   Enemies defeated %d
+도감 %d (똥전 +%d)|Codex %d (Poop Coins +%d)
+스티커 %d|Stickers %d
+칭호·부적·배지 %d|Titles/Charms/Badges %d
+스킨 %d|Skins %d
+\n새로 얻음: |\nNewly earned: 
+\n\n칭호: |\n\nTitle: 
+똥전 +%s%s|Poop Coins +%s%s
+  광고 %s!|  Ad %s!
+모은 똥전 %s|Collected Poop Coins %s
+새 옷 획득! [%s] %s|New outfit! [%s] %s
+성 마당|Castle Courtyard
+얼음 동굴|Ice Cave
+똥 화산|Poop Volcano
+재도전 둥지|Rematch Nest
+구름 왕국|Cloud Kingdom
+우주 똥별|Space Poop Star
+그림자 제국|Shadow Empire
+궁합 좋음! 강해요 +%d%%|Good match! Stronger +%d%%
+궁합 나쁨... 약해져요 %d%%|Bad match... Weaker %d%%
+빠른 적 층|Fast Enemy Floor
+떼거리 층|Swarm Floor
+단단한 적 층|Tough Enemy Floor
+박쥐 떼 급강하|Bat Swarm Dive
+지진 줄기|Quake Line
+불덩이 비|Fireball Rain
+회오리 베기|Whirlwind Slash
+암흑 구슬 소나기|Dark Orb Shower
+포효 파동|Roar Pulse
+최대 체력 +5%, 방어력 +4%, 체력 회복 UP|Max HP +5%, defense +4%, HP regen UP
+경험치 +12%, 구슬 줍는 거리 +20%, 체력 +3%|XP +12%, orb pickup range +20%, HP +3%
+최대 체력 +2%|Max HP +2%
+방어력 +4%, 체력 +1%|Defense +4%, HP +1%
+공격력 +6%, 체력 +2%|Attack power +6%, HP +2%
+방어력 +8%, 체력 +3%|Defense +8%, HP +3%
+최대 체력 +3%|Max HP +3%
+방어력 +7%, 체력 +3%|Defense +7%, HP +3%
+공격력 +5%, 크리티컬 +2%|Attack power +5%, crit +2%
+이동 속도 +4%, 줍는 거리 +10%|Move speed +4%, pickup range +10%
+방어력 +7%, 최대 체력 +2%|Defense +7%, max HP +2%
+방어력 +6%, 최대 체력 +3%|Defense +6%, max HP +3%
+체력 회복 +0.30/초|HP regen +0.30/sec
+공격력 +4%, 크리티컬 +2%|Attack power +4%, crit +2%
+행운 +14%|Luck +14%
+이동 속도 +5%, 공격 속도 +3%|Move speed +5%, attack speed +3%
+공격력 +8%, 체력 +3%|Attack power +8%, HP +3%
+체력 +3%, 공격 속도 +5%|HP +3%, attack speed +5%
+방어력 +7%, 체력 +1%|Defense +7%, HP +1%
+방어력 +9%, 체력 +3%|Defense +9%, HP +3%
+%s 마지막 보스|%s Final Boss
+무한의 탑|Endless Tower
+지금은 탑을 쉬어요|The Tower is resting right now
+최고 기록|Best Record
+시작 층|Start Floor
+%d층 · 스킬 저장|Floor %d · Skills saved
+%d층%s|Floor %d%s
+ (체크포인트)| (checkpoint)
+층마다|Each floor
+%d초 버티기|Survive %d sec
+보스 층|Boss Floors
+5층마다 중간 보스\n10층마다 대마왕|Mid-boss every 5 floors\nDemon King every 10 floors
+층 보상|Floor Reward
+똥전 %d부터 점점 늘고\n5층마다 %d배|Starts at %d Poop Coins and grows\nx%d every 5 floors
+새 기록 보상|New Record Reward
+%s 룬 · %d층마다|%s rune · every %d floors
+쓰러질 때까지 계속 올라가요!\n10층을 깨면 스킬까지 저장돼서 다음엔 거기서 시작해요|Keep climbing until you fall!\nClear floor 10 and your skills are saved too, so you restart from there
+10층을 깨면 스킬까지 저장돼서 다음엔 거기서 시작해요|Clear floor 10 and your skills are saved too, so you restart from there
+캐릭터|Character
+내 보너스|My Bonus
+수집 보너스|Collection Bonus
+모을수록 커지고, 다 모으면 완성 보너스가 한 번 더 붙어요. 옷·부적은 낄 때 따로 능력치가 있어요.|The more you collect, the bigger it gets, and a completion bonus is added when you finish. Outfits and charms also give their own stats when equipped.
+%s 효과|%s Effect
+완성 보너스 포함!|Completion bonus included!
+미션: |Mission: 
+가득 찼어요! 바꿀 칸을 눌러요 (다시 누르면 취소)|Full! Tap a slot to swap (tap again to cancel)
+메달을 눌러 진열대(3개)에 올리고, 칸을 누르면 빼요|Tap a medal to put it on the shelf (3), tap a slot to remove
+바꿔|Swap
+고른 중|Selected
+칸을 누르면 얻는 방법이 나와요! 판이 끝나면 붙어요.|Tap a slot to see how to get it! It sticks when the run ends.
+ (얻었어요!)| (got it!)
+보스를 물리칠 때 가끔 나와요 (돈으로 살 수 없어요)\n|Drops from bosses now and then (cannot be bought with money)\n
+하루 %d개, 날마다 새로 나와요!|%d a day, new ones every day!
+공격 +%d%% · 받는 피해 -%d%%|Attack +%d%% · Damage taken -%d%%
+다음 레벨 보상 똥전 +%d|Next level reward: Poop Coins +%d
+탑으로|To Tower
+[지옥] |[Hell] 
+무한의 탑 순위표는 서버 순위표가 켜지면 볼 수 있어요.\n내 최고 기록: %d층|The Endless Tower leaderboard shows up once the server leaderboard is on.\nMy best record: floor %d
+이번 시즌 전 세계 기록|This Season's World Records
+이번 시즌 · %d일 남음 · %d명 (새로 받는 중)|This season · %d days left · %d players (refreshing)
+이번 시즌 · 지난번에 받은 순위|This season · ranking from last time
+세계 순위를 못 불러왔어요.\n내 최고 기록: %d층|Couldn't load the world ranking.\nMy best record: floor %d
+이번 시즌 · %d일 남음 · %d명|This season · %d days left · %d players
+시즌 보상|Season Rewards
+시즌은 일주일(월요일 0시에 새로 시작)이에요. 끝나면 무대·난이도·무한의 탑 순위표 중 가장 좋은 순위로 똥전을 한 번 받아요.|A season lasts one week (a new one starts Monday 0:00). When it ends, you get Poop Coins once, based on your best rank across the stage, difficulty and Endless Tower leaderboards.
+%s   똥전 %d개|%s   %d Poop Coins
+나|Me
+효과 줄이기|Reduce Effects
+스틱 감도|Stick Sensitivity
+스틱 데드존|Stick Dead Zone
+층층이 끝없이 올라가요|Climb floor after floor, forever
+무한의 탑\n|Endless Tower\n
+%d월 %d일 주 시즌 보상|Season reward for the week of %d/%d
+%d월 시즌 보상|%d Season Reward
+순위표 %s 달성!\n똥전 %s개를 드려요.|Leaderboard %s reached!\nHere are %s Poop Coins.
+무한의 탑 도전|Endless Tower Challenge
+똥전 획득|Poop Coins Earned
+상위 1%|Top 1%
+상위 10%|Top 10%
+상위 30%|Top 30%
+상위 50%|Top 50%
+참여|Participation
+6무대부터 마지막 보스|Final boss from Stage 6
+%s: 나올 확률 %d%% → %s|%s: %d%% chance → %s
+번| times
+마리|
+판| runs
+분| min
+칸| entries
+벌| outfits
+개|
+레벨|
+곳|
+스테미나|Stamina
+크기|Size

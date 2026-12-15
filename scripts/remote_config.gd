@@ -352,10 +352,12 @@ static func coupon_url() -> String:
 	return String(_data.get("coupon_url", ""))
 
 
-## 알림 글. 영어일 때는 notice_en 이 있으면 그걸 보여 줘요 (없으면 notice 그대로).
+## 알림 글. 영어일 때는 notice_en, 일본어일 때는 notice_ja(없으면 notice_en)가 있으면 그걸 보여 줘요 (없으면 notice 그대로).
 static func notice() -> String:
 	_ensure_cache()
-	if I18n.is_en() and String(_data.get("notice_en", "")) != "":
+	if I18n.is_ja() and String(_data.get("notice_ja", "")) != "":
+		return String(_data.get("notice_ja", ""))
+	if I18n.is_foreign() and String(_data.get("notice_en", "")) != "":
 		return String(_data.get("notice_en", ""))
 	return String(_data.get("notice", ""))
 

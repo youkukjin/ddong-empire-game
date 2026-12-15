@@ -136,7 +136,7 @@ func _scan(tag: String, node: Node) -> void:
 		var txt := ""
 		if n is Label or n is Button or n is RichTextLabel or n is LineEdit or n is Label3D:
 			txt = String(n.text)
-		if txt != "" and I18n.has_hangul(txt) and I18n.is_en():
+		if txt != "" and I18n.has_hangul(txt) and I18n.is_foreign():
 			var shown: String = TranslationServer.translate(txt) if not (n is Label3D) else txt
 			if I18n.has_hangul(shown):
 				left[tag + " | " + txt.replace("\n", "\\n").left(500) + "   ==> " + _runs(shown)] = true

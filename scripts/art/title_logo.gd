@@ -85,6 +85,9 @@ func _line_layout() -> void:
 	if I18n.is_en():
 		_line_layout_en()
 		return
+	if I18n.is_ja():
+		_line_layout_ja()
+		return
 	_letter("또", Vector2(150, 78), 120, CARAMEL, -4.0)
 	_make_poop(Vector2(150, 178), 124)
 	_letter("제국", Vector2(338, 168), 84, CARAMEL, 3.0)
@@ -102,6 +105,15 @@ func _line_layout_en() -> void:
 	_letter("IN", Vector2(396, 212), 44, CARAMEL)
 	_letter("PERIL", Vector2(556, 190), 86, RED, -5.0)
 	_letter("SURVIVOR", Vector2(410, 272), 56, SKY, 2.0)
+
+
+## 일본어 표지 (2026-12-15): 영어 표지와 같은 짜임. 왼쪽 왕관 쓴 똥, 오른쪽 위 "うんち", 아래 "帝国の"(갈색)·"ピンチ"(빨강), 맨 아래 하늘색 "サバイバー".
+func _line_layout_ja() -> void:
+	_make_poop(Vector2(116, 100), 150)
+	_letter("うんち", Vector2(398, 82), 112, CARAMEL, -4.0)
+	_letter("帝国の", Vector2(250, 196), 74, CARAMEL, 3.0)
+	_letter("ピンチ", Vector2(520, 192), 86, RED, -5.0)
+	_letter("サバイバー", Vector2(410, 272), 54, SKY, 2.0)
 
 
 ## 두 줄: 가운데 아주 큰 "또"와 똥 받침, 아래 줄에 "제국의 위기"
