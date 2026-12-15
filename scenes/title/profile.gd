@@ -111,6 +111,8 @@ func _ready() -> void:
 		add_child(card)
 	var i := 0
 	for c in FlagIcon.COUNTRIES:
+		if not Remote.country_open(String(c), Save.country()):
+			continue    # 아직 안 열린 나라는 안 보여요 (열리면 원격 설정으로 나타나요)
 		var b := Cute.button("", Vector2(150, 150), 24, Color(1, 0.92, 0.8))
 		b.name = "Flag_" + c
 		b.position = Vector2(30 + (i % 4) * 170, 460 + (i / 4) * 180)
@@ -129,8 +131,6 @@ func _ready() -> void:
 		Cute.style_label(l, 26, Cute.COCOA)
 		b.add_child(l)
 		flag_buttons[c] = b
-		if not Remote.country_open(String(c), Save.country()):
-			_lock_badge(b)
 		i += 1
 	var save := Cute.button("저장하고 돌아가기", Vector2(460, 100), 34, Cute.MINT)
 	save.name = "Btn_저장"

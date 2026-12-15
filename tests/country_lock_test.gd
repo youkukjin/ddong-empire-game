@@ -11,6 +11,9 @@ func _run() -> void:
 	check(Remote.country_open("JP", "JP"), "이미 고른 나라는 계속 열림")
 	var s := await open_scene("res://scenes/title/profile.tscn")
 	await frames(3)
-	check(s.get_node("Flag_US").has_node("Lock") and not s.get_node("Flag_KR").has_node("Lock"), "화면에 자물쇠")
-	s.get_node("Flag_US").pressed.emit()
-	check(s.chosen == "KR", "잠긴 나라는 못 고름")
+	check(not s.flag_buttons.has("US") and s.flag_buttons.has("KR"), "열린 나라 국기만 보임")
+	s.chosen = "KR"
+	Remote._data["open_countries"] = ["KR", "JP"]
+	var s3 := await open_scene("res://scenes/title/profile.tscn")
+	await frames(3)
+	check(s3.flag_buttons.has("JP") and not s3.flag_buttons.has("US"), "나라가 늘면 국기가 나타남")
