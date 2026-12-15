@@ -752,6 +752,59 @@ const ENEMY_LOOKS := {
 }
 
 
+## 각성 중 스킬 모양: 영웅마다 각성 빛깔로 꼬리·반짝이·터지는 자리 장식이 바뀌어요 (2026-12-15 오빠: "각성일 때는 스킬 나가는 모양이 멋지게")
+const GOD_COL := {
+	"prince": Color(1.0, 0.85, 0.25), "kid": Color(1.0, 0.55, 0.8), "runny": Color(1.0, 0.7, 0.15),
+	"gassy": Color(0.55, 0.95, 0.35), "icy": Color(0.6, 0.9, 1.0), "rock": Color(1.0, 0.6, 0.25),
+	"ddongyeon": Color(1.0, 0.45, 0.9), "ddonggun": Color(1.0, 0.4, 0.3),
+}
+var _god_on := false
+var _god_fx_cd := 0.0
+
+
+func _god_color() -> Color:
+	return GOD_COL.get(_hero_id, Color(1.0, 0.85, 0.25))
+
+
+## 반짝이는 네 갈래 별 (십자로 겹친 얇은 판), 점점 작아지며 사라져요
+func _god_sparkle(p: Vector3, size: float, col: Color, life := 0.35) -> void:
+	var n := Node3D.new()
+	n.position = p
+	n.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
+	var m := Kit.mat(col.lightened(0.35), 2.2, 0.4, false, false)
+	for a in 2:
+		var b := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(1.0, 0.16, 0.16) if a == 0 else Vector3(0.16, 1.0, 0.16)
+		b.mesh = bm
+		b.material_override = m
+		n.add_child(b)
+	n.scale = Vector3.ONE * size
+	add_child(n)
+	_fx.append({"node": n, "life": life, "max": life, "kind": "puff", "s": size})
+
+
+## 스킬이 터질 때 각성 빛깔 별 부채 + 얇은 빛 고리 (효과 수 제한)
+func _god_accent(p: Vector3, r: float) -> void:
+	if not _god_on or _god_fx_cd > 0.0 or _fx.size() > 90:
+		return
+	_god_fx_cd = 0.12
+	var col := _god_color()
+	var n := clampi(int(r * 1.2), 4, 7)
+	for k in n:
+		var a := k * TAU / n + randf() * 0.4
+		_god_sparkle(p + Vector3(cos(a), 0.5, sin(a)) * r * 0.7, 0.34, col, 0.4)
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.9
+	tm.outer_radius = 1.0
+	ring.mesh = tm
+	ring.material_override = _fx_mat(Color(col.r, col.g, col.b, 0.85), 2.4)
+	ring.position = p + Vector3(0, 0.12, 0)
+	add_child(ring)
+	_fx.append({"node": ring, "life": 0.4, "max": 0.4, "kind": "ring", "r": maxf(r, 0.8)})
+
+
 func _put(mm: MultiMesh, i: int, basis: Basis, origin: Vector3, color: Color) -> void:
 	mm.set_instance_transform(i, Transform3D(basis, origin))
 	mm.set_instance_color(i, color)
@@ -2468,6 +2521,7 @@ func on_drop(pos: Vector2, fall: float, radius: float, col: Color, fx: String) -
 func _pop_fx(fx: String, pos: Vector2, radius: float, col: Color) -> void:
 	var p := to3(pos)
 	var r := radius * K
+	_god_accent(p, r)
 	match fx:
 		"meteor":
 			_rise(Kit.cylinder(self, 1.0, 1.0, 0.04, Color(0.2, 0.12, 0.08), p + Vector3(0, 0.03, 0)), 0.9, r * 0.8, 0.0, "puff")
@@ -2579,6 +2633,7 @@ func _pop_fx(fx: String, pos: Vector2, radius: float, col: Color) -> void:
 ## 둘레로 퍼지는 스킬: 줄넘기 줄, 방귀 뭉치, 얼음 가시, 돌덩이
 func on_ring_fx(fx: String, radius: float, col: Color) -> void:
 	var r := radius * K
+	_god_accent(hero3, r * 0.6)
 	match fx:
 		"rope":
 			var n := Node3D.new()
@@ -3462,6 +3517,8 @@ func sync(rules, delta: float) -> void:
 	# 방귀 로켓을 타는 동안(invuln 유지)에는 깜빡이지 않아요 (2026-11-29 사용자: "미사일 먹으면 캐릭터가 사라짐")
 	prince3d.blink = 0.0 if rules.rocket > 0.0 else rules.invuln
 	prince3d.god = rules.god_left > 0.0
+	_god_on = rules.god_left > 0.0
+	_god_fx_cd = maxf(_god_fx_cd - delta, 0.0)
 	# 꼬마 똥 각성: 왕똥으로 크게 변신 / 돌 똥 각성: 조금 커져요
 	var god_big := 1.0
 	if rules.god_left > 0.0:
@@ -3507,15 +3564,19 @@ func sync(rules, delta: float) -> void:
 	var look_n := {}
 	# 날아가는 스킬 뒤로 빛나는 꼬리 (스킬처럼 보이게, 2026-11-29 사용자)
 	_shot_trail += delta
-	var tail_now := _shot_trail > 0.07
+	var tail_now := _shot_trail > (0.045 if _god_on else 0.07)
 	if tail_now:
 		_shot_trail = 0.0
 	var tails := 0
 	for i in sn:
-		if tail_now and tails < 14 and _fx.size() < 110 and i % 2 == 0:
+		if tail_now and tails < 14 and _fx.size() < 110 and (i % 2 == 0 or _god_on):
 			var ts: Dictionary = rules.shots[i]
 			if ts.kind != "boomerang":
 				var tc: Color = ts.get("color", Color(0.75, 0.97, 1.0))
+				if _god_on:    # 각성: 꼬리가 영웅 각성 빛깔로 + 반짝이 별
+					tc = tc.lerp(_god_color(), 0.65)
+					if tails % 2 == 0 and _fx.size() < 80:
+						_god_sparkle(to3(ts.pos, 0.55) + Vector3(randf_range(-0.2, 0.2), 0.1, randf_range(-0.2, 0.2)), 0.26, _god_color(), 0.35)
 				var tr: float = clampf(float(ts.r) * K * 1.2, 0.12, 0.6)
 				var tp := MeshInstance3D.new()
 				tp.mesh = SphereMesh.new()
