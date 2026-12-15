@@ -94,7 +94,7 @@ static func t(s: String) -> String:
 
 ## 영어일 때, 손으로 폭을 정한 한 줄/여러 줄 라벨의 글씨를 줄여 폭 안에 넣어요 (영어는 한국어보다 길어요).
 static func fit_width(l: Label, width: float, min_scale := 0.6) -> void:
-	if not I18n.is_en() or width <= 0.0:
+	if not I18n.is_foreign() or width <= 0.0:
 		return
 	if not l.has_meta("fs0"):
 		l.set_meta("fs0", l.get_theme_font_size("font_size"))
@@ -109,7 +109,7 @@ static func fit_width(l: Label, width: float, min_scale := 0.6) -> void:
 
 ## 영어일 때, 줄바꿈하는 라벨(폭·높이를 손으로 정함)의 글씨를 줄여 높이 안에 넣어요. 낱말 하나가 폭보다 길어도 줄여요.
 static func fit_wrap(l: Label, max_h: float, min_scale := 0.6) -> void:
-	if not I18n.is_en() or max_h <= 0.0 or l.size.x <= 0.0:
+	if not I18n.is_foreign() or max_h <= 0.0 or l.size.x <= 0.0:
 		return
 	if not l.has_meta("fs0"):
 		l.set_meta("fs0", l.get_theme_font_size("font_size"))
@@ -121,7 +121,7 @@ static func fit_wrap(l: Label, max_h: float, min_scale := 0.6) -> void:
 	var floor_fs := maxi(int(fs0 * min_scale), 10)
 	while fs > floor_fs:
 		var too_wide := false
-		for word in txt.split(" "):
+		for word in ([] if I18n.is_ja() else txt.split(" ")):    # 일본어는 글자 사이 어디서나 줄바꿈이 돼요
 			if font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > w:
 				too_wide = true
 				break
@@ -154,7 +154,7 @@ static func fs(n: int) -> int:
 static func fit_size(font: Font, text: String, size: int, width: float, min_size := 20) -> int:
 	text = t(text)
 	var n := size
-	if I18n.is_en():
+	if I18n.is_foreign():
 		min_size = int(min_size * 0.6)    # 영어는 더 길어서 더 작게까지 줄여요
 	while n > min_size and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, n).x > width:
 		n -= 1
@@ -166,6 +166,16 @@ static func wrap_lines(font: Font, text: String, size: int, width: float) -> Arr
 	text = t(text)
 	var out: Array = []
 	var line := ""
+	if I18n.is_ja():    # 일본어는 띄어쓰기가 없어서 글자 하나씩 이어 붙여요
+		for ch in text:
+			if line != "" and font.get_string_size(line + ch, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > width:
+				out.append(line)
+				line = ch
+			else:
+				line += ch
+		if line != "":
+			out.append(line)
+		return out
 	for w in text.split(" "):
 		var t := w if line == "" else line + " " + w
 		if line != "" and font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > width:
