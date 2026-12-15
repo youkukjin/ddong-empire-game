@@ -111,6 +111,8 @@ func _ready() -> void:
 		add_child(card)
 	var i := 0
 	for c in FlagIcon.COUNTRIES:
+		if not Remote.country_open(String(c), Save.country()):
+			continue    # 아직 안 열린 나라는 안 보여요 (열리면 원격 설정으로 나타나요)
 		var b := Cute.button("", Vector2(150, 150), 24, Color(1, 0.92, 0.8))
 		b.name = "Flag_" + c
 		b.position = Vector2(30 + (i % 4) * 170, 460 + (i / 4) * 180)
@@ -154,7 +156,33 @@ func _warn(text: String) -> void:
 	name_edit.grab_focus()
 
 
+## 잠긴 나라 표시: 어두운 막 + 자물쇠 (눌러도 못 고름)
+func _lock_badge(b: Button) -> void:
+	var dim := ColorRect.new()
+	dim.name = "Lock"
+	dim.color = Color(0.25, 0.2, 0.2, 0.55)
+	dim.size = b.size
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(dim)
+	var lk := Control.new()
+	lk.position = Vector2(55, 28)
+	lk.size = Vector2(40, 50)
+	lk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lk.draw.connect(func() -> void:
+		lk.draw_arc(Vector2(20, 18), 11, PI, TAU, 16, Color(0.75, 0.75, 0.8), 6.0)
+		lk.draw_line(Vector2(9, 18), Vector2(9, 26), Color(0.75, 0.75, 0.8), 6.0)
+		lk.draw_line(Vector2(31, 18), Vector2(31, 26), Color(0.75, 0.75, 0.8), 6.0)
+		lk.draw_rect(Rect2(2, 24, 36, 24), Color(0.35, 0.2, 0.1))
+		lk.draw_rect(Rect2(4, 26, 32, 10), Color(1, 0.8, 0.25))
+		lk.draw_rect(Rect2(4, 36, 32, 10), Color(0.9, 0.62, 0.12))
+		lk.draw_circle(Vector2(20, 35), 4, Color(0.3, 0.18, 0.08)))
+	b.add_child(lk)
+
+
 func _pick(c: String) -> void:
+	if not Remote.country_open(c, Save.country()):
+		_warn("아직 열리지 않은 나라예요")
+		return
 	chosen = c
 	Sound.play("power", 1.3, -6.0)
 	_refresh()

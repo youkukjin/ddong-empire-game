@@ -175,6 +175,14 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 - 용어: 똥=Poop, 똥전=Poop Coins, 똥 왕자=Poop Prince. 영웅: Tiny, Zippy, Puffy, Frosty, Rocky, Goldpoo King, Mighty, Cosmo.
 
 | 장난 방귀 강화(2026-12-13 [제안]) | survivor_rules.gd `fart_radius`(공격 범위 능력치 반영, 최대 fart_area_cap)·`fart_blast`(피해 fart_dmg, 방귀 똥 ×fart_gassy_mult), 원격 설정 fart_dmg·fart_gassy_mult·fart_area_cap; 확인 tests/survivor_rules_test.gd |
+
+## 일본어 번역 (2026-12-15 "일본어 번역도 만들어둬")
+- 영어와 같은 방식에 표만 하나 더: `assets/i18n/ja.json`(한국어 글 → 일본어, 약 2,500줄). 지금 말의 표 하나만 불러와요(`I18n._load`가 `_lang`을 봐요). `I18n.set_lang("ja")`, `is_ja()`, `is_foreign()`(한국어 아님: 글 길이 맞추기용), `next_lang()`·`lang_button_text()`가 설정 창 단추에서 쓰여요.
+- 원본: `tools/i18n/ja.txt`(`한국어 글|日本語`, 줄바꿈 `\n`) → `python3 tools/i18n/build_ja.py` → ja.json. 새 글은 영어 extra.txt와 ja.txt에 **같은 한국어 글**로 둘 다 더하고 `build.py`·`build_ja.py`를 둘 다 돌려요(영어에 있는데 일본어에 없으면 build_ja.py가 알려 줘요).
+- 글꼴: Jua에 가나·한자가 없어서 `MPLUSRounded1c-Bold-subset.ttf`(가나·JIS 1수준 한자·번역표 글자)를 `Jua-Regular.ttf.import`의 fallbacks에 넣었어요. 글자를 바꾸면 tests/i18n_test.gd 가 "모든 글자가 글꼴에 있어요"로 확인해요(없으면 부분 집합을 다시 만들어야 해요: `pyftsubset`로 chars 목록 지정).
+- `scripts/lang_boot.gd`: 말을 바꿔도 되게 node_added 를 늘 연결, 일본어는 줄바꿈 라벨을 글자 단위로도 접히게(AUTOWRAP_WORD_SMART). `Cute.wrap_lines`는 일본어면 글자 단위. 처음 화면 로고는 `title_logo.gd` `_line_layout_ja`. 원격 공지는 `notice_ja`(없으면 `notice_en`).
+- 확인: `tests/i18n_shots.gd`·`i18n_popups.gd`·`i18n_more_shots.gd` 를 `-- <폴더> ja` 로 돌려 캡처와 남은 한국어를 봐요.
+
 ## 영웅 x 무대 궁합 (2026-12-13)
 survivor_rules.gd `STAGE_AFFINITY`(영웅→{무대번호: 배수})·`STAGE_SHORT`·`affinity()`(레이드·스위치 끔이면 1.0)·`stage_affinity_of`·`affinity_names`. 피해는 `hit` 쪽 `dmg *= affinity()`, 받는 피해 4곳은 `/ affinity()`. 원격 remote_config.gd 스위치 `stage_affinity`·숫자 `affinity_scale`. 표시: survivor_rules.gd `affinity_badge`, chapter_select.gd `AffinityNote`, survivor.gd `affinity_label`·`_on_play_started`, hero_select.gd HeroRow `_draw_stats`, survivor.gd `_intro_pages`. 확인 tests/survivor_rules_test.gd 맨 앞.
 survivor_rules.gd `STAGE_AFFINITY`(영웅→{무대번호: 배수})·`STAGE_SHORT`·`affinity()`(레이드·스위치 끔이면 1.0)·`stage_affinity_of`·`affinity_names`. 피해는 `hit` 쪽 `dmg *= affinity()`, 받는 피해 4곳은 `/ affinity()`. 원격 remote_config.gd 스위치 `stage_affinity`·숫자 `affinity_scale`. 표시: hero_select.gd HeroRow `_draw_stats`, survivor.gd `_intro_pages`. 확인 tests/survivor_rules_test.gd 맨 앞.

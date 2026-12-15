@@ -229,11 +229,11 @@ func _open_settings() -> void:
 		shade.queue_free()
 		_open_sound_settings())
 	vb.add_child(snd)
-	# 말 고르기 (2026-12-10 영어 번역): 한국어 <-> English. 바꾸면 처음 화면을 다시 만들어요.
-	var lang := Cute.button("Language: English" if I18n.is_en() else "언어: 한국어", Vector2(420, 72), 30, Color(0.95, 0.72, 0.4))
+	# 말 고르기 (2026-12-10 영어, 2026-12-15 일본어): 한국어 -> English -> 日本語. 바꾸면 처음 화면을 다시 만들어요.
+	var lang := Cute.button(I18n.lang_button_text(), Vector2(420, 72), 30, Color(0.95, 0.72, 0.4))
 	lang.name = "Btn_언어"
 	lang.pressed.connect(func() -> void:
-		I18n.set_lang("ko" if I18n.is_en() else "en")
+		I18n.set_lang(I18n.next_lang())
 		get_tree().reload_current_scene())
 	vb.add_child(lang)
 	var cloud := get_node_or_null("/root/CloudSave")

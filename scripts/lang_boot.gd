@@ -1,5 +1,5 @@
 extends Node
-## 앱을 켤 때 말(한국어/영어)과 번역표를 준비해요. 자동 불러오기 "LangBoot".
+## 앱을 켤 때 말(한국어/영어/일본어)과 번역표를 준비해요. 자동 불러오기 "LangBoot".
 ## 영어는 한국어보다 글이 길어서, 크기가 정해진 단추·라벨(custom_minimum_size 또는 clip_text 라벨)은
 ## 글씨를 알맞게 줄여서 상자 안에 넣어 줘요 (영어일 때만).
 
@@ -12,11 +12,16 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	if I18n.is_en():
-		get_tree().node_added.connect(_on_node_added)
+	# 설정 창에서 말을 바꿔도(앱을 다시 켜지 않아도) 맞춰 주도록 늘 연결해 두고, 안에서 한국어면 건너뛰어요.
+	get_tree().node_added.connect(_on_node_added)
 
 
 func _on_node_added(n: Node) -> void:
+	if not I18n.is_foreign():
+		return
+	# 일본어는 띄어쓰기가 없어서, 낱말 단위 줄바꿈 라벨이 안 접혀요. 글자 단위로도 접히게 해요.
+	if I18n.is_ja() and (n is Label or n is RichTextLabel):
+		_wrap_fix.call_deferred(n)
 	if n is Button or (n is Label and (n as Label).clip_text):
 		if not n.minimum_size_changed.is_connected(_fit.bind(n)):
 			n.minimum_size_changed.connect(_fit.bind(n))
@@ -57,3 +62,8 @@ func _fit(n: Control) -> void:
 		fs = maxi(int(floor(fs0 * avail / w)), int(fs0 * MIN_SCALE))
 	if fs != n.get_theme_font_size("font_size"):
 		n.add_theme_font_size_override("font_size", fs)
+
+
+func _wrap_fix(n: Control) -> void:
+	if is_instance_valid(n) and int(n.get("autowrap_mode")) == TextServer.AUTOWRAP_WORD:
+		n.set("autowrap_mode", TextServer.AUTOWRAP_WORD_SMART)
