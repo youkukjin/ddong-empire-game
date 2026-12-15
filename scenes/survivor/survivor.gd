@@ -254,8 +254,9 @@ func _build_hud() -> void:
 	god_button.pressed.connect(_on_awaken)
 	hud_root.add_child(god_button)
 	# 각성 중에 무엇이 좋아졌는지 크게 보여줘요
-	god_info = hud_label(Vector2(20, 196), 30, Color(1, 0.88, 0.3))
+	god_info = hud_label(Vector2(20, 196), 26, Color(1, 0.88, 0.3))
 	god_info.size = Vector2(680, 90)
+	god_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART    # 긴 설명이 오른쪽에서 잘리지 않게 줄바꿈
 	god_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	god_info.text = "★ 똥의 신 5초 ★\n공격력 2배, 공격 속도 UP, 이동 속도 UP, 안 아파요!"
 	god_info.visible = false
@@ -280,7 +281,7 @@ func _build_hud() -> void:
 	skills_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_info_open = bool(Save.get_value("hud_info_open", false, "display"))
 	_info_btn = Cute.button("", Vector2(128, 56), 22, Color(0.6, 0.75, 1.0))
-	_info_btn.position = Vector2(572, 1190)
+	_info_btn.position = Vector2(376, 1177)    # 각성 버튼(520~700, 1150~1260) 왼쪽, 겹치지 않게
 	_info_btn.pressed.connect(func() -> void:
 		_info_open = not _info_open
 		Save.set_value("hud_info_open", _info_open, "display")
