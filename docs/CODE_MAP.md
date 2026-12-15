@@ -213,3 +213,4 @@ survivor_rules.gd `STAGE_AFFINITY`(영웅→{무대번호: 배수})·`STAGE_SHOR
 - scripts/collection_bonus.gd: 수집 보유 효과(도감 공격·배지 방어·스티커 똥전·모양 경험치). survivor_rules set_hero가 읽고, scenes/title/collection_ui.gd _show_bonus()가 합계 창을 그려요.
 
 - 별·다른 영웅 드랍(2026-12-15): survivor_rules.gd `STAR_FX`·`STAR_TIER_FX`·`apply_equip(ids, levels, stars)`·`use_star_revive`·`outfit_pool_other`·`outfit_dups`, runes.gd `STAR_FX`·`legend_stars`·`plan_run`·`pick_up`, scripts/star_badge.gd(별 그림·`hero_boost`), 저장 `eq_dup_<id>`, 옷장 별(wardrobe.gd EquipRow), 룬 주머니(rune_ui.gd StarMark). 설명 docs/stars.md, 확인 tests/other_drop_test.gd, 캡처 tests/outfit_star_shots.gd.
+| 각성 영웅별 연출 | view3d_survivor.gd `GOD_COL`·`_god_bit_node(hid)`(영웅별 3D 조각)·`GOD_BIT_MOVE`(중력·빙글·수명)·`_god_bit`·`_god_muzzle`(스킬이 나가는 순간, 새 shot에 `god_seen` 표시)·`_god_accent`(터짐)·`_god_wave_fx`(각성 시작 충격, fx kind `godwave`/`drift`). 영웅 추가 시 두 곳에 모양 넣기. 광역 소리 survivor.gd `"ring"` 이벤트. 확인 tests/awaken_wave_shots.gd |

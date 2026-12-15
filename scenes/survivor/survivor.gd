@@ -653,7 +653,7 @@ func _on_event(ev: Dictionary) -> void:
 					view3d.comic(world_to_screen(ev.enemy.pos) + Vector2(0, -150), Gags.boss_defeat_line(String(ev.enemy.kind)), Color(1, 0.85, 0.7), 0.55)
 				impact(world_to_screen(ev.enemy.pos), "콰앙!!", Color(1, 0.6, 0.2), 2.0)
 		"headbutt":
-			_sfx("clang", 0.55, -4.0, 0.3)
+			_sfx("boom", 0.8, -10.0, 0.4)
 			impact(CENTER, "쿵!", Color(1, 0.8, 0.3), 0.7)
 			if view3d:
 				view3d.on_headbutt(ev.radius, bool(ev.get("evolved", false)))
@@ -677,7 +677,11 @@ func _on_event(ev: Dictionary) -> void:
 			if view3d:
 				view3d.on_swing(ev.dirs, ev.reach)
 		"ring":
-			_sfx("fart" if ev.get("fart", false) else "clang", 0.7 if ev.get("fart", false) else 1.5, -6.0, 0.3)
+			# 2026-12-15 오빠: 캐릭터 주변 광역 소리가 "띵띵"으로 크고 이상함 → 쇠소리(clang) 대신 낮고 작은 퍽 소리
+			if ev.get("fart", false):
+				_sfx("fart", 0.7, -9.0, 0.4)
+			else:
+				_sfx("boom", randf_range(0.95, 1.1), -15.0, 0.45)
 			if view3d:
 				var rc: Color = ev.color
 				var rfx := String(ev.get("fx", ""))
