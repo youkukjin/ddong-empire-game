@@ -21,7 +21,7 @@ const CBonus := preload("res://scripts/collection_bonus.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const Kit3 := preload("res://scripts/view3d/kit3d.gd")
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
-const TITLE_SCENE := "res://scenes/title/title_screen.tscn"
+const TITLE_SCENE := "res://scenes/title/chapter_select.tscn"
 
 static var last_tab := "codex"
 var _tab := ""

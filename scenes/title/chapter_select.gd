@@ -204,6 +204,15 @@ func _ready() -> void:
 	back.position = Vector2(240, 1112)
 	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(TITLE_SCENE))
 	add_child(back)
+	# 수집 단추 (2026-12-15 오빠 "수집탭 여기에 넣어줘 첫화면 말고"): 뒤로가기 옆에
+	if Remote.on("codex"):
+		back.position = Vector2(80, 1112)
+		var col := Cute.button("수집", Vector2(240, 76), 30, Color(0.55, 0.78, 0.45))
+		col.name = "Btn_수집"
+		col.position = Vector2(400, 1112)
+		col.size = Vector2(240, 76)
+		col.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/title/collection_ui.tscn"))
+		add_child(col)
 	# 내 이름과 국기 (순위표에 보여요): 왼쪽 위 알약
 	var me := Cute.button("      " + Save.nickname(), Vector2(260, 60), 26, Color(0.3, 0.45, 0.6))
 	me.name = "Btn_내이름"

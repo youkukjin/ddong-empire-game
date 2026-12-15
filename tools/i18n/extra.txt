@@ -573,3 +573,5 @@ Normal · 지금|Normal · Now
 곳|
 스테미나|Stamina
 크기|Size
+%s의 모양|%s's Looks
+누르면 입고, 한 번 더 누르면 벗어요 (%d/%d개 모았어요)|Tap to wear, tap again to take off (%d/%d collected)

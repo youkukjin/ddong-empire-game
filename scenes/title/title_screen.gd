@@ -102,7 +102,6 @@ func _ready() -> void:
 	_add_attendance_button()
 	_add_mission_button()
 	_add_rank_button()
-	_add_collection_button()
 	_add_coupon_button()
 	_add_settings_button()
 	_fit_small_row()
