@@ -560,12 +560,10 @@ func _play_process(delta: float) -> void:
 			for fev in rules.fart_blast():
 				_on_event(fev)
 			if view3d:
-				view3d.fart_puff()
 				view3d.on_fart(rules.fart_radius())    # 캐릭터마다 다른 방귀가 닿는 곳까지 퍼져요
 				var fc: Color = view3d.fart_color()
 				view3d.comic(CENTER + Vector2(-80, -40), view3d.fart_word(), fc.lightened(0.25), 0.55)
-	if (rules.rocket > 0.0 or rules.tummy > 0.0) and rules.choices.is_empty() and view3d and Engine.get_process_frames() % 6 == 0:
-		view3d.fart_puff(1.4)    # 아이템 방귀는 길게 남아요
+	# 2026-12-15 오빠: 장난방구 캐릭터 뒤로 길게 나오는 방귀 꼬리는 지움 (퍼지는 방귀·소리·피해는 그대로)
 	_crit_cd -= delta
 	_hurt_flash_cd -= delta
 	var keys := Vector2(
