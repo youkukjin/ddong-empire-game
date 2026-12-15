@@ -130,6 +130,7 @@ func _setup() -> void:
 		if Rules.EQUIP[oid].hero == hid and not bool(Rules.EQUIP[oid].get("retired", false)) and (rules.hard or not Rules.is_hard_outfit(String(oid))) and (rules.hell or not Rules.is_hell_outfit(String(oid))) and not Save.equip_owned(String(oid)):
 			rules.outfit_pool.append(String(oid))
 	rules.apply_title(Titles.current_fx(), Titles.power())    # 단 칭호
+	rules.apply_skin_fx(Skins.color_fx(hid))    # 끼운 몸 색 효과
 	rules.apply_charm(Charms.equipped(hid))    # 끼운 부적 (영웅마다 한 개)
 	rules.apply_runes(Runes.fx_for_hero(hid))    # 끼운 룬
 	rules.rune_plan = Runes.plan_run(rules.rng, Rules.kit_of(hid), rules.stage, 1.0, rules.hard, rules.hell)    # 이번 판에 나올 룬

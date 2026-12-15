@@ -987,8 +987,11 @@ class SkinCard extends Control:
 		sb.set_border_width_all(4 if on else 3)
 		draw_style_box(sb, Rect2(Vector2.ZERO, size))
 		var nm := String(skin.name) if own else "???"
-		draw_string(FONT, Vector2(8, 128), Cute.t(nm), HORIZONTAL_ALIGNMENT_CENTER, 200, Cute.fit_size(FONT, nm, 22, 200, 13), Color(0.35, 0.22, 0.15) if own else Color(0.55, 0.52, 0.55))
+		draw_string(FONT, Vector2(8, 118), Cute.t(nm), HORIZONTAL_ALIGNMENT_CENTER, 200, Cute.fit_size(FONT, nm, 22, 200, 13), Color(0.35, 0.22, 0.15) if own else Color(0.55, 0.52, 0.55))
 		var tag := Cute.t(String(Skins.GRADES[int(skin.grade)]))
 		if on:
 			tag = Cute.t("끼는 중")
-		draw_string(FONT, Vector2(8, 154), tag, HORIZONTAL_ALIGNMENT_CENTER, 200, 20, Color(0.2, 0.55, 0.5) if on else Skins.GRADE_COLORS[int(skin.grade)].darkened(0.2))
+		draw_string(FONT, Vector2(8, 138), tag, HORIZONTAL_ALIGNMENT_CENTER, 200, 17, Color(0.2, 0.55, 0.5) if on else Skins.GRADE_COLORS[int(skin.grade)].darkened(0.2))
+		if own and skin.has("fx"):    # 몸 색 효과 (2026-12-15)
+			var ft := Skins.fx_text(skin)
+			draw_string(FONT, Vector2(6, 158), ft, HORIZONTAL_ALIGNMENT_CENTER, 204, Cute.fit_size(FONT, ft, 17, 204, 10), Color(0.75, 0.38, 0.1))

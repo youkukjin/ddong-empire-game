@@ -5,6 +5,7 @@ extends RefCounted
 ## 금똥왕(똥 왕자)은 몸이 달라 이번엔 빼요. 저장: save.cfg [skins] own_<id> / col_<영웅> / deco_<영웅>
 const Save := preload("res://scripts/save_data.gd")
 const Remote := preload("res://scripts/remote_config.gd")
+const I18n := preload("res://scripts/i18n.gd")
 const SECTION := "skins"
 const GRADES := ["일반", "희귀", "영웅", "전설"]
 const GRADE_COLORS := [Color(0.62, 0.62, 0.66), Color(0.32, 0.58, 1.0), Color(0.7, 0.4, 0.95), Color(1.0, 0.74, 0.15)]
@@ -12,18 +13,18 @@ const NO_SKIN := ["prince"]
 
 ## kind: color(몸 색 col, cols 가 있으면 세 겹을 각각 다른 색으로) / deco(장식 모양 shape)
 const LIST := [
-	{"id": "c_pink", "kind": "color", "grade": 0, "name": "딸기 우유 똥", "col": Color(0.95, 0.55, 0.65)},
-	{"id": "c_blue", "kind": "color", "grade": 0, "name": "블루베리 똥", "col": Color(0.45, 0.55, 0.9)},
-	{"id": "c_green", "kind": "color", "grade": 0, "name": "말차 똥", "col": Color(0.55, 0.78, 0.4)},
-	{"id": "c_yellow", "kind": "color", "grade": 0, "name": "레몬 똥", "col": Color(0.95, 0.85, 0.35)},
-	{"id": "c_purple", "kind": "color", "grade": 1, "name": "포도 똥", "col": Color(0.65, 0.4, 0.8)},
-	{"id": "c_orange", "kind": "color", "grade": 1, "name": "오렌지 똥", "col": Color(0.98, 0.6, 0.2)},
-	{"id": "c_mint", "kind": "color", "grade": 1, "name": "민트 초코 똥", "col": Color(0.5, 0.88, 0.78)},
-	{"id": "c_white", "kind": "color", "grade": 2, "name": "마시멜로 똥", "col": Color(0.97, 0.95, 0.95)},
-	{"id": "c_black", "kind": "color", "grade": 2, "name": "흑임자 똥", "col": Color(0.2, 0.18, 0.22)},
-	{"id": "c_silver", "kind": "color", "grade": 2, "name": "은빛 똥", "col": Color(0.78, 0.82, 0.9)},
-	{"id": "c_gold", "kind": "color", "grade": 3, "name": "황금 똥", "col": Color(1.0, 0.8, 0.2)},
-	{"id": "c_sunset", "kind": "color", "grade": 3, "name": "노을 똥", "col": Color(0.98, 0.55, 0.4), "cols": [Color(0.5, 0.35, 0.75), Color(0.95, 0.45, 0.5), Color(1.0, 0.75, 0.3)]},
+	{"id": "c_pink", "kind": "color", "grade": 0, "fx": {"regen": 0.25}, "name": "딸기 우유 똥", "col": Color(0.95, 0.55, 0.65)},
+	{"id": "c_blue", "kind": "color", "grade": 0, "fx": {"speed": 0.03}, "name": "블루베리 똥", "col": Color(0.45, 0.55, 0.9)},
+	{"id": "c_green", "kind": "color", "grade": 0, "fx": {"armor": 0.03}, "name": "말차 똥", "col": Color(0.55, 0.78, 0.4)},
+	{"id": "c_yellow", "kind": "color", "grade": 0, "fx": {"xp": 0.05}, "name": "레몬 똥", "col": Color(0.95, 0.85, 0.35)},
+	{"id": "c_purple", "kind": "color", "grade": 1, "fx": {"luck": 0.06}, "name": "포도 똥", "col": Color(0.65, 0.4, 0.8)},
+	{"id": "c_orange", "kind": "color", "grade": 1, "fx": {"dmg": 0.03}, "name": "오렌지 똥", "col": Color(0.98, 0.6, 0.2)},
+	{"id": "c_mint", "kind": "color", "grade": 1, "fx": {"cool": 0.03}, "name": "민트 초코 똥", "col": Color(0.5, 0.88, 0.78)},
+	{"id": "c_white", "kind": "color", "grade": 2, "fx": {"hp": 3.0}, "name": "마시멜로 똥", "col": Color(0.97, 0.95, 0.95)},
+	{"id": "c_black", "kind": "color", "grade": 2, "fx": {"crit": 0.03}, "name": "흑임자 똥", "col": Color(0.2, 0.18, 0.22)},
+	{"id": "c_silver", "kind": "color", "grade": 2, "fx": {"area": 0.05}, "name": "은빛 똥", "col": Color(0.78, 0.82, 0.9)},
+	{"id": "c_gold", "kind": "color", "grade": 3, "fx": {"coin": 0.06}, "name": "황금 똥", "col": Color(1.0, 0.8, 0.2)},
+	{"id": "c_sunset", "kind": "color", "grade": 3, "fx": {"dmg": 0.03, "speed": 0.03}, "name": "노을 똥", "col": Color(0.98, 0.55, 0.4), "cols": [Color(0.5, 0.35, 0.75), Color(0.95, 0.45, 0.5), Color(1.0, 0.75, 0.3)]},
 	{"id": "d_stars", "kind": "deco", "grade": 0, "name": "별가루 장식", "shape": "stars"},
 	{"id": "d_heart", "kind": "deco", "grade": 0, "name": "하트 장식", "shape": "hearts"},
 	{"id": "d_flower", "kind": "deco", "grade": 1, "name": "꽃핀 장식", "shape": "flower"},
@@ -31,6 +32,11 @@ const LIST := [
 	{"id": "d_halo", "kind": "deco", "grade": 2, "name": "천사 고리", "shape": "halo"},
 	{"id": "d_wings", "kind": "deco", "grade": 3, "name": "아기 날개", "shape": "wings"},
 ]
+
+
+## 몸 색 효과 (2026-12-15 오빠 "똥색에도 효과를 주자" [제안]): 끼면 그 영웅의 판 시작부터 작게 더해져요. 장식은 꾸미기만.
+## 키: regen 초당 회복 / speed 이동 속도 / armor 방어 / xp 경험치 / luck 행운 / dmg 공격력 / cool 쿨타임 감소 / hp 체력(기본의 %) / crit 치명타 / area 범위 / coin 똥전 획득
+const FX_NAMES := {"regen": "체력 회복", "speed": "이동 속도", "armor": "방어력", "xp": "경험치", "luck": "행운", "dmg": "공격력", "cool": "쿨타임 단축", "hp": "최대 체력", "crit": "치명타", "area": "공격 범위", "coin": "똥전 획득"}
 
 
 static func on() -> bool:
@@ -166,3 +172,33 @@ static func odds_lines() -> Array:
 		var p := drop_chance("mid" if src == "mid" else "final")
 		out.append("%s: 나올 확률 %d%% → %s" % [name, roundi(p * 100.0), " · ".join(parts)])
 	return out
+
+
+## 이 영웅이 끼운 몸 색의 효과 (원격 skin_fx_mult 곱함). 없으면 빈 사전
+static func color_fx(hid: String) -> Dictionary:
+	var out := {}
+	var sk := get_skin(equipped(hid, "color"))
+	if sk.is_empty():
+		return out
+	var m := Remote.num("skin_fx_mult")
+	for k in sk.get("fx", {}):
+		out[k] = float(sk.fx[k]) * m
+	return out
+
+
+## 효과 글 한 줄 ("이동 속도 +3%") — 스킨 하나 기준
+static func fx_text(sk: Dictionary) -> String:
+	var parts: Array = []
+	var m := Remote.num("skin_fx_mult")
+	for k in sk.get("fx", {}):
+		var v := float(sk.fx[k]) * m
+		var val := ""
+		match String(k):
+			"regen":
+				val = "+%s" % String.num(snappedf(v, 0.01), 2).trim_suffix("0").trim_suffix(".0")
+			"hp":
+				val = "+%s%%" % String.num(snappedf(v, 0.1), 1).trim_suffix(".0")
+			_:
+				val = "+%s%%" % String.num(snappedf(v * 100.0, 0.1), 1).trim_suffix(".0")
+		parts.append("%s %s" % [I18n.t(String(FX_NAMES.get(k, k))), val])
+	return ", ".join(parts)

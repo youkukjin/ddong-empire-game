@@ -22,8 +22,22 @@ func _run() -> void:
 	check(Skins.equipped("kid", "color") == "c_pink" and Skins.equipped("kid", "deco") == "d_halo", "색 하나·장식 하나")
 	check(Skins.body_color("kid").is_equal_approx(Color(0.95, 0.55, 0.65)) and Skins.deco_shape("kid") == "halo", "색·장식 값")
 	check(Skins.equipped("runny", "color") == "", "영웅마다 따로")
+	check(Skins.color_fx("kid").is_empty() == false and is_equal_approx(float(Skins.color_fx("kid").regen), 0.25), "딸기 몸 색 = 체력 회복 효과")
+	var r0 := Rules.new(1)
+	r0.set_hero("kid")
+	var base_regen := float(r0.bonus.regen)
+	r0.apply_skin_fx(Skins.color_fx("kid"))
+	check(float(r0.bonus.regen) > base_regen, "몸 색 효과가 판에 더해져요")
+	var n_fx := 0
+	for s2 in Skins.LIST:
+		if String(s2.kind) == "color":
+			check(s2.has("fx") and Skins.fx_text(s2) != "", "몸 색마다 효과 글: " + String(s2.id))
+			n_fx += 1
+	check(n_fx == 12, "몸 색 12가지 모두 효과")
+	r0.apply_skin_fx({"coin": 0.06})
+	check(r0.coll_coin > 1.05, "똥전 효과는 배수에 곱해요")
 	Skins.toggle("kid", "c_pink")
-	check(Skins.equipped("kid", "color") == "", "다시 누르면 벗어요")
+	check(Skins.equipped("kid", "color") == "" and Skins.color_fx("kid").is_empty(), "다시 누르면 벗어요, 효과도 없어져요")
 	Skins.toggle("prince", "c_pink")
 	check(Skins.equipped("prince", "color") == "", "금똥왕은 스킨 없음")
 	# 드랍
