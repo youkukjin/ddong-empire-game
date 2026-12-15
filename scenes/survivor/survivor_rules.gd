@@ -3565,7 +3565,7 @@ func apply_equip(ids: Array, levels: Dictionary = {}) -> void:
 			continue
 		equip_ids.append(id)
 		var em := outfit_mult(clampi(int(levels.get(id, 0)), 0, outfit_max_lv(String(id))))    # 강화 단계만큼 키워요
-		_add_fx(EQUIP[id].fx, em)
+		_add_fx(equip_fx(String(id)), em)
 	# 세트 효과 (2026-12-06 주인님 "개그로 아이템 세트 효과"): 같은 세트 옷을 3벌·5벌 맞추면 덤 능력치
 	set_info = set_status(equip_ids, hero_id)
 	if not set_info.is_empty():
@@ -4239,8 +4239,8 @@ static func outfit_mult(lv: int) -> float:
 
 ## 옷 설명 글을 단계에 맞게 (숫자만 키워요: "방어력 +5%" -> "방어력 +6%")
 static func outfit_desc(id: String, lv: int) -> String:
-	var fx: Dictionary = EQUIP[id].fx
-	var names := {"hp": "체력", "crit": "크리티컬", "speed": "이동 속도", "armor": "방어력", "dmg": "공격력", "area": "공격 범위", "xp": "경험치", "magnet": "줍는 거리", "cool": "공격 속도", "luck": "행운", "regen": "체력 회복"}
+	var fx: Dictionary = equip_fx(id)
+	var names := {"hp": "체력", "hp_flat": "체력", "crit": "크리티컬", "speed": "이동 속도", "armor": "방어력", "dmg": "공격력", "area": "공격 범위", "xp": "경험치", "magnet": "줍는 거리", "cool": "공격 속도", "luck": "행운", "regen": "체력 회복"}
 	var parts: Array = []
 	var m := outfit_mult(lv)
 	for k in fx:
@@ -4248,11 +4248,32 @@ static func outfit_desc(id: String, lv: int) -> String:
 		var nm := String(names.get(String(k), String(k)))
 		if String(k) == "hp":
 			parts.append("%s +%s%%" % [nm, _trim(v)])
+		elif String(k) == "hp_flat":
+			parts.append("%s +%s" % [nm, _trim(v)])
 		elif String(k) == "regen":
 			parts.append("%s +%s/초" % [nm, _trim(v)])
 		else:
 			parts.append("%s +%s%%" % [nm, _trim(v * 100.0)])
 	return ", ".join(parts)
+
+
+## 고정 숫자 능력치(체력 회복·고정 체력)는 등급이 정해요 (2026-12-15 오빠 "목걸이 전설과 일반이 똑같네") [제안]
+## 등급 0 일반 · 1 고급 · 2 희귀 · 3 영웅 · 4 전설
+const FLAT_REGEN := [0.15, 0.25, 0.35, 0.5, 0.7]
+const FLAT_HP := [5.0, 8.0, 12.0, 16.0, 22.0]
+
+
+static func equip_fx(id: String) -> Dictionary:
+	var out: Dictionary = {}
+	var g := outfit_grade(id)
+	for k in EQUIP[id].fx:
+		var v := float(EQUIP[id].fx[k])
+		if String(k) == "regen":
+			v = FLAT_REGEN[g]
+		elif String(k) == "hp_flat":
+			v = FLAT_HP[g]
+		out[k] = v
+	return out
 
 
 static func _trim(v: float) -> String:
