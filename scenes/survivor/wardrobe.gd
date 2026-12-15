@@ -22,7 +22,7 @@ const GOLD := Color(1.0, 0.72, 0.3)
 
 var coin_label: Label
 var _odds_note: Label
-const SRC_SHORT := {"mid": "중간 보스", "final": "마지막 보스", "high": "6무대 보스", "hard_mid": "어려움에서", "hard_final": "어려움에서"}
+const SRC_SHORT := {"mid": "중간 보스", "final": "마지막 보스", "high": "6무대 보스", "hard_mid": "어려움에서", "hard_final": "어려움에서", "hell_mid": "지옥에서", "hell_final": "지옥에서"}
 var _set_box: Control    # 세트 안내 (맞춘 벌 수와 덤 효과)
 var _rows: Control    # 옷 줄이 담기는 스크롤 안쪽 (어려움 전용 옷이 늘어서 스크롤)
 var buttons: Dictionary = {}     # id -> Button
@@ -226,7 +226,7 @@ func _show_odds() -> void:
 	l.position = Vector2(36, 32)
 	l.size = Vector2(588, 600)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.text = "옷은 살 수 없고 보스를 물리치면 땅에 떨어져요 (주워야 해요)\n아직 못 가진 이 똥의 옷만 나와요\n\n중간 보스 한 마리: %d%%\n   일반·고급 옷\n마지막 보스(대마왕·드래곤): %d%%\n   희귀·영웅 옷\n무대 6번부터 마지막 보스: %d%%\n   전설 옷\n\n어려움 전용 옷 (어려움에서만):\n중간 보스 %s%%: 모자·장갑·신발\n마지막 보스 %s%%: 갑옷·목걸이\n\n칸: 모자·장갑·신발·갑옷·목걸이 / 레이드에서는 안 나와요" % [roundi(Remote.num("outfit_p_mid") * 100.0), roundi(Remote.num("outfit_p_final") * 100.0), roundi(Remote.num("outfit_p_high") * 100.0), _pct1(Remote.num("outfit_p_hard_mid") * Remote.num("hard_drop_mult")), _pct1(Remote.num("outfit_p_hard_final") * Remote.num("hard_drop_mult"))]
+	l.text = "옷은 살 수 없고 보스를 물리치면 땅에 떨어져요 (주워야 해요)\n아직 못 가진 이 똥의 옷만 나와요\n\n중간 보스 한 마리: %d%%\n   일반·고급 옷\n마지막 보스(대마왕·드래곤): %d%%\n   희귀·영웅 옷\n무대 6번부터 마지막 보스: %d%%\n   전설 옷\n\n어려움 전용 옷 (어려움에서만):\n중간 보스 %s%%: 모자·장갑·신발\n마지막 보스 %s%%: 갑옷·목걸이\n\n지옥 전용 옷 (지옥에서만, 전부 전설):\n중간 보스 %s%%: 모자·장갑·신발\n마지막 보스 %s%%: 갑옷·목걸이\n\n칸: 모자·장갑·신발·갑옷·목걸이 / 레이드에서는 안 나와요" % [roundi(Remote.num("outfit_p_mid") * 100.0), roundi(Remote.num("outfit_p_final") * 100.0), roundi(Remote.num("outfit_p_high") * 100.0), _pct1(Remote.num("outfit_p_hard_mid") * Remote.num("hard_drop_mult")), _pct1(Remote.num("outfit_p_hard_final") * Remote.num("hard_drop_mult")), _pct1(Remote.num("outfit_p_hell_mid") * Remote.num("hell_drop_mult")), _pct1(Remote.num("outfit_p_hell_final") * Remote.num("hell_drop_mult"))]
 	Cute.style_label(l, 28, CREAM)
 	Cute.fit_wrap(l, 600.0)    # 영어는 길어서 창 안에 들어갈 때까지 줄여요
 	l.size = Vector2(588, 600)

@@ -505,7 +505,7 @@ static func _equip_models(root_g: Node3D, ids: Array, h: float, w: float, is_pri
 				Kit.sphere(g, 0.16, Color(0.8, 0.85, 0.95), Vector3(w * 0.95, h * 0.85, 0.1), Vector3(1.2, 0.5, 1.2), 0.5)
 				Kit.sphere(g, 0.08, Color(0.5, 1.0, 0.7), Vector3(w * 0.95, h * 0.9, 0.1), Vector3.ONE, 0.9)
 				Kit.cylinder(g, 0.0, 0.1, 0.25, Color(1, 1, 0.6), Vector3(w * 0.95, h * 0.72, 0.1), 0.5, false)
-		if String(id).contains("_h_") and (String(id).begins_with("hat_") or String(id).begins_with("shoe_") or String(id).begins_with("acc_")):
+		if (String(id).contains("_h_") or String(id).contains("_x_")) and (String(id).begins_with("hat_") or String(id).begins_with("shoe_") or String(id).begins_with("acc_")):
 			_hard_gear(g, String(id), top, h, w)    # 어려움 전용 모자·신발·목걸이
 		if Rules2T.EQUIP.has(String(id)) and Rules2T.EQUIP[String(id)].has("tstage") and (String(id).begins_with("hat_") or String(id).begins_with("shoe_") or String(id).begins_with("acc_")):
 			_theme_gear(g, String(id), top, h, w)    # 무대 전용 모자·신발·목걸이 (2026-12-13 수집)
@@ -564,12 +564,20 @@ static func _hard_gear(g: Node3D, id: String, top: float, h: float, w: float) ->
 	var Rules2 := preload("res://scenes/survivor/survivor_rules.gd")
 	var col: Color = Rules2.EQUIP[id].get("col", Color(0.85, 0.2, 0.15))
 	var flame := Color(1.0, 0.65, 0.12)
+	var hell: bool = bool(Rules2.EQUIP[id].get("hell", false))
+	if hell:    # 지옥 옷: 보랏빛 지옥불 + 뿔·가시 더
+		flame = Color(0.75, 0.3, 1.0)
 	if id.begins_with("hat_"):
 		Kit.sphere(g, 0.36, col.darkened(0.35), Vector3(0, top + 0.04, 0), Vector3(1.15, 0.6, 1.1))
 		Kit.torus(g, 0.3, 0.4, flame, Vector3(0, top - 0.02, 0))
 		for sx in [-1.0, 1.0]:
 			var horn := Kit.cylinder(g, 0.0, 0.1, 0.34, col, Vector3(sx * 0.25, top + 0.3, 0), 0.5, false)
 			horn.rotation.z = -sx * 0.35
+			if hell:
+				var h2 := Kit.cylinder(g, 0.0, 0.07, 0.26, flame, Vector3(sx * 0.12, top + 0.36, -0.1), 0.6, false)
+				h2.rotation.z = -sx * 0.15
+		if hell:
+			Kit.sphere(g, 0.08, Color(1, 0.3, 0.45), Vector3(0, top + 0.1, 0.34), Vector3.ONE, 1.0)
 	elif id.begins_with("shoe_"):
 		for sx in [-1.0, 1.0]:
 			Kit.sphere(g, 0.24, col.darkened(0.3), Vector3(sx * w * 0.5, 0.18, w * 0.4), Vector3(1, 0.5, 1.2), 0.6)
