@@ -162,6 +162,11 @@ func _ready() -> void:
 						else:
 							Save.set_survivor_hard(lv == 1)
 						get_tree().reload_current_scene())
+			# 난이도별 스테미나 사용량 (원격 설정 stamina_cost*에서 읽어요, 2026-12-15 오빠)
+			if Stamina.enabled():
+				var ckey: String = ["stamina_cost", "stamina_cost_hard", "stamina_cost_hell"][lv]
+				d.text += "\n%s %d" % [Cute.t("스테미나"), int(Remote.num(ckey))]
+				d.add_theme_font_size_override("font_size", 22)
 			add_child(d)
 	# 무대 바꾸기 (열린 무대만)
 	for side in [-1, 1]:
