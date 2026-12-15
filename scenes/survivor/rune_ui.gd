@@ -9,6 +9,7 @@ const Save := preload("res://scripts/save_data.gd")
 const Cute := preload("res://scripts/art/cute.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const Runes := preload("res://scenes/survivor/runes.gd")
+const StarBadge := preload("res://scripts/star_badge.gd")
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
 const COCOA := Color(0.43, 0.26, 0.17)
 const GOLD := Color(1.0, 0.72, 0.3)
@@ -148,21 +149,28 @@ func _fill_bag() -> void:
 			row.add_child(b)
 			var eff := _label(row, Vector2(8 + g * 152, 164), Vector2(146, 94), "전투력 +%d%%\n%s" % [int(Runes.POWER_PCT[g]), Runes.value_text(kind, g)], 17, col.darkened(0.35))
 			eff.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var lrow := _card(Vector2(624, 110))
-	_label(lrow, Vector2(16, 6), Vector2(600, 68), "전설 룬 (스킬 하나 전용, 합쳐서는 못 만들어요)\n끼우면 그 스킬 전투력 +%d%%, 피해도 +30%%" % int(Runes.POWER_PCT[4]), 22, Color(0.85, 0.55, 0.05))
+	var lrow := _card(Vector2(624, 150))
+	_label(lrow, Vector2(16, 6), Vector2(600, 140), "전설 룬 (스킬 하나 전용, 합쳐서는 못 만들어요)\n끼우면 그 스킬 전투력 +%d%%, 피해도 +30%%\n또 얻으면 별이 늘어요 (5개마다 별 색이 바뀜)" % int(Runes.POWER_PCT[4]), 22, Color(0.85, 0.55, 0.05))
 	var any := false
 	for o in Runes.owned():
 		var rid := String(o[0])
 		if not rid.begins_with("L:"):
 			continue
 		any = true
-		var row := _card(Vector2(624, 140))
+		var row := _card(Vector2(624, 170))
 		var chip := RuneChip.new()
 		chip.rid = rid
 		chip.position = Vector2(8, 28)
 		chip.size = Vector2(60, 60)
 		row.add_child(chip)
-		_label(row, Vector2(78, 4), Vector2(540, 40), "%s  %d개" % [Runes.name_of(rid), int(o[1])], 24, Color(0.8, 0.5, 0.05))
+		_label(row, Vector2(78, 4), Vector2(400, 40), "%s" % Runes.name_of(rid), 24, Color(0.8, 0.5, 0.05))
+		if Runes.legend_stars(rid) > 0:
+			var sm := StarMark.new()
+			sm.name = "Stars_" + rid.replace(":", "_")
+			sm.stars = Runes.legend_stars(rid)
+			sm.position = Vector2(470, 2)
+			sm.size = Vector2(150, 40)
+			row.add_child(sm)
 		_label(row, Vector2(78, 44), Vector2(540, 70), "%s: %s\n%s" % [_skill_name(Runes.legend_skill(rid)), Runes.desc_of(rid), _power(rid)], 17, COCOA)
 	if not any:
 		var row := _card(Vector2(624, 84))
@@ -367,3 +375,13 @@ class RuneChip extends Control:
 		if Runes.grade_of(rid) == Runes.LEGEND:
 			var top := mid + Vector2(0, -r * 1.35)
 			draw_colored_polygon(PackedVector2Array([top + Vector2(-r * 0.5, 0), top + Vector2(-r * 0.4, -r * 0.45), top + Vector2(-r * 0.15, -r * 0.15), top + Vector2(0, -r * 0.55), top + Vector2(r * 0.15, -r * 0.15), top + Vector2(r * 0.4, -r * 0.45), top + Vector2(r * 0.5, 0)]), Color(1, 0.85, 0.2))
+
+
+## 전설 룬 별 표시: 3D풍 별 하나 + 단계 안의 개수 (노란 -> 보라 -> 무지개)
+class StarMark extends Control:
+	var stars := 0
+
+	func _draw() -> void:
+		var ti: Array = StarBadge.tier_of(stars)
+		StarBadge.draw(self, Vector2(22, 20), 17.0, int(ti[0]))
+		draw_string(FONT, Vector2(47, 28), "%s %d/5" % [Cute.t(StarBadge.tier_name(int(ti[0]))), int(ti[1])], HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color(0.45, 0.3, 0.1))

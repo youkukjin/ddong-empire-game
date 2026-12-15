@@ -117,18 +117,24 @@ func _setup() -> void:
 	Save.migrate_equip_split(Rules.retired_equip())
 	var eq: Array = []
 	var eq_lv := {}
+	var eq_star := {}
 	for slot in Rules.EQUIP_SLOTS:
 		var eid := Save.equipped(slot, hid)
 		if eid != "" and Save.equip_owned(eid):
 			eq.append(eid)
 			eq_lv[eid] = Save.equip_level(eid)
-	rules.apply_equip(eq, eq_lv)
+			eq_star[eid] = Save.equip_dup(eid)
+	rules.apply_equip(eq, eq_lv, eq_star)
 	for sk_def in Skins.LIST:    # 아직 못 가진 스킨은 보스에게서 나올 수 있어요 (2026-12-13 수집)
 		if Skins.owned(String(sk_def.id)):
 			rules.skin_have.append(String(sk_def.id))
-	for oid in Rules.EQUIP:    # 아직 못 가진 이 영웅의 옷 = 이번 판에 드랍될 수 있는 옷
-		if Rules.EQUIP[oid].hero == hid and not bool(Rules.EQUIP[oid].get("retired", false)) and (rules.hard or not Rules.is_hard_outfit(String(oid))) and (rules.hell or not Rules.is_hell_outfit(String(oid))) and not Save.equip_owned(String(oid)):
+	for oid in Rules.EQUIP:    # 아직 못 가진 옷 = 이번 판에 드랍될 수 있는 옷 (이 영웅 것은 outfit_pool, 다른 영웅 것은 outfit_pool_other)
+		if Rules.EQUIP[oid].hero != hid and not bool(Rules.EQUIP[oid].get("retired", false)) and (rules.hard or not Rules.is_hard_outfit(String(oid))) and (rules.hell or not Rules.is_hell_outfit(String(oid))) and (not Save.equip_owned(String(oid)) or Rules.legend_dup_max(String(oid)) > 0):
+			rules.outfit_pool_other.append(String(oid))
+		if Rules.EQUIP[oid].hero == hid and not bool(Rules.EQUIP[oid].get("retired", false)) and (rules.hard or not Rules.is_hard_outfit(String(oid))) and (rules.hell or not Rules.is_hell_outfit(String(oid))) and (not Save.equip_owned(String(oid)) or Rules.legend_dup_max(String(oid)) > 0):
 			rules.outfit_pool.append(String(oid))
+		if Rules.legend_dup_max(String(oid)) > 0 and Save.equip_owned(String(oid)) and not bool(Rules.EQUIP[oid].get("retired", false)):
+			rules.outfit_dups[String(oid)] = Save.equip_dup(String(oid))    # 가진 전설 옷 = 또 나오면 별
 	rules.apply_title(Titles.current_fx(), Titles.power())    # 단 칭호
 	rules.apply_skin_fx(Skins.color_fx(hid))    # 끼운 몸 색 효과
 	rules.apply_charm(Charms.equipped(hid))    # 끼운 부적 (영웅마다 한 개)
@@ -598,6 +604,8 @@ func _play_process(delta: float) -> void:
 				_finish_tower()
 			elif rules.raid:
 				_finish_raid(false)
+			elif rules.use_star_revive():
+				impact(CENTER + Vector2(0, -160), "★ 옷의 힘으로 일어났어요!", Rules.OUTFIT_GRADES[4].color.lightened(0.15), 1.7)
 			elif rules.can_revive() and Ads.available():
 				_offer_revive()
 			else:
@@ -1786,6 +1794,11 @@ class Joystick extends Control:
 ## 보스가 옷을 떨어뜨렸어요: 바로 옷장에 들어가요
 func _on_outfit(id: String) -> void:
 	if not Save.grant_equip(id):
+		if Rules.legend_dup_max(id) > 0 and Save.add_equip_dup(id, Rules.legend_dup_max(id)):    # 같은 전설 옷을 또 얻으면 겹침 +1
+			Sound.play("win", 1.2, 0.0)
+			impact(CENTER + Vector2(0, -200), "%s ★%d!" % [String(Rules.EQUIP[id].name), Save.equip_dup(id)], Rules.OUTFIT_GRADES[4].color.lightened(0.15), 1.7)
+			if view3d:
+				view3d.on_rune_pillar(rules.hero, Rules.OUTFIT_GRADES[4].color, false)
 		return
 	_new_outfits[id] = true
 	var g := Rules.outfit_grade(id)
