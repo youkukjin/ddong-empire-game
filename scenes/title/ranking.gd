@@ -169,7 +169,7 @@ func _refresh_debug() -> void:
 
 
 func _shift(d: int) -> void:
-	stage = posmod(stage + d, Rules.STAGES.size() + 1)    # 맨 끝은 무한의 탑
+	stage = posmod(stage + d, Rules.STAGES.size())    # 무한의 탑은 탑 창의 순위표 버튼에서만
 	_fill()
 
 
