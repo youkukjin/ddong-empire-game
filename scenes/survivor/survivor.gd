@@ -273,15 +273,15 @@ func _build_hud() -> void:
 	skills_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	skills_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	# 아래쪽 스킬·피해 글은 스틱과 겹치지 않게 오른쪽 아래로 옮기고, 버튼으로 접고 펼쳐요 (기본: 접힘)
-	dmg_label.position = Vector2(340, 940)
+	dmg_label.position = Vector2(20, 940)
 	dmg_label.size = Vector2(360, 130)
-	dmg_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	skills_label.position = Vector2(300, 1070)
-	skills_label.size = Vector2(400, 110)
-	skills_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	dmg_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	skills_label.position = Vector2(20, 1070)
+	skills_label.size = Vector2(400, 120)
+	skills_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_info_open = bool(Save.get_value("hud_info_open", false, "display"))
 	_info_btn = Cute.button("", Vector2(128, 56), 22, Color(0.6, 0.75, 1.0))
-	_info_btn.position = Vector2(376, 1177)    # 각성 버튼(520~700, 1150~1260) 왼쪽, 겹치지 않게
+	_info_btn.position = Vector2(20, 1200)    # 왼쪽 끝 아래 (2026-12-15 오빠: 정보 보기는 왼쪽 끝으로)
 	_info_btn.pressed.connect(func() -> void:
 		_info_open = not _info_open
 		Save.set_value("hud_info_open", _info_open, "display")
@@ -1056,6 +1056,8 @@ func _play_input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
+			if _info_btn and _info_btn.is_visible_in_tree() and _info_btn.get_global_rect().grow(8).has_point(event.position):
+				return    # 정보 보기 버튼을 누를 땐 스틱이 생기지 않게
 			if _touching:
 				return    # 이미 한 손가락이 스틱을 잡고 있으면 다른 손가락은 무시 (스틱이 끊기지 않게)
 			_touching = true
