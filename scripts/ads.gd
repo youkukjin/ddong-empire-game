@@ -14,6 +14,7 @@ const Cute := preload("res://scripts/art/cute.gd")
 const AdConfig := preload("res://scripts/ad_config.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const Stats := preload("res://scripts/stats.gd")
+const Operator := preload("res://scripts/operator_mode.gd")
 const PRACTICE_SECONDS := 5
 const SINGLETON := "DdongAdMob"
 ## 광고를 이만큼 기다려도 안 오면 그만둬요 (초)
@@ -47,6 +48,8 @@ static func is_real() -> bool:
 
 ## 광고 SDK를 켜고 첫 광고를 미리 불러와요. 판을 시작할 때 불러 두면 기다리지 않아요.
 static func warm_up(place: String = "revive") -> void:
+	if Operator.is_on():
+		return
 	var p := plugin()
 	if p == null:
 		return
@@ -59,6 +62,10 @@ static func warm_up(place: String = "revive") -> void:
 
 ## 보상형 광고를 보여주고, 끝까지 보면 done.call(true), 닫거나 실패하면 done.call(false)
 static func show_rewarded(parent: Node, place: String, done: Callable) -> void:
+	if Operator.is_on():    # 운영자 기기: 광고 없이 바로 보상 (SDK도 안 켜요)
+		Stats.count("op_ad_" + place)
+		done.call(true)
+		return
 	var p := plugin()
 	if p == null:
 		_practice(parent, place, done)

@@ -4,6 +4,7 @@ extends RefCounted
 
 const Cute := preload("res://scripts/art/cute.gd")
 const Coupon := preload("res://scripts/coupon.gd")
+const Operator := preload("res://scripts/operator_mode.gd")
 const Sound := preload("res://scripts/audio/sound.gd")
 
 const INK := Color(0.35, 0.2, 0.12)
@@ -77,6 +78,12 @@ static func open(parent: Node, server_url := "") -> Control:
 	row.add_child(close)
 	var run := func() -> void:
 		var code := edit.text
+		var op := Operator.try_code(Coupon.normalize(code))
+		if op != "":
+			msg.text = op
+			edit.text = ""
+			Sound.play("coin")
+			return
 		if Coupon.normalize(code).length() != Coupon.CODE_LEN:
 			msg.text = "코드는 12글자예요 (예: ABCD-EFGH-JKLM)"
 			return
