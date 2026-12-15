@@ -225,9 +225,20 @@ func _fill_server() -> void:
 	else:
 		head.text = "이번 시즌 · %d일 남음 · %d명 (새로 받는 중)" % [int(old.get("days_left", 0)), int(old.get("total", 0))]
 		show_world(Rank.parse(old))
+	# 방금 끝난 판 기록이 아직 올라가는 중이면 다 올린 뒤에 받아요 (바로 열면 내 기록이 빠져 보였어요)
+	Rank.when_synced(get_tree(), func() -> void:
+		if my != _req or not is_inside_tree():
+			return
+		_load_server(st, hd, old, my))
+
+
+func _load_server(st: int, hd: int, old: Dictionary, my: int, retry := true) -> void:
 	Rank.load_board(get_tree(), st, hd, func(r: Dictionary) -> void:
 		if my != _req or not is_inside_tree():
 			return    # 그 사이 다른 무대로 넘겼어요
+		if r.is_empty() and retry:
+			_load_server(st, hd, old, my, false)    # 서버 첫 호출이 느려 실패하는 경우가 있어서 한 번 더
+			return
 		if r.is_empty():
 			if not old.is_empty():
 				head.text = "이번 시즌 · 지난번에 받은 순위"

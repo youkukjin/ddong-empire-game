@@ -22,6 +22,7 @@ const TIER_NAMES := {"top1": "상위 1%", "top10": "상위 10%", "top30": "상�
 
 static var url_override := ""
 static var busy := false
+static var _after: Array = []    # 올리기가 끝나면 부를 것들 (순위표가 방금 올린 기록을 포함해 받으려고)
 
 
 static func url() -> String:
@@ -109,9 +110,26 @@ static func flush(tree: SceneTree) -> void:
 	_send_next(tree, pend.keys(), 0)
 
 
+## 올릴 기록이 있으면 다 올린 뒤(실패해도) done을 불러요. 없으면 바로 불러요.
+static func when_synced(tree: SceneTree, done: Callable) -> void:
+	if not enabled() or (not busy and Save.get_value("pending", {}, SECTION).is_empty()):
+		done.call()
+		return
+	_after.append(done)
+	flush(tree)
+
+
+static func _finish() -> void:
+	busy = false
+	var cbs := _after
+	_after = []
+	for c in cbs:
+		c.call()
+
+
 static func _send_next(tree: SceneTree, keys: Array, i: int) -> void:
 	if i >= keys.size():
-		busy = false
+		_finish()
 		return
 	var k: String = keys[i]
 	var pend: Dictionary = Save.get_value("pending", {}, SECTION)
@@ -127,7 +145,7 @@ static func _send_next(tree: SceneTree, keys: Array, i: int) -> void:
 		Save.nickname().uri_encode(), String(e.hero).uri_encode(), String(e.country).uri_encode(), make_sig(dev, stage, hard, int(e.ms))]
 	_call(tree, q, func(r: Dictionary) -> void:
 		if r.is_empty():
-			busy = false    # 실패: 그대로 두고 다음에 다시
+			_finish()    # 실패: 그대로 두고 다음에 다시
 			return
 		var p2: Dictionary = Save.get_value("pending", {}, SECTION)
 		if p2.has(k) and int(p2[k].ms) == int(e.ms):
