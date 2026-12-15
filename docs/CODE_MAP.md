@@ -211,3 +211,5 @@ survivor_rules.gd `STAGE_AFFINITY`(영웅→{무대번호: 배수})·`STAGE_SHOR
 - 쏘는 적 표시(2026-12-13): view3d_survivor.gd `_aim_mark/_aim_cleanup` — 겨누는(wind>0) 원거리 똥 머리 앞에 금빛 3D 활+시위+화살, 포격 똥은 대포통, 머리 위 깜빡이는 빨간 구슬. 예고 줄은 가늘게(r 5)·길이 560. 캡처 tests/archer_boss_shots.gd
 
 - scripts/collection_bonus.gd: 수집 보유 효과(도감 공격·배지 방어·스티커 똥전·모양 경험치). survivor_rules set_hero가 읽고, scenes/title/collection_ui.gd _show_bonus()가 합계 창을 그려요.
+
+- 별·다른 영웅 드랍(2026-12-15): survivor_rules.gd `STAR_FX`·`STAR_TIER_FX`·`apply_equip(ids, levels, stars)`·`use_star_revive`·`outfit_pool_other`·`outfit_dups`, runes.gd `STAR_FX`·`legend_stars`·`plan_run`·`pick_up`, scripts/star_badge.gd(별 그림·`hero_boost`), 저장 `eq_dup_<id>`, 옷장 별(wardrobe.gd EquipRow), 룬 주머니(rune_ui.gd StarMark). 설명 docs/stars.md, 확인 tests/other_drop_test.gd, 캡처 tests/outfit_star_shots.gd.

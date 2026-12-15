@@ -7,6 +7,7 @@ extends RefCounted
 
 const Skins := preload("res://scripts/skins.gd")
 const Gags := preload("res://scripts/gags.gd")
+const StarBadge := preload("res://scripts/star_badge.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const CollBonus := preload("res://scripts/collection_bonus.gd")
 const UserLevel := preload("res://scripts/user_level.gd")    # 원격 설정 (자잘한 숫자 조정)
@@ -516,6 +517,20 @@ func set_hero(id: String) -> void:
 ## 포위·똥 폭풍도 쉬어요, 그리고 남은 판 동안 공격력 +30%. 숫자는 모두 원격 설정 revive_* 로 바꿔요.
 var revived := false
 var revive_calm := 0.0    # 부활 뒤 숨 돌리는 시간 (적이 덜 나오고 포위·똥 폭풍이 쉬어요)
+
+
+var star_revive := false    # ★4 옷: 한 판에 한 번 광고 없이 일어나요
+
+
+## ★4 부활을 써요 (광고 부활은 그대로 남아요). 썼으면 true
+func use_star_revive() -> bool:
+	if not star_revive or hp > 0.0 or raid or tower:
+		return false
+	star_revive = false
+	var was := revived
+	revive()
+	revived = was
+	return true
 
 
 func can_revive() -> bool:
@@ -3537,7 +3552,7 @@ static func set_mult() -> float:
 
 
 ## 입은 옷 ids로 세트가 몇 벌 맞는지. 3벌 미만이면 빈 사전.
-static func set_status(ids: Array, hid: String) -> Dictionary:
+static func set_status(ids: Array, hid: String, tier_up := false) -> Dictionary:
 	for sid in OUTFIT_SETS:
 		var st: Dictionary = OUTFIT_SETS[sid]
 		if st.hero != hid:
@@ -3546,6 +3561,8 @@ static func set_status(ids: Array, hid: String) -> Dictionary:
 		for pc in st.pieces:
 			if ids.has(pc):
 				n += 1
+		if tier_up:    # ★5 옷이 있으면 세트가 한 단계 위로 (2벌 -> 3벌 효과, 3~4벌 -> 5벌 효과)
+			n = 5 if n >= 3 else (3 if n >= 2 else n)
 		if n >= 3:
 			var full: bool = n >= 5
 			return {"id": String(sid), "name": String(st.name), "count": n, "fx": st.fx5 if full else st.fx3,
@@ -3599,16 +3616,54 @@ static func retired_equip() -> Array:
 	return out
 
 
-func apply_equip(ids: Array, levels: Dictionary = {}) -> void:
+## 같은 옷을 또 얻은 ★ 효과 (칸마다 달라요, 2026-12-15 오빠 "중복별은 효과를 착용부위마다 다르게") [제안]
+## ★1~5가 차례로 쌓여요. 값은 능력치(0.04 = +4%, hp는 영웅 체력 %%), coin은 똥전 +%. 세기는 원격 outfit_star_mult
+const STAR_FX := {
+	"hat": [{"xp": 0.04}, {"xp": 0.04}, {"luck": 0.06}, {"xp": 0.04}, {"luck": 0.10}],
+	"glove": [{"cool": 0.03}, {"dmg": 0.04}, {"cool": 0.03}, {"dmg": 0.04}, {"crit": 0.05}],
+	"shoe": [{"speed": 0.03}, {"magnet": 0.06}, {"speed": 0.03}, {"magnet": 0.06}, {"speed": 0.05}],
+	"armor": [{"armor": 0.02}, {"hp": 3.0}, {"armor": 0.02}, {"hp": 3.0}, {"armor": 0.04}],    # ★4는 여기에 공짜 부활이 더해져요
+	"acc": [{"coin": 0.05}, {"luck": 0.05}, {"coin": 0.05}, {"luck": 0.05}, {"coin": 0.10}],    # ★5는 여기에 세트 한 단계 위가 더해져요
+}
+## 별 5개를 채운 뒤 (노란 ★ -> 보라 ★ -> 무지개 ★): 새 단계의 첫 별에서 칸별 효과가 더해져요 [제안]
+const STAR_TIER_FX := {
+	"hat": [{"area": 0.05}, {"xp": 0.10}],
+	"glove": [{"dmg": 0.06}, {"crit": 0.06}],
+	"shoe": [{"speed": 0.05}, {"magnet": 0.15}],
+	"armor": [{"hp": 6.0}, {"armor": 0.05}],
+	"acc": [{"coin": 0.10}, {"luck": 0.12}],
+}
+var star_coin := 0.0    # 목걸이 ★ 똥전 보너스
+
+
+func apply_equip(ids: Array, levels: Dictionary = {}, stars: Dictionary = {}) -> void:
 	equip_ids = []
+	star_coin = 0.0
+	star_revive = false
+	var tier_up := false
 	for id in ids:
 		if not equip_fits(String(id), hero_id):
 			continue
 		equip_ids.append(id)
+		var st := mini(int(stars.get(id, 0)), dup_max(String(id)))    # 같은 옷을 또 얻은 ★ (2026-12-15): 칸마다 효과가 달라요
 		var em := outfit_mult(clampi(int(levels.get(id, 0)), 0, outfit_max_lv(String(id))))    # 강화 단계만큼 키워요
 		_add_fx(equip_fx(String(id)), em)
+		var slot := String(EQUIP[id].slot)
+		for k in st:    # 6번째 별부터는 같은 순서가 약하게(outfit_star_tier_mult) 되풀이되고, 단계가 바뀔 때 칸별 새 효과(STAR_TIER_FX)가 더해져요
+			var sm := Remote.num("outfit_star_mult") * StarBadge.hero_boost(hero_id) * (1.0 if k < 5 else Remote.num("outfit_star_tier_mult"))
+			var sfx: Dictionary = STAR_FX[slot][k % 5]
+			_add_fx(sfx, sm)
+			star_coin += float(sfx.get("coin", 0.0)) * sm
+			if k >= 5 and k % 5 == 0:
+				var tfx: Dictionary = STAR_TIER_FX[slot][k / 5 - 1]
+				_add_fx(tfx, Remote.num("outfit_star_mult") * StarBadge.hero_boost(hero_id))
+				star_coin += float(tfx.get("coin", 0.0)) * Remote.num("outfit_star_mult") * StarBadge.hero_boost(hero_id)
+		if slot == "armor" and st >= 4:
+			star_revive = true    # 갑옷 ★4: 한 판 한 번 공짜 부활
+		if slot == "acc" and st >= 5:
+			tier_up = true    # 목걸이 ★5: 세트 효과 한 단계 위
 	# 세트 효과 (2026-12-06 주인님 "개그로 아이템 세트 효과"): 같은 세트 옷을 3벌·5벌 맞추면 덤 능력치
-	set_info = set_status(equip_ids, hero_id)
+	set_info = set_status(equip_ids, hero_id, tier_up)
 	if not set_info.is_empty():
 		_add_fx(set_info.fx, set_mult())
 
@@ -3639,6 +3694,8 @@ func _add_fx(fx: Dictionary, em: float) -> void:
 				crit_bonus += amt
 			"cool":
 				bonus.cool = maxf(bonus.cool - amt, 0.5)
+			"coin":
+				pass    # 똥전 보너스는 apply_equip가 star_coin에 따로 모아요
 			_:
 				bonus[k] += amt
 
@@ -3931,7 +3988,7 @@ func earned_coins() -> int:
 	# 2026-12-06 주인님 "똥전수급이 높네": 센 무대일수록 보상이 너무 가파르게 올라 → 무대 배수에 지수(기본 0.7)
 	var cm := pow(float(STAGES[stage].get("coin", 1.0)), Remote.num("coin_stage_pow"))
 	var clover := 1.0 + Remote.num("charm_clover") if charm == "clover" else 1.0    # 네잎클로버 똥 부적
-	return int(base * cm * Remote.num("coin_mult") * coll_coin * hard_mult("hard_coin_mult") * clover)
+	return int(base * cm * Remote.num("coin_mult") * coll_coin * (1.0 + star_coin) * hard_mult("hard_coin_mult") * clover)
 
 
 ## 무대·원격 배율을 곱하기 전 똥전 (주운 똥전 + 처치 + 버틴 분)
@@ -4063,6 +4120,8 @@ var rune_plan: Array = []
 ## 옷 드랍 (2026-12-06 주인님 "똥전 말고 드랍으로만"): 옷장 옷은 보스를 물리치면 가끔 떨어져요.
 ## 살 수 없고, 아직 못 가진 이 영웅의 옷만 나와요 (그래서 같은 옷이 또 나오지 않아요).
 ## 옷값(cost)으로 나오는 곳이 나뉘어요: 450 이하 = 중간 보스, 451~600 = 대마왕·드래곤, 601 이상 = 무대 6번부터 마지막 보스.
+var outfit_dups: Dictionary = {}    # 전설 옷 겹침 횟수 (survivor.gd가 채워요, 끝까지 모은 옷은 더 안 나와요)
+var outfit_pool_other: Array = []    # 다른 영웅의 못 가진 옷 (확률 outfit_other_p로 대신 떨어져요, 2026-12-15)
 var outfit_pool: Array = []      # 이 영웅이 아직 못 가진 옷 id (survivor.gd가 판 시작 때 채워요)
 var outfit_drop_fx: Array = []   # 옷 상자가 막 떨어진 곳 {pos, grade} (survivor.gd가 가져가 연출해요)
 var outfit_new: Array = []       # 이번에 떨어진 옷 (survivor.gd가 가져가 저장하고 알려요)
@@ -4274,6 +4333,15 @@ static func outfit_up_cost(id: String, lv: int) -> int:
 
 
 ## 강화 단계가 lv일 때 능력치에 곱하는 수 (0단계 = 1.0)
+## 같은 옷을 또 얻으면 ★이 늘어요 (원격 outfit_legend_dup_max 번까지, 기본은 전설만 outfit_dup_min_grade 4). ★1 그 옷 능력 +10%, ★2 줍는 범위, ★3 경험치, ★4 한 판 한 번 부활, ★5 세트 한 단계 위
+static func dup_max(id: String) -> int:
+	return int(Remote.num("outfit_legend_dup_max")) * int(Remote.num("outfit_star_tiers")) if EQUIP.has(id) and outfit_grade(id) >= int(Remote.num("outfit_dup_min_grade")) else 0
+
+
+static func legend_dup_max(id: String) -> int:    # 옛 이름
+	return dup_max(id)
+
+
 static func outfit_mult(lv: int) -> float:
 	return 1.0 + Remote.num("outfit_up_gain") * float(lv)
 
@@ -4370,7 +4438,7 @@ func _skin_drop(e: Dictionary) -> void:
 
 func _outfit_drop(e: Dictionary) -> void:
 	_skin_drop(e)    # 똥 모양 스킨 (2026-12-13 수집): 옷과 따로 굴려요
-	if raid or not e.boss or outfit_pool.is_empty():
+	if raid or not e.boss or (outfit_pool.is_empty() and outfit_pool_other.is_empty()):
 		return
 	var want: Array = ["mid"] if e.kind != "demon" else ["final"]
 	var p := Remote.num("outfit_p_mid") if e.kind != "demon" else Remote.num("outfit_p_final")
@@ -4386,15 +4454,31 @@ func _outfit_drop(e: Dictionary) -> void:
 		_outfit_roll(e, ["hard_mid"] if e.kind != "demon" else ["hard_final"], Remote.num("outfit_p_hard_mid") if e.kind != "demon" else Remote.num("outfit_p_hard_final"))
 
 
-func _outfit_roll(e: Dictionary, want: Array, p: float) -> void:
+func _outfit_cands(pool: Array, want: Array) -> Array:
 	var cand: Array = []
-	for id in outfit_pool:
+	for id in pool:
+		if outfit_dups.has(String(id)) and int(outfit_dups[String(id)]) >= legend_dup_max(String(id)):
+			continue    # 이미 겹침 끝까지 모은 전설 옷은 더 안 나와요
 		if want.has(outfit_source(String(id))) and (hard or not is_hard_outfit(String(id))) and (hell or not is_hell_outfit(String(id))):
 			cand.append(id)
-	if cand.is_empty() or rng.randf() >= minf(p * hard_mult("hard_drop_mult"), 1.0):
+	return cand
+
+
+func _outfit_roll(e: Dictionary, want: Array, p: float) -> void:
+	var own := _outfit_cands(outfit_pool, want)
+	var other := _outfit_cands(outfit_pool_other, want)
+	var cand: Array = own
+	if not other.is_empty() and (own.is_empty() or rng.randf() < Remote.num("outfit_other_p")):    # 다른 영웅 옷도 가끔 떨어져요
+		cand = other
+	if cand.is_empty():
 		return
 	var pick: String = String(cand[rng.randi() % cand.size()])
-	outfit_pool.erase(pick)
+	if outfit_dups.has(pick):    # 이미 가진 전설 옷(별 모으는 중)은 더 잘 나와요
+		p *= Remote.num("outfit_star_drop_mult")
+	if rng.randf() >= minf(p * hard_mult("hard_drop_mult"), 1.0):
+		return
+	outfit_pool.erase(pick)    # 한 판에 같은 옷은 한 번만
+	outfit_pool_other.erase(pick)
 	outfit_drop_fx.append({"pos": e.pos + Vector2(0, 24), "grade": outfit_grade(pick)})
 	items.append({"kind": "outfit", "oid": pick, "pos": e.pos + Vector2(0, 24), "age": 0.0})    # 땅에 떨어져요. 주워야 옷장에 들어가요
 

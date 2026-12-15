@@ -10,6 +10,7 @@ extends RefCounted
 ##       끼운 룬은 sk_rune_<캐릭터>_<스킬>_<칸> = rid
 
 const Save := preload("res://scripts/save_data.gd")
+const StarBadge := preload("res://scripts/star_badge.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 
 const LEGEND := 4
@@ -232,7 +233,74 @@ static func _sec(v: float) -> String:
 
 
 ## 룬 하나의 효과 (survivor_rules 가 읽는 모양)
-static func fx_of(rid: String) -> Dictionary:
+## 전설 룬 별 (2026-12-15 오빠 "같은거먹음 레벨업", "전설 룬도 같은 방법으로"): 같은 전설 룬을 또 얻을 때마다 별 +1.
+## 5개까지 노란 별, 그 뒤 보라 별, 무지개 별 (원격 rune_star_tiers 단계). 효과는 룬 종류(첫 효과)마다 달라요 [제안]
+## a = 별마다 더해지는 작은 효과, b = ★3·★5(그리고 단계마다 5번째)에서 더해지는 큰 효과, t = 새 단계 첫 별에서 더해지는 효과
+const STAR_FX := {
+	"split": {"a": {"dmg": 0.03}, "b": {"split": 1.0}, "t": [{"dmg": 0.08}, {"split": 1.0}]},
+	"pierce": {"a": {"dmg": 0.03}, "b": {"pierce": 1.0}, "t": [{"dmg": 0.08}, {"pierce": 2.0}]},
+	"sticky": {"a": {"dmg": 0.03}, "b": {"slow": 0.05}, "t": [{"dmg": 0.08}, {"slow": 0.10}]},
+	"echo": {"a": {"dmg": 0.03}, "b": {"echo": 0.10}, "t": [{"dmg": 0.08}, {"echo": 0.20}]},
+	"giant": {"a": {"dmg": 0.03}, "b": {"giant": 1.05}, "t": [{"dmg": 0.08}, {"giant": 1.10}]},
+	"chain": {"a": {"dmg": 0.03}, "b": {"chain": 1.0}, "t": [{"dmg": 0.08}, {"chain": 2.0}]},
+	"magnet": {"a": {"dmg": 0.03}, "b": {"cool": 0.03}, "t": [{"dmg": 0.08}, {"cool": 0.06}]},
+	"frost": {"a": {"dmg": 0.03}, "b": {"freeze": 0.05}, "t": [{"dmg": 0.08}, {"freeze": 0.10}]},
+	"dmg": {"a": {"dmg": 0.04}, "b": {"cool": 0.03}, "t": [{"dmg": 0.10}, {"cool": 0.06}]},
+	"cool": {"a": {"dmg": 0.03}, "b": {"cool": 0.03}, "t": [{"dmg": 0.08}, {"cool": 0.06}]},
+}
+
+
+static func legend_max_stars() -> int:
+	return 5 * int(Remote.num("rune_star_tiers"))
+
+
+## 지금 별 개수 (처음 얻으면 0, 또 얻을 때마다 +1)
+static func legend_stars(rid: String) -> int:
+	if not rid.begins_with("L:"):
+		return 0
+	return clampi(count(rid) - 1, 0, legend_max_stars())
+
+
+## 이 룬 종류(첫 효과)
+static func star_kind(rid: String) -> String:
+	var tok := String(_legend(rid)[2]).split(" ", false)[0]
+	var k := ""
+	for ch in tok:
+		if ch >= "0" and ch <= "9" or ch == "-":
+			break
+		k += ch
+	return "sticky" if k == "sticky" else ("frost" if k == "freeze" or k == "frost" else k)
+
+
+## 별 효과를 fx에 더해요
+static func _add_stars(rid: String, fx: Dictionary, hid := "") -> void:
+	var st := legend_stars(rid)
+	var def: Dictionary = STAR_FX.get(star_kind(rid), STAR_FX["dmg"])
+	var base := Remote.num("rune_star_mult") * Remote.num("rune_power_mult") * StarBadge.hero_boost(hid)
+	for k in st:
+		var m := base * (1.0 if k < 5 else Remote.num("rune_star_tier_mult"))
+		var list: Array = [def.a]
+		if k % 5 == 2 or k % 5 == 4:
+			list.append(def.b)
+		if k >= 5 and k % 5 == 0:
+			list.append(def.t[k / 5 - 1])
+			m = base
+		for e in list:
+			for key in e:
+				var v: float = float(e[key])
+				if key == "giant":
+					fx.giant = float(fx.get("giant", 1.0)) * (1.0 + (v - 1.0) * m)
+				elif key == "split" or key == "pierce" or key == "chain":
+					fx[key] = float(fx.get(key, 0.0)) + v    # 갈래·뚫기·튀기는 정수로 늘어요
+				else:
+					fx[key] = float(fx.get(key, 0.0)) + v * m
+				if key == "slow" and not fx.has("slow_t"):
+					fx.slow_t = 2.5
+				if key == "freeze" and not fx.has("freeze_t"):
+					fx.freeze_t = 1.2
+
+
+static func fx_of(rid: String, hid := "") -> Dictionary:
 	var fx := {}
 	if rid.begins_with("L:"):
 		fx.dmg = LEGEND_DMG * Remote.num("rune_power_mult")
@@ -256,6 +324,7 @@ static func fx_of(rid: String) -> Dictionary:
 					fx[k] = n * Remote.num("rune_power_mult") if n > 0.0 else n    # 느려지는 대가는 그대로
 				_:
 					fx[k] = float(scaled(k, n))
+		_add_stars(rid, fx, hid)
 		return fx
 	var kind := kind_of(rid)
 	var g := grade_of(rid)
@@ -387,7 +456,18 @@ static func plan_run(rng: RandomNumberGenerator, kit: Array, stage := 0, drop_mu
 		var carrier := "enemy"
 		if g == LEGEND:
 			var sid := String(kit[rng.randi() % kit.size()])
+			if rng.randf() < Remote.num("rune_other_p"):    # 다른 영웅 스킬의 전설 룬도 가끔 나와요 (가방에 모아 두고 그 영웅에게 끼워요)
+				var all: Array = LEGENDS.keys()
+				sid = String(all[rng.randi() % all.size()])
 			rid = "L:%s:%d" % [sid, rng.randi() % 3]
+			var mine: Array = []    # 이미 가진 전설 룬(별 모으는 중)은 rune_dup_p 확률로 우선 나와요
+			for sk in LEGENDS:
+				for v in 3:
+					var lr := "L:%s:%d" % [sk, v]
+					if count(lr) > 0 and legend_stars(lr) < legend_max_stars():
+						mine.append(lr)
+			if not mine.is_empty() and rng.randf() < Remote.num("rune_dup_p"):
+				rid = String(mine[rng.randi() % mine.size()])
 			carrier = "demon"
 		else:
 			rid = "%s:%d" % [KIND_ORDER[rng.randi() % KIND_ORDER.size()], g]
@@ -415,7 +495,10 @@ static func hell_odds() -> float:
 ## 룬을 줍자마자 주머니에 넣어요 (판을 그만둬도 남아요).
 ## 2026-11-30 주인님 "70판 보상은 빼자": 전설 보장 없이 확률로만 나와요.
 static func pick_up(rid: String) -> void:
-	add(rid, 1)
+	if rid.begins_with("L:") and count(rid) > 0:    # 가진 전설 룬을 또 주우면 별이 rune_dup_copies 개 늘어요 (확률 표시는 그대로)
+		add(rid, maxi(int(Remote.num("rune_dup_copies")), 1))
+	else:
+		add(rid, 1)
 
 
 
@@ -587,7 +670,7 @@ static func fx_for_hero(hid: String) -> Dictionary:
 				continue
 			var rid := equipped(hid, String(sid), k)
 			if rid != "":
-				list.append(fx_of(rid))
+				list.append(fx_of(rid, hid))
 		if not list.is_empty():
 			out[String(sid)] = merge_fx(list)
 	return out
@@ -601,7 +684,7 @@ static func power_pct(hid: String, sid: String) -> int:
 			continue
 		var rid := equipped(hid, sid, k)
 		if rid != "":
-			pct += int(POWER_PCT[grade_of(rid)])
+			pct += int(POWER_PCT[grade_of(rid)]) + legend_stars(rid) * int(Remote.num("rune_star_power"))
 	return pct
 
 
