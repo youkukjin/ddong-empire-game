@@ -315,6 +315,13 @@ static func hero_stage(id: String, default_stage: int) -> int:
 	return clampi(int(h.get(id, default_stage)), 0, 10)
 
 
+## 고를 수 있는 나라 (원격 설정 open_countries, 없거나 비면 8개 전부). 지금 고른 나라는 항상 열려 있어요
+static func country_open(code: String, current := "") -> bool:
+	_ensure_cache()
+	var o: Array = _data.get("open_countries", [])
+	return o.is_empty() or code == current or o.has(code)
+
+
 ## 30일 출석 똥통 칸마다 똥전 (원격 설정에 없으면 빈 배열 → 게임 기본값)
 static func attend_rewards() -> Array:
 	_ensure_cache()
@@ -463,6 +470,13 @@ static func parse(text: String) -> Variant:
 				return null
 			hs[String(k)] = int(v)
 		out["hero_stage"] = hs
+	if raw.has("open_countries"):
+		if typeof(raw.open_countries) != TYPE_ARRAY:
+			return null
+		var oc := []
+		for k in raw.open_countries:
+			oc.append(String(k))
+		out["open_countries"] = oc
 	if raw.has("mid_boss_off"):
 		if typeof(raw.mid_boss_off) != TYPE_ARRAY:
 			return null

@@ -129,6 +129,8 @@ func _ready() -> void:
 		Cute.style_label(l, 26, Cute.COCOA)
 		b.add_child(l)
 		flag_buttons[c] = b
+		if not Remote.country_open(String(c), Save.country()):
+			_lock_badge(b)
 		i += 1
 	var save := Cute.button("저장하고 돌아가기", Vector2(460, 100), 34, Cute.MINT)
 	save.name = "Btn_저장"
@@ -154,7 +156,33 @@ func _warn(text: String) -> void:
 	name_edit.grab_focus()
 
 
+## 잠긴 나라 표시: 어두운 막 + 자물쇠 (눌러도 못 고름)
+func _lock_badge(b: Button) -> void:
+	var dim := ColorRect.new()
+	dim.name = "Lock"
+	dim.color = Color(0.25, 0.2, 0.2, 0.55)
+	dim.size = b.size
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(dim)
+	var lk := Control.new()
+	lk.position = Vector2(55, 28)
+	lk.size = Vector2(40, 50)
+	lk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lk.draw.connect(func() -> void:
+		lk.draw_arc(Vector2(20, 18), 11, PI, TAU, 16, Color(0.75, 0.75, 0.8), 6.0)
+		lk.draw_line(Vector2(9, 18), Vector2(9, 26), Color(0.75, 0.75, 0.8), 6.0)
+		lk.draw_line(Vector2(31, 18), Vector2(31, 26), Color(0.75, 0.75, 0.8), 6.0)
+		lk.draw_rect(Rect2(2, 24, 36, 24), Color(0.35, 0.2, 0.1))
+		lk.draw_rect(Rect2(4, 26, 32, 10), Color(1, 0.8, 0.25))
+		lk.draw_rect(Rect2(4, 36, 32, 10), Color(0.9, 0.62, 0.12))
+		lk.draw_circle(Vector2(20, 35), 4, Color(0.3, 0.18, 0.08)))
+	b.add_child(lk)
+
+
 func _pick(c: String) -> void:
+	if not Remote.country_open(c, Save.country()):
+		_warn("아직 열리지 않은 나라예요")
+		return
 	chosen = c
 	Sound.play("power", 1.3, -6.0)
 	_refresh()
