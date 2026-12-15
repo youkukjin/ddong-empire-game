@@ -784,16 +784,95 @@ func _god_sparkle(p: Vector3, size: float, col: Color, life := 0.35) -> void:
 	_fx.append({"node": n, "life": life, "max": life, "kind": "puff", "s": size})
 
 
-## 스킬이 터질 때 각성 빛깔 별 부채 (효과 수 제한, 고리는 헷갈려서 뺌 12-15)
+## 각성 중 영웅마다 다른 3D 조각 (2026-12-15 오빠: "각성 전이랑 똑같아"). 모양·움직임이 영웅 성격대로예요.
+## 반환: 조각 노드. g=중력(+는 떨어짐, -는 떠오름), spin=빙글 속도, grow=커지는 정도
+func _god_bit_node(hid: String) -> Node3D:
+	var n := Node3D.new()
+	match hid:
+		"prince":    # 금빛 작은 왕관
+			var gold := Color(1.0, 0.82, 0.2)
+			Kit.cylinder(n, 0.16, 0.16, 0.12, gold, Vector3.ZERO, 1.4, false)
+			for k in 3:
+				var a := k * TAU / 3.0
+				Kit.spike(n, 0.06, 0.2, gold, Vector3(cos(a) * 0.13, 0.06, sin(a) * 0.13), Vector3.UP, false)
+		"kid":    # 분홍 꽃잎과 초록 잎
+			if randf() < 0.6:
+				Kit.sphere(n, 0.16, Color(1.0, 0.5, 0.75), Vector3.ZERO, Vector3(1.0, 0.22, 0.6), 0.8, false)
+			else:
+				Kit.sphere(n, 0.16, Color(0.4, 0.85, 0.3), Vector3.ZERO, Vector3(1.1, 0.2, 0.5), 0.6, false)
+		"runny":    # 똥물 방울
+			Kit.sphere(n, 0.13, Color(0.78, 0.55, 0.1), Vector3.ZERO, Vector3.ONE, 0.9, false)
+			Kit.spike(n, 0.1, 0.22, Color(0.78, 0.55, 0.1), Vector3(0, 0.1, 0), Vector3.UP, false)
+		"gassy":    # 초록 방귀 구름
+			var gm := Color(0.55, 0.95, 0.3, 0.7)
+			for c in [Vector3(0, 0, 0), Vector3(0.14, 0.04, 0.05), Vector3(-0.12, 0.02, -0.06)]:
+				var b := Kit.sphere(n, 0.15, gm, c, Vector3.ONE, 0.5, false)
+				b.transparency = 0.2
+		"icy":    # 얼음 결정 (양쪽이 뾰족)
+			var ic := Color(0.7, 0.93, 1.0)
+			Kit.spike(n, 0.08, 0.3, ic, Vector3.ZERO, Vector3.UP, false)
+			Kit.spike(n, 0.08, 0.3, ic, Vector3.ZERO, Vector3.DOWN, false)
+			Kit.box(n, Vector3(0.22, 0.03, 0.03), ic.lightened(0.3), Vector3.ZERO, 1.2, false)
+		"rock":    # 돌 조각과 불똥
+			if randf() < 0.65:
+				Kit.box(n, Vector3(0.2, 0.15, 0.18), Color(0.5, 0.4, 0.33), Vector3.ZERO, 0.0, true).rotation = Vector3(randf(), randf(), randf()) * 3.0
+			else:
+				Kit.sphere(n, 0.07, Color(1.0, 0.55, 0.15), Vector3.ZERO, Vector3.ONE, 2.0, false)
+		"ddongyeon":    # 작은 UFO
+			Kit.sphere(n, 0.17, Color(1.0, 0.5, 0.9), Vector3.ZERO, Vector3(1.0, 0.3, 1.0), 1.0, false)
+			Kit.sphere(n, 0.09, Color(0.6, 1.0, 1.0), Vector3(0, 0.05, 0), Vector3.ONE, 1.4, false)
+		"ddonggun":    # 아령
+			var rd := Color(1.0, 0.4, 0.3)
+			var bar := Kit.cylinder(n, 0.03, 0.03, 0.34, Color(0.35, 0.35, 0.4), Vector3.ZERO, 0.0, false)
+			bar.rotation.z = PI * 0.5
+			Kit.sphere(n, 0.11, rd, Vector3(0.17, 0, 0), Vector3.ONE, 0.8, false)
+			Kit.sphere(n, 0.11, rd, Vector3(-0.17, 0, 0), Vector3.ONE, 0.8, false)
+		_:
+			Kit.sphere(n, 0.12, _god_color(), Vector3.ZERO, Vector3.ONE, 1.5, false)
+	return n
+
+
+## 영웅별 조각의 움직임: [중력, 빙글, 커짐, 수명, 크기]
+const GOD_BIT_MOVE := {
+	"prince": [0.0, 7.0, 0.0, 0.5, 1.0], "kid": [1.6, 5.0, 0.0, 0.7, 1.1], "runny": [9.0, 0.0, 0.0, 0.5, 1.0],
+	"gassy": [-1.2, 1.0, 1.0, 0.6, 0.5], "icy": [1.8, 4.0, 0.0, 0.7, 1.0], "rock": [10.0, 8.0, 0.0, 0.45, 1.0],
+	"ddongyeon": [-0.5, 9.0, 0.0, 0.6, 1.0], "ddonggun": [8.0, 12.0, 0.0, 0.5, 1.0],
+}
+
+
+func _god_bit(p: Vector3, vel := Vector3.ZERO) -> void:
+	if _fx.size() > 100:
+		return
+	var mv: Array = GOD_BIT_MOVE.get(_hero_id, GOD_BIT_MOVE.prince)
+	var n := _god_bit_node(_hero_id)
+	n.position = p
+	n.scale = Vector3.ONE * float(mv[4]) * 1.8    # 한눈에 보이게 (스킬 크기는 그대로, 조각만)
+	n.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU) if _hero_id != "kid" else Vector3(0, randf() * TAU, 0)
+	add_child(n)
+	var life: float = float(mv[3])
+	_fx.append({"node": n, "life": life, "max": life, "kind": "drift", "vel": vel + Vector3(randf_range(-0.5, 0.5), randf_range(0.0, 0.6), randf_range(-0.5, 0.5)),
+		"g": float(mv[0]), "spin": float(mv[1]), "grow": float(mv[2]), "s": float(mv[4]) * 1.8})
+
+
+## 스킬이 터질 때 영웅 고유 조각이 사방으로 (효과 수 제한, 고리는 헷갈려서 뺌 12-15)
 func _god_accent(p: Vector3, r: float) -> void:
 	if not _god_on or _god_fx_cd > 0.0 or _fx.size() > 90:
 		return
 	_god_fx_cd = 0.12
-	var col := _god_color()
 	var n := clampi(int(r * 1.2), 4, 7)
 	for k in n:
 		var a := k * TAU / n + randf() * 0.4
-		_god_sparkle(p + Vector3(cos(a), 0.5, sin(a)) * r * 0.7, 0.34, col, 0.4)
+		var d := Vector3(cos(a), 0.0, sin(a))
+		_god_bit(p + d * r * 0.5 + Vector3(0, 0.4, 0), d * 2.2 + Vector3(0, 1.8, 0))
+
+
+## 스킬이 몸에서 나가는 순간 (각성 중): 나가는 방향으로 영웅 고유 조각이 튀어요
+func _god_muzzle(vel: Vector2) -> void:
+	if vel.length() < 1.0:
+		return
+	var d := Vector3(vel.x, 0, vel.y).normalized()
+	for k in 4:
+		_god_bit(hero3 + d * 0.7 + Vector3(0, 0.6, 0), d * 3.5 + Vector3(randf_range(-1, 1), 0.4, randf_range(-1, 1)))
 
 
 func _put(mm: MultiMesh, i: int, basis: Basis, origin: Vector3, color: Color) -> void:
@@ -1980,19 +2059,110 @@ func _make_bread(n: Node3D) -> Node3D:
 
 ## 똥의 신 각성 충격파: 금빛 고리 두 겹 + 번쩍
 func on_god_wave(radius: float) -> void:
-	for k in 2:
-		var ring := MeshInstance3D.new()
-		var tm := TorusMesh.new()
-		tm.inner_radius = 0.64
-		tm.outer_radius = 1.0
-		ring.mesh = tm
-		ring.material_override = _fx_mat(Color(1, 0.85, 0.25, 0.9), 3.0)
-		ring.position = hero3 + Vector3(0, 0.15 + k * 0.3, 0)
-		add_child(ring)
-		_fx.append({"node": ring, "life": 0.5 + k * 0.2, "max": 0.5 + k * 0.2, "kind": "ring", "r": radius * K * (1.0 - k * 0.25)})
-	burst(hero3 + Vector3(0, 0.6, 0), Color(1, 0.85, 0.3), 24, 1.6)
-	flash(Color(1, 0.9, 0.4), 0.5)
+	_god_wave_fx(radius)
+	burst(hero3 + Vector3(0, 0.6, 0), _god_color(), 24, 1.6)
+	flash(_god_color().lightened(0.4), 0.5)
 	shake(0.35, 0.4)
+	for k in 10:    # 각성 시작: 영웅 고유 조각이 사방으로 터져요
+		var a := k * TAU / 10.0
+		_god_bit(hero3 + Vector3(0, 0.7, 0), Vector3(cos(a), 0.6, sin(a)) * 4.0)
+
+
+## 각성 시작 충격: 영웅마다 모양이 달라요 (2026-12-15 오빠: "임팩트도 걍 원형인데 케릭에 맞게").
+## 조각들이 실제 피해 범위 끝까지 퍼져 나가요. 흰 고리·원형 판은 쓰지 않아요.
+func _god_wave_fx(radius: float) -> void:
+	var g := Node3D.new()
+	g.position = hero3 + Vector3(0, 0.1, 0)
+	add_child(g)
+	var R := radius * K
+	var hid := _hero_id
+	var n := 12
+	var col := _god_color()
+	var life := 0.7
+	var arc := 0.0       # 포물선 높이
+	var spin := 0.0
+	var grow := 0.0
+	var stay := false
+	match hid:
+		"prince":    # 금빛 햇살 기둥
+			n = 14
+			for k in n:
+				var a := k * TAU / n
+				var c := Node3D.new()
+				var ray := Kit.box(c, Vector3(0.14, 0.1, 1.6), Color(1.0, 0.85, 0.25), Vector3.ZERO, 2.0, false)
+				ray.rotation.y = 0.0
+				c.set_meta("dir", Vector3(cos(a), 0, sin(a)))
+				c.rotation.y = atan2(cos(a), sin(a))
+				g.add_child(c)
+		"kid":    # 꽃잎 소나기
+			n = 18
+			arc = 1.4
+			spin = 6.0
+			for k in n:
+				var a := k * TAU / n
+				var c := _god_bit_node("kid")
+				c.scale = Vector3.ONE * 2.2
+				c.set_meta("dir", Vector3(cos(a), 0, sin(a)))
+				g.add_child(c)
+		"runny":    # 똥물이 사방으로 튀어요
+			n = 16
+			arc = 2.0
+			for k in n:
+				var a := k * TAU / n
+				var c := _god_bit_node("runny")
+				c.scale = Vector3.ONE * 2.6
+				c.set_meta("dir", Vector3(cos(a), 0, sin(a)))
+				g.add_child(c)
+		"gassy":    # 초록 방귀 구름이 번져요
+			n = 9
+			grow = 1.5
+			life = 0.9
+			for k in n:
+				var a := k * TAU / n
+				var c := _god_bit_node("gassy")
+				c.scale = Vector3.ONE * 1.8
+				c.set_meta("dir", Vector3(cos(a), 0, sin(a)))
+				g.add_child(c)
+		"icy":    # 땅에서 얼음 가시가 솟아요
+			n = 16
+			stay = true
+			life = 0.9
+			for k in n:
+				var a := k * TAU / n
+				var c := Node3D.new()
+				Kit.spike(c, 0.22, 1.1, Color(0.75, 0.95, 1.0), Vector3.ZERO, Vector3.UP, true)
+				c.set_meta("dir", Vector3(cos(a), 0, sin(a)))
+				g.add_child(c)
+		"rock":    # 돌덩이가 튀고 구르며
+			n = 12
+			arc = 1.6
+			spin = 7.0
+			for k in n:
+				var a := k * TAU / n
+				var c := Node3D.new()
+				Kit.box(c, Vector3(0.5, 0.4, 0.45), Color(0.5, 0.4, 0.33), Vector3.ZERO, 0.0, true)
+				c.set_meta("dir", Vector3(cos(a), 0, sin(a)))
+				g.add_child(c)
+		"ddongyeon":    # 작은 UFO 떼가 날아가요
+			n = 8
+			arc = 0.6
+			spin = 8.0
+			for k in n:
+				var a := k * TAU / n
+				var c := _god_bit_node("ddongyeon")
+				c.scale = Vector3.ONE * 2.6
+				c.set_meta("dir", Vector3(cos(a), 0, sin(a)))
+				g.add_child(c)
+		_:    # 근육: 굵은 빨간 충격 뿔이 바깥으로
+			n = 10
+			for k in n:
+				var a := k * TAU / n
+				var c := Node3D.new()
+				var d := Vector3(cos(a), 0, sin(a))
+				Kit.spike(c, 0.3, 1.5, Color(1.0, 0.4, 0.3), Vector3.ZERO, d, true)
+				c.set_meta("dir", d)
+				g.add_child(c)
+	_fx.append({"node": g, "life": life, "max": life, "kind": "godwave", "R": R, "arc": arc, "spin": spin, "grow": grow, "stay": stay})
 
 
 func on_slam(radius: float, col := Color(1, 0.8, 0.3, 0.8)) -> void:
@@ -2958,6 +3128,23 @@ func _step_fx(delta: float) -> void:
 				continue
 			"puff":
 				node.scale = Vector3.ONE * f.s * (1.0 - k * 0.7)
+			"godwave":    # 각성 시작 충격: 조각들이 범위 끝까지 퍼져요
+				var ke: float = 1.0 - (1.0 - k) * (1.0 - k)
+				for c in node.get_children():
+					var cd: Vector3 = c.get_meta("dir")
+					c.position = cd * float(f.R) * ke + Vector3(0, sin(ke * PI) * float(f.arc), 0)
+					if float(f.spin) > 0.0:
+						c.rotation += Vector3(0.6, 1.0, 0.5) * float(f.spin) * delta
+					if float(f.grow) > 0.0:
+						c.scale = Vector3.ONE * (1.0 + float(f.grow) * ke) * 1.8
+				_fade_deep(node, maxf(k - 0.7, 0.0) / 0.3)
+				continue
+			"drift":    # 영웅 각성 조각: 중력·빙글·(구름은 커짐)
+				f.vel = (f.vel as Vector3) + Vector3(0, -float(f.g) * delta, 0)
+				node.position += (f.vel as Vector3) * delta
+				node.rotation += Vector3(0.7, 1.0, 0.4) * float(f.spin) * delta
+				node.scale = Vector3.ONE * float(f.s) * (1.0 + float(f.grow) * k) * (1.0 - maxf(k - 0.6, 0.0) * 2.0)
+				continue
 			"fog":
 				node.position += (f.dir as Vector3) * delta * 4.0
 				node.scale = Vector3.ONE * float(f.s) * (1.0 + k * 1.5)
@@ -3566,8 +3753,8 @@ func sync(rules, delta: float) -> void:
 				var tc: Color = ts.get("color", Color(0.75, 0.97, 1.0))
 				if _god_on:    # 각성: 꼬리가 영웅 각성 빛깔로 + 반짝이 별
 					tc = tc.lerp(_god_color(), 0.65)
-					if tails % 2 == 0 and _fx.size() < 80:
-						_god_sparkle(to3(ts.pos, 0.55) + Vector3(randf_range(-0.2, 0.2), 0.1, randf_range(-0.2, 0.2)), 0.26, _god_color(), 0.35)
+					if _fx.size() < 80:
+						_god_bit(to3(ts.pos, 0.55) + Vector3(randf_range(-0.2, 0.2), 0.1, randf_range(-0.2, 0.2)))
 				var tr: float = clampf(float(ts.r) * K * 1.2, 0.12, 0.6)
 				var tp := MeshInstance3D.new()
 				tp.mesh = SphereMesh.new()
@@ -3578,6 +3765,9 @@ func sync(rules, delta: float) -> void:
 				_fx.append({"node": tp, "life": 0.3, "max": 0.3, "kind": "puff", "s": tr})
 				tails += 1
 		var sh: Dictionary = rules.shots[i]
+		if _god_on and not sh.has("god_seen"):
+			sh["god_seen"] = true
+			_god_muzzle(sh.vel)
 		var r: float = sh.r * K
 		var look: String = sh.get("look", "")
 		if look != "" and _looks.has(look):
