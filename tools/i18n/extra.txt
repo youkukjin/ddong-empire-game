@@ -364,3 +364,4 @@ Normal · 지금|Normal · Now
 중간 보스: 나올 확률 %d%% → %s|Mid-boss: %d%% chance → %s
 마지막 보스: 나올 확률 %d%% → %s|Final boss: %d%% chance → %s
 6무대부터 마지막 보스: 나올 확률 %d%% → %s|Final boss from Stage 6: %d%% chance → %s
+아직 열리지 않은 나라예요|This country isn't open yet
