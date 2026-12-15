@@ -203,6 +203,50 @@ func _add_settings_button() -> void:
 	_small_row.add_child(b)
 
 
+## 말 고르기 팝업: 목록에서 골라요 (2026-12-15, 누를 때마다 바뀌던 것을 고침). 고르면 바로 적용하고 처음 화면을 다시 만들어요.
+func _open_lang_popup() -> void:
+	if get_node_or_null("LangPopup"):
+		return
+	var shade := ColorRect.new()
+	shade.name = "LangPopup"
+	shade.color = Color(0, 0, 0, 0.55)
+	shade.size = Vector2(720, 1280)
+	add_child(shade)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", Cute.round_box(Color(1, 0.97, 0.9), 36))
+	(panel.get_theme_stylebox("panel") as StyleBoxFlat).set_content_margin_all(28)
+	shade.add_child(panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 16)
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(460, 420)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.add_child(vb)
+	panel.add_child(sc)
+	var head := Label.new()
+	head.text = "언어 선택"
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(head, 40, Color(0.45, 0.25, 0.1))
+	vb.add_child(head)
+	var names := {"ko": "한국어", "en": "English", "ja": "日本語"}
+	for code in I18n.LANGS:
+		var cur: bool = code == I18n.lang()
+		var b := Cute.button(String(names[code]) + ("  (현재)" if cur else ""), Vector2(420, 84), 36, Color(0.55, 0.85, 0.6) if cur else Color(0.95, 0.72, 0.4))
+		b.name = "Btn_언어_" + String(code)
+		b.pressed.connect(func() -> void:
+			shade.queue_free()
+			if not cur:
+				I18n.set_lang(code)
+				get_tree().reload_current_scene())
+		vb.add_child(b)
+	var close := Cute.button("닫기", Vector2(420, 72), 30, Color(0.7, 0.7, 0.75))
+	close.pressed.connect(func() -> void: shade.queue_free())
+	vb.add_child(close)
+	Cute.touch_scroll(sc)
+	panel.reset_size()
+	panel.position = Vector2((720.0 - panel.size.x) / 2.0, (1280.0 - panel.size.y) / 2.0)
+
+
 func _open_settings() -> void:
 	if get_node_or_null("SettingsPanel"):
 		return
@@ -232,8 +276,8 @@ func _open_settings() -> void:
 	var lang := Cute.button(I18n.lang_button_text(), Vector2(420, 72), 30, Color(0.95, 0.72, 0.4))
 	lang.name = "Btn_언어"
 	lang.pressed.connect(func() -> void:
-		I18n.set_lang(I18n.next_lang())
-		get_tree().reload_current_scene())
+		shade.queue_free()
+		_open_lang_popup())
 	vb.add_child(lang)
 	var cloud := get_node_or_null("/root/CloudSave")
 	if cloud and cloud.available():

@@ -583,3 +583,5 @@ Normal · 지금|Normal · Now
 보라 별|Purple Star
 무지개 별|Rainbow Star
 ★ 옷의 힘으로 일어났어요!|Revived by the power of ★ outfits!
+언어 선택|Choose language
+  (현재)|  (current)
