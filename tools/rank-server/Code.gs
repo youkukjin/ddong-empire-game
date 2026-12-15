@@ -186,13 +186,13 @@ function top_(p) {
     var nick = isBad_(all[i].nick) ? DEFAULT_NICK : all[i].nick;
     var nk = nick.toLowerCase();
     var mineRow = dev && all[i].dev === dev;
-    if (seen[nk] !== undefined) {
+    if (nick !== DEFAULT_NICK && seen[nk] !== undefined) {    // 기본 이름(똥 용사)은 여러 명이라 한 줄로 합치지 않아요
       if (mineRow && !me) me = seen[nk];
       continue;
     }
     n++;
     var e = { rank: n, name: nick, score: all[i].ms, hero: all[i].hero, country: all[i].country };
-    seen[nk] = e;
+    if (nick !== DEFAULT_NICK) seen[nk] = e;
     if (n <= TOP_N) top.push(e);
     if (mineRow) me = e;
   }

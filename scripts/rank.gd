@@ -222,10 +222,11 @@ static func parse(r: Dictionary) -> Dictionary:
 			if NameFilter.is_bad(nm):
 				nm = "똥 용사"
 				row["name"] = nm
-			if seen.has(nm.to_lower()):
+			if nm != "똥 용사" and seen.has(nm.to_lower()):
 				dropped.append(int(row.rank))
 				continue
-			seen[nm.to_lower()] = true
+			if nm != "똥 용사":
+				seen[nm.to_lower()] = true
 			row["mine"] = not me.is_empty() and int(row.rank) == int(me.rank)
 			row["server_rank"] = int(row.rank)
 			out.top.append(row)
