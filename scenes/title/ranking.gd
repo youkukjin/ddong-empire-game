@@ -78,7 +78,7 @@ func _ready() -> void:
 	stage_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	Cute.style_label(stage_label, 38, Cute.COCOA)
 	add_child(stage_label)
-	if not _tower_only and Save.survivor_hard_open() and Remote.on("hard_mode"):
+	if not _tower_only and Remote.on("hard_mode"):    # 잠겨 있어도 순위표는 볼 수 있어요
 		var tog := Cute.button("난이도: 일반", Vector2(210, 44), 22, Cute.MINT)
 		tog.name = "Btn_난이도"
 		tog.position = Vector2(480, 52)
@@ -88,7 +88,7 @@ func _ready() -> void:
 				hard = false
 				hell = false
 			elif hard:
-				hell = Save.survivor_hell_open() and Remote.on("hell_mode")
+				hell = Remote.on("hell_mode")
 				hard = hell
 			else:
 				hard = true
