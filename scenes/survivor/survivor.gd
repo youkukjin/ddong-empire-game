@@ -692,11 +692,15 @@ func _on_event(ev: Dictionary) -> void:
 				else:
 					view3d.on_slam(ev.r, Color(rc.r, rc.g, rc.b, 0.8))
 				view3d.comic(CENTER + Vector2(randf_range(-90, 90), -70), String(ev.word), rc, 0.55)
+				if ev.get("evo", false):
+					view3d.on_evo_mark(view3d.hero3, float(ev.r) * 0.7)
 		"pop":
 			_sfx("boom", randf_range(0.6, 0.75), -9.0, 0.12)
 			if view3d:
 				var pc: Color = ev.color
 				view3d.on_boom(ev.pos, ev.radius, Color(pc.r, pc.g, pc.b, 0.75), String(ev.word), String(ev.get("fx", "")))
+				if ev.get("evo", false):
+					view3d.on_evo_mark(view3d.to3(ev.pos), float(ev.radius))
 			if ev.get("fx", "") == "flush":
 				_flush_lever()
 		"drop":
