@@ -1208,7 +1208,7 @@ func tower_big_boss() -> bool:
 ## 층이 오를수록 끝없이 세져요: 1 + 완만한 직선 + 가속 항
 func tower_power() -> float:
 	var f := float(tower_floor - 1)
-	return (1.0 + f * Remote.num("tower_lin") + Remote.num("tower_acc") * pow(f, 1.7)) * pow(Remote.num("tower_streak_mult"), tower_streak()) * pow(1.0 + Remote.num("tower_ramp"), minf(f, 40.0))
+	return (1.0 + f * Remote.num("tower_lin") + Remote.num("tower_acc") * pow(f, 1.7)) * pow(Remote.num("tower_streak_mult"), tower_streak()) * pow(1.0 + Remote.num("tower_ramp"), minf(float(maxi(tower_floor - tower_start, 0)), 40.0))    # 가속 배수는 이번 도전에서 올라간 층만큼만 (이어하기는 0부터)
 
 
 ## 이번 도전에서 쓰러지지 않고 연속으로 올라간 층이 3개 늘 때마다 1단계 [제안: 2026-12-14 오빠 "3층을 올라가면 굉장히 강해지고"]

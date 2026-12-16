@@ -118,6 +118,9 @@ func _streak_check() -> void:
 	check(base < r.tower_power(), "더 세져요")
 	var c := _new_rules(11)
 	check(c.tower_streak() == 0, "체크포인트에서 새로 시작하면 연속은 0부터")
+	var f10 := 10.0
+	var plain11 := 1.0 + f10 * Remote.num("tower_lin") + Remote.num("tower_acc") * pow(f10, 1.7)
+	check(absf(c.tower_power() - plain11) < 0.001, "이어하기 첫 층은 쌓인 가속 배수 없이 시작")
 
 
 func _storm_check() -> void:
