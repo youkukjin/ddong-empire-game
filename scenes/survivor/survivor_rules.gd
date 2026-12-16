@@ -909,7 +909,12 @@ func tick(delta: float, move: Vector2) -> Array:
 	_spawn(delta, ev)
 	_move_enemies(delta, ev)
 	_eshots_tick(delta, ev)
+	_evo_ev = ev
+	_evo_mark = ev.size()
+	_evo_on = false
 	_weapons(delta, ev)
+	_evo_flush()
+	_evo_ev = null
 	_echo_now = false
 	_rune_tick(delta, ev)
 	_collect(delta, ev)
@@ -2139,8 +2144,27 @@ var _echo := {}          # 무기 이름 -> [남은 횟수, 남은 시간]
 var _echo_now := false
 
 
+## 진화 표시: 무기마다 새로 생긴 터짐·고리·떨어짐 이벤트에 evo를 붙여요 (화면이 진화 모양으로 그려요)
+var _evo_ev = null
+var _evo_mark := 0
+var _evo_on := false
+
+
+func _evo_flush() -> void:
+	if _evo_ev == null:
+		return
+	if _evo_on:
+		for i in range(_evo_mark, _evo_ev.size()):
+			var t: String = _evo_ev[i].get("type", "")
+			if t == "pop" or t == "ring" or t == "drop":
+				_evo_ev[i].evo = true
+	_evo_mark = _evo_ev.size()
+
+
 func _ready_weapon(id: String, base: float, delta: float) -> bool:
 	_stamp()
+	_evo_flush()
+	_evo_on = evolved.has(id)
 	_src = id
 	_echo_now = false
 	if _echo.has(id):
@@ -2442,7 +2466,7 @@ func _weapons(delta: float, ev: Array) -> void:
 			var dir := Vector2.from_angle(off + TAU * k / n)
 			shots.append({"kind": "ice", "pos": hero, "vel": dir * 460.0, "life": 1.1 * _ar(), "r": 18.0 * _ar(),
 				"dmg": (8.0 + lv * 4.0) * (1.5 if evo else 1.0), "pierce": 3 if evo else 1, "hit": {}, "freeze": 0.0 if evo else 0.35,
-				"look": "shard", "color": Color(0.45, 0.8, 1.0)})
+				"look": "shard", "color": Color(0.45, 0.8, 1.0), "evo": evo})
 		ev.append({"type": "ice"})
 	_new_weapons(delta, ev, bonus.area, amount)
 	_land_drops(delta, ev)
@@ -2456,6 +2480,8 @@ func _shoot(kind: String, from: Vector2, dir: Vector2, speed: float, life: float
 	if int(skill_star.get(_src, 0)) >= SKILL_STAR_MAX:    # ★5: 스킬이 금빛으로 빛나요 (2026-12-13)
 		sh.color = Color(sh.color).lerp(Color(1.0, 0.82, 0.25), 0.65)
 		sh.gold = true
+	if evolved.has(_src):    # 진화한 스킬: 화면에서 진화 전과 다른 모양으로 그려요 (2026-12-15 오빠)
+		sh.evo = true
 	shots.append(sh)
 
 
@@ -2830,8 +2856,9 @@ func _strike_pop_col(at: Vector2, r: float, dmg: float, ev: Array, col: Color, w
 
 ## 하늘에서 떨어뜨려요: 떨어지는 모습이 보이고, 땅에 닿는 순간 아파요 (2026-11-29 사용자: "투사체가 확실히 보였으면")
 func _drop(at: Vector2, fall: float, r: float, dmg: float, ev: Array, col: Color, word: String, fx: String) -> void:
-	drops.append({"pos": at, "t": fall, "r": r, "dmg": dmg, "color": col, "word": word, "fx": fx})
-	ev.append({"type": "drop", "pos": at, "t": fall, "r": r, "color": col, "fx": fx})
+	var evo := evolved.has(_src)
+	drops.append({"pos": at, "t": fall, "r": r, "dmg": dmg, "color": col, "word": word, "fx": fx, "evo": evo})
+	ev.append({"type": "drop", "pos": at, "t": fall, "r": r, "color": col, "fx": fx, "evo": evo})
 
 
 func _land_drops(delta: float, ev: Array) -> void:
@@ -2845,7 +2872,12 @@ func _land_drops(delta: float, ev: Array) -> void:
 				for e in enemies:
 					if (e.pos - d.pos).length() < d.r + e.radius:
 						_slow(e, 0.0, float(d.freeze))
+			var n0 := ev.size()
 			_strike_pop_col(d.pos, d.r, d.dmg, ev, d.color, d.word, d.fx)
+			if d.get("evo", false):
+				for i in range(n0, ev.size()):
+					if ev[i].type == "pop":
+						ev[i].evo = true
 
 
 ## 날아가는 것들 (부메랑, 얼음 조각)

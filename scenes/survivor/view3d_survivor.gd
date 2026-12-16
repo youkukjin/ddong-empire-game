@@ -134,6 +134,7 @@ func _ready() -> void:
 			lm.next_pass = null    # 얇은 종이·칼날·별은 바깥 테두리를 그리면 까맣게 덮여요
 			lm.set_shader_parameter("rim_amount", 0.6)
 		_looks[look] = _multimesh(_icon_mesh(ICON_LOOKS[look], not look in UPRIGHT_LOOKS) if ICON_LOOKS.has(look) else _look_mesh(look), lm, true)
+	_evo_shell = _multimesh(_evo_shell_mesh(), _vertex_color_mat(), false)
 	# 방귀 구름 (반투명 초록 공)
 	_cloud = MeshInstance3D.new()
 	_cloud.mesh = SphereMesh.new()
@@ -497,6 +498,7 @@ func _vertex_color_mat(unshaded := false) -> Material:
 
 ## 작은 투사체를 한눈에 알아보게 제 모양으로 (2026-11-29 사용자: "작아서 종이비행기인지 구분이 안 돼")
 var _looks := {}
+var _evo_shell: MultiMeshInstance3D    # 진화한 날아가는 스킬 둘레에 도는 금빛 가시 날개
 ## 색을 꼭짓점에 굽는 모양(종이비행기·뚫어뻥)은 흰색으로, 나머지는 스킬 색으로 칠해요
 const BAKED_LOOKS := ["plane", "plunger", "candy", "shard", "flake", "tornado", "balloon", "poopshot", "saberwave", "star", "barbell"]
 ## 스킬 카드 그림과 똑같은 모양으로 날아가는 것 (2026-11-29 사용자: "스킬에 나와있는게 날라 갔으면")
@@ -572,6 +574,30 @@ func _collect_parts(n: Node, xf: Transform3D, out: Array) -> void:
 
 
 ## 길이 1 기준 모양. 앞은 +Z
+## 진화 표시 모양: 금빛 뾰족 가시 네 개가 바깥으로 + 위아래 작은 뿔 (가운데는 비워 스킬 모양이 보여요)
+func _evo_shell_mesh() -> Mesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in 4:
+		var a := k * TAU / 4.0 + PI / 4.0
+		var d := Vector3(cos(a), 0, sin(a))
+		var cn := CylinderMesh.new()
+		cn.top_radius = 0.0
+		cn.bottom_radius = 0.11
+		cn.height = 0.42
+		cn.radial_segments = 8
+		_part(st, cn, Transform3D(Kit.basis_along(d), d * 0.5), Color(1.0, 0.82, 0.25) if k % 2 == 0 else Color(1.0, 0.6, 0.2))
+	for y in [1.0, -1.0]:
+		var cu := CylinderMesh.new()
+		cu.top_radius = 0.0
+		cu.bottom_radius = 0.07
+		cu.height = 0.24
+		cu.radial_segments = 8
+		_part(st, cu, Transform3D(Kit.basis_along(Vector3(0, y, 0)), Vector3(0, y * 0.4, 0)), Color(1.0, 0.92, 0.5))
+	st.generate_normals()
+	return st.commit()
+
+
 func _look_mesh(look: String) -> Mesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -2165,6 +2191,35 @@ func _god_wave_fx(radius: float) -> void:
 	_fx.append({"node": g, "life": life, "max": life, "kind": "godwave", "R": R, "arc": arc, "spin": spin, "grow": grow, "stay": stay})
 
 
+## 진화한 범위 스킬이 터질 때: 가운데서 금빛 가시가 별 모양으로 쫙 뻗어요 (실제 범위 안쪽까지만, 고리 아님)
+func on_evo_mark(p: Vector3, radius: float) -> void:
+	if _fx.size() > 110:
+		return
+	var R := clampf(radius * K * 0.8, 0.6, 4.0)
+	var g := Node3D.new()
+	g.position = p + Vector3(0, 0.12, 0)
+	g.rotation.y = randf() * TAU
+	add_child(g)
+	var n := 6
+	for k in n:
+		var a := k * TAU / n
+		var d := Vector3(cos(a), 0, sin(a))
+		var len := R * (1.0 if k % 2 == 0 else 0.65)
+		var c := Kit.spike(g, 0.16 + R * 0.04, len, Color(1.0, 0.8, 0.25) if k % 2 == 0 else Color(1.0, 0.6, 0.2), Vector3.ZERO, d, true)
+		c.position = d * len * 0.5
+	var crown := Node3D.new()    # 가운데 작은 금 왕관 별
+	g.add_child(crown)
+	for k in 5:
+		var a := k * TAU / 5.0
+		Kit.spike(crown, 0.07, 0.32, Color(1.0, 0.88, 0.35), Vector3(cos(a) * 0.14, 0.05, sin(a) * 0.14), Vector3.UP, false)
+	g.scale = Vector3(0.2, 1.0, 0.2)
+	var tw := create_tween()
+	tw.tween_property(g, "scale", Vector3.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.2)
+	tw.tween_property(g, "scale", Vector3(1.1, 0.01, 1.1), 0.2)
+	tw.tween_callback(g.queue_free)
+
+
 func on_slam(radius: float, col := Color(1, 0.8, 0.3, 0.8)) -> void:
 	var ring := MeshInstance3D.new()
 	var tm := TorusMesh.new()
@@ -3743,6 +3798,8 @@ func sync(rules, delta: float) -> void:
 	# 날아가는 스킬 뒤로 빛나는 꼬리 (스킬처럼 보이게, 2026-11-29 사용자)
 	_shot_trail += delta
 	var tail_now := _shot_trail > (0.045 if _god_on else 0.07)
+	var esm: MultiMesh = _evo_shell.multimesh
+	var en := 0
 	if tail_now:
 		_shot_trail = 0.0
 	var tails := 0
@@ -3751,6 +3808,8 @@ func sync(rules, delta: float) -> void:
 			var ts: Dictionary = rules.shots[i]
 			if ts.kind != "boomerang":
 				var tc: Color = ts.get("color", Color(0.75, 0.97, 1.0))
+				if ts.get("evo", false):    # 진화: 꼬리에 금빛이 섞여요
+					tc = tc.lerp(Color(1.0, 0.8, 0.25), 0.45)
 				if _god_on:    # 각성: 꼬리가 영웅 각성 빛깔로 + 반짝이 별
 					tc = tc.lerp(_god_color(), 0.65)
 					if _fx.size() < 80:
@@ -3770,6 +3829,12 @@ func sync(rules, delta: float) -> void:
 			_god_muzzle(sh.vel)
 		var r: float = sh.r * K
 		var look: String = sh.get("look", "")
+		if sh.get("evo", false) and en < esm.instance_count and sh.kind != "boomerang":
+			# 진화한 스킬: 둘레에 금빛 가시 날개가 빙글빙글 (진화 전과 실루엣이 달라요, 2026-12-15 오빠)
+			var es: float = (LOOK_SIZE[look] if LOOK_SIZE.has(look) else maxf(r * 2.2, 0.4)) * 1.25
+			var eb := Basis(Vector3.UP, _t * 9.0 + i) * Basis(Vector3.RIGHT, 0.3)
+			_put(esm, en, eb * Basis.from_scale(Vector3.ONE * es), to3(sh.pos, 0.55 + es * 0.25), Color.WHITE)
+			en += 1
 		if look != "" and _looks.has(look):
 			_put(sm, i, Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -50, 0), Color.BLACK)
 			var lmm: MultiMesh = _looks[look].multimesh
@@ -3830,6 +3895,7 @@ func sync(rules, delta: float) -> void:
 					_put(sm, i, Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(r * 0.6, r * 0.6, r * 1.9)), to3(sh.pos, 0.5), scol)
 	sm.visible_instance_count = sn
 	rkm.visible_instance_count = rk
+	esm.visible_instance_count = en
 	for look in _looks:
 		_looks[look].multimesh.visible_instance_count = look_n.get(look, 0)
 	# 빛무리(둥근 하얀 구체)는 모두 없앴어요 (2026-11-29 사용자: "스킬에 동그란 하얀 거 없애 달라니깐")
