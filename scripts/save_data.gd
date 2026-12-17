@@ -146,6 +146,20 @@ static func import_text(text: String) -> bool:
 	var cfg := ConfigFile.new()
 	if text.is_empty() or cfg.parse(text) != OK:
 		return false
+	# 받은 저장에 없는 진행(해금 깃발·산 옷·열린 무대)은 이 기기 것을 지켜요: 다른 기기의 옛 저장이 덮어써도 안 사라지게 (2026-12-18)
+	var old := _load()
+	if old.has_section("survivor"):
+		for k in old.get_section_keys("survivor"):
+			var key := String(k)
+			var mine: Variant = old.get_value("survivor", k)
+			var theirs: Variant = cfg.get_value("survivor", k, null)
+			if key == "eq_split_v1":
+				continue
+			var keep_true := key.begins_with("eq_own_") or key.begins_with("eq_dup_") or key in ["normal_all_clear", "hard_all_clear"]
+			if keep_true and mine is bool and bool(mine) and not (theirs is bool and bool(theirs)):
+				cfg.set_value("survivor", k, true)
+			elif key in ["stages_open", "hard_stages_open", "hell_stages_open"] and mine is int and (theirs == null or int(theirs) < int(mine)):
+				cfg.set_value("survivor", k, mine)
 	_cache = null
 	return cfg.save(path) == OK
 
@@ -374,7 +388,23 @@ static func clear_hard_stage(i: int, count: int) -> bool:
 
 ## 일반 난이도 전 무대(1~10번)를 클리어했는지 → 어려움 난이도 열림
 static func survivor_hard_open() -> bool:
-	return bool(get_value("normal_all_clear", false, "survivor"))
+	if bool(get_value("normal_all_clear", false, "survivor")):
+		return true
+	# 깃발이 저장에서 빠졌어도 (옛 저장·클라우드 덮어쓰기) 다른 기록으로 알아봐요 (2026-12-18)
+	if bool(get_value("hard_all_clear", false, "survivor")) or int(get_value("hard_stages_open", 1, "survivor")) > 1:
+		return true
+	var best: Dictionary = get_value("board", {}, "survivor")
+	for k in best:
+		var e: Dictionary = best[k]
+		if bool(e.get("hard", false)) or (bool(e.get("cleared", false)) and int(e.get("stage", 0)) >= 9):
+			return true
+	var cfg := _load()
+	if cfg.has_section("survivor"):
+		for key in cfg.get_section_keys("survivor"):
+			if String(key).begins_with("eq_own_hat_h_") or String(key).begins_with("eq_own_hat_x_"):
+				if bool(cfg.get_value("survivor", key)):
+					return true
+	return false
 
 
 ## 지금 고른 난이도가 어려움인지 (잠겨 있으면 항상 일반)
