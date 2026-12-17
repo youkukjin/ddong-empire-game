@@ -132,6 +132,8 @@ static func pin_edges(node: Node) -> void:
 	var tree := node.get_tree()
 	var ex := extra(tree)
 	var safe := safe_insets(tree)
+	if OS.has_feature("mobile"):
+		safe.y = maxf(safe.y, 56.0)    # 3버튼 막대가 안 알려져도 아래 버튼(정보 접기)이 시스템 버튼에 안 겹치게
 	var half := float(tree.root.content_scale_size.y) * 0.5
 	for c in node.get_children():
 		if not (c is Control) or c.has_meta("_fit_done"):

@@ -218,7 +218,7 @@ func _build_hud() -> void:
 	best_label = hud_label(Vector2(380, 102), 22, Color(1, 0.85, 0.4))
 	best_label.size = Vector2(220, 28)
 	# 똥 폭풍 단계 표시 (2026-12-04): 시간 카드 바로 아래. 최고 기록 글자와 안 겹치게 그 아래 칸
-	storm_label = hud_label(Vector2(380, 100), 26, Color(1, 0.62, 0.28))
+	storm_label = hud_label(Vector2(380, 148), 26, Color(1, 0.62, 0.28))
 	storm_label.size = Vector2(220, 32)
 	storm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	storm_label.add_theme_constant_override("outline_size", 7)
@@ -228,8 +228,8 @@ func _build_hud() -> void:
 	_best_time = Save.survivor_best()
 	_record_shown = _best_time <= 0.0
 	# 똥건 근육 게이지 (2026-12-06 주인님 "확인이 안 돼", "화면이 덮치잖아"): 가운데를 가리지 않게 왼쪽 아래, 늘 보이는 한 줄
-	muscle_bar = _bar(Vector2(14, 968), Vector2(340, 30), Color(1, 0.5, 0.2))
-	muscle_text = hud_label(Vector2(14, 966), 21)
+	muscle_bar = _bar(Vector2(14, 922), Vector2(340, 30), Color(1, 0.5, 0.2))
+	muscle_text = hud_label(Vector2(14, 920), 21)
 	muscle_text.size = Vector2(340, 34)
 	muscle_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	muscle_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -237,21 +237,21 @@ func _build_hud() -> void:
 	muscle_text.add_theme_color_override("font_outline_color", Color(0.45, 0.2, 0.05))
 	muscle_bar.visible = false
 	muscle_text.visible = false
-	boss_label = hud_label(Vector2(40, 122), 26, Color(1, 0.75, 0.75))
+	boss_label = hud_label(Vector2(40, 196), 26, Color(1, 0.75, 0.75))
 	boss_label.size = Vector2(640, 30)
 	boss_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	boss_bar = _bar(Vector2(40, 156), Vector2(640, 22), Color(0.7, 0.2, 0.85))
+	boss_bar = _bar(Vector2(40, 230), Vector2(640, 22), Color(0.7, 0.2, 0.85))
 	boss_label.visible = false
 	boss_bar.visible = false
 	boss_labels = [boss_label]
 	boss_bars = [boss_bar]
 	# 보스가 여럿이면 체력바도 여러 줄 (2026-11-28 사용자: "두 마리의 체력바가 안 나와")
 	for i in range(1, 3):
-		var l := hud_label(Vector2(40, 122 + i * 62), 26, Color(1, 0.75, 0.75))
+		var l := hud_label(Vector2(40, 196 + i * 62), 26, Color(1, 0.75, 0.75))
 		l.size = Vector2(640, 30)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.visible = false
-		var bb := _bar(Vector2(40, 156 + i * 62), Vector2(640, 22), Color(0.7, 0.2, 0.85))
+		var bb := _bar(Vector2(40, 230 + i * 62), Vector2(640, 22), Color(0.7, 0.2, 0.85))
 		bb.visible = false
 		boss_labels.append(l)
 		boss_bars.append(bb)
@@ -261,13 +261,13 @@ func _build_hud() -> void:
 	god_button.pressed.connect(_on_awaken)
 	hud_root.add_child(god_button)
 	# 각성 중에 무엇이 좋아졌는지 크게 보여줘요
-	god_info = hud_label(Vector2(20, 196), 26, Color(1, 0.88, 0.3))
+	god_info = hud_label(Vector2(20, 266), 26, Color(1, 0.88, 0.3))
 	god_info.size = Vector2(680, 90)
 	god_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART    # 긴 설명이 오른쪽에서 잘리지 않게 줄바꿈
 	god_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	god_info.text = "★ 똥의 신 5초 ★\n공격력 2배, 공격 속도 UP, 이동 속도 UP, 안 아파요!"
 	god_info.visible = false
-	buff_label = hud_label(Vector2(20, 290), 30, Color(1, 0.9, 0.5))
+	buff_label = hud_label(Vector2(20, 360), 30, Color(1, 0.9, 0.5))
 	buff_label.size = Vector2(680, 44)
 	buff_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	buff_label.visible = false
@@ -280,8 +280,8 @@ func _build_hud() -> void:
 	skills_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	skills_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	# 아래쪽 스킬·피해 글은 스틱과 겹치지 않게 오른쪽 아래로 옮기고, 버튼으로 접고 펼쳐요 (기본: 접힘)
-	dmg_label.position = Vector2(20, 940)
-	dmg_label.size = Vector2(360, 130)
+	dmg_label.position = Vector2(20, 960)
+	dmg_label.size = Vector2(360, 110)
 	dmg_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	skills_label.position = Vector2(20, 1070)
 	skills_label.size = Vector2(400, 120)
@@ -461,7 +461,8 @@ func _refresh_hud() -> void:
 				boss_labels[i].text += "  %d%%" % int(ceil(100.0 * maxf(b.hp, 0.0) / maxf(b.max_hp, 1.0)))
 			boss_bars[i].max_value = b.max_hp
 			boss_bars[i].value = maxf(b.hp, 0.0)
-	god_info.position.y = 196 + maxi(bosses.size() - 1, 0) * 62
+	god_info.position.y = 266 + maxi(bosses.size() - 1, 0) * 62
+	buff_label.position.y = 360 + maxi(bosses.size() - 1, 0) * 62
 
 
 ## 보스가 있으면 보스 곡 (대마왕·드래곤은 더 웅장하게), 없으면 무대 곡
