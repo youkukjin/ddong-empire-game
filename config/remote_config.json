@@ -130,8 +130,8 @@
   "switches": {"stats": true, "ads": true, "test_ads": false, "tester_gift": true, "runes": true, "coupon": true, "attendance": true, "raid": true, "tower": true, "leaderboard_debug": false, "force_update": true, "hero_stage_lock": false, "stage_affinity": true, "gags": true, "gags_more": true, "charms": true, "sets": true, "skins": true, "stickers": true, "badges": true, "codex": true, "titles": true, "daily": true, "user_level": true},
   "open_countries": ["KR"],
   "hero_stage": {"gassy": 2, "icy": 3, "rock": 4, "prince": 6, "ddonggun": 8, "ddongyeon": 9},
-  "stats_url": "https://script.google.com/macros/s/AKfycbxaMRLHUq-x50zsgJNqdFAcBVRzxpNtXZGINiK-RxvFnw6kj1_dqxcYKN6E8o6ozg93ug/exec",
-  "coupon_url": "https://script.google.com/macros/s/AKfycby7PDg4Et6xie61ySlCMQ1rhX-LyU-seBAv94jzYtP5FPQdXFVwXpHw8k1nM0zMFBBQDw/exec",
+  "stats_url": "https://script.google.com/macros/s/AKfycbzgum5SeJk9D1tP-XgBcw0CqGRrzaWeWWqBO_BR12IsKAfbB4SRZBhOqxZgJG11jI5X-Q/exec",
+  "coupon_url": "https://script.google.com/macros/s/AKfycbzgum5SeJk9D1tP-XgBcw0CqGRrzaWeWWqBO_BR12IsKAfbB4SRZBhOqxZgJG11jI5X-Q/exec",
   "rank_url": "https://script.google.com/macros/s/AKfycbzgum5SeJk9D1tP-XgBcw0CqGRrzaWeWWqBO_BR12IsKAfbB4SRZBhOqxZgJG11jI5X-Q/exec",
   "notice": ""
 }
