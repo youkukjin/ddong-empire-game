@@ -701,6 +701,7 @@ class HeroPoop extends Node3D:
 	var _was_god := false
 	var _god_col := Color(1, 0.8, 0.25)
 	var _sprout: Node3D            # 꼬마 똥 머리 새싹
+	var _sdrops: Array = []        # 쌩쌩이 이마 땀방울 (아래로 흘러내려요)
 	var _s := 0.8                  # 몸 크기
 	var skin_color := Color(0, 0, 0, 0)   # 스킨 몸 색 (투명 = 없음)
 	var skin_cols: Array = []            # 세 겹을 다른 색으로 칠하는 스킨
@@ -778,8 +779,12 @@ class HeroPoop extends Node3D:
 			"runny":
 				# 땀방울과 꽉 쥔 입, 흘러내린 자국
 				# 2026-11-29 사용자: "쌩쌩이는 땀방울 세 방울 이런식" → 이마 옆에 땀방울 세 개
+				# 2026-12-17 사용자: 땀방울이 고정이라 → 이마에서 생겨 볼 아래로 흘러내리고 다시 맺혀요
+				var di := 0
 				for d in [Vector3(0.42, 0.42, 0.3), Vector3(0.55, 0.22, 0.4), Vector3(0.36, 0.05, 0.5)]:
-					Kit.sphere(_body, 0.11, Color(0.6, 0.88, 1.0), Vector3(d.x * s, face_y + d.y, d.z * s), Vector3(0.8, 1.35, 0.8), 0.4)
+					var dm := Kit.sphere(_body, 0.11, Color(0.6, 0.88, 1.0), Vector3(d.x * s, face_y + d.y, d.z * s), Vector3(0.8, 1.35, 0.8), 0.4)
+					_sdrops.append({"n": dm, "p": Vector3(d.x * s, face_y + d.y, d.z * s), "ph": di / 3.0})
+					di += 1
 				Kit.box(_body, Vector3(0.22, 0.05, 0.05), Color(0.2, 0.05, 0.04), Vector3(0, face_y - 0.2, 0.6 * s), 0.0, false)
 				# 오리발 사이의 동그란 덩어리는 빼요 (2026-11-29 사용자 질문: 어린이 게임이라 성적 연상 모양은 없애요). 바깥 두 개만 남겨요
 				for k in [0, 2]:
@@ -1096,6 +1101,15 @@ class HeroPoop extends Node3D:
 		if _flies:
 			_flies.rotation.y += delta * 3.0
 		_t += delta
+		for sd in _sdrops:
+			# 맺히기(커짐) → 아래로 주르륵(길어짐) → 사라짐, 방울마다 시간차
+			var u := fposmod(_t * 0.8 + float(sd.ph), 1.0)
+			var dn := sd.n as Node3D
+			var grow := clampf(u / 0.25, 0.0, 1.0)
+			var fall := clampf((u - 0.25) / 0.75, 0.0, 1.0)
+			dn.position = sd.p + Vector3(0, -0.55 * fall * fall, 0.05 * fall)
+			var k := grow * (1.0 - fall * fall)
+			dn.scale = Vector3(0.8, 1.35 + fall * 0.5, 0.8) * maxf(k, 0.01)
 		if _arm_r:
 			# 오른팔은 알통을 올렸다 내렸다, 왼팔은 걸음에 맞춰 앞뒤로 살랑
 			_arm_r.rotation.z = -0.55 + 0.55 * sin(_t * 2.4)
