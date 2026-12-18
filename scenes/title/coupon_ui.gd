@@ -28,7 +28,7 @@ static func open(parent: Node, server_url := "") -> Control:
 	parent.add_child(shade)
 	var box := PanelContainer.new()
 	box.position = Vector2(50, 170)    # 키보드가 올라와도 가리지 않게 위쪽
-	box.size = Vector2(620, 560)
+	box.size = Vector2(620, 650)
 	box.add_theme_stylebox_override("panel", Cute.panel_style())
 	shade.add_child(box)
 	var col := VBoxContainer.new()
@@ -65,6 +65,21 @@ static func open(parent: Node, server_url := "") -> Control:
 	msg.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	Cute.style_label(msg, 28, INK)
 	col.add_child(msg)
+	var idrow := HBoxContainer.new()
+	idrow.alignment = BoxContainer.ALIGNMENT_CENTER
+	idrow.add_theme_constant_override("separation", 12)
+	col.add_child(idrow)
+	var idl := Label.new()
+	idl.name = "GiftId"
+	idl.text = "내 선물 번호  %s" % Coupon.device_id()
+	Cute.style_label(idl, 24, Color(0.5, 0.35, 0.25))
+	idrow.add_child(idl)
+	var cp := Cute.button("복사", Vector2(110, 52), 24, Color(0.7, 0.55, 1.0))
+	cp.name = "Btn_번호복사"
+	cp.pressed.connect(func() -> void:
+		DisplayServer.clipboard_set(Coupon.device_id())
+		msg.text = "복사했어요! 운영자에게 알려 주세요")
+	idrow.add_child(cp)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 20)

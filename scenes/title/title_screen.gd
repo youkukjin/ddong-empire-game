@@ -27,6 +27,7 @@ const Stats := preload("res://scripts/stats.gd")
 const Rank := preload("res://scripts/rank.gd")
 const Coupon := preload("res://scripts/coupon.gd")
 const CouponUI := preload("res://scenes/title/coupon_ui.gd")
+const Gift := preload("res://scripts/gift.gd")
 const PowerSaver := preload("res://scripts/power_saver.gd")
 const AppVersion := preload("res://scripts/app_version.gd")
 const Attendance := preload("res://scripts/attendance.gd")
@@ -773,6 +774,7 @@ func _on_remote_config(_ok: bool) -> void:
 	Rank.prefetch(get_tree(), SurvivorRules.STAGES.size())
 	Rank.flush(get_tree())    # 못 올린 순위표 기록 다시 올리기
 	Rank.claim_reward(get_tree(), _on_season_reward)    # 끝난 시즌 보상 (있으면 한 번)
+	Gift.fetch(get_tree(), _on_gifts)    # 운영자가 이 기기 번호 앞으로 넣은 선물 (있으면 한 번)
 	if is_inside_tree():
 		_show_notice()
 		_add_coupon_button()    # 서버 주소가 방금 들어왔을 수 있어요
@@ -937,7 +939,7 @@ func _show_notice() -> void:
 
 
 ## 테스터 감사 선물 창: 한 번만 떠요
-func _show_tester_gift(amount: int) -> void:
+func _show_tester_gift(amount: int, title := "테스터 감사 선물", text := "먼저 놀아 줘서 고마워요!\n똥전 %s개를 드려요.") -> void:
 	var shade := ColorRect.new()
 	shade.name = "TesterGift"
 	shade.color = Color(0, 0, 0, 0.55)
@@ -959,12 +961,12 @@ func _show_tester_gift(amount: int) -> void:
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(col)
 	var head := Label.new()
-	head.text = "테스터 감사 선물"
+	head.text = title
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(head, 40, Color(0.35, 0.2, 0.12))
 	col.add_child(head)
 	var body := Label.new()
-	body.text = "먼저 놀아 줘서 고마워요!\n똥전 %s개를 드려요." % _comma(amount)
+	body.text = text % _comma(amount)
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(body, 30, Color(0.35, 0.2, 0.12))
 	col.add_child(body)
@@ -973,6 +975,22 @@ func _show_tester_gift(amount: int) -> void:
 	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	ok.pressed.connect(shade.queue_free)
 	col.add_child(ok)
+
+
+## 운영 선물을 받았을 때 (같은 창을 써요)
+func _on_gifts(list: Array) -> void:
+	if list.is_empty() or not is_inside_tree() or get_node_or_null("TesterGift"):
+		return
+	var total := 0
+	var memo := ""
+	for g in list:
+		total += int(g.coins)
+		if memo == "" and String(g.memo) != "":
+			memo = String(g.memo)
+	var text := "똥전 %s개를 드려요."
+	if memo != "":
+		text = memo.replace("%", "") + "\n" + text
+	_show_tester_gift(total, "운영자 선물", text)
 
 
 ## 시즌 보상 창 (서버 순위표, 시즌이 끝난 뒤 한 번)
