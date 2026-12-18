@@ -455,12 +455,16 @@ function render(list){
   $("list").innerHTML=h||"아직 없어요";
 }
 $("go").onclick=function(){
-  pw=$("pw").value;
+  pw=$("pw").value;tryLogin();
+};
+function tryLogin(){
   google.script.run.withSuccessHandler(function(r){
-    if(!r.ok){$("lmsg").textContent=r.msg;return}
+    if(!r.ok){try{localStorage.removeItem("opw")}catch(e){}$("lmsg").textContent=r.msg;return}
+    try{localStorage.setItem("opw",pw)}catch(e){}
     $("login").className="hidden";$("app").className="";render(r.list);
   }).admin(pw,"ping",{});
-};
+}
+try{var sp=localStorage.getItem("opw");if(sp){pw=sp;tryLogin()}}catch(e){}
 document.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){
   preset=b.dataset.p;document.querySelectorAll(".opt").forEach(function(x){x.className="opt"});b.className="opt sel";$("coins").className=preset==="custom"?"":"hidden"}});
 $("make").onclick=function(){
@@ -636,7 +640,9 @@ function render(list){
   list.forEach(function(g){h+='<div class="row"><span>'+esc(g.dev)+'<br>똥전 '+g.coins+(g.memo?' · '+esc(g.memo):'')+' · ~'+g.exp+'</span><button class="small" data-c="'+g.id+'">취소</button></div>'});
   $("list").innerHTML=h||"없어요";
 }
-$("go").onclick=function(){pw=$("pw").value;call("ping",{},function(r){if(!r.ok){$("lmsg").textContent=r.msg;return}$("login").className="hidden";$("app").className="";render(r.list)})};
+function tryLogin(){call("ping",{},function(r){if(!r.ok){try{localStorage.removeItem("opw")}catch(e){}$("lmsg").textContent=r.msg;return}try{localStorage.setItem("opw",pw)}catch(e){}$("login").className="hidden";$("app").className="";render(r.list)})}
+$("go").onclick=function(){pw=$("pw").value;tryLogin()};
+try{var sp=localStorage.getItem("opw");if(sp){pw=sp;tryLogin()}}catch(e){}
 $("fq").onclick=function(){call("find",{q:$("q").value},function(r){
   if(!r.ok){$("mmsg").textContent=r.msg;return}
   var h="";r.found.forEach(function(f){h+='<button class="small" data-d="'+esc(f.dev)+'">'+esc(f.nick)+' · '+esc(f.dev)+'</button> '});
@@ -851,8 +857,8 @@ function tab(i){for(var j=0;j<3;j++){$("t"+j).style.display=j===i?"block":"none"
 function load(){$("msg").textContent="확인 중...";
 google.script.run.withSuccessHandler(function(r){if(!r||!r.ok){logout();$("msg").textContent="비밀번호가 달라요";return;}
 D=r;$("login").style.display="none";$("main").style.display="block";$("rf").style.display=$("lo").style.display="";draw();}).withFailureHandler(function(e){$("msg").textContent="오류: "+e.message}).dashData(PW);}
-function go(){PW=$("pw").value;try{sessionStorage.setItem("dpw",PW)}catch(e){}load();}
-function logout(){PW="";try{sessionStorage.removeItem("dpw")}catch(e){}$("pw").value="";$("login").style.display="block";$("main").style.display="none";$("rf").style.display=$("lo").style.display="none";}
+function go(){PW=$("pw").value;try{localStorage.setItem("dpw",PW)}catch(e){}load();}
+function logout(){PW="";try{localStorage.removeItem("dpw")}catch(e){}$("pw").value="";$("login").style.display="block";$("main").style.display="none";$("rf").style.display=$("lo").style.display="none";}
 function alerts(){
  var days=D.days,n=days.length,out=[];
  if(n<2){return [["ok","📭","아직 숫자가 적어요","며칠 더 모이면 비교해 드려요"]];}
@@ -886,7 +892,7 @@ function draw(){
  $("adt").innerHTML="<tr><th>날짜</th><th>합계</th><th>이어</th><th>2배</th><th>뽑기</th><th>레이드</th><th>스태미나</th></tr>"+days.slice(-30).reverse().map(function(x){return "<tr><td>"+x.d.slice(5)+"</td><td>"+x.ads+"</td>"+x.ad.map(function(v){return "<td>"+v+"</td>"}).join("")+"</tr>"}).join("");
  $("l1").href=D.coupon||"#";$("lg").href=D.gift||"#";$("l2").href=D.rank||"#";$("l3").href=L.g;$("l4").href=D.sheet||"#";$("l5").href=L.d;
 }
-(function(){try{var s=sessionStorage.getItem("dpw");if(s){PW=s;load();}}catch(e){}})();
+(function(){try{var s=localStorage.getItem("dpw");if(s){PW=s;load();}}catch(e){}})();
 </script></body></html>
 `;
 
