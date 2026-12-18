@@ -9,6 +9,7 @@ extends Control
 const Sound := preload("res://scripts/audio/sound.gd")
 const Save := preload("res://scripts/save_data.gd")
 const Cute := preload("res://scripts/art/cute.gd")
+const SurvivorRules := preload("res://scenes/survivor/survivor_rules.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Chapters := preload("res://scripts/chapters.gd")
 const StageView := preload("res://scripts/view3d/stage_view.gd")
@@ -1446,6 +1447,8 @@ func _finish() -> void:
 	_fit_text()
 	next_button.visible = false
 	Sound.play("win", 1.0, -2.0)
+	if unlocked.get("hero_new", false):
+		_show_hero_unlock()
 	var b: Button
 	if chapter < Chapters.COUNT:
 		Save.set_last_chapter(chapter + 1)
@@ -1459,6 +1462,38 @@ func _finish() -> void:
 		b.pressed.connect(func() -> void: get_tree().change_scene_to_file(TITLE_SCENE))
 	b.position = Vector2(180, 1170)
 	add_child(b)
+
+
+## 스토리 완료 선물: 새 캐릭터 해금 알림 (2026-12-18 오빠 "사람들이 알 수 있게")
+func _show_hero_unlock() -> void:
+	var hero_name := String(SurvivorRules.HEROES["rock"].name)
+	var card := PanelContainer.new()
+	card.name = "HeroUnlockBanner"
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1.0, 0.93, 0.6)
+	sb.border_color = Color(0.95, 0.6, 0.1)
+	sb.set_border_width_all(8)
+	sb.set_corner_radius_all(36)
+	card.add_theme_stylebox_override("panel", sb)
+	card.size = Vector2(600, 330)
+	card.position = Vector2(60, 760)
+	card.pivot_offset = card.size / 2.0
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := Label.new()
+	l.text = "NEW! 새 친구 해금!\n%s\n서바이버에서 골라 보세요" % hero_name
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 44)
+	l.add_theme_color_override("font_color", Color(0.45, 0.2, 0.05))
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	card.add_child(l)
+	add_child(card)
+	card.scale = Vector2.ZERO
+	var tw := create_tween()
+	tw.tween_property(card, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var pulse := create_tween().set_loops()
+	pulse.tween_property(card, "scale", Vector2.ONE * 1.05, 0.6).set_delay(0.5)
+	pulse.tween_property(card, "scale", Vector2.ONE, 0.6)
 
 
 ## 다 끝난 장의 별 (테스트에서 봐요)
