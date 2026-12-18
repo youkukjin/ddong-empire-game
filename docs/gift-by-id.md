@@ -1,4 +1,6 @@
-# 익명 ID 운영 선물 설계 (제안, 아직 구현 안 함)
+# 익명 ID 운영 선물 (2026-12-18 구현됨, 처음 설계는 제안)
+
+구현: `scripts/gift.gd`(받기), `scenes/title/title_screen.gd` `_on_gifts`(안내 창), `scenes/title/coupon_ui.gd`(쿠폰 창의 "내 선물 번호"+복사), `tools/ops-server/Code.gs` `Gift` 모듈(운영 화면 `?page=gift`, 운영 화면 도구 탭에 링크). 시험 `tests/gift_test.gd`, 가짜 서버 `tests/fake_gift_server.py`. 설정이 아니라 쿠폰 창에 번호를 둠. 서버 코드를 올릴 땐 **새 배포 말고 새 버전**.
 
 목표: 운영자가 웹에서 **기기 ID(또는 닉네임으로 찾은 ID)** 앞으로 똥전을 넣어 두면, 그 기기가 게임을 켤 때 **한 번만** 받는다. 서버·비용 추가 없음(기존 ops-server 하나).
 

@@ -13,9 +13,15 @@ function doGet(e) {
     if (p.action === "top") return json_(Rank.top(p));
     if (p.action === "reward") return json_(Rank.reward(p));
     if (p.action === "redeem") return json_(Coupon.redeem(p.code, p.dev));
+    if (p.action === "gifts") return json_(Gift.list(p.dev));
+    if (p.action === "gift_ack") return json_(Gift.ack(p.dev, p.gid));
     if (p.action === "stats") return json_(Stats.record(p));
   } catch (err) {
     return json_({ ok: false, msg: "server" });
+  }
+  if (p.page === "gift") {
+    return HtmlService.createHtmlOutput(Gift.html).setTitle("똥제국 선물")
+      .addMetaTag("viewport", "width=device-width, initial-scale=1");
   }
   if (p.page === "coupon") {
     return HtmlService.createHtmlOutput(Coupon.html).setTitle("똥제국 쿠폰")
@@ -36,6 +42,7 @@ function statsSs_() {
 // 화면(google.script.run)이 부르는 쪽
 function dashData(pw) { return Stats.dashData(pw); }
 function admin(pw, op, arg) { return Coupon.admin(pw, op, arg); }
+function giftAdmin(pw, op, arg) { return Gift.admin(pw, op, arg); }
 
 // ===================== 순위표 =====================
 var Rank = (function () {
@@ -272,7 +279,25 @@ function reward_(p) {
   }
 }
 
-return { submit: submit_, top: top_, reward: reward_ };
+// 선물 화면에서 닉네임으로 기기 번호를 찾아요 (최근 두 시즌 시트, 운영 화면에서만)
+function find_(q) {
+  q = String(q || "").toLowerCase().replace(/\s/g, "");
+  if (q.length < 1) return [];
+  var names = SpreadsheetApp.getActive().getSheets().map(function (x) { return x.getName(); })
+    .filter(function (n) { return /^S\d/.test(n); }).sort().reverse().slice(0, 2);
+  var seen = {}, out = [];
+  names.forEach(function (n) {
+    var sh = sheet_(n, false);
+    if (!sh || sh.getLastRow() < 2) return;
+    sh.getRange(2, 5, sh.getLastRow() - 1, 2).getValues().forEach(function (r) {
+      var dev = String(r[0]), nick = String(r[1]);
+      if (!seen[dev] && nick.toLowerCase().replace(/\s/g, "").indexOf(q) >= 0 && out.length < 10) { seen[dev] = 1; out.push({ dev: dev, nick: nick }); }
+    });
+  });
+  return out;
+}
+
+return { submit: submit_, top: top_, reward: reward_, find: find_ };
 })();
 
 // ===================== 쿠폰 =====================
@@ -458,6 +483,177 @@ ${"</scr"+"ipt>"}</body></html>`;
 return { redeem: redeem_, admin: admin, html: ADMIN_HTML };
 })();
 
+// ===================== 운영 선물 (익명 기기 번호 앞으로, 한 번만) =====================
+// docs/gift-by-id.md. 운영 화면(?page=gift)에서 기기 번호(또는 닉네임으로 찾기) 앞으로 똥전을 '보류'에 넣고,
+// 게임이 켜질 때 gifts 로 받아 적용한 뒤 gift_ack 로 '받음' 처리해요. 이름·메일 같은 개인 정보는 안 받아요.
+var Gift = (function () {
+var MAX_COINS = 100000;      // 선물 한 건 상한 (쿠폰 상한과 따로) — scripts/gift.gd MAX_COINS 와 같아야 해요
+var MAX_PENDING = 5;         // 기기 하나에 쌓아 둘 수 있는 선물
+var DEFAULT_DAYS = 30;
+var ID_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+function dev_(d) { return String(d || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 16); }
+function today_() { return Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd"); }
+function load_(props, dev) { try { return JSON.parse(props.getProperty("g:" + dev) || "[]"); } catch (e) { return []; } }
+function save_(props, dev, arr) { if (arr.length) props.setProperty("g:" + dev, JSON.stringify(arr)); else props.deleteProperty("g:" + dev); }
+function live_(arr) { var t = today_(); return arr.filter(function (g) { return !g.exp || g.exp >= t; }); }
+
+function log_(g, dev, status) {
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName("선물 기록");
+  if (!sh) { sh = ss.insertSheet("선물 기록"); sh.appendRow(["선물", "기기 앞4", "똥전", "메모", "상태", "바뀐 때"]); sh.setFrozenRows(1); }
+  var now = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm");
+  var cell = sh.getLastRow() >= 2 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).createTextFinder(g.id).matchEntireCell(true).findNext() : null;
+  if (cell) sh.getRange(cell.getRow(), 5, 1, 2).setValues([[status, now]]);
+  else sh.appendRow([g.id, dev.slice(0, 4), g.coins, g.memo || "", status, now]);
+}
+
+// 게임이 부르는 쪽: 이 기기 앞으로 온 보류 선물 (지우지 않아요)
+function list_(rawDev) {
+  var dev = dev_(rawDev);
+  if (dev.length < 6) return { ok: false, msg: "bad" };
+  var cache = CacheService.getScriptCache(), ck = "gq" + dev, n = Number(cache.get(ck) || 0);
+  if (n >= 10) return { ok: false, msg: "slow" };
+  cache.put(ck, String(n + 1), 60);
+  var arr = live_(load_(PropertiesService.getScriptProperties(), dev));
+  return { ok: true, list: arr.map(function (g) { return { id: g.id, coins: Math.min(g.coins, MAX_COINS), memo: g.memo || "" }; }) };
+}
+
+// 게임이 부르는 쪽: 받았어요 → 보류에서 빼고 '받음'으로 적어요 (다시 불러도 한 번만)
+function ack_(rawDev, rawId) {
+  var dev = dev_(rawDev), id = String(rawId || "").replace(/[^A-Z0-9]/g, "").slice(0, 8);
+  if (dev.length < 6 || id.length < 4) return { ok: false, msg: "bad" };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var props = PropertiesService.getScriptProperties(), arr = load_(props, dev), hit = null;
+    var rest = arr.filter(function (g) { if (g.id === id) { hit = g; return false; } return true; });
+    if (!hit) return { ok: true, done: false };
+    save_(props, dev, rest);
+    log_(hit, dev, "받음");
+    return { ok: true, done: true };
+  } finally { lock.releaseLock(); }
+}
+
+// 운영 화면이 부르는 쪽 (비밀번호 확인)
+function admin_(pw, op, arg) {
+  var cache = CacheService.getScriptCache();
+  if (Number(cache.get("adminfail") || 0) >= 10) return { ok: false, msg: "잠깐 쉬었다 하세요 (10분)" };
+  if (String(pw) !== PASSWORD) {
+    cache.put("adminfail", String(Number(cache.get("adminfail") || 0) + 1), 600);
+    return { ok: false, msg: "비밀번호가 달라요" };
+  }
+  arg = arg || {};
+  var props = PropertiesService.getScriptProperties();
+  if (op === "ping" || op === "list") return { ok: true, list: pending_(props) };
+  if (op === "find") return { ok: true, found: Rank.find(arg.q) };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    if (op === "add") {
+      var dev = dev_(arg.dev), coins = Math.floor(Number(arg.coins) || 0);
+      if (dev.length < 6) return { ok: false, msg: "기기 번호를 적어 주세요" };
+      if (coins < 1) return { ok: false, msg: "똥전을 1 이상으로 적어 주세요" };
+      coins = Math.min(coins, MAX_COINS);
+      var days = Math.max(1, Math.min(90, Math.floor(Number(arg.days) || DEFAULT_DAYS)));
+      var arr = live_(load_(props, dev));
+      if (arr.length >= MAX_PENDING) return { ok: false, msg: "이 기기에 아직 안 받은 선물이 " + MAX_PENDING + "개예요" };
+      var id;
+      do { id = ""; for (var i = 0; i < 8; i++) id += ID_CHARS[Math.floor(Math.random() * ID_CHARS.length)]; } while (exists_(props, id));
+      var exp = Utilities.formatDate(new Date(Date.now() + days * 86400000), "Asia/Seoul", "yyyy-MM-dd");
+      var g = { id: id, coins: coins, memo: String(arg.memo || "").replace(/[<>&"]/g, "").slice(0, 40), t: Date.now(), exp: exp };
+      arr.push(g);
+      save_(props, dev, arr);
+      log_(g, dev, "보류");
+      return { ok: true, id: id, coins: coins, list: pending_(props) };
+    }
+    if (op === "cancel") {
+      var cid = String(arg.id || ""), all = props.getProperties(), done = false;
+      Object.keys(all).forEach(function (k) {
+        if (k.indexOf("g:") !== 0) return;
+        var d = k.slice(2), a = load_(props, d), hit = null;
+        var rest = a.filter(function (x) { if (x.id === cid) { hit = x; return false; } return true; });
+        if (hit) { save_(props, d, rest); log_(hit, d, "취소"); done = true; }
+      });
+      return { ok: done, msg: done ? "" : "이미 받았거나 없는 선물이에요", list: pending_(props) };
+    }
+  } finally { lock.releaseLock(); }
+  return { ok: false, msg: "알 수 없는 요청" };
+}
+
+function exists_(props, id) {
+  var all = props.getProperties();
+  return Object.keys(all).some(function (k) { return k.indexOf("g:") === 0 && all[k].indexOf('"' + id + '"') >= 0; });
+}
+
+function pending_(props) {
+  var all = props.getProperties(), out = [];
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf("g:") !== 0) return;
+    live_(load_(props, k.slice(2))).forEach(function (g) { out.push({ id: g.id, dev: k.slice(2), coins: g.coins, memo: g.memo || "", exp: g.exp, t: g.t }); });
+  });
+  out.sort(function (a, b) { return b.t - a.t; });
+  return out.slice(0, 50);
+}
+
+var GIFT_HTML = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<style>
+body{margin:0;background:#fff8ec;color:#4a2e1a;font:18px/1.5 sans-serif}
+main{max-width:520px;margin:0 auto;padding:18px}
+h1{font-size:26px;margin:6px 0 14px}h2{font-size:20px;margin:18px 0 6px}
+input{width:100%;padding:14px;font-size:20px;border:2px solid #ead9c0;border-radius:12px;box-sizing:border-box;margin-bottom:8px}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:16px;background:#e08a1e;color:#fff;cursor:pointer;width:100%}
+button.small{width:auto;padding:6px 12px;font-size:14px;background:#f1e4cf;color:#4a2e1a}
+.msg{color:#c0392b;font-weight:700;min-height:26px;margin:8px 0}.ok{color:#2e8b3a}
+.card{background:#fff;border-radius:14px;padding:14px;margin:12px 0;border:1px solid #ead9c0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #ead9c0;padding:8px 0;font-size:16px}
+.hint{color:#8a6a50;font-size:14px;margin:4px 0}.hidden{display:none}
+</style></head><body><main>
+<h1>🎁 똥제국 선물</h1>
+<div id="login"><input id="pw" type="password" placeholder="비밀번호"><div class="msg" id="lmsg"></div><button id="go">들어가기</button></div>
+<div id="app" class="hidden">
+<h2>1. 누구에게?</h2>
+<input id="q" placeholder="닉네임으로 찾기 (이번·지난 주 순위표)"><button class="small" id="fq">찾기</button>
+<div id="found"></div>
+<input id="dev" placeholder="기기 번호 (게임 설정의 '내 선물 번호')">
+<h2>2. 얼마?</h2>
+<input id="coins" type="number" min="1" max="100000" placeholder="똥전 (1~100,000)">
+<input id="memo" maxlength="40" placeholder="메모 (게임에 보여요, 40자, 개인 정보는 적지 마세요)">
+<input id="days" type="number" min="1" max="90" value="30" placeholder="며칠 안에 받아야 해요">
+<button id="add">보류 목록에 넣기</button>
+<div class="msg" id="mmsg"></div>
+<h2>아직 안 받은 선물</h2>
+<div class="card" id="list">...</div>
+<div class="hint">받으면 목록에서 사라지고 시트 '선물 기록'에 '받음'으로 남아요. 기기를 바꾸면 번호가 달라지니 그땐 새 번호로 다시 넣고 옛 건 취소하세요.</div>
+</div>
+</main>
+${"<scr"+"ipt>"}
+var pw="";
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function call(op,arg,ok){google.script.run.withSuccessHandler(ok).withFailureHandler(function(){$("mmsg").textContent="연결이 안 됐어요. 다시 해 보세요"}).giftAdmin(pw,op,arg)}
+function render(list){
+  var h="";
+  list.forEach(function(g){h+='<div class="row"><span>'+esc(g.dev)+'<br>똥전 '+g.coins+(g.memo?' · '+esc(g.memo):'')+' · ~'+g.exp+'</span><button class="small" data-c="'+g.id+'">취소</button></div>'});
+  $("list").innerHTML=h||"없어요";
+}
+$("go").onclick=function(){pw=$("pw").value;call("ping",{},function(r){if(!r.ok){$("lmsg").textContent=r.msg;return}$("login").className="hidden";$("app").className="";render(r.list)})};
+$("fq").onclick=function(){call("find",{q:$("q").value},function(r){
+  if(!r.ok){$("mmsg").textContent=r.msg;return}
+  var h="";r.found.forEach(function(f){h+='<button class="small" data-d="'+esc(f.dev)+'">'+esc(f.nick)+' · '+esc(f.dev)+'</button> '});
+  $("found").innerHTML=h||'<div class="hint">없어요. 기기 번호를 직접 적어 주세요</div>'})};
+$("found").onclick=function(e){var d=e.target.dataset&&e.target.dataset.d;if(d)$("dev").value=d};
+$("add").onclick=function(){
+  $("add").disabled=true;$("mmsg").className="msg";$("mmsg").textContent="";
+  call("add",{dev:$("dev").value,coins:$("coins").value,memo:$("memo").value,days:$("days").value},function(r){
+    $("add").disabled=false;
+    if(!r.ok){$("mmsg").textContent=r.msg;return}
+    $("mmsg").className="msg ok";$("mmsg").textContent="넣었어요! 그 기기가 게임을 켜면 받아요 (똥전 "+r.coins+")";render(r.list)})};
+$("list").onclick=function(e){var c=e.target.dataset&&e.target.dataset.c;if(c)call("cancel",{id:c},function(r){if(!r.ok)$("mmsg").textContent=r.msg;render(r.list)})};
+${"</scr"+"ipt>"}</body></html>`;
+
+return { list: list_, ack: ack_, admin: admin_, html: GIFT_HTML };
+})();
+
 // ===================== 통계 + 운영 화면 =====================
 var Stats = (function () {
 // 똥제국 통계 서버 (구글 Apps Script, 무료). 구글 시트에 날마다 숫자를 모아요.
@@ -511,7 +707,7 @@ function dashData(pw) {
   });
   var vc = {};
   for (var m in vers) vc[vers[m]] = (vc[vers[m]] || 0) + 1;
-  return { ok: true, days: days, ret: ret, vers: vc, total: Object.keys(first).length, last: last, sheet: ss.getUrl(), rank: SpreadsheetApp.getActive().getUrl(), coupon: ScriptApp.getService().getUrl() + "?page=coupon" };
+  return { ok: true, days: days, ret: ret, vers: vc, total: Object.keys(first).length, last: last, sheet: ss.getUrl(), rank: SpreadsheetApp.getActive().getUrl(), coupon: ScriptApp.getService().getUrl() + "?page=coupon", gift: ScriptApp.getService().getUrl() + "?page=gift" };
 }
 
 function addDay_(day, n) {
@@ -637,6 +833,7 @@ small.n{color:#7b8a80;font-size:12.5px}
 </section>
 <section id="t2" style="display:none">
 <a class="btn" id="l1" target="_blank"><span class="ic" style="background:#e38a2b"><svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 0 0-6V6H3z"/><path d="M13 6v12" stroke-dasharray="2 3"/></svg></span><div><b>쿠폰 운영</b><small>쿠폰 만들기·확인</small></div></a>
+<a class="btn" id="lg" target="_blank"><span class="ic" style="background:#e38a2b"><svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 0 0 6v3h18v-3a2 2 0 0 0 0-6V6H3z"/><path d="M13 6v12" stroke-dasharray="2 3"/></svg></span><div><b>선물 보내기</b><small>기기 번호로 똥전 선물</small></div></a>
 <a class="btn" id="l2" target="_blank"><span class="ic" style="background:#9a5fd0"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg></span><div><b>순위표 시트</b><small>시즌 기록·닉네임 보기</small></div></a>
 <a class="btn" id="l3" target="_blank"><span class="ic" style="background:#3f8fe0"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span><div><b>원격 설정 편집</b><small>스위치·숫자 (GitHub에서 고치면 앱 업데이트 없이 적용)</small></div></a>
 <a class="btn" id="l4" target="_blank"><span class="ic" style="background:#2e9d6a"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/></svg></span><div><b>통계 시트</b><small>원본 숫자 보기</small></div></a>
@@ -687,7 +884,7 @@ function draw(){
  function rev(){var c=Number($("cpm").value)||0;$("rev").innerHTML="최근 7일 약 <b>"+Math.round(sum(l7.map(function(x){return x.ads}))*c).toLocaleString()+"원</b> · 전체 약 <b>"+Math.round(all*c).toLocaleString()+"원</b>"}
  $("cpm").oninput=rev;rev();
  $("adt").innerHTML="<tr><th>날짜</th><th>합계</th><th>이어</th><th>2배</th><th>뽑기</th><th>레이드</th><th>스태미나</th></tr>"+days.slice(-30).reverse().map(function(x){return "<tr><td>"+x.d.slice(5)+"</td><td>"+x.ads+"</td>"+x.ad.map(function(v){return "<td>"+v+"</td>"}).join("")+"</tr>"}).join("");
- $("l1").href=D.coupon||"#";$("l2").href=D.rank||"#";$("l3").href=L.g;$("l4").href=D.sheet||"#";$("l5").href=L.d;
+ $("l1").href=D.coupon||"#";$("lg").href=D.gift||"#";$("l2").href=D.rank||"#";$("l3").href=L.g;$("l4").href=D.sheet||"#";$("l5").href=L.d;
 }
 (function(){try{var s=sessionStorage.getItem("dpw");if(s){PW=s;load();}}catch(e){}})();
 </script></body></html>
