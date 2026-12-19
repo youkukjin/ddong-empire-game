@@ -24,6 +24,7 @@ const Cute := preload("res://scripts/art/cute.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const MenuBackdrop := preload("res://scripts/art/menu_backdrop.gd")
 const HeroModels := preload("res://scenes/survivor/hero_models.gd")
+const PetUI := preload("res://scenes/survivor/pet_ui.gd")
 
 
 func _ready() -> void:
@@ -205,12 +206,24 @@ func _ready() -> void:
 	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(TITLE_SCENE))
 	add_child(back)
 	# 수집 단추 (2026-12-15 오빠 "수집탭 여기에 넣어줘 첫화면 말고"): 뒤로가기 옆에
+	var pets_on: bool = Remote.on("pets")
+	if pets_on:    # 펫 단추 (2026-12-19): 뒤로가기·펫·수집 세 칸
+		back.position = Vector2(30, 1112)
+		back.custom_minimum_size = Vector2(200, 76)
+		back.size = Vector2(200, 76)
+		var pb := Cute.button("펫", Vector2(200, 76), 30, Color(0.95, 0.6, 0.35))
+		pb.name = "Btn_펫"
+		pb.position = Vector2(260, 1112)
+		pb.size = Vector2(200, 76)
+		pb.pressed.connect(func() -> void: PetUI.open(self))
+		add_child(pb)
 	if Remote.on("codex"):
-		back.position = Vector2(80, 1112)
-		var col := Cute.button("수집", Vector2(240, 76), 30, Color(0.55, 0.78, 0.45))
+		back.position = Vector2(30, 1112) if pets_on else Vector2(80, 1112)
+		var col_w := 200.0 if pets_on else 240.0
+		var col := Cute.button("수집", Vector2(col_w, 76), 30, Color(0.55, 0.78, 0.45))
 		col.name = "Btn_수집"
-		col.position = Vector2(400, 1112)
-		col.size = Vector2(240, 76)
+		col.position = Vector2(490, 1112) if pets_on else Vector2(400, 1112)
+		col.size = Vector2(col_w, 76)
 		col.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/title/collection_ui.tscn"))
 		add_child(col)
 	# 내 이름과 국기 (순위표에 보여요): 왼쪽 위 알약

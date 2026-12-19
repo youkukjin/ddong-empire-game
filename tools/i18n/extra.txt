@@ -585,3 +585,29 @@ Normal · 지금|Normal · Now
 ★ 옷의 힘으로 일어났어요!|Revived by the power of ★ outfits!
 언어 선택|Choose language
   (현재)|  (current)
+똥 펫|Poop Pets
+펫|Pet
+펫 뽑기|Pet Draw
+펫이 없어요. 뽑기로 만나요!|No pet yet. Draw one!
+내 똥전 %s   모은 펫 %d/%d|My Poop Coins %s   Pets %d/%d
+똥전 뽑기 (%s)|Draw with coins (%s)
+광고 뽑기 (오늘 %d/%d)|Ad draw (today %d/%d)
+확률 보기|Odds
+누르면 그 펫으로 바꿔요. 한 번 더 누르면 빼요|Tap a pet to switch to it. Tap again to remove it
+새 친구예요!|A new friend!
+Lv %d (최고)|Lv %d (Max)
+Lv %d 로 올랐어요!|Reached Lv %d!
+이미 최고 Lv 라서 똥전 %s 을 돌려받았어요|Already max Lv, so you got %s Poop Coins back
+좋아요|Nice!
+펫 뽑기 확률|Pet Draw Odds
+뽑기 1번: 똥전 %s 또는 광고 (하루 %d번)|1 draw: %s Poop Coins, or watch an ad (%d per day)
+같은 펫이 또 나오면 Lv +1 (최고 Lv %d)|A duplicate pet gives Lv +1 (max Lv %d)
+최고 Lv 에서 또 나오면 똥전 %s 돌려줘요|A duplicate at max Lv refunds %s Poop Coins
+꼬마 변기|Tiny Toilet
+뚜껑 변기|Lid Toilet
+물방울 변기|Droplet Toilet
+꿀 변기|Honey Toilet
+보물 변기|Treasure Toilet
+똑똑 변기|Smart Toilet
+용 변기|Dragon Toilet
+황금 불꽃 변기|Golden Flame Toilet
