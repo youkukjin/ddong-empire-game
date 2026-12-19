@@ -87,7 +87,7 @@ func _build() -> void:
 	if eq != "":
 		var p := Pets.get_pet(eq)
 		info = "%s Lv%d  %s" % [String(p.name), Pets.level(eq), Pets.fx_text(p, Pets.level(eq))]
-	_label(info, Vector2(20, 254), Vector2(664, 40), 26, Color(0.2, 0.55, 0.5), "EquippedInfo")
+	_label(info, Vector2(20, 254), Vector2(664, 40), 21, Color(0.2, 0.55, 0.5), "EquippedInfo")
 	_label("내 똥전 %s   모은 펫 %d/%d" % [_num(Save.survivor_coins()), Pets.owned_count(), Pets.LIST.size()], Vector2(20, 296), Vector2(664, 40), 26, Color(0.75, 0.38, 0.1), "CoinInfo")
 	var paid := Cute.button("똥전 뽑기 (%s)" % _num(Pets.cost()), Vector2(330, 76), 30, Color(0.95, 0.6, 0.25))
 	paid.name = "Btn_똥전뽑기"

@@ -603,11 +603,11 @@ Lv %d 로 올랐어요!|Reached Lv %d!
 뽑기 1번: 똥전 %s 또는 광고 (하루 %d번)|1 draw: %s Poop Coins, or watch an ad (%d per day)
 같은 펫이 또 나오면 Lv +1 (최고 Lv %d)|A duplicate pet gives Lv +1 (max Lv %d)
 최고 Lv 에서 또 나오면 똥전 %s 돌려줘요|A duplicate at max Lv refunds %s Poop Coins
-똥파리|Poop Fly
-달팽이|Snail
-지렁이|Earthworm
-꿀벌|Honeybee
-병아리|Chick
-두더지|Mole
-아기 용|Baby Dragon
-불꽃 똥새|Flame Poo-Bird
+꼬마 변기|Tiny Toilet
+뚜껑 변기|Lid Toilet
+물방울 변기|Droplet Toilet
+꿀 변기|Honey Toilet
+보물 변기|Treasure Toilet
+똑똑 변기|Smart Toilet
+용 변기|Dragon Toilet
+황금 불꽃 변기|Golden Flame Toilet

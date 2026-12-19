@@ -13,14 +13,14 @@ const MAX_LV := 5
 const GRADE_W := [55.0, 30.0, 12.0, 3.0]
 ## 키는 몸 색 효과(Skins)와 같아요: regen·speed·armor·xp·luck·dmg·cool·hp·crit·area·coin
 const LIST := [
-	{"id": "fly", "grade": 0, "name": "똥파리", "fx": {"speed": 0.04}, "desc": "붕붕 날아다니며 길을 열어 줘요"},
-	{"id": "snail", "grade": 0, "name": "달팽이", "fx": {"armor": 0.04}, "desc": "단단한 껍질로 막아 줘요"},
-	{"id": "worm", "grade": 0, "name": "지렁이", "fx": {"regen": 0.3}, "desc": "꿈틀꿈틀 몸을 낫게 해 줘요"},
-	{"id": "bee", "grade": 1, "name": "꿀벌", "fx": {"dmg": 0.05}, "desc": "침으로 같이 싸워요"},
-	{"id": "chick", "grade": 1, "name": "병아리", "fx": {"coin": 0.08}, "desc": "삐약삐약 똥전을 물어 와요"},
-	{"id": "mole", "grade": 1, "name": "두더지", "fx": {"xp": 0.08}, "desc": "땅속 구슬을 잘 찾아내요"},
-	{"id": "dragon", "grade": 2, "name": "아기 용", "fx": {"dmg": 0.06, "area": 0.06}, "desc": "작지만 불을 뿜는 용이에요"},
-	{"id": "phoenix", "grade": 3, "name": "불꽃 똥새", "fx": {"dmg": 0.08, "crit": 0.06, "regen": 0.3}, "desc": "불꽃 날개로 되살아나는 전설의 새"},
+	{"id": "fly", "grade": 0, "name": "꼬마 변기", "fx": {"speed": 0.04}, "desc": "날개 달고 붕붕 빨라져요"},
+	{"id": "snail", "grade": 0, "name": "뚜껑 변기", "fx": {"armor": 0.04}, "desc": "뚜껑을 꼭 닫아 막아 줘요"},
+	{"id": "worm", "grade": 0, "name": "물방울 변기", "fx": {"regen": 0.3}, "desc": "맑은 물로 몸을 낫게 해 줘요"},
+	{"id": "bee", "grade": 1, "name": "꿀 변기", "fx": {"dmg": 0.05}, "desc": "꿀벌 줄무늬로 같이 싸워요"},
+	{"id": "chick", "grade": 1, "name": "보물 변기", "fx": {"coin": 0.08}, "desc": "똥전을 반짝반짝 모아 와요"},
+	{"id": "mole", "grade": 1, "name": "똑똑 변기", "fx": {"xp": 0.08}, "desc": "안경 쓰고 구슬을 잘 찾아요"},
+	{"id": "dragon", "grade": 2, "name": "용 변기", "fx": {"dmg": 0.06, "area": 0.06}, "desc": "작지만 불을 뿜는 용 변기예요"},
+	{"id": "phoenix", "grade": 3, "name": "황금 불꽃 변기", "fx": {"dmg": 0.08, "crit": 0.06, "regen": 0.3}, "desc": "불꽃 날개로 되살아나는 전설의 변기"},
 ]
 const FX_NAMES := {"regen": "체력 회복", "speed": "이동 속도", "armor": "방어력", "xp": "경험치", "luck": "행운", "dmg": "공격력", "cool": "쿨타임 단축", "hp": "최대 체력", "crit": "치명타", "area": "공격 범위", "coin": "똥전 획득"}
 
