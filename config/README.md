@@ -102,3 +102,4 @@
 - 능력치 부적(2026-12-13): 숫자 charm_stat_mult (새 9가지 효과 전체 배수)
 - 스티커·배지·도감(2026-12-13): 스위치 stickers, badges, codex (끄면 해당 수집 탭과 알림이 사라져요)
 - 스킨(2026-12-13): 스위치 skins, 숫자 skin_p_mid / skin_p_final (보스 처치 때 스킨이 나올 확률)
+- 펫(2026-12-19): switches.pets, pet_cost 600·pet_ad_daily 1·pet_max_refund 300·pet_fx_mult 1.0 (뽑기 확률은 코드 상수 pets.gd GRADE_W)

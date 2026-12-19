@@ -9,6 +9,7 @@ const Dragon3D := preload("res://scripts/view3d/dragon_3d.gd")
 const Mutant3D := preload("res://scripts/view3d/mutant_3d.gd")
 const Octo3D := preload("res://scripts/view3d/octo_3d.gd")
 const Kit := preload("res://scripts/view3d/kit3d.gd")
+const PetModels := preload("res://scripts/view3d/pet_models.gd")
 const Prince3D := preload("res://scripts/view3d/prince_3d.gd")
 const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 const Icon3D := preload("res://scenes/survivor/icon3d.gd")
@@ -3279,6 +3280,42 @@ func _step_fx(delta: float) -> void:
 var hero_star := 0
 
 
+## 펫 (2026-12-19): 영웅 옆 뒤쪽을 따라다니며 통통 뛰어요. 날개 있는 펫은 날개를 퍼덕여요
+var pet3d: Node3D
+var _pet_pos := Vector3.ZERO
+
+
+func set_pet(id: String) -> void:
+	if pet3d:
+		pet3d.queue_free()
+		pet3d = null
+	if id == "":
+		return
+	pet3d = PetModels.make(id)
+	pet3d.scale = Vector3.ONE * 0.5
+	pet3d.position = hero3 + Vector3(1.0, 0, 0.6)
+	_pet_pos = pet3d.position
+	add_child(pet3d)
+
+
+func _pet_follow(delta: float) -> void:
+	if pet3d == null:
+		return
+	var want := hero3 + Vector3(1.0, 0, 0.8)
+	_pet_pos = _pet_pos.lerp(want, clampf(delta * 5.0, 0.0, 1.0))
+	if _pet_pos.distance_to(hero3) > 7.0:    # 너무 멀어지면 바로 옆으로
+		_pet_pos = want
+	var hop := absf(sin(_t * 6.0)) * 0.18
+	pet3d.position = _pet_pos + Vector3(0, hop, 0)
+	var d := hero3 - _pet_pos
+	if d.length() > 0.05:
+		pet3d.rotation.y = lerp_angle(pet3d.rotation.y, atan2(d.x, d.z), clampf(delta * 8.0, 0.0, 1.0))
+	var flap := sin(_t * 22.0) * 0.5
+	for w in pet3d.get_meta("wings", []):
+		if is_instance_valid(w):
+			(w as Node3D).rotation.z = flap * (1.0 if (w as Node3D).position.x >= 0.0 else -1.0)
+
+
 func set_hero_star(n: int) -> void:
 	hero_star = n
 	_add_star_aura()
@@ -3726,6 +3763,7 @@ func sync(rules, delta: float) -> void:
 	hero3 = to3(rules.hero)
 	prince3d.position = hero3
 	_update_hero_mark()
+	_pet_follow(delta)
 	_charm_follow(rules)
 	_hero_w = rules.hero
 	if _gag == null:
