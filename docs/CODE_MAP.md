@@ -216,3 +216,14 @@ survivor_rules.gd `STAGE_AFFINITY`(영웅→{무대번호: 배수})·`STAGE_SHOR
 - 별·다른 영웅 드랍(2026-12-15): survivor_rules.gd `STAR_FX`·`STAR_TIER_FX`·`apply_equip(ids, levels, stars)`·`use_star_revive`·`outfit_pool_other`·`outfit_dups`, runes.gd `STAR_FX`·`legend_stars`·`plan_run`·`pick_up`, scripts/star_badge.gd(별 그림·`hero_boost`), 저장 `eq_dup_<id>`, 옷장 별(wardrobe.gd EquipRow), 룬 주머니(rune_ui.gd StarMark). 설명 docs/stars.md, 확인 tests/other_drop_test.gd, 캡처 tests/outfit_star_shots.gd.
 | 각성 영웅별 연출 | view3d_survivor.gd `GOD_COL`·`_god_bit_node(hid)`(영웅별 3D 조각)·`GOD_BIT_MOVE`(중력·빙글·수명)·`_god_bit`·`_god_muzzle`(스킬이 나가는 순간, 새 shot에 `god_seen` 표시)·`_god_accent`(터짐)·`_god_wave_fx`(각성 시작 충격, fx kind `godwave`/`drift`). 영웅 추가 시 두 곳에 모양 넣기. 광역 소리 survivor.gd `"ring"` 이벤트. 확인 tests/awaken_wave_shots.gd |
 | 진화 스킬 모양 | survivor_rules.gd `_shoot`에서 진화 무기면 `sh.evo`, `_evo_flush`(무기별 pop/ring/drop 이벤트에 `evo`), `_drop`·`_land_drops`도 evo 전달. view3d_survivor.gd `_evo_shell`(`_evo_shell_mesh` 금빛 가시 날개 MultiMesh, 날아가는 진화 스킬 둘레)·꼬리 금빛·`on_evo_mark`(범위 진화 터짐의 금빛 가시 별). survivor.gd "ring"/"pop" 이벤트에서 호출. 확인 tests/evo_look_shots.gd |
+
+## 펫 (2026-12-19 아드님 아이디어 [제안])
+| 찾는 것 | 위치 |
+|---|---|
+| 데이터·뽑기·저장 | scripts/pets.gd: `LIST`(8종, 등급·효과 fx), `GRADE_W`(55/30/12/3), `roll`·`grant`(새 펫 Lv1·중복 Lv+1·최고 Lv5면 똥전 환급)·`pull_paid`·`pull_ad`·`ad_left`·`equipped`·`toggle`·`fx()`(Lv 배수 1+0.25×(Lv-1) × 원격 pet_fx_mult)·`odds_lines`. 저장 save.cfg [pets] lv_<id>·equipped·ad_date·ad_n |
+| 창 | scenes/survivor/pet_ui.gd `PetUI.open(parent)` (뽑기 두 단추·확률 보기·결과 창·펫 카드 `PetCard`), 열기 단추 chapter_select.gd `Btn_펫`(뒤로가기·펫·수집 세 칸) |
+| 3D 모양 | scripts/view3d/pet_models.gd `make(id)`·`make_view(id, size, known)`, 날개는 root meta "wings" |
+| 판 안 | survivor.gd가 `rules.apply_skin_fx(Pets.fx())`로 능력치 더하고 `view3d.set_pet(Pets.equipped())`, 따라다님 view3d_survivor.gd `set_pet`·`_pet_follow` |
+| 원격 | 스위치 `pets`, 숫자 pet_cost(600)·pet_ad_daily(1)·pet_max_refund(300)·pet_fx_mult, 광고 자리 "pet"(ads.gd PLACES, ad_config.gd 공통 단위) |
+| 확인 | tests/pets_test.gd, 캡처 tests/pet_shots.gd (-- 폴더 [ko/en/ja]) |
+새 펫: Pets.LIST + pet_models.gd `make` 분기 + i18n 이름(extra.txt·ja.txt).

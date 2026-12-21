@@ -29,6 +29,7 @@ const Codex := preload("res://scripts/codex.gd")
 const Badges := preload("res://scripts/badges.gd")
 const Stickers := preload("res://scripts/stickers.gd")
 const Skins := preload("res://scripts/skins.gd")
+const Pets := preload("res://scripts/pets.gd")
 const Charms := preload("res://scenes/survivor/charms.gd")
 const Gags := preload("res://scripts/gags.gd")
 const UserLevel := preload("res://scripts/user_level.gd")
@@ -137,6 +138,7 @@ func _setup() -> void:
 			rules.outfit_dups[String(oid)] = Save.equip_dup(String(oid))    # 가진 전설 옷 = 또 나오면 별
 	rules.apply_title(Titles.current_fx(), Titles.power())    # 단 칭호
 	rules.apply_skin_fx(Skins.color_fx(hid))    # 끼운 몸 색 효과
+	rules.apply_skin_fx(Pets.fx())    # 끼운 펫 효과 (2026-12-19)
 	rules.apply_charm(Charms.equipped(hid))    # 끼운 부적 (영웅마다 한 개)
 	rules.apply_runes(Runes.fx_for_hero(hid))    # 끼운 룬
 	rules.rune_plan = Runes.plan_run(rules.rng, Rules.kit_of(hid), rules.stage, 1.0, rules.hard, rules.hell)    # 이번 판에 나올 룬
@@ -148,6 +150,7 @@ func _setup() -> void:
 	add_view3d(View)
 	if view3d:
 		view3d.set_hero_star(rules.hero_star)    # 캐릭터 초월 ★3: 금빛 오라
+		view3d.set_pet(Pets.equipped())    # 영웅 옆을 따라다니는 펫
 	_build_hud()
 	# 긴 폰·태블릿 (2026-12-01 주인님 "화면에 꽉 안 차네"): 위 표시는 위 끝, 아래 버튼은 아래 끝,
 	# 카드·결과·멈춤 창은 가운데. 적이 나오는 테두리도 더 보이는 만큼 넓혀요.
