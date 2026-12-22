@@ -11,7 +11,7 @@ Godot 4.7 / GDScript. 규칙 숫자는 `*_rules.gd`에 모여 있어요. 게임 
 | `scenes/chapter1~8/` | 옛 가로 놀이판(메뉴에서 안 열림). stageN.gd / stageN_rules.gd / view3d_chN.gd |
 | `scripts/` | 공통: save_data(Save) · remote_config · power_saver(프레임 제한·절전 모드·스틱 감도/데드존·효과 줄이기) · cloud_save · play_update · ads · ad_config · attendance · screen_mode · game_session · app_version · chapters · stage_base |
 | `scripts/art/` | cute.gd(Cute: 색·버튼·창·touch_scroll·paper) · title_logo · flag_icon · prince · backdrop |
-| `scripts/view3d/` | kit3d(툰+크레용 셰이더) · stage_view · side_view · dragon_3d · prince_3d · village_scene |
+| `scripts/view3d/` | kit3d(툰+크레용 셰이더, 입체 음영·반질 점은 `TOON_CODE`, 스르르 사라지기는 꼭 `Kit.fade(node,t)`: gl_compatibility는 `GeometryInstance3D.transparency`를 무시함) · stage_view · side_view · dragon_3d · prince_3d · village_scene |
 | `scripts/audio/sound.gd` | 효과음·배경음(재생/합성 곡 이름 = 무대 music 키) |
 | `scripts/battle/` | 옛 5~7장 싸움 공통 |
 | `config/` | remote_config.json(원격 설정) + README.md(키 설명) |
@@ -227,3 +227,4 @@ survivor_rules.gd `STAGE_AFFINITY`(영웅→{무대번호: 배수})·`STAGE_SHOR
 | 원격 | 스위치 `pets`, 숫자 pet_cost(600)·pet_ad_daily(1)·pet_max_refund(300)·pet_fx_mult, 광고 자리 "pet"(ads.gd PLACES, ad_config.gd 공통 단위) |
 | 확인 | tests/pets_test.gd, 캡처 tests/pet_shots.gd (-- 폴더 [ko/en/ja]) |
 새 펫: Pets.LIST + pet_models.gd `make` 분기 + i18n 이름(extra.txt·ja.txt).
+- 스킬 몸동작·임팩트(2026-12-22): view3d_survivor.gd `_cast()`·`_step_cast()`(영웅별 용수철 `CAST_FEEL`), 투사체 꼬리 `_streaks`, 맞는 순간 `_hit_star()`, 맞은 적 눌림 `_put_hit()`. 가장자리 매끈하게(MSAA 2x)는 power_saver.gd `apply()`에서 절전·효과 줄이기면 끔. 연속 장면 캡처 tests/skill_motion_shots.gd

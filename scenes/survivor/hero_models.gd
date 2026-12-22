@@ -937,6 +937,13 @@ class HeroPoop extends Node3D:
 	var _flies: Node3D
 	var _arm_l: Node3D
 	var _arm_r: Node3D
+	var _act := ""
+	var _act_u := 0.0
+
+	## 스킬 몸동작 중이면 팔이 거기에 맞게 움직여요 ("" 이면 평소 팔)
+	func set_act(kind: String, u := 0.0) -> void:
+		_act = kind
+		_act_u = u
 
 	func _build_ddonggun(s: float, top: float, face_y: float) -> void:
 		# 주인님 참고 그림(2026-12-02 "이런 느낌"): 귀여운 웃는 똥 머리 + 둥글둥글 근육 몸통 + 알통 든 팔 + 파리 3마리
@@ -1110,7 +1117,18 @@ class HeroPoop extends Node3D:
 			dn.position = sd.p + Vector3(0, -0.55 * fall * fall, 0.05 * fall)
 			var k := grow * (1.0 - fall * fall)
 			dn.scale = Vector3(0.8, 1.35 + fall * 0.5, 0.8) * maxf(k, 0.01)
-		if _arm_r:
+		if _arm_r and _act != "":
+			match _act:
+				"headbutt":    # 팔은 몸 옆으로 쭉 내려 힘주고, 쾅 순간 주먹을 꽉
+					_arm_r.rotation = Vector3(0.0, 0.0, -0.25)
+					_arm_l.rotation = Vector3(0.0, 0.0, 0.25)
+				"tackle":    # 앞 어깨는 접어 내밀고, 뒷팔은 뒤로 젖혀 달려요
+					_arm_r.rotation = Vector3(-0.9, 0.0, -0.1)
+					_arm_l.rotation = Vector3(0.9, 0.0, 0.2)
+				"pushup":    # 두 팔을 앞으로 뻗어 땅을 짚어요
+					_arm_r.rotation = Vector3(-PI + 0.25, 0.0, -0.15)
+					_arm_l.rotation = Vector3(-PI + 0.25, 0.0, 0.15)
+		elif _arm_r:
 			# 오른팔은 알통을 올렸다 내렸다, 왼팔은 걸음에 맞춰 앞뒤로 살랑
 			_arm_r.rotation.z = -0.55 + 0.55 * sin(_t * 2.4)
 			_arm_r.rotation.x = sin(_t * 8.0) * 0.25
@@ -1174,9 +1192,9 @@ class HeroPoop extends Node3D:
 		_body.position.y = hop
 		_body.scale = Vector3(1.0 + hop * 0.5, 1.0 - hop * 0.6, 1.0 + hop * 0.5)
 		if pose == 1:
-			_body.rotation.x = -0.25
+			_body.rotation.x = lerpf(_body.rotation.x, -0.25, 1.0 - exp(-delta * 22.0))
 		elif pose == 4:
-			_body.rotation.x = 0.35
+			_body.rotation.x = lerpf(_body.rotation.x, 0.35, 1.0 - exp(-delta * 22.0))
 		else:
 			_body.rotation.x = lerpf(_body.rotation.x, 0.0, minf(delta * 10.0, 1.0))
 		# 대기 연출 (2026-11-29 사용자: 대기 동작을 똥마다 다르게 → "대기 모션이 안 보여": 크게, 똥마다 확실히 다르게)
@@ -1996,13 +2014,13 @@ class Gag extends Node3D:
 					if node.position.y < 0.1:
 						node.position.y = 0.1
 						f.v = Vector3(f.v.x * 0.6, absf(f.v.y) * 0.4, f.v.z * 0.6)
-					(node as GeometryInstance3D).transparency = maxf(k - 0.7, 0.0) / 0.3
+					Kit.fade(node, maxf(k - 0.7, 0.0) / 0.3)
 				"puff":
 					node.position += f.v * delta
 					node.scale = Vector3.ONE * float(f.s) * (1.0 + k * 0.8)
-					(node as GeometryInstance3D).transparency = k
+					Kit.fade(node, k)
 				"mark":
-					(node as GeometryInstance3D).transparency = maxf(k - 0.3, 0.0) / 0.7
+					Kit.fade(node, maxf(k - 0.3, 0.0) / 0.7)
 				"snow":
 					node.position += f.v * delta + Vector3(sin(_t * 3.0 + node.position.x) * 0.3, 0, 0) * delta
 					node.rotation.y += delta * 2.0

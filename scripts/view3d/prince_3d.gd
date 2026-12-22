@@ -253,6 +253,9 @@ func _process(delta: float) -> void:
 		return
 	visible = not (blink > 0.0 and int(blink * 14.0) % 2 == 0)
 	var bob := sin(_t * 4.0)
+	var sword0 := _sword_arm.rotation.z
+	var chain0 := _chain_arm.rotation.z
+	var turn0 := _body.rotation.y
 	_body.rotation = Vector3.ZERO
 	_body.position = Vector3.ZERO
 	_slash.visible = false
@@ -261,6 +264,7 @@ func _process(delta: float) -> void:
 	match pose:
 		Pose.SWING:
 			var k := clampf(_pose_t / 0.18, 0.0, 1.0)
+			k = k * k * (3.0 - 2.0 * k)
 			_sword_arm.rotation.z = lerpf(0.4, -1.6, k)
 			_chain_arm.rotation.z = -0.3
 			_body.rotation.y = lerpf(-0.3, 0.4, k)
@@ -298,6 +302,11 @@ func _process(delta: float) -> void:
 				_chain_arm.rotation.z = sin(_t * 2.0 + 1.0) * 0.22
 	if pose != Pose.CHARGE and pose != Pose.ROLL and pose != Pose.IDLE and pose != Pose.CHEER:
 		_body.scale = Vector3.ONE
+	# 자세가 바뀔 때 팔과 몸이 순간 이동하지 않고 이어져요
+	var ease_in := 1.0 - exp(-delta * 32.0)
+	_sword_arm.rotation.z = lerpf(sword0, _sword_arm.rotation.z, ease_in)
+	_chain_arm.rotation.z = lerpf(chain0, _chain_arm.rotation.z, ease_in)
+	_body.rotation.y = lerpf(turn0, _body.rotation.y, ease_in)
 	if deity and _deity_parts:
 		_halo.rotation.z = _t * 1.5
 		_halo.position.y = 2.75 + sin(_t * 2.0) * 0.05
