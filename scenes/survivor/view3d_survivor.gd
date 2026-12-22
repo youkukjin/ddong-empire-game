@@ -73,6 +73,13 @@ var _lunge_max := 0.3
 var _lunge_off := Vector3.ZERO
 var _lunge_pitch := 0.0
 var _lunge_squash := 0.0
+# 똥건 스킬 몸동작(2026-12-17 오빠 "스킬 임팩트와 안 비슷해"): 박치기·어깨치기·팔굽혀를 이름대로 몸으로 보여 줘요
+var _act := ""
+var _act_t := 0.0
+var _act_dur := 0.5
+var _act_dir := Vector3.ZERO
+var _act_reach := 0.0
+var _yaw_extra := 0.0
 var _face3 := Vector3(0, 0, 1)
 var _ground: MeshInstance3D
 var _t := 0.0
@@ -1875,20 +1882,24 @@ func on_saber(dir: Vector2, evo: bool) -> void:
 
 ## 6팩 박치기: 몸이 앞으로 푹 숙였다 쾅! 둘레로 노란 별이 튀어요. 범위는 몸 둘레 radius만큼만 (큰 주먹이 하늘에서 내려오지 않아요)
 func on_headbutt(radius: float, evo: bool) -> void:
-	_lunge(_face3 * 0.55, 0.55, 0.0, 0.3)
+	_act_start("headbutt", 0.5, _face3, 0.0)
 	var r := radius * K
-	on_slam(radius, Color(1.0, 0.6, 0.2) if evo else Color(1.0, 0.85, 0.3))
-	_star_burst(r * 0.95, 10 if evo else 7)
-	_dust_ring(r * 0.8, 6, Color(0.82, 0.7, 0.55), 0.26)
-	burst(hero3 + Vector3(0, 0.8, 0), Color(1, 0.9, 0.4), 12, 1.0)
-	shake(0.14, 0.18)
+	var face := _face3
+	# 머리를 뒤로 젖혔다가(0.14초) 이마로 쾅! 부딪히는 순간에 충격이 터져요
+	get_tree().create_timer(0.14).timeout.connect(func() -> void:
+		on_slam(radius, Color(1.0, 0.6, 0.2) if evo else Color(1.0, 0.85, 0.3))
+		_star_burst(r * 0.95, 10 if evo else 7)
+		_dust_ring(r * 0.8, 6, Color(0.82, 0.7, 0.55), 0.26)
+		var head := hero3 + face * 0.9 + Vector3(0, 1.1, 0)
+		burst(head, Color(1, 0.95, 0.5), 14, 1.1)
+		shake(0.16, 0.18))
 
 
 ## 돌진 어깨치기: 정말로 어깨를 내밀고 앞으로 쑥 달려 나갔다 돌아와요. 지나간 길에 속도 줄과 먼지, 끝에 별
 func on_shoulder(dirs: Array, reach: float, evo: bool) -> void:
 	var main: Vector2 = dirs[0]
 	var d0 := Vector3(main.x, 0, main.y).normalized()
-	_lunge(d0 * reach * K * 0.85, 0.6, 0.0, 0.32)
+	_act_start("tackle", 0.55, d0, reach * K * 0.85)
 	for d in dirs:
 		var dir := Vector3((d as Vector2).x, 0, (d as Vector2).y).normalized()
 		var len := reach * K
@@ -1915,8 +1926,9 @@ func on_shoulder(dirs: Array, reach: float, evo: bool) -> void:
 
 ## 팔굽혀 쿵: 몸이 납작 엎드렸다 일어나며 바닥이 갈라지고 둥근 먼지와 별이 퍼져요
 func _pushup_fx(radius: float) -> void:
-	_lunge(Vector3.ZERO, 0.0, 1.0, 0.34)
+	_act_start("pushup", 0.9, _face3, 0.0)
 	var r := radius * K
+	await get_tree().create_timer(0.5).timeout    # 두 번 내려갔다 올라온 뒤 마지막에 쿵!
 	for k in 9:
 		var a := k * TAU / 9.0 + 0.2
 		var d := Vector3(cos(a), 0, sin(a))
@@ -1927,6 +1939,56 @@ func _pushup_fx(radius: float) -> void:
 	_star_burst(r * 0.8, 6)
 	burst(hero3 + Vector3(0, 0.3, 0), Color(0.8, 0.65, 0.45), 14, 1.2)
 	shake(0.18, 0.22)
+
+
+func _act_start(kind: String, dur: float, dir: Vector3, reach: float) -> void:
+	_act = kind
+	_act_t = 0.0
+	_act_dur = dur
+	_act_dir = dir
+	_act_reach = reach
+
+
+## 똥건 스킬 몸동작 곡선: u는 0~1. 돌려주는 값 = 앞으로 간 거리 비율, 높이, 앞 숙임, 옆돌기(yaw), 옆기울기(roll), 납작 눌림
+func _act_curve(kind: String, u: float) -> Dictionary:
+	match kind:
+		"headbutt":
+			# 0~0.28 머리 뒤로 젖힘 → 0.28~0.42 이마로 쾅 → 천천히 돌아옴
+			if u < 0.28:
+				var a := u / 0.28
+				return {"f": -0.25 * a, "y": 0.0, "pitch": -0.5 * a, "yaw": 0.0, "roll": 0.0, "sq": 0.0}
+			if u < 0.42:
+				var b := (u - 0.28) / 0.14
+				b = b * b
+				return {"f": lerpf(-0.25, 0.8, b), "y": -0.05 * b, "pitch": lerpf(-0.5, 1.05, b), "yaw": 0.0, "roll": 0.0, "sq": 0.0}
+			var c := (u - 0.42) / 0.58
+			c = 1.0 - pow(1.0 - c, 2.0)
+			return {"f": lerpf(0.8, 0.0, c), "y": lerpf(-0.05, 0.0, c), "pitch": lerpf(1.05, 0.0, c), "yaw": 0.0, "roll": 0.0, "sq": 0.0}
+		"tackle":
+			# 0~0.2 몸을 옆으로 돌려 어깨를 앞으로 → 0.2~0.55 어깨로 돌진 → 돌아옴
+			if u < 0.2:
+				var a := u / 0.2
+				return {"f": -0.12 * a, "y": 0.0, "pitch": 0.15 * a, "yaw": 1.15 * a, "roll": 0.25 * a, "sq": 0.0}
+			if u < 0.55:
+				var b := (u - 0.2) / 0.35
+				b = 1.0 - pow(1.0 - b, 3.0)
+				return {"f": lerpf(-0.12, 1.0, b), "y": 0.0, "pitch": 0.35, "yaw": 1.15, "roll": 0.25, "sq": 0.0}
+			var c := (u - 0.55) / 0.45
+			c = c * c * (3.0 - 2.0 * c)
+			return {"f": lerpf(1.0, 0.0, c), "y": 0.0, "pitch": lerpf(0.35, 0.0, c), "yaw": lerpf(1.15, 0.0, c), "roll": lerpf(0.25, 0.0, c), "sq": 0.0}
+		"pushup":
+			# 앞으로 엎드려 손을 짚고(0~0.2) → 내려갔다 올라오길 두 번 → 마지막에 쿵 눌림
+			if u < 0.2:
+				var a := u / 0.2
+				return {"f": 0.0, "y": 0.0, "pitch": 1.25 * a, "yaw": 0.0, "roll": 0.0, "sq": 0.0}
+			if u < 0.8:
+				var b := (u - 0.2) / 0.6
+				var dip := absf(sin(b * TAU * 1.0 + PI * 0.5)) if false else 0.5 - 0.5 * cos(b * TAU * 2.0)
+				return {"f": 0.0, "y": -0.28 * dip, "pitch": 1.25, "yaw": 0.0, "roll": 0.0, "sq": 0.0}
+			var c := (u - 0.8) / 0.2
+			c = c * c * (3.0 - 2.0 * c)
+			return {"f": 0.0, "y": 0.0, "pitch": lerpf(1.25, 0.0, c), "yaw": 0.0, "roll": 0.0, "sq": 0.0}
+	return {"f": 0.0, "y": 0.0, "pitch": 0.0, "yaw": 0.0, "roll": 0.0, "sq": 0.0}
 
 
 func on_swing(dirs: Array, reach: float) -> void:
@@ -3774,13 +3836,32 @@ func sync(rules, delta: float) -> void:
 	var f: Vector2 = rules.facing
 	if f.length() > 0.01:
 		_face3 = Vector3(f.x, 0, f.y).normalized()
+	prince3d.rotation.y -= _yaw_extra
 	prince3d.rotation.y = lerp_angle(prince3d.rotation.y, atan2(f.x, f.y), clampf(delta * 14.0, 0.0, 1.0))
+	_yaw_extra = 0.0
 	var lunge_k := 0.0
 	if _lunge_t > 0.0:
 		_lunge_t -= delta
 		lunge_k = sin(clampf(1.0 - maxf(_lunge_t, 0.0) / _lunge_max, 0.0, 1.0) * PI)
 		prince3d.position += _lunge_off * lunge_k
 	prince3d.rotation.x = _lunge_pitch * lunge_k
+	prince3d.rotation.z = 0.0
+	if prince3d.has_method("set_act"):
+		prince3d.set_act("")
+	if _act != "":
+		_act_t += delta
+		var au := _act_t / _act_dur
+		if au >= 1.0:
+			_act = ""
+		else:
+			var pz := _act_curve(_act, au)
+			prince3d.position += _act_dir * (float(pz.f) * (_act_reach if _act_reach > 0.0 else 0.7)) + Vector3(0, float(pz.y), 0)
+			prince3d.rotation.x = float(pz.pitch)
+			prince3d.rotation.z = float(pz.roll)
+			_yaw_extra = float(pz.yaw)
+			prince3d.rotation.y += _yaw_extra
+			if prince3d.has_method("set_act"):
+				prince3d.set_act(_act, au)
 	if _swing_left > 0.0:
 		_swing_left -= delta
 		if _swing_left <= 0.0:
