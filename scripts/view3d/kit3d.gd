@@ -11,8 +11,8 @@ const I18n := preload("res://scripts/i18n.gd")
 ## 굵기와 결의 세기는 아래 숫자만 바꾸면 게임 전체가 같이 바뀌어요.
 
 const INK := Color(0.07, 0.035, 0.05)    # 외곽선 색 (진한 크레용 검정)
-const OUTLINE_PX := 4.0                  # 외곽선 굵기 (720줄 화면 기준 픽셀)
-const GRAIN := 0.32                      # 크레용 결 세기 (0이면 매끈해요)
+const OUTLINE_PX := 3.2                  # 외곽선 굵기 (720줄 화면 기준 픽셀)
+const GRAIN := 0.16                      # 크레용 결 세기 (0이면 매끈해요)
 
 static var _mats := {}
 static var _toon_shader: Shader
@@ -26,6 +26,7 @@ uniform vec4 albedo : source_color = vec4(1.0);
 uniform float emission_energy = 0.0;
 uniform float grain = 0.3;
 uniform float rim_amount = 0.3;
+uniform float gloss = 0.3;
 
 float h21(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 varying vec3 wp;
@@ -43,6 +44,11 @@ void fragment() {
 	float paper = h21(floor(s / 1.6));
 	float g = (stroke * 0.5 + stroke2 * 0.2 + paper * 0.3) - 0.5;
 	ALBEDO = albedo.rgb * (1.0 + g * grain);
+	// 둥근 입체감 (2026-12-22): 위는 밝고 아래로 갈수록 어둡게, 왼쪽 위에 반질반질한 점 하나
+	vec3 up_v = (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
+	ALBEDO *= mix(0.74, 1.08, smoothstep(-0.7, 0.75, dot(NORMAL, up_v)));
+	vec3 lit = (VIEW_MATRIX * vec4(-0.38, 0.8, 0.46, 0.0)).xyz;
+	ALBEDO = mix(ALBEDO, vec3(1.0), smoothstep(0.965, 0.99, dot(NORMAL, normalize(VIEW + lit))) * gloss);
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.25;
 	RIM = rim_amount;
@@ -122,10 +128,80 @@ static func mat(color: Color, emission := 0.0, rough := 0.55, unshaded := false,
 		tm.set_shader_parameter("emission_energy", emission)
 		tm.set_shader_parameter("grain", GRAIN if emission < 1.0 else GRAIN * 0.4)
 		tm.set_shader_parameter("rim_amount", 0.3 if emission == 0.0 else 0.0)
+		tm.set_shader_parameter("gloss", 0.3 if rough < 1.0 and emission < 1.0 else 0.0)    # 땅·언덕은 반질거리지 않게
 		if ink and emission < 1.0:
 			tm.next_pass = outline_mat()
 		m = tm
 	_mats[key] = m
+	return m
+
+
+## 스르르 사라지기 (2026-12-22). 이 게임의 그리기 방식(gl_compatibility)은 GeometryInstance3D.transparency를
+## 무시해서, 예전에는 효과가 흐려지지 않고 끝에서 뚝 사라졌어요. 그래서 재질을 단계별 반투명 재질로 바꿔 끼워요.
+## t: 0 = 그대로, 1 = 안 보임. 단계 재질은 원래 재질에 붙여 두고 다시 써요.
+const FADE_STEPS := 12
+static var _toon_fade: Shader
+static var _outline_fade: Shader
+
+
+static func fade(node: GeometryInstance3D, t: float) -> void:
+	var step := clampi(int(round(t * FADE_STEPS)), 0, FADE_STEPS)
+	var base: Material = node.get_meta("fade_base") if node.has_meta("fade_base") else node.material_override
+	if base == null or (step == 0 and not node.has_meta("fade_base")):
+		return
+	node.set_meta("fade_base", base)
+	node.visible = step < FADE_STEPS
+	if step == FADE_STEPS:
+		return
+	var m := base if step == 0 else _faded(base, step)
+	if node.material_override != m:
+		node.material_override = m
+
+
+## Tween.tween_method용 (값이 먼저 와요)
+static func fade_t(t: float, node: GeometryInstance3D) -> void:
+	if is_instance_valid(node):
+		fade(node, t)
+
+
+static func _faded(base: Material, step: int) -> Material:
+	var key := "fade_%d" % step
+	if base.has_meta(key):
+		return base.get_meta(key)
+	var a := 1.0 - float(step) / FADE_STEPS
+	var m: Material
+	if base is ShaderMaterial:
+		if not _toon_fade:
+			# 깊이를 함께 적어서 뒤쪽 외곽선이나 겹친 부분이 비쳐 보이지 않게 해요
+			_toon_fade = Shader.new()
+			_toon_fade.code = TOON_CODE.replace("specular_toon;", "specular_toon, depth_draw_always;\nuniform float alpha = 1.0;").replace("ROUGHNESS = 0.85;", "ROUGHNESS = 0.85;\n\tALPHA = alpha;")
+			_outline_fade = Shader.new()
+			_outline_fade.code = OUTLINE_CODE.replace("shadows_disabled;", "shadows_disabled;\nuniform float alpha = 1.0;").replace("ALBEDO = ink.rgb;", "ALBEDO = ink.rgb;\n\tALPHA = alpha;")
+		var sm := ShaderMaterial.new()
+		sm.shader = _toon_fade
+		for p in ["albedo", "emission_energy", "grain", "rim_amount", "gloss"]:
+			sm.set_shader_parameter(p, (base as ShaderMaterial).get_shader_parameter(p))
+		sm.set_shader_parameter("alpha", a)
+		if base.next_pass:
+			var om := ShaderMaterial.new()
+			om.shader = _outline_fade
+			om.set_shader_parameter("ink", INK)
+			om.set_shader_parameter("width_px", OUTLINE_PX)
+			om.set_shader_parameter("alpha", a * a)
+			sm.next_pass = om
+		m = sm
+	else:
+		var st := base.duplicate() as StandardMaterial3D
+		if st == null:
+			return base
+		for k in FADE_STEPS:    # 복사본이 다른 단계 재질까지 물고 있지 않게
+			if st.has_meta("fade_%d" % k):
+				st.remove_meta("fade_%d" % k)
+		st.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		st.albedo_color.a *= a
+		st.next_pass = null
+		m = st
+	base.set_meta(key, m)
 	return m
 
 

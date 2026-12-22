@@ -201,7 +201,7 @@ func comic(p: Vector2, text: String, color: Color, power := 1.0) -> void:
 ## 파편이 사방으로 튀어요.
 func burst(at: Vector3, color: Color, count := 10, size := 1.0) -> void:
 	for i in count:
-		var d := Kit3D.sphere(self, randf_range(0.06, 0.16) * size, color if i % 3 else color.darkened(0.4), at, Vector3.ONE, 1.2 if i % 2 else 0.0)
+		var d := Kit3D.sphere(self, randf_range(0.06, 0.16) * size, color if i % 3 else color.darkened(0.4), at, Vector3.ONE, 0.4 if i % 2 else 0.0, i % 2 == 0)
 		var v := Vector3(randf_range(-1, 1), randf_range(0.4, 1.4), randf_range(-0.3, 0.8)).normalized() * randf_range(3.0, 7.0) * size
 		_debris.append({"node": d, "v": v, "life": randf_range(0.35, 0.6)})
 
@@ -227,9 +227,14 @@ func _step_debris(delta: float) -> void:
 			n.queue_free()
 			_debris.erase(d)
 			continue
+		if not d.has("s0"):    # 납작한 종이·길쭉한 사탕 조각이 공으로 바뀌지 않게 처음 모양을 기억해요
+			d.s0 = n.scale
+			d.spin = Vector3(randf_range(-9, 9), randf_range(-9, 9), randf_range(-9, 9))
 		d.v.y -= 14.0 * delta
 		n.position += d.v * delta
-		n.scale = Vector3.ONE * clampf(d.life / 0.3, 0.0, 1.0)
+		n.rotation += (d.spin as Vector3) * delta
+		var small := clampf(d.life / 0.25, 0.0, 1.0)
+		n.scale = (d.s0 as Vector3) * maxf(small * (2.0 - small), 0.001)
 
 
 func _cam_transform() -> Transform3D:
@@ -306,9 +311,11 @@ func _process(delta: float) -> void:
 	_step_debris(delta)
 	if _shake_left > 0.0:
 		_shake_left -= delta
+		# 매 프레임 아무 데로나 튀지 않고, 출렁이다가 잦아들어요
 		var k := clampf(_shake_left / maxf(_shake_time, 0.01), 0.0, 1.0)
-		camera.h_offset = randf_range(-_shake_power, _shake_power) * k
-		camera.v_offset = randf_range(-_shake_power, _shake_power) * k
+		var st := _shake_time - _shake_left
+		camera.h_offset = sin(st * 71.0) * _shake_power * k * k
+		camera.v_offset = cos(st * 57.0) * _shake_power * k * k
 	else:
 		camera.h_offset = 0.0
 		camera.v_offset = 0.0

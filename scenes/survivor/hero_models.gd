@@ -1192,9 +1192,9 @@ class HeroPoop extends Node3D:
 		_body.position.y = hop
 		_body.scale = Vector3(1.0 + hop * 0.5, 1.0 - hop * 0.6, 1.0 + hop * 0.5)
 		if pose == 1:
-			_body.rotation.x = -0.25
+			_body.rotation.x = lerpf(_body.rotation.x, -0.25, 1.0 - exp(-delta * 22.0))
 		elif pose == 4:
-			_body.rotation.x = 0.35
+			_body.rotation.x = lerpf(_body.rotation.x, 0.35, 1.0 - exp(-delta * 22.0))
 		else:
 			_body.rotation.x = lerpf(_body.rotation.x, 0.0, minf(delta * 10.0, 1.0))
 		# 대기 연출 (2026-11-29 사용자: 대기 동작을 똥마다 다르게 → "대기 모션이 안 보여": 크게, 똥마다 확실히 다르게)
@@ -2014,13 +2014,13 @@ class Gag extends Node3D:
 					if node.position.y < 0.1:
 						node.position.y = 0.1
 						f.v = Vector3(f.v.x * 0.6, absf(f.v.y) * 0.4, f.v.z * 0.6)
-					(node as GeometryInstance3D).transparency = maxf(k - 0.7, 0.0) / 0.3
+					Kit.fade(node, maxf(k - 0.7, 0.0) / 0.3)
 				"puff":
 					node.position += f.v * delta
 					node.scale = Vector3.ONE * float(f.s) * (1.0 + k * 0.8)
-					(node as GeometryInstance3D).transparency = k
+					Kit.fade(node, k)
 				"mark":
-					(node as GeometryInstance3D).transparency = maxf(k - 0.3, 0.0) / 0.7
+					Kit.fade(node, maxf(k - 0.3, 0.0) / 0.7)
 				"snow":
 					node.position += f.v * delta + Vector3(sin(_t * 3.0 + node.position.x) * 0.3, 0, 0) * delta
 					node.rotation.y += delta * 2.0

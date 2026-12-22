@@ -30,6 +30,10 @@ static func target_fps() -> int:
 ## 앱을 켤 때, 원격 설정을 받았을 때, 설정을 바꿀 때 불러요.
 static func apply() -> void:
 	Engine.max_fps = target_fps()
+	# 3D 가장자리 계단을 매끈하게 (2026-12-22). 절전 모드나 효과 줄이기를 켜면 꺼서 폰이 덜 뜨거워요
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree and tree.root:
+		tree.root.msaa_3d = Viewport.MSAA_DISABLED if saver_on() or low_fx() else Viewport.MSAA_2X
 
 
 ## ---- 스틱 감도·데드존·효과 줄이기 (2026-12-14 플레이 점검 의견) ----
@@ -56,3 +60,4 @@ static func low_fx() -> bool:
 
 static func set_low_fx(on: bool) -> void:
 	Save.set_value("low_fx", 1 if on else 0, "display")
+	apply()
