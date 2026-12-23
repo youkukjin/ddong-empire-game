@@ -228,3 +228,4 @@ survivor_rules.gd `STAGE_AFFINITY`(영웅→{무대번호: 배수})·`STAGE_SHOR
 | 확인 | tests/pets_test.gd, 캡처 tests/pet_shots.gd (-- 폴더 [ko/en/ja]) |
 새 펫: Pets.LIST + pet_models.gd `make` 분기 + i18n 이름(extra.txt·ja.txt).
 - 스킬 몸동작·임팩트(2026-12-22): view3d_survivor.gd `_cast()`·`_step_cast()`(영웅별 용수철 `CAST_FEEL`), 투사체 꼬리 `_streaks`, 맞는 순간 `_hit_star()`, 맞은 적 눌림 `_put_hit()`. 가장자리 매끈하게(MSAA 2x)는 power_saver.gd `apply()`에서 절전·효과 줄이기면 끔. 연속 장면 캡처 tests/skill_motion_shots.gd
+- 영웅 걷기·대기(2026-12-23): hero_models.gd HeroPoop `WALK`(영웅별 걸음 빠르기·통통·뒤뚱·숙임·눌림), `walk`(0 대기~1 걷기)로 섞음. 동작이 바뀔 때는 Gag `_smooth()`가 이어 줌. 똥 왕자는 prince_3d.gd `walk`. 끊김 검사 tests/hero_motion_test.gd, 연속 장면 캡처 tests/hero_motion_shots.gd

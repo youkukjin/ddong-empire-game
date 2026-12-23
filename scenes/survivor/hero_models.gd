@@ -830,7 +830,19 @@ class HeroPoop extends Node3D:
 	var _sarm: Node3D              # 광선검 쥔 팔의 어깨 축
 	var saber_spin := 0.0          # 대기 연출이 칼을 빙글 돌릴 때 (Gag 가 채워요)
 	var vee_up := 0.0              # 브이 팔을 드는 정도 0~1 (Gag 가 채워요)
-	var walk := 0.0                # 걷는 중이면 1 (Gag 가 채워요)
+	var walk := 0.0                # 걷는 정도 0~1. 멈추거나 출발할 때 부드럽게 바뀌어요 (Gag 가 채워요)
+	var step_ph := 0.0             # 걸음 박자. PI마다 한 발 (발소리·먼지도 여기에 맞춰요)
+	var _rot := Vector3.ZERO       # 대기·걷기 몸 기울기 (몸짓이 덧입혀져도 섞이지 않게 따로 기억해요)
+	var _side := 0.0
+	## 걷는 모습 (2026-12-23 오빠 "움직임도 다시 체크해"): [걸음 빠르기, 통통 높이, 뒤뚱 기울기, 앞으로 숙임, 착지 때 눌림]
+	const WALK := {
+		"kid": [11.0, 0.17, 0.13, 0.12, 0.14],         # 쪼꼬미: 깡충깡충
+		"runny": [6.0, 0.03, 0.18, 0.28, 0.02],        # 쌩쌩이: 스케이트 타듯 쓱쓱
+		"gassy": [7.5, 0.05, 0.2, 0.08, 0.12],         # 뿌웅이: 출렁출렁 뒤뚱뒤뚱
+		"icy": [13.0, 0.04, 0.09, 0.15, 0.04],         # 꽁꽁이: 추워서 종종걸음
+		"rock": [7.48, 0.07, 0.11, 0.07, 0.13],        # 우직돌: 쿵 쿵
+		"ddonggun": [9.0, 0.07, 0.09, 0.14, 0.06],     # 똥건: 팔을 힘차게 흔드는 씩씩한 걸음
+		"ddongyeon": [9.0, 0.06, 0.07, 0.1, 0.03]}     # 똥연: 두 발로 총총
 	var swing_t := -1.0            # 광선검 휘두르는 중이면 0 이상 (swing_saber 가 시작)
 	const SWING_LEN := 0.5
 	const SABER_TILT := -1.35
@@ -1117,36 +1129,40 @@ class HeroPoop extends Node3D:
 			dn.position = sd.p + Vector3(0, -0.55 * fall * fall, 0.05 * fall)
 			var k := grow * (1.0 - fall * fall)
 			dn.scale = Vector3(0.8, 1.35 + fall * 0.5, 0.8) * maxf(k, 0.01)
-		if _arm_r and _act != "":
+		if _arm_r:
+			var ar := Vector3.ZERO
+			var al := Vector3.ZERO
 			match _act:
 				"headbutt":    # 팔은 몸 옆으로 쭉 내려 힘주고, 쾅 순간 주먹을 꽉
-					_arm_r.rotation = Vector3(0.0, 0.0, -0.25)
-					_arm_l.rotation = Vector3(0.0, 0.0, 0.25)
+					ar = Vector3(0.0, 0.0, -0.25)
+					al = Vector3(0.0, 0.0, 0.25)
 				"tackle":    # 앞 어깨는 접어 내밀고, 뒷팔은 뒤로 젖혀 달려요
-					_arm_r.rotation = Vector3(-0.9, 0.0, -0.1)
-					_arm_l.rotation = Vector3(0.9, 0.0, 0.2)
+					ar = Vector3(-0.9, 0.0, -0.1)
+					al = Vector3(0.9, 0.0, 0.2)
 				"pushup":    # 두 팔을 앞으로 뻗어 땅을 짚어요
-					_arm_r.rotation = Vector3(-PI + 0.25, 0.0, -0.15)
-					_arm_l.rotation = Vector3(-PI + 0.25, 0.0, 0.15)
-		elif _arm_r:
-			# 오른팔은 알통을 올렸다 내렸다, 왼팔은 걸음에 맞춰 앞뒤로 살랑
-			_arm_r.rotation.z = -0.55 + 0.55 * sin(_t * 2.4)
-			_arm_r.rotation.x = sin(_t * 8.0) * 0.25
-			_arm_l.rotation.z = 0.1 + sin(_t * 2.4 + 1.5) * 0.12
-			_arm_l.rotation.x = -sin(_t * 8.0) * 0.25
+					ar = Vector3(-PI + 0.25, 0.0, -0.15)
+					al = Vector3(-PI + 0.25, 0.0, 0.15)
+				_:
+					# 서 있을 땐 오른팔 알통을 올렸다 내렸다, 걸을 땐 두 팔을 걸음에 맞춰 앞뒤로 힘차게
+					var pump := sin(step_ph) * 0.75
+					ar = Vector3(0.0, 0.0, -0.55 + 0.55 * sin(_t * 2.4)).lerp(Vector3(pump, 0.0, -0.2), walk)
+					al = Vector3(0.0, 0.0, 0.1 + sin(_t * 2.4 + 1.5) * 0.12).lerp(Vector3(-pump, 0.0, 0.2), walk)
+			var ak := 1.0 - exp(-delta * 28.0)    # 자세가 바뀔 때 팔이 순간 이동하지 않게
+			_arm_r.rotation = _arm_r.rotation.lerp(ar, ak)
+			_arm_l.rotation = _arm_l.rotation.lerp(al, ak)
 		if _vee:
 			# 브이 팔은 평소엔 내려 두고, 걸을 땐 앞뒤로 흔들고, 대기 연출 때만 번쩍 들어요
 			var up := clampf(vee_up, 0.0, 1.0)
-			var gait := sin(_t * 9.0) * 0.55 * walk
+			var gait := sin(step_ph) * 0.55 * walk
 			_vee.rotation.z = lerpf(-2.09 + sin(_t * 2.0) * 0.04, sin(_t * 5.0) * 0.1, up)
 			_vee.rotation.x = lerpf(gait, 0.0, up)
 			_vee_fg.visible = up > 0.5
 		for li in _legs.size():
-			var ph := sin(_t * 9.0 + li * PI)
+			var ph := sin(step_ph + li * PI)
 			_legs[li].rotation.x = ph * 0.7 * walk
 			_legs[li].position.y = float(_legs[li].get_meta("y0")) + maxf(ph, 0.0) * 0.05 * walk
 		if _sarm:
-			var gait2 := -sin(_t * 9.0) * 0.55 * walk
+			var gait2 := -sin(step_ph) * 0.55 * walk
 			var rx := gait2
 			var ry := 0.0
 			var rz := 0.0
@@ -1188,15 +1204,9 @@ class HeroPoop extends Node3D:
 					sa = Vector3(lerpf(0.0, -1.0, bl), 0.0, lerpf(SABER_TILT, -0.25, bl))
 			_sarm.rotation = Vector3(rx, ry, rz)
 			_saber.rotation = sa + Vector3(saber_spin, 0, 0)
-		var hop := absf(sin(_t * (12.0 if id == "runny" else 8.0))) * 0.08
-		_body.position.y = hop
-		_body.scale = Vector3(1.0 + hop * 0.5, 1.0 - hop * 0.6, 1.0 + hop * 0.5)
-		if pose == 1:
-			_body.rotation.x = lerpf(_body.rotation.x, -0.25, 1.0 - exp(-delta * 22.0))
-		elif pose == 4:
-			_body.rotation.x = lerpf(_body.rotation.x, 0.35, 1.0 - exp(-delta * 22.0))
-		else:
-			_body.rotation.x = lerpf(_body.rotation.x, 0.0, minf(delta * 10.0, 1.0))
+		var wk: Array = WALK.get(id, WALK.kid)
+		step_ph += delta * float(wk[0])
+		var idle := 1.0 - walk    # 걸을 땐 대기 동작이 빠지고 걷는 동작이 들어와요
 		# 대기 연출 (2026-11-29 사용자: 대기 동작을 똥마다 다르게 → "대기 모션이 안 보여": 크게, 똥마다 확실히 다르게)
 		var wz := 0.0
 		var wy := 0.0
@@ -1210,7 +1220,7 @@ class HeroPoop extends Node3D:
 					# 쪼꼬미: 통통 뛰며 고개를 까딱까딱
 					var j := absf(sin(_t * 3.2))
 					py = j * 0.28
-					sq = (0.12 if j < 0.25 else -0.06)
+					sq = lerpf(0.12, -0.06, smoothstep(0.05, 0.5, j))    # 땅에 닿을 때 납작, 뜰 때 길쭉
 					wz = sin(_t * 3.2) * 0.25
 				"runny":
 					# 쌩쌩이: 제자리에서 다다다 발 구르며 좌우로 들썩
@@ -1229,7 +1239,8 @@ class HeroPoop extends Node3D:
 						px = sin(_t * 50.0) * 0.03 * k
 				"icy":
 					# 꽁꽁이: 추워서 부들부들 떨다가 잠깐 멈춰요
-					var cold := 1.0 if fmod(_t, 2.0) < 1.3 else 0.0
+					var ct := fmod(_t, 2.0)
+					var cold := smoothstep(0.0, 0.15, ct) * (1.0 - smoothstep(1.15, 1.35, ct))
 					px = sin(_t * 45.0) * 0.035 * cold
 					wz = sin(_t * 1.5) * 0.14 + sin(_t * 40.0) * 0.05 * cold
 					sq = 0.05 * cold
@@ -1237,21 +1248,44 @@ class HeroPoop extends Node3D:
 					# 똥연: 우주 사람답게 둥실둥실 떠서 흔들
 					py = 0.08 + sin(_t * 2.6) * 0.07
 					wz = sin(_t * 1.7) * 0.1
+				"ddonggun":
+					# 똥건: 알통에 힘을 줄 때마다 가슴을 쭉 펴고 몸을 그쪽으로 실어요
+					var fx := sin(_t * 2.4)
+					sq = -0.06 * fx
+					wz = -0.09 * fx
+					wx = -0.08 * maxf(fx, 0.0)
+					py = 0.04 * maxf(fx, 0.0)
 				"rock":
 					# 우직돌: 쿵 쿵 무겁게 좌우로 몸을 실어요
 					var st := sin(_t * 1.8)
 					wz = st * 0.2
 					py = maxf(0.0, absf(st) - 0.7) * 0.4
-					sq = (0.1 if absf(st) < 0.2 else 0.0)
+					sq = 0.1 * (1.0 - smoothstep(0.05, 0.4, absf(st)))
 					wy = sin(_t * 0.9) * 0.3
-		var f := minf(delta * 20.0, 1.0)
-		_body.rotation.z = lerpf(_body.rotation.z, wz, f)
-		_body.rotation.y = lerpf(_body.rotation.y, wy, f)
-		if pose == 0:
-			_body.rotation.x = lerpf(_body.rotation.x, wx, f)
-		_body.position.x = lerpf(_body.position.x, px, f)
-		_body.position.y += py
-		_body.scale *= Vector3(1.0 + sq * 0.6, 1.0 - sq, 1.0 + sq * 0.6)
+		elif god and pose == 0:    # 각성: 힘이 넘쳐 들썩들썩
+			py = absf(sin(_t * 4.0)) * 0.08
+		wz *= idle
+		wy *= idle
+		wx *= idle
+		px *= idle
+		py *= idle
+		sq *= idle
+		# 걷기: 한 발마다 통, 발을 바꿀 때마다 좌우로 뒤뚱, 땅에 닿으면 꾹
+		var up_k := absf(sin(step_ph))
+		py += up_k * float(wk[1]) * walk
+		wz += cos(step_ph) * float(wk[2]) * walk
+		wx += float(wk[3]) * walk
+		sq += (1.0 - smoothstep(0.0, 0.55, up_k)) * float(wk[4]) * walk - up_k * 0.04 * walk
+		if pose == 1:
+			wx = -0.25
+		elif pose == 4:
+			wx = 0.35
+		var fk := 1.0 - exp(-delta * 22.0)
+		_rot = _rot.lerp(Vector3(wx, wy, wz), fk)
+		_side = lerpf(_side, px, fk)
+		_body.rotation = _rot
+		_body.position = Vector3(_side, py, 0)
+		_body.scale = Vector3(1.0 + sq * 0.6, 1.0 - sq, 1.0 + sq * 0.6)
 		visible = blink <= 0.0 or int(_t * 16.0) % 2 == 0
 		_glow.visible = god
 		_god_form.visible = god
@@ -1301,7 +1335,6 @@ class Gag extends Node3D:
 	var _marks := {}
 	var _next := 0.0
 	var _move_t := 0.0
-	var _step_t := 0.0
 	var _trail_t := 0.0
 	var _drip_t := 0.0
 	var _snow_t := 0.0
@@ -1318,6 +1351,18 @@ class Gag extends Node3D:
 	var _alt := false            # 대기 몸짓 둘째 판 (방귀 똥·얼음 똥)
 	var _crown_y := 1.78
 	var _arm_y := 1.0
+	# 동작이 바뀌는 순간 몸이 순간 이동하지 않게: 직전에 보이던 자세와의 차이를 짧게 녹여 없애요 (2026-12-23)
+	var _base := Transform3D.IDENTITY    # 이번 프레임의 대기·걷기 자세
+	var _seen := Transform3D.IDENTITY    # 직전 프레임에 화면에 보인 자세
+	var _has_seen := false
+	var _act_n := 0
+	var _blend_n := 0
+	var _blend_t := 1.0
+	var _blend_len := 0.2
+	var _off_p := Vector3.ZERO
+	var _off_q := Quaternion.IDENTITY
+	var _off_s := Vector3.ZERO
+	var _last_step := 0
 
 	const IDLE_LEN := {"kid": 2.2, "runny": 1.8, "gassy": 2.4, "icy": 2.6, "rock": 2.6, "prince": 3.0, "ddonggun": 2.4, "ddongyeon": 2.6}
 
@@ -1421,6 +1466,8 @@ class Gag extends Node3D:
 				return
 			if id == "prince":
 				_build_prince()
+		_base = body.transform
+		host.set("walk", move_toward(float(host.get("walk")), 1.0 if moving else 0.0, delta * 6.0))
 		if moving:
 			_move_t += delta
 			if _act == "idle" or _act == "roll":
@@ -1428,10 +1475,8 @@ class Gag extends Node3D:
 			if _act == "":
 				_while_moving(delta)
 		else:
-			if _move_t > 0.0 and _act == "":
-				body.rotation = Vector3.ZERO    # 미끄러지며 기울었던 몸을 바로 세워요
 			if _move_t > 0.7 and id == "rock" and _act == "" and not _is_god():
-				_start("roll", 0.6)
+				_start("roll", 0.75)
 				_say("데굴!", Color(0.85, 0.8, 0.75), false)
 			_move_t = 0.0
 			if _act == "" and not _is_god() and Gags.on():
@@ -1463,6 +1508,7 @@ class Gag extends Node3D:
 						var ang := k * TAU
 						body.rotation.x = ang
 						body.position = Vector3(0, hc, sin(k * PI) * 0.5) - Basis(Vector3.RIGHT, ang) * Vector3(0, hc, 0)
+		_smooth(delta)
 		if _icicle:
 			_icicle_left -= delta
 			_icicle.visible = _icicle_left > 0.0
@@ -1474,21 +1520,40 @@ class Gag extends Node3D:
 			_snow(delta)
 		_step(delta)
 
+	func _smooth(delta: float) -> void:
+		var p := body.position
+		var q := body.basis.get_rotation_quaternion()
+		var sc := body.scale
+		if _has_seen and _blend_n != _act_n:
+			_blend_t = 0.0
+			_blend_len = 0.12 if _act == "hurt" else 0.22
+			_off_p = _seen.origin - p
+			_off_q = _seen.basis.get_rotation_quaternion() * q.inverse()
+			_off_s = _seen.basis.get_scale() - sc
+		_blend_n = _act_n
+		if _blend_t < 1.0:
+			_blend_t = minf(_blend_t + delta / _blend_len, 1.0)
+			var w := 1.0 - smoothstep(0.0, 1.0, _blend_t)
+			body.basis = Basis(Quaternion.IDENTITY.slerp(_off_q, w) * q).scaled_local(sc + _off_s * w)
+			body.position = p + _off_p * w
+		_seen = body.transform
+		_has_seen = true
+
 	func _start(act: String, length: float) -> void:
 		if _act != "":
 			_end()
 		_act = act
+		_act_n += 1
 		_act_t = 0.0
 		_act_len = length
 		_marks.clear()
 
 	func _end() -> void:
 		_act = ""
+		_act_n += 1
 		_untint()
 		if body:
-			body.position = Vector3.ZERO
-			body.scale = Vector3.ONE
-			body.rotation = Vector3.ZERO
+			body.transform = _base    # 대기·걷기 자세로 (0으로 되돌리면 한 번 튀어요)
 		if _hand:
 			_hand.visible = false
 		for b in _blush:
@@ -1498,7 +1563,6 @@ class Gag extends Node3D:
 		if id == "ddongyeon" and host:
 			host.set("saber_spin", 0.0)
 			host.set("vee_up", 0.0)
-			host.set("walk", 1.0 if moving else 0.0)
 		if id == "prince" and body:
 			var crown: Node3D = host.get("_crown")
 			if crown:
@@ -1572,7 +1636,7 @@ class Gag extends Node3D:
 					var q := clampf((k - 0.74) / 0.26, 0.0, 1.0)
 					var sq := sin(q * PI) * (1.0 - q * 0.5)
 					body.scale = Vector3(1.0 + sq * 0.35, 1.0 - sq * 0.4, 1.0 + sq * 0.35)
-					body.rotation.x = -0.35 * (1.0 - q)
+					body.rotation.x = -0.35 * smoothstep(0.0, 0.2, q) * (1.0 - q)
 				if _at("land", k, 0.74):
 					_say("쿵! 아야~", Color(1, 0.8, 0.5), false)
 					_sfx("hit", 0.7, -9.0)
@@ -1589,13 +1653,8 @@ class Gag extends Node3D:
 					_sweat()
 			"gassy":
 				# 눈치 보며 엉덩이 슬쩍 → 뿡! → 코 막고 부끄
-				if k < 0.3:
-					body.rotation.y = sin(_t * 7.0) * 0.35
-					body.rotation.z = smoothstep(0.0, 0.25, k) * 0.3
-				elif k < 0.38:
-					body.rotation.z = 0.3
-				else:
-					body.rotation.z = sin(_t * 16.0) * 0.06
+				body.rotation.y = sin(_t * 7.0) * 0.35 * (1.0 - smoothstep(0.2, 0.3, k))
+				body.rotation.z = lerpf(smoothstep(0.0, 0.25, k) * 0.3, sin(_t * 16.0) * 0.06, smoothstep(0.36, 0.48, k))
 				if _at("pong", k, 0.3):
 					_say("뿡!", Color(0.7, 1.0, 0.4), true)
 					_sfx("fart", 1.25, -6.0)
@@ -1620,7 +1679,8 @@ class Gag extends Node3D:
 						_say("에... 에...", Color(0.75, 0.9, 1.0), false)
 				else:
 					var q := clampf((k - 0.55) / 0.2, 0.0, 1.0)
-					body.rotation.x = lerpf(0.45, 0.0, q)
+					body.rotation.x = lerpf(-0.3, 0.45, smoothstep(0.0, 0.25, q)) * (1.0 - smoothstep(0.35, 1.0, q))    # 뒤로 젖혔다가 앞으로 홱!
+					body.scale = Vector3(1, 1.0 + 0.1 * (1.0 - smoothstep(0.0, 0.25, q)), 1)
 				if _at("sneeze", k, 0.55):
 					_say("에취!", Color(0.85, 0.97, 1.0), true)
 					_sfx("sneeze", 1.0, -4.0)
@@ -1667,20 +1727,21 @@ class Gag extends Node3D:
 				var fl: Node3D = host.get("_flies")
 				if fl:
 					fl.rotation.y += delta * (4.0 if k < 0.3 else 9.0)
+				var look := 1.0 - smoothstep(0.2, 0.3, k)
 				if k < 0.3:
-					body.rotation.y = sin(_t * 5.0) * 0.3
-					body.rotation.z = sin(_t * 5.0) * 0.06
+					body.rotation.y = sin(_t * 5.0) * 0.3 * look
+					body.rotation.z = sin(_t * 5.0) * 0.06 * look
 				elif k < 0.5:
 					var p := (k - 0.3) / 0.2
 					body.rotation.x = -0.25 * sin(p * PI)
-					body.rotation.y = lerpf(0.3, -0.9, smoothstep(0.0, 1.0, p))
+					body.rotation.y = lerpf(0.0, -0.9, smoothstep(0.0, 1.0, p))
 				elif k < 0.85:
 					var q := (k - 0.5) / 0.35
 					body.rotation.y = -0.9 - smoothstep(0.0, 1.0, q) * (TAU - 0.9)
 					body.rotation.z = sin(q * PI) * 0.1
 				else:
 					body.rotation.y = 0.0
-					body.rotation.z = sin(_t * 14.0) * 0.07
+					body.rotation.z = sin(_t * 14.0) * 0.07 * smoothstep(0.85, 0.9, k)
 				if _at("go", k, 0.02):
 					_say("윙윙? 요 녀석!", Color(1, 0.85, 0.5), false)
 				if _at("swing", k, 0.38):
@@ -1715,17 +1776,18 @@ class Gag extends Node3D:
 		elif k < 0.85:
 			# 왕관이 너무 커서 눈까지 푹! 앞이 안 보여 허우적
 			var p := smoothstep(0.4, 0.5, k)
+			var env := p * (1.0 - smoothstep(0.76, 0.85, k))
 			if crown:
 				crown.position.y = lerpf(_crown_y, 1.18, p)
 				crown.scale = Vector3.ONE * lerpf(1.0, 1.55, p)
 				_sync_hats(crown)
 			if arm:
-				arm.position.y = _arm_y
-				arm.rotation.z = 0.2 + sin(_t * 15.0) * 0.7
+				arm.position.y = lerpf(_arm_y + 0.4, _arm_y, p)
+				arm.rotation.z = lerpf(-0.15, 0.2, p) + sin(_t * 15.0) * 0.7 * env
 			if chain:
-				chain.rotation.z = sin(_t * 17.0 + 1.0) * 0.8
-			body.rotation.z = sin(_t * 8.0) * 0.16
-			body.position.x = sin(_t * 4.0) * 0.12
+				chain.rotation.z = sin(_t * 17.0 + 1.0) * 0.8 * env
+			body.rotation.z = sin(_t * 8.0) * 0.16 * env
+			body.position.x = sin(_t * 4.0) * 0.12 * env
 			if _at("blind", k, 0.45):
 				_say("앞이 안 보여!", Color(1, 0.75, 0.5), false)
 				_sfx("miss", 1.0, -10.0)
@@ -1742,8 +1804,6 @@ class Gag extends Node3D:
 		match id:
 			"runny":
 				# 스케이트 타듯 앞으로 기울고 좌우로 쓱쓱, 노란 물자국을 남겨요
-				body.rotation.x = 0.28
-				body.rotation.z = sin(_t * 6.0) * 0.18
 				_trail_t -= delta
 				if _trail_t <= 0.0:
 					_trail_t = 0.11
@@ -1754,11 +1814,9 @@ class Gag extends Node3D:
 					_sweat()
 			"rock":
 				# 쿵, 쿵 무겁게 걸어요
-				_step_t -= delta
-				var ph := 1.0 - clampf(_step_t / 0.42, 0.0, 1.0)
-				body.scale = Vector3(1.0 + (1.0 - ph) * 0.06, 1.0 - (1.0 - ph) * 0.08, 1.0 + (1.0 - ph) * 0.06)
-				if _step_t <= 0.0:
-					_step_t = 0.42
+				var st := int(floor(float(host.get("step_ph")) / PI))
+				if st != _last_step:    # 발이 땅에 닿는 바로 그 순간에 쿵
+					_last_step = st
 					stomp.emit()
 					_sfx("hit", 0.45, -18.0)
 					_puff(Vector3(0, 0.05, 0), 2, Color(0.6, 0.55, 0.5))
