@@ -46,6 +46,7 @@ func _ready() -> void:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(sub, 26, CREAM.darkened(0.15))
 	add_child(sub)
+	Cute.fit_width(sub, 680)    # 영어·일본어는 글이 길어 화면 밖으로 안 나가게
 	coin_label = Label.new()
 	coin_label.position = Vector2(0, 138)
 	coin_label.size = Vector2(720, 50)

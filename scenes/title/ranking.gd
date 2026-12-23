@@ -52,10 +52,10 @@ func _ready() -> void:
 	add_child(bg)
 	var title := Label.new()
 	title.text = "순위표"
-	title.position = Vector2(0, 40)
-	title.size = Vector2(720, 80)
+	title.position = Vector2(0, 58)    # 위쪽 단추 줄(8~52) 아래로 내려 겹치지 않게
+	title.size = Vector2(720, 72)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Cute.style_label(title, 64, Color(0.9, 0.6, 0.15), Color.WHITE, 12)
+	Cute.style_label(title, 60, Color(0.9, 0.6, 0.15), Color.WHITE, 12)
 	add_child(title)
 	# 무대 고르기 ◀ 이름 ▶
 	var prev := Cute.button("◀", Vector2(90, 80), 36, Cute.CARAMEL)
@@ -81,7 +81,7 @@ func _ready() -> void:
 	if not _tower_only and Remote.on("hard_mode"):    # 잠겨 있어도 순위표는 볼 수 있어요
 		var tog := Cute.button("난이도: 일반", Vector2(210, 44), 22, Cute.MINT)
 		tog.name = "Btn_난이도"
-		tog.position = Vector2(480, 52)
+		tog.position = Vector2(480, 8)
 		tog.pressed.connect(func() -> void:
 			# 일반 → 어려움 → (지옥이 열렸으면) 지옥 → 일반
 			if hell:
@@ -192,7 +192,7 @@ func _fill() -> void:
 		return
 	if Leaderboard.available(stage, hard) and not hell:
 		world = true
-		head.text = "전 세계에서 가장 오래 버틴 기록"
+		_set_head("전 세계에서 가장 오래 버틴 기록")
 		# 지난번에 받은 순위가 있으면 바로 보여 주고, 뒤에서 새로 받아 바꿔요 (기다리는 느낌 줄이기)
 		if Leaderboard.cache.has(Leaderboard.board_id(stage, hard)):
 			show_world(Leaderboard.parse(Leaderboard.cache[Leaderboard.board_id(stage, hard)]))
@@ -214,7 +214,7 @@ var _req := 0
 
 func _fill_server() -> void:
 	world = true
-	head.text = "이번 시즌 전 세계 기록"
+	_set_head("이번 시즌 전 세계 기록")
 	_req += 1
 	var my := _req
 	var st := stage
@@ -223,7 +223,7 @@ func _fill_server() -> void:
 	if old.is_empty():
 		_message("불러오는 중...")
 	else:
-		head.text = "이번 시즌 · %d일 남음 · %d명 (새로 받는 중)" % [int(old.get("days_left", 0)), int(old.get("total", 0))]
+		_set_head("이번 시즌 · %d일 남음 · %d명 (새로 받는 중)" % [int(old.get("days_left", 0)), int(old.get("total", 0))])
 		show_world(Rank.parse(old))
 	# 방금 끝난 판 기록이 아직 올라가는 중이면 다 올린 뒤에 받아요 (바로 열면 내 기록이 빠져 보였어요)
 	Rank.when_synced(get_tree(), func() -> void:
@@ -241,20 +241,26 @@ func _load_server(st: int, hd: int, old: Dictionary, my: int, retry := true) -> 
 			return
 		if r.is_empty():
 			if not old.is_empty():
-				head.text = "이번 시즌 · 지난번에 받은 순위"
+				_set_head("이번 시즌 · 지난번에 받은 순위")
 				return
 			world = false
 			_message("세계 순위를 못 불러왔어요.\n내 최고 기록: %d층" % Save.tower_best()) if _is_tower() else _show_local("세계 순위를 못 불러와서 이 기기 기록이에요")
 			return
-		head.text = "이번 시즌 · %d일 남음 · %d명" % [int(r.get("days_left", 0)), int(r.get("total", 0))]
+		_set_head("이번 시즌 · %d일 남음 · %d명" % [int(r.get("days_left", 0)), int(r.get("total", 0))])
 		show_world(Rank.parse(r)))
+
+
+## 머리말 한 줄: 글이 길면(영어·일본어) 글씨를 줄여 화면 안에 넣어요
+func _set_head(t: String) -> void:
+	head.text = t
+	Cute.fit_width(head, 680, 0.6)
 
 
 ## 시즌 보상표 단추 (서버 순위표일 때)
 func _add_season_button() -> void:
 	var b := Cute.button("시즌 보상", Vector2(210, 44), 22, Cute.PINK)
 	b.name = "Btn_시즌보상"
-	b.position = Vector2(30, 52)
+	b.position = Vector2(30, 8)
 	b.pressed.connect(_show_rewards)
 	add_child(b)
 
@@ -302,7 +308,7 @@ func _show_rewards() -> void:
 
 ## 이 기기 기록 (세계 순위를 못 쓸 때)
 func _show_local(note: String) -> void:
-	head.text = note if note != "" else "캐릭터마다 가장 오래 버틴 기록"
+	_set_head(note if note != "" else "캐릭터마다 가장 오래 버틴 기록")
 	for c in list.get_children():
 		c.queue_free()
 	var board: Array = Save.survivor_board(stage, hard, hell)
@@ -427,6 +433,8 @@ func _row(place: int, r: Dictionary) -> Control:
 	var mid := VBoxContainer.new()
 	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mid.alignment = BoxContainer.ALIGNMENT_CENTER
+	mid.clip_contents = true    # 글이 길어도(영어) 오른쪽 시간·별을 밀어내지 않게
+	mid.custom_minimum_size = Vector2(0, 0)
 	row.add_child(mid)
 	var who := HBoxContainer.new()
 	who.add_theme_constant_override("separation", 10)
@@ -454,6 +462,8 @@ func _row(place: int, r: Dictionary) -> Control:
 	var hname: String = String(Rules.HEROES[hid].name) if Rules.HEROES.has(hid) else hid
 	hero.text = "%s   Lv%d" % [hname, int(r.level)] if r.has("level") else hname
 	Cute.style_label(hero, 22, Color(0.5, 0.38, 0.3))
+	hero.clip_text = true
+	hero.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	mid.add_child(hero)
 	var right := VBoxContainer.new()
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -469,6 +479,7 @@ func _row(place: int, r: Dictionary) -> Control:
 		star.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		Cute.style_label(star, 20, Color(0.8, 0.55, 0.1))
 		right.add_child(star)
+		Cute.fit_width(star, 170, 0.7)
 	return p
 
 

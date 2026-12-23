@@ -56,6 +56,7 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(title, 56, Color(0.93, 0.42, 0.55), Color(1, 1, 1), 12)
 	add_child(title)
+	Cute.fit_width(title, 360)    # '옷 확률' 단추(오른쪽 위)와 겹치지 않게 (영어는 글이 길어요)
 	coin_label = Label.new()
 	coin_label.position = Vector2(0, 84)
 	coin_label.size = Vector2(720, 44)
