@@ -910,11 +910,11 @@ class SkillTile extends Button:
 		var nm := Cute.t(Rules.weapon_name_for(hid, sid))
 		var x := 80.0
 		var w := size.x - x - 8.0
-		draw_string(FONT, Vector2(x, 26), nm, HORIZONTAL_ALIGNMENT_LEFT, w, Cute.fit_size(FONT, nm, 20, w, 14), CREAM)
+		draw_string(FONT, Vector2(x, 26), nm, HORIZONTAL_ALIGNMENT_LEFT, w, Cute.fit_size(FONT, nm, 24, w, 17), CREAM)
 		draw_string(FONT, Vector2(x, 54), ("Lv %d  ★%d" % [lv, star]) if star > 0 else ("Lv %d" % lv), HORIZONTAL_ALIGNMENT_LEFT, w, 26, Color(0.25, 0.6, 0.25) if not maxed else Color(0.85, 0.55, 0.05))
 		var ct := Cute.t("최고!") if maxed and star >= 5 else ((Cute.t("초월") + " " + HeroRow._fmt(cost)) if maxed else ("UP  " + HeroRow._fmt(cost)))
 		var cc := (Color(0.85, 0.55, 0.05) if star >= 5 or not can else Color(0.2, 0.62, 0.2)) if maxed else (Color(0.2, 0.62, 0.2) if can else Color(0.6, 0.55, 0.5))
-		draw_string(FONT, Vector2(x, 78), ct, HORIZONTAL_ALIGNMENT_LEFT, w, 20, cc)
+		draw_string(FONT, Vector2(x, 78), ct, HORIZONTAL_ALIGNMENT_LEFT, w, 24, cc)
 
 
 ## 룬 칸: 보석(마름모) 모양. 잠김 = 회색 보석 + 필요한 스킬 Lv, 빈 칸 = 보라 테두리 + "+", 끼움 = 룬 색으로 꽉
@@ -937,7 +937,7 @@ class RuneGem extends Button:
 			draw_colored_polygon(pts, Color(0.82, 0.8, 0.86))
 			draw_polyline(pts + PackedVector2Array([pts[0]]), Color(0.6, 0.58, 0.66), 2.5, true)
 			var t := str(need)
-			draw_string(FONT, c + Vector2(-20, 7), t, HORIZONTAL_ALIGNMENT_CENTER, 40, 17, Color(0.45, 0.42, 0.5))
+			draw_string(FONT, c + Vector2(-20, 7), t, HORIZONTAL_ALIGNMENT_CENTER, 40, 20, Color(0.45, 0.42, 0.5))
 		elif filled:
 			draw_colored_polygon(pts, col)
 			draw_polyline(pts + PackedVector2Array([pts[0]]), col.darkened(0.35), 3.0, true)

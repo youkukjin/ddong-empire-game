@@ -363,7 +363,7 @@ class SetBox extends Control:
 		for pc in st.pieces:
 			names.append(String(Rules.EQUIP[pc].name))
 		var t6 := "필요한 옷: " + ", ".join(names)
-		draw_string(FONT, Vector2(14, 120), Cute.t(t6), HORIZONTAL_ALIGNMENT_LEFT, 655, Cute.fit_size(FONT, t6, 18, 655, 11), Color(0.5, 0.4, 0.35))
+		draw_string(FONT, Vector2(14, 120), Cute.t(t6), HORIZONTAL_ALIGNMENT_LEFT, 655, Cute.fit_size(FONT, t6, 22, 655, 14), Color(0.5, 0.4, 0.35))
 
 
 class EquipRow extends Control:
