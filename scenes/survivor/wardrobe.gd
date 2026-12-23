@@ -233,7 +233,7 @@ func _show_odds() -> void:
 	Cute.fit_wrap(l, 600.0)    # 영어는 길어서 창 안에 들어갈 때까지 줄여요
 	l.size = Vector2(588, 600)
 	box.add_child(l)
-	var ok := Cute.button("닫기", Vector2(240, 80), 30, Cute.CARAMEL)
+	var ok := Cute.close_button(240, 80)
 	ok.position = Vector2(210, 676)
 	ok.pressed.connect(dim.queue_free)
 	box.add_child(ok)

@@ -118,7 +118,7 @@ func _ready() -> void:
 	open_btn.name = "Btn_똥통열기"
 	open_btn.pressed.connect(_on_open)
 	row.add_child(open_btn)
-	var close := Cute.button("닫기", Vector2(180, 80), 30, Color(0.72, 0.66, 0.62))
+	var close := Cute.close_button(180, 80)
 	close.name = "Btn_닫기"
 	close.pressed.connect(close_ui)
 	row.add_child(close)

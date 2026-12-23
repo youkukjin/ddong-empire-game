@@ -227,6 +227,12 @@ static func _press_anim(btn: Button) -> void:
 		tw.tween_property(btn, "scale", Vector2.ONE, 0.22))
 
 
+## 모든 창의 '닫기' 단추: 색·글씨 크기를 하나로 맞췄어요 (2026-12-23 UI 정리). 크기만 창에 맞게 넘겨요.
+const CLOSE_COLOR := Color(0.74, 0.67, 0.62)
+static func close_button(w := 240.0, h := 72.0) -> Button:
+	return button("닫기", Vector2(w, h), 30, CLOSE_COLOR)
+
+
 ## 반투명 흰 유리 카드: 배경 풍경이 살짝 비치는 둥근 칸 (메뉴 목록 칸에 써요)
 static func glass(radius := 30, tint := Color(1, 1, 1), alpha := 0.88) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()

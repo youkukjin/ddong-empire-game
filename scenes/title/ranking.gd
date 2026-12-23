@@ -300,7 +300,7 @@ func _show_rewards() -> void:
 		l.text = "%s   똥전 %d개" % [Rank.TIER_NAMES[tier], Rank.reward_coins(tier)]
 		Cute.style_label(l, 30, Cute.COCOA)
 		col.add_child(l)
-	var ok := Cute.button("닫기", Vector2(220, 60), 28, Color(1, 0.72, 0.3))
+	var ok := Cute.close_button(220, 60)
 	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	ok.pressed.connect(shade.queue_free)
 	col.add_child(ok)

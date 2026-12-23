@@ -78,7 +78,7 @@ func _ready() -> void:
 	_list.add_theme_constant_override("separation", 10)
 	_list.mouse_filter = Control.MOUSE_FILTER_PASS
 	scroll.add_child(_list)
-	var close := Cute.button("닫기", Vector2(220, 80), 30, Cute.CARAMEL)
+	var close := Cute.close_button(220, 80)
 	close.name = "Btn_닫기"
 	close.position = Vector2(46 if mode == "bag" else 226, 1098)
 	close.pressed.connect(_close)

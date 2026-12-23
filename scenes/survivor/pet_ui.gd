@@ -50,7 +50,7 @@ func _ready() -> void:
 	_body.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box.add_child(_body)
-	var close := Cute.button("닫기", Vector2(240, 66), 32, Color(0.6, 0.6, 0.65))
+	var close := Cute.close_button(240, 66)
 	close.name = "Btn_닫기"
 	close.position = Vector2(232, 1022)
 	close.pressed.connect(_close)
@@ -285,7 +285,7 @@ func _show_odds() -> void:
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	Cute.style_label(t, 27, Color(0.35, 0.22, 0.15), Color.WHITE, 4)
 	card.add_child(t)
-	var ok := Cute.button("닫기", Vector2(220, 70), 32, Color(0.6, 0.6, 0.65))
+	var ok := Cute.close_button(220, 70)
 	ok.name = "Btn_확률닫기"
 	ok.position = Vector2(202, 548)
 	ok.size = Vector2(220, 70)

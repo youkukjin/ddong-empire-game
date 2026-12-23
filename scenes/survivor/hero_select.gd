@@ -524,7 +524,7 @@ func _open_skills(id: String) -> void:
 		Sound.play("click", 1.1, -6.0)
 		RuneUI.open(self, "odds"))
 	box.add_child(odds)
-	var close := Cute.button("닫기", Vector2(200, 80), 32, Cute.CARAMEL)
+	var close := Cute.close_button(200, 80)
 	close.name = "Btn_닫기"
 	close.position = Vector2(236, 1030)
 	close.pressed.connect(func() -> void:
