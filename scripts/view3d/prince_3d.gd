@@ -53,6 +53,9 @@ var god := false:
 			_apply_god()
 
 var _t := randf() * 10.0
+var walk := 0.0              # 걷는 정도 0~1 (서바이버에서 Gag가 채워요. 이야기 장에서는 0)
+var step_ph := 0.0
+var _turn_y := 0.0
 var _pose_t := 0.0
 var _turn: Node3D
 var _body: Node3D
@@ -255,7 +258,6 @@ func _process(delta: float) -> void:
 	var bob := sin(_t * 4.0)
 	var sword0 := _sword_arm.rotation.z
 	var chain0 := _chain_arm.rotation.z
-	var turn0 := _body.rotation.y
 	_body.rotation = Vector3.ZERO
 	_body.position = Vector3.ZERO
 	_slash.visible = false
@@ -300,13 +302,23 @@ func _process(delta: float) -> void:
 			else:
 				_sword_arm.rotation.z = 0.3 + sin(_t * 2.0) * 0.22
 				_chain_arm.rotation.z = sin(_t * 2.0 + 1.0) * 0.22
+			step_ph += delta * 8.5
+			if walk > 0.0:    # 걷기: 두리번거리지 않고 가슴을 펴고 성큼성큼 (2026-12-23)
+				var up_k := absf(sin(step_ph))
+				var sq := (1.0 - smoothstep(0.0, 0.55, up_k)) * 0.07 - up_k * 0.03
+				_body.scale = _body.scale.lerp(Vector3(1.0 + sq * 0.6, 1.0 - sq, 1.0 + sq * 0.6), walk)
+				_body.position.y = lerpf(_body.position.y, up_k * 0.1, walk)
+				_body.rotation = _body.rotation.lerp(Vector3(0.1, 0.0, cos(step_ph) * 0.09), walk)
+				_sword_arm.rotation.z = lerpf(_sword_arm.rotation.z, 0.3 + sin(step_ph) * 0.12, walk)
+				_chain_arm.rotation.z = lerpf(_chain_arm.rotation.z, sin(step_ph) * 0.35, walk)
 	if pose != Pose.CHARGE and pose != Pose.ROLL and pose != Pose.IDLE and pose != Pose.CHEER:
 		_body.scale = Vector3.ONE
 	# 자세가 바뀔 때 팔과 몸이 순간 이동하지 않고 이어져요
 	var ease_in := 1.0 - exp(-delta * 32.0)
 	_sword_arm.rotation.z = lerpf(sword0, _sword_arm.rotation.z, ease_in)
 	_chain_arm.rotation.z = lerpf(chain0, _chain_arm.rotation.z, ease_in)
-	_body.rotation.y = lerpf(turn0, _body.rotation.y, ease_in)
+	_turn_y = lerpf(_turn_y, _body.rotation.y, ease_in)
+	_body.rotation.y = _turn_y
 	if deity and _deity_parts:
 		_halo.rotation.z = _t * 1.5
 		_halo.position.y = 2.75 + sin(_t * 2.0) * 0.05
