@@ -564,16 +564,16 @@ func _refresh_skills() -> void:
 			var rb: Button = box.get_node("Rune_%s_%d" % [String(sid), k])
 			var rid := Runes.equipped(_panel_hero, String(sid), k)
 			if not Runes.is_open(_panel_hero, String(sid), k):
-				rb.text = "Lv%d 열림" % int(Runes.SLOT_LVS[k])
-				Cute.style_button(rb, Cute.LOCKED, 17)
+				rb.text = "Lv%d" % int(Runes.SLOT_LVS[k])    # 잠긴 칸: 열리는 스킬 Lv만 크게 (짧아서 글씨를 키울 수 있어요)
+				Cute.style_button(rb, Cute.LOCKED, 22)
 			elif rid == "":
 				rb.text = "룬 +"
-				Cute.style_button(rb, Color(0.72, 0.72, 0.78), 19)
+				Cute.style_button(rb, Color(0.72, 0.72, 0.78), 22)
 			else:
 				rb.text = Runes.short_of(rid)
-				Cute.style_button(rb, Runes.color_of(rid), 17)
+				Cute.style_button(rb, Runes.color_of(rid), 20)
 			# 칸 너비에 맞게 글씨를 맞춰요 (잘리거나 두 줄로 쪼개지지 않게)
-			rb.add_theme_font_size_override("font_size", Cute.fit_size(FONT, rb.text, Cute.fs(17), rb.size.x - 30.0, 17))
+			rb.add_theme_font_size_override("font_size", Cute.fit_size(FONT, rb.text, Cute.fs(22), rb.size.x - 24.0, 17))
 		nm.text = "%s  Lv %d/%d\n★ 전투력 %s\n%s" % [Rules.weapon_name_for(_panel_hero, String(sid)), lv, Rules.SKILL_LV_MAX, _comma(power), best_t]
 		Cute.fit_width(nm, 276)
 		var b: Button = box.get_node("SkUp_" + String(sid))
@@ -764,12 +764,12 @@ class HeroRow extends Control:
 		# 무대 궁합 (2026-12-13): 전투력 줄 오른쪽에 강한 곳·약한 곳. 길면 글자를 줄여서 안 겹치게
 		if Remote.on("stage_affinity"):
 			var an: Dictionary = Rules.affinity_names(id)
-			var aw := 330.0
+			var aw := 400.0
 			var ax := size.x - 20.0 - aw
 			var ups := Cute.t("강한 곳") + ": " + ", ".join(an.up.map(func(n): return Cute.t(n)))
 			var dns := Cute.t("약한 곳") + ": " + ", ".join(an.down.map(func(n): return Cute.t(n)))
-			draw_string(FONT, Vector2(ax, y0 + 26), ups, HORIZONTAL_ALIGNMENT_RIGHT, aw, Cute.fit_size(FONT, ups, 22, aw, 15), Color(0.2, 0.6, 0.3))
-			draw_string(FONT, Vector2(ax, y0 + 54), dns, HORIZONTAL_ALIGNMENT_RIGHT, aw, Cute.fit_size(FONT, dns, 22, aw, 15), Color(0.82, 0.3, 0.3))
+			draw_string(FONT, Vector2(ax, y0 + 26), ups, HORIZONTAL_ALIGNMENT_RIGHT, aw, Cute.fit_size(FONT, ups, 25, aw, 17), Color(0.2, 0.6, 0.3))
+			draw_string(FONT, Vector2(ax, y0 + 54), dns, HORIZONTAL_ALIGNMENT_RIGHT, aw, Cute.fit_size(FONT, dns, 25, aw, 17), Color(0.82, 0.3, 0.3))
 		var items := [
 			["체력", str(int(st.hp)), Color(0.85, 0.3, 0.35)], ["공격력", "%d%%" % int(st.atk), Color(0.9, 0.45, 0.1)], ["방어력", "%d%%" % int(st.def), Color(0.25, 0.5, 0.85)],
 			["공격 범위", "%d%%" % int(st.area), Color(0.3, 0.6, 0.35)], ["공격 속도", "%d%%" % int(st.rate), Color(0.55, 0.4, 0.8)], ["크리티컬", "%d%%" % int(st.crit), Color(0.75, 0.5, 0.1)],
