@@ -396,5 +396,5 @@ class EquipRow extends Control:
 		draw_string_outline(FONT, Vector2(nx, 34), Cute.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, ns, 5, Color(1, 1, 1))
 		draw_string(FONT, Vector2(nx, 34), Cute.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, ns, nc)
 		var dtxt := Rules.outfit_desc(id, lv)    # 지금 단계의 효과
-		var ds := Cute.fit_size(FONT, dtxt, 24, 220, 16)
+		var ds := Cute.fit_size(FONT, dtxt, 24, 290, 18)
 		draw_string(FONT, Vector2(198, 33), Cute.t(dtxt), HORIZONTAL_ALIGNMENT_LEFT, -1, ds, Color(0.2, 0.55, 0.5))

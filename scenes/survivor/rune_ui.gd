@@ -258,6 +258,7 @@ func _fill_odds() -> void:
 		var l := _label(cell, Vector2(0, 0), Vector2(114, 56), "무대%d\n%s" % [i + 1, Runes.pct_text(Runes.legend_odds(i))], 19, COCOA)
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.add_theme_constant_override("line_spacing", -8)    # 두 줄이 칸 안에 다 들어가게
 		l.name = "Legend_%d" % i
 	var info := _card(Vector2(624, 250))
 	info.name = "Info"
