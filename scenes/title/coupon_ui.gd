@@ -87,7 +87,7 @@ static func open(parent: Node, server_url := "") -> Control:
 	var go := Cute.button("받기", Vector2(240, 72), 30, Color(1, 0.72, 0.3))
 	go.name = "Btn_받기"
 	row.add_child(go)
-	var close := Cute.button("닫기", Vector2(240, 72), 30, Cute.PINK)
+	var close := Cute.close_button(240, 72)
 	close.name = "Btn_닫기"
 	close.pressed.connect(shade.queue_free)
 	row.add_child(close)

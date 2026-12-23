@@ -56,6 +56,7 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(title, 56, Color(0.93, 0.42, 0.55), Color(1, 1, 1), 12)
 	add_child(title)
+	Cute.fit_width(title, 360)    # '옷 확률' 단추(오른쪽 위)와 겹치지 않게 (영어는 글이 길어요)
 	coin_label = Label.new()
 	coin_label.position = Vector2(0, 84)
 	coin_label.size = Vector2(720, 44)
@@ -232,7 +233,7 @@ func _show_odds() -> void:
 	Cute.fit_wrap(l, 600.0)    # 영어는 길어서 창 안에 들어갈 때까지 줄여요
 	l.size = Vector2(588, 600)
 	box.add_child(l)
-	var ok := Cute.button("닫기", Vector2(240, 80), 30, Cute.CARAMEL)
+	var ok := Cute.close_button(240, 80)
 	ok.position = Vector2(210, 676)
 	ok.pressed.connect(dim.queue_free)
 	box.add_child(ok)
@@ -362,7 +363,7 @@ class SetBox extends Control:
 		for pc in st.pieces:
 			names.append(String(Rules.EQUIP[pc].name))
 		var t6 := "필요한 옷: " + ", ".join(names)
-		draw_string(FONT, Vector2(14, 120), Cute.t(t6), HORIZONTAL_ALIGNMENT_LEFT, 655, Cute.fit_size(FONT, t6, 18, 655, 11), Color(0.5, 0.4, 0.35))
+		draw_string(FONT, Vector2(14, 120), Cute.t(t6), HORIZONTAL_ALIGNMENT_LEFT, 655, Cute.fit_size(FONT, t6, 22, 655, 14), Color(0.5, 0.4, 0.35))
 
 
 class EquipRow extends Control:
@@ -395,5 +396,5 @@ class EquipRow extends Control:
 		draw_string_outline(FONT, Vector2(nx, 34), Cute.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, ns, 5, Color(1, 1, 1))
 		draw_string(FONT, Vector2(nx, 34), Cute.t(label), HORIZONTAL_ALIGNMENT_LEFT, -1, ns, nc)
 		var dtxt := Rules.outfit_desc(id, lv)    # 지금 단계의 효과
-		var ds := Cute.fit_size(FONT, dtxt, 24, 220, 16)
+		var ds := Cute.fit_size(FONT, dtxt, 24, 290, 18)
 		draw_string(FONT, Vector2(198, 33), Cute.t(dtxt), HORIZONTAL_ALIGNMENT_LEFT, -1, ds, Color(0.2, 0.55, 0.5))

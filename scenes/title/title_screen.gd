@@ -240,7 +240,7 @@ func _open_lang_popup() -> void:
 				I18n.set_lang(code)
 				get_tree().reload_current_scene())
 		vb.add_child(b)
-	var close := Cute.button("닫기", Vector2(420, 72), 30, Color(0.7, 0.7, 0.75))
+	var close := Cute.close_button(420, 72)
 	close.pressed.connect(func() -> void: shade.queue_free())
 	vb.add_child(close)
 	Cute.touch_scroll(sc)
@@ -297,7 +297,7 @@ func _open_settings() -> void:
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		Cute.style_label(note, 22, Color(0.45, 0.3, 0.15))
 		vb.add_child(note)
-	var close := Cute.button("닫기", Vector2(420, 64), 28, Color(0.75, 0.7, 0.65))
+	var close := Cute.close_button(420, 64)
 	close.pressed.connect(shade.queue_free)
 	vb.add_child(close)
 	panel.reset_size()
@@ -518,7 +518,7 @@ func _open_sound_settings() -> void:
 	hint.custom_minimum_size = Vector2(480, 0)
 	Cute.style_label(hint, 24, Color(0.5, 0.35, 0.25))
 	col.add_child(hint)
-	var close := Cute.button("닫기", Vector2(220, 70), 30, Cute.PINK)
+	var close := Cute.close_button(220, 70)
 	close.name = "Btn_닫기"
 	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	close.pressed.connect(func() -> void: shade.visible = false)
@@ -635,7 +635,7 @@ func _open_story_menu(n: int) -> void:
 	fresh.name = "Btn_처음부터"
 	fresh.pressed.connect(_on_start_pressed.bind(false))
 	col.add_child(fresh)
-	var close := Cute.button("닫기", Vector2(440, 64), 24, Color(0.75, 0.7, 0.65))
+	var close := Cute.close_button(440, 64)
 	close.name = "Btn_닫기"
 	close.pressed.connect(func() -> void: shade.visible = false)
 	col.add_child(close)

@@ -140,7 +140,7 @@ func _show_bonus() -> void:
 	Cute.style_label(note, 22, Color(0.45, 0.4, 0.55))
 	Cute.fit_wrap(note, 64.0, 0.7)
 	panel.add_child(note)
-	var close := Cute.button("닫기", Vector2(220, 76), 30, Cute.CARAMEL)
+	var close := Cute.close_button(220, 76)
 	close.name = "Btn_닫기"
 	close.position = Vector2(220, 766)
 	close.pressed.connect(func() -> void: Sound.play("click", 1.0, 0.0); pop.queue_free())

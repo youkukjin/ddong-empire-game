@@ -75,7 +75,7 @@ func _ready() -> void:
 	for id in Charms.ORDER:
 		_row(String(id), y)
 		y += ROW_H + 8.0
-	var close := Cute.button("닫기", Vector2(240, 66), 32, Color(0.6, 0.6, 0.65))
+	var close := Cute.close_button(240, 66)
 	close.name = "Btn_닫기"
 	close.position = Vector2(216, 1022)
 	close.pressed.connect(_close)
