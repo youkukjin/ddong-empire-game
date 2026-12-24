@@ -3,7 +3,7 @@ extends RefCounted
 ## 키 이름: chapterN_best_stars, chapterN_unlocked (1장은 처음부터 열려 있어요),
 ## last_chapter (이어하기로 갈 장), [session] 중간 저장 (앱을 껐다 켜도 남아요)
 
-const NameFilter := preload("res://scripts/name_filter.gd")
+const NickPick := preload("res://scripts/nick_pick.gd")
 
 static var path := "user://save.cfg"
 
@@ -468,17 +468,17 @@ static func diff_stages_open() -> int:
 	return hard_stages_open() if survivor_hard() else survivor_stages_open()
 
 
-## 내 이름(닉네임)과 나라 (순위표에 보여요)
+## 내 이름(닉네임)과 나라 (순위표에 보여요). 이름은 정해진 낱말로만 만들어요 (scripts/nick_pick.gd)
 static func nickname() -> String:
-	var n := String(get_value("nickname", "똥 용사", "profile"))
-	return "똥 용사" if NameFilter.is_bad(n) else n
+	var n := String(get_value("nickname", "", "profile"))
+	if not NickPick.is_valid(n):    # 옛 자유 입력 이름은 새 이름으로 바꿔요
+		n = NickPick.roll()
+		set_value("nickname", n, "profile")
+	return n
 
 
 static func set_nickname(n: String) -> void:
-	n = n.strip_edges().left(8)
-	if n == "" or NameFilter.is_bad(n):    # 비속어는 저장하지 않아요 (2026-12-06)
-		n = "똥 용사"
-	set_value("nickname", n, "profile")
+	set_value("nickname", n if NickPick.is_valid(n) else NickPick.roll(), "profile")
 
 
 static func country() -> String:
