@@ -14,3 +14,4 @@ The game does not ask for your name, email, phone number or location, and does n
 - Legal compliance (GDPR, COPPA, Korean law) is pending expert review.
 
 Contact: unbbaltalk.help@gmail.com
+- The ad SDK (Google AdMob) may also process IP address (approximate location), device info, app-set ID, ad interaction, crash logs and performance diagnostics. This goes to Google, not to the developer.
