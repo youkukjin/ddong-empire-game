@@ -1,6 +1,6 @@
 # Ddong Empire Crisis – Privacy Policy (DRAFT, match with translation thread)
 
-Effective: 2026-12-10. Draft written for ages 9-12 (family policy); items marked TODO change if the target age becomes 13+.
+Effective: 2026-12-24. For ages 9-12 (Google Play Families policy) and 13+. Ads are child-directed (G rating, no personalized ads).
 
 The game does not ask for your name, email, phone number or location, and does not use personalized ads.
 
@@ -10,7 +10,7 @@ The game does not ask for your name, email, phone number or location, and does n
 - Coupon server (Google Apps Script): coupon code + random device ID, only to enforce one use per device.
 - Anonymous stats (Google Apps Script/Sheets): random device ID, app version, date, rewarded-ad counts, play counts. No name, account, advertising ID or location. Google receives your IP when connecting; we do not store it.
 - Rewarded ads only, via Google AdMob; no personalized ads, no advertising ID. TODO: child-directed treatment tag if ages 9-12.
-- Children/parents: contact us to review or delete data. TODO: if 13+, replace with "not directed to children under 13".
+- Children/parents: contact us to review or delete data.
 - Legal compliance (GDPR, COPPA, Korean law) is pending expert review.
 
 Contact: unbbaltalk.help@gmail.com
