@@ -244,6 +244,8 @@ func _open_age_gate() -> void:
 	pick.add_theme_font_override("font", load(Cute.FONT_PATH))
 	pick.add_theme_font_size_override("font_size", 36)
 	pick.custom_minimum_size = Vector2(480, 84)
+	pick.get_popup().add_theme_font_override("font", load(Cute.FONT_PATH))
+	pick.get_popup().add_theme_font_size_override("font_size", 34)
 	vb.add_child(pick)
 	var ok := Cute.button("확인", Vector2(480, 88), 36, Cute.MINT)
 	ok.name = "Btn_나이확인"
