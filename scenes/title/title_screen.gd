@@ -22,7 +22,6 @@ const Cute := preload("res://scripts/art/cute.gd")
 const StageView := preload("res://scripts/view3d/stage_view.gd")
 const Village := preload("res://scripts/view3d/village_scene.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
-const AgeGate := preload("res://scripts/age_gate.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const Stats := preload("res://scripts/stats.gd")
 const Rank := preload("res://scripts/rank.gd")
@@ -52,8 +51,6 @@ func _ready() -> void:
 	# 순위표를 열 때 바로 뜨도록 첫 무대 세계 순위를 미리 받아 둬요 (로그인 전이면 조용히 건너뜀)
 	if not Rank.enabled():
 		preload("res://scripts/leaderboard.gd").prefetch(0)
-	if not AgeGate.answered():
-		_open_age_gate.call_deferred()
 	_check_update.call_deferred()    # 이미 받아 둔 설정(로딩 화면에서 받았거나 지난번 사본)으로 바로 확인
 	# 플레이에게 직접 새 버전이 있는지 물어봐요. 있으면 플레이의 전체 화면 업데이트 창이 바로 떠요.
 	PlayUpdate.changed.connect(_on_play_update)
@@ -208,67 +205,6 @@ func _add_settings_button() -> void:
 
 
 ## 말 고르기 팝업: 목록에서 골라요 (2026-12-15, 누를 때마다 바뀌던 것을 고침). 고르면 바로 적용하고 처음 화면을 다시 만들어요.
-## 처음 한 번: 태어난 해 확인 (중립 화면, 닫기 없음). 13세 이상만 구글 연동을 써요.
-func _open_age_gate() -> void:
-	if get_node_or_null("AgeGate"):
-		return
-	var shade := ColorRect.new()
-	shade.name = "AgeGate"
-	shade.color = Color(0, 0, 0, 0.7)
-	shade.size = Vector2(720, 1280)
-	add_child(shade)
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", Cute.round_box(Color(1, 0.97, 0.9), 36))
-	(panel.get_theme_stylebox("panel") as StyleBoxFlat).set_content_margin_all(32)
-	shade.add_child(panel)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 20)
-	panel.add_child(vb)
-	var head := Label.new()
-	head.text = "태어난 해를 알려 주세요"
-	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Cute.style_label(head, 38, Color(0.45, 0.25, 0.1))
-	vb.add_child(head)
-	var sub := Label.new()
-	sub.text = "나이에 맞는 기능을 보여 주려고 물어요.\n기기에만 저장하고 어디로도 보내지 않아요."
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.custom_minimum_size = Vector2(480, 0)
-	Cute.style_label(sub, 26, Color(0.45, 0.25, 0.1))
-	vb.add_child(sub)
-	var pick := OptionButton.new()
-	pick.name = "BirthYear"
-	pick.add_item("태어난 해 고르기", 0)
-	var yr := int(Time.get_date_dict_from_system().year)
-	for y in range(yr, yr - 80, -1):
-		pick.add_item(str(y), y)
-	pick.add_theme_font_override("font", load(Cute.FONT_PATH))
-	pick.add_theme_font_size_override("font_size", 36)
-	pick.custom_minimum_size = Vector2(480, 84)
-	pick.get_popup().add_theme_font_override("font", load(Cute.FONT_PATH))
-	pick.get_popup().add_theme_font_size_override("font_size", 34)
-	vb.add_child(pick)
-	var ok := Cute.button("확인", Vector2(480, 88), 36, Cute.MINT)
-	ok.name = "Btn_나이확인"
-	ok.pressed.connect(func() -> void:
-		if pick.get_selected_id() <= 0:
-			return    # 해를 골라야 해요
-		_finish_age_gate(shade, pick.get_selected_id()))
-	vb.add_child(ok)
-	var skip := Cute.button("말하고 싶지 않아요", Vector2(480, 72), 28, Color(0.95, 0.72, 0.4))
-	skip.name = "Btn_나이건너뛰기"
-	skip.pressed.connect(func() -> void: _finish_age_gate(shade, 0))
-	vb.add_child(skip)
-	panel.reset_size()
-	panel.position = Vector2((720.0 - panel.size.x) / 2.0, (1280.0 - panel.size.y) / 2.0)
-
-
-func _finish_age_gate(shade: Control, year: int) -> void:
-	AgeGate.answer(year)
-	CloudSave.start()    # 13세 이상이면 구글 연동을 켜고, 아니면 끈 채로 둬요
-	shade.queue_free()
-	get_tree().reload_current_scene()
-
-
 func _open_lang_popup() -> void:
 	if get_node_or_null("LangPopup"):
 		return
