@@ -82,7 +82,10 @@ public class DdongAdMob extends GodotPlugin {
             return;
         }
         RequestConfiguration conf = MobileAds.getRequestConfiguration().toBuilder()
-                .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_PG)
+                // 가족 정책(2026-12-24 구글 '부정확한 타겟층' 거절): 모든 이용자를 어린이로 다뤄요
+                .setTagForChildDirectedTreatment(RequestConfiguration.TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE)
+                .setTagForUnderAgeOfConsent(RequestConfiguration.TAG_FOR_UNDER_AGE_OF_CONSENT_TRUE)
+                .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G)
                 .build();
         MobileAds.setRequestConfiguration(conf);
         new Thread(() -> MobileAds.initialize(activity, status -> {

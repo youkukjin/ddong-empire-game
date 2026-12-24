@@ -7,7 +7,7 @@ extends RefCounted
 ##  - 못 올렸으면 무대마다 가장 좋은 기록 하나를 모아 두었다가 다음에 다시 올려요.
 
 const Save := preload("res://scripts/save_data.gd")
-const NameFilter := preload("res://scripts/name_filter.gd")
+const NickPick := preload("res://scripts/nick_pick.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const Coupon := preload("res://scripts/coupon.gd")
 const Daily := preload("res://scripts/daily_missions.gd")
@@ -219,7 +219,7 @@ static func parse(r: Dictionary) -> Dictionary:
 			var row := _entry(e)
 			# 같은 닉네임은 첫 줄(가장 좋은 기록)만, 욕 닉네임은 기본 이름으로
 			var nm := String(row.name)
-			if NameFilter.is_bad(nm):
+			if not NickPick.is_valid(nm):    # 목록 이름이 아닌 옛 자유 입력 이름은 가려요
 				nm = "똥 용사"
 				row["name"] = nm
 			if nm != "똥 용사" and seen.has(nm.to_lower()):

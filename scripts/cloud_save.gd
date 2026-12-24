@@ -22,6 +22,7 @@ signal synced_now(got_cloud: bool)
 
 const CloudConfig := preload("res://scripts/cloud_config.gd")
 const Save := preload("res://scripts/save_data.gd")
+const AgeGate := preload("res://scripts/age_gate.gd")
 const SINGLETON := "DdongPgs"
 const UPLOAD_DELAY := 5.0
 const RETRY_DELAY := 60.0
@@ -99,6 +100,8 @@ func _disconnect() -> void:
 static func _find_plugin() -> Object:
 	if plugin_override != null:
 		return plugin_override
+	if not AgeGate.adult():    # 13세 미만·미확인: 구글 로그인·클라우드 저장 없이 기기 저장만 (가족 정책)
+		return null
 	if CloudConfig.enabled() and Engine.has_singleton(SINGLETON):
 		return Engine.get_singleton(SINGLETON)
 	return null
