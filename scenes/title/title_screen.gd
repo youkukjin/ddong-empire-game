@@ -34,6 +34,8 @@ const Attendance := preload("res://scripts/attendance.gd")
 const MissionTabs := preload("res://scenes/title/mission_tabs.gd")
 const LevelUI := preload("res://scenes/title/level_ui.gd")
 const AttendanceUI := preload("res://scenes/title/attendance_ui.gd")
+const Events := preload("res://scripts/events.gd")
+const EventsUI := preload("res://scenes/title/events_ui.gd")
 
 @onready var start_button: Button = %StartButton
 @onready var hard_button: Button = %HardButton
@@ -104,6 +106,7 @@ func _ready() -> void:
 	_add_mission_button()
 	_add_rank_button()
 	_add_coupon_button()
+	_add_events_button()
 	_add_settings_button()
 	_fit_small_row()
 	_add_level_pill()
@@ -138,6 +141,38 @@ func _add_coupon_button() -> void:
 	_small_row.move_child(b, mini(2, _small_row.get_child_count()))
 	coupon_button = b
 	_fit_small_row()
+
+
+## 이벤트 단추 (2026-12-25 둘째 의견). 원격 설정 switches.events 가 켜져 있고 열린 이벤트가 있을 때만 나와요. 받을 보상이 있으면 빨간 점.
+var events_button: Button = null
+
+
+func _add_events_button() -> void:
+	if not Events.enabled() or Events.open_list().is_empty() or (events_button and is_instance_valid(events_button)):
+		return
+	var b := EventsUI.make_button(func() -> void:
+		if get_node_or_null("Events") == null:
+			EventsUI.open(self, func() -> void: _refresh_events_dot()))
+	b.custom_minimum_size = Vector2(148, 60)
+	_small_row.add_child(b)
+	_small_row.move_child(b, mini(2, _small_row.get_child_count()))
+	events_button = b
+	_refresh_events_dot()
+	_fit_small_row()
+
+
+func _refresh_events_dot() -> void:
+	if events_button == null or not is_instance_valid(events_button):
+		return
+	var old := events_button.get_node_or_null("Badge")
+	if old:
+		old.queue_free()
+	if Events.has_news():
+		var dot := AttendanceUI.Badge.new()
+		dot.name = "Badge"
+		dot.position = Vector2(100, -22)
+		dot.size = Vector2(46, 46)
+		events_button.add_child(dot)
 
 
 ## 미션 단추 (2026-12-06 주인님 "미션은 따로 빼줘"): 매일 미션·칭호 미션이 탭으로 들어 있어요. 받을 보상이 있으면 빨간 점.

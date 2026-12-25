@@ -258,6 +258,7 @@ const SWITCHES := {
 	"stamina": true,         # 스테미나 (끄면 제한 없이 서바이버를 해요. 저장된 값은 그대로)
 	"rank_server": true,     # 서버 순위표(닉네임·시즌 보상). 끄면 구글 Play 게임즈 순위표를 써요. 주소 rank_url 이 있을 때만 켜져요
 	"coupon": true,          # 쿠폰 입력 (끄면 처음 화면에 쿠폰 단추가 안 나와요)
+	"events": false,         # 이벤트 창 (공개 뒤 켜요. 끄면 처음 화면에 이벤트 단추가 안 나와요. 받은 기록은 그대로)
 	"attendance": true,      # 30일 출석 똥통 (끄면 처음 화면에 출석 버튼이 안 나와요. 받은 칸은 그대로)
 	"leaderboard_debug": false,  # 순위표 화면 아래에 점수 올리기·불러오기 결과 작은 글씨 (문제 찾을 때만, 끄면 안 보여요)
 	"mortar": true,          # 포격 똥 (끄면 안 나와요)
@@ -349,6 +350,17 @@ static func country_open(code: String, current := "") -> bool:
 static func attend_rewards() -> Array:
 	_ensure_cache()
 	return _data.get("attend_rewards", [])
+
+
+## 열린 이벤트 번호 (events_open), 이벤트별 똥전 바꾸기 (event_coins). scripts/events.gd
+static func events_open() -> Array:
+	_ensure_cache()
+	return _data.get("events_open", [])
+
+
+static func event_coins() -> Dictionary:
+	_ensure_cache()
+	return _data.get("event_coins", {})
 
 
 ## 레이드 보스 이름 (원격 설정 raid_names 에 있으면 그것, 없으면 기본 이름)
@@ -518,6 +530,24 @@ static func parse(text: String) -> Variant:
 				return null
 			rw.append(clampi(int(v), 0, ATTEND_MAX))
 		out["attend_rewards"] = rw
+	if raw.has("events_open"):    # 열린 이벤트 번호 ["open", "dl_100k"]
+		if typeof(raw.events_open) != TYPE_ARRAY:
+			return null
+		var eo := []
+		for k in raw.events_open:
+			if typeof(k) != TYPE_STRING:
+				return null
+			eo.append(String(k))
+		out["events_open"] = eo
+	if raw.has("event_coins"):    # 이벤트별 똥전 {"dl_100k": 2000}
+		if typeof(raw.event_coins) != TYPE_DICTIONARY:
+			return null
+		var ec := {}
+		for k in raw.event_coins:
+			if typeof(raw.event_coins[k]) != TYPE_FLOAT and typeof(raw.event_coins[k]) != TYPE_INT:
+				return null
+			ec[String(k)] = clampi(int(raw.event_coins[k]), 0, 100000)
+		out["event_coins"] = ec
 	if raw.has("raid_names"):    # 레이드 보스 이름 {"mutant": "...", "octo": "..."}
 		if typeof(raw.raid_names) != TYPE_DICTIONARY:
 			return null
