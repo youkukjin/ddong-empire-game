@@ -26,7 +26,7 @@ const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const WARDROBE_SCENE := "res://scenes/survivor/wardrobe.tscn"
 const FONT := preload("res://assets/fonts/Jua-Regular.ttf")
 const TOP_H := 198.0    # 줄 윗부분(그림·이름·단추). 그 아래는 능력치 칸
-const STAT_H := 152.0
+const STAT_H := 220.0    # 전투력 줄 + 강한 곳 알약 줄 + 능력치 타일 2줄 (2026-12-23)
 const BTN_H := 362.0    # 맨 아래 큰 단추 줄 (스킬 강화·옷장·부적, 2026-12-11 주인님 "크기를 키우고")
 const ROW_H := TOP_H + STAT_H + BTN_H
 const HeroStats := preload("res://scenes/survivor/hero_stats.gd")
@@ -481,33 +481,40 @@ func _open_skills(id: String) -> void:
 	for i in kit.size():
 		var sid := String(kit[i])
 		var y := 112.0 + i * rh
+		# 스킬마다 따로 칸(카드)으로 묶어서 어디까지가 한 스킬인지 보이게 (2026-12-23 UI 정리)
+		var card := Panel.new()
+		card.name = "Card_" + sid
+		card.position = Vector2(12, y)
+		card.size = Vector2(648, rh - 6)
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_theme_stylebox_override("panel", Cute.round_box(Color(1, 0.99, 0.95), 20, Color(0.93, 0.85, 0.78), 3))
+		box.add_child(card)
 		# 스킬 3D 그림 (2026-11-29 사용자: "스킬 강화창에 스킬 이미지도 넣어")
-		var ic := minf(rh - 8.0, 100.0)
+		var ic := minf(rh - 20.0, 96.0)
 		var icon := Icon3D.make_view(sid, Vector2(ic, ic), 0.5)
 		icon.name = "Icon_" + sid
-		icon.position = Vector2(10, y + (rh - ic) * 0.5)
+		icon.position = Vector2(22, y + (rh - 6.0 - ic) * 0.5)
 		box.add_child(icon)
 		var nm := Label.new()
 		nm.name = "Name_" + sid
-		nm.position = Vector2(118, y)
-		nm.size = Vector2(282, rh - 6)
+		nm.position = Vector2(126, y + 3)
+		nm.size = Vector2(396, rh - 6.0 - 54.0)
 		nm.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		nm.add_theme_constant_override("line_spacing", -2)
+		nm.add_theme_constant_override("line_spacing", -3)
 		Cute.style_label(nm, 18 if rh > 120 else 14, CREAM, Color(1, 1, 1), 5)
 		box.add_child(nm)
-		# 룬 칸 (2026-12-06): 강화 Lv10·30·50에 하나씩, 총 3칸
-		var sh := (rh - 20.0) / 3.0
+		# 룬 칸 (2026-12-06): 강화 Lv10·30·50에 하나씩, 총 3칸. 글 아래 가로 한 줄
 		for k in Runes.SLOT_COUNT:
-			var rb := Cute.button("", Vector2(126, sh), 15, Color(0.75, 0.75, 0.8))
+			var rb := Cute.button("", Vector2(126, 40), 15, Color(0.75, 0.75, 0.8))
 			rb.name = "Rune_%s_%d" % [sid, k]
-			rb.position = Vector2(402, y + 2 + k * (sh + 3.0))
-			rb.size = Vector2(126, sh)
+			rb.position = Vector2(126 + k * 132.0, y + rh - 6.0 - 46.0)
+			rb.size = Vector2(126, 40)
 			rb.clip_text = true
 			rb.pressed.connect(_open_rune_slot.bind(sid, k))
 			box.add_child(rb)
-		var b := Cute.button("", Vector2(128, rh - 12), 21 if rh > 120 else 18, Color(0.5, 0.7, 1.0))
+		var b := Cute.button("", Vector2(120, rh - 22), 21 if rh > 120 else 18, Color(0.5, 0.7, 1.0))
 		b.name = "SkUp_" + sid
-		b.position = Vector2(534, y + 3)
+		b.position = Vector2(532, y + 8)
 		b.pressed.connect(_skill_up.bind(sid))
 		box.add_child(b)
 	var bag := Cute.button("룬 주머니", Vector2(200, 80), 26, Color(0.55, 0.6, 0.95))
@@ -574,8 +581,8 @@ func _refresh_skills() -> void:
 				Cute.style_button(rb, Runes.color_of(rid), 20)
 			# 칸 너비에 맞게 글씨를 맞춰요 (잘리거나 두 줄로 쪼개지지 않게)
 			rb.add_theme_font_size_override("font_size", Cute.fit_size(FONT, rb.text, Cute.fs(22), rb.size.x - 24.0, 17))
-		nm.text = "%s  Lv %d/%d\n★ 전투력 %s\n%s" % [Rules.weapon_name_for(_panel_hero, String(sid)), lv, Rules.SKILL_LV_MAX, _comma(power), best_t]
-		Cute.fit_width(nm, 276)
+		nm.text = "%s  Lv %d/%d\n★ 전투력 %s\n%s" % [Rules.weapon_name_for(_panel_hero, String(sid)), lv, Rules.SKILL_LV_MAX, _comma(power), best_t.replace("\n", " · ")]
+		_fit_lines(nm, 24, 17)    # 줄이 길면(초월·룬) 룬 칸 위에 다 들어가게 글씨를 조금 줄여요
 		var b: Button = box.get_node("SkUp_" + String(sid))
 		if lv >= Rules.SKILL_LV_MAX and star < Rules.SKILL_STAR_MAX:
 			b.text = Cute.t("초월 ★%d\n%s 똥전") % [star + 1, _comma(Rules.skill_star_cost(star))]
@@ -586,6 +593,15 @@ func _refresh_skills() -> void:
 		else:
 			b.text = "강화\n%s 똥전" % _comma(Rules.skill_cost_of(_panel_hero, lv))
 			b.disabled = Save.survivor_coins() < Rules.skill_cost_of(_panel_hero, lv)
+
+
+## 여러 줄 라벨이 높이 안에 들어갈 때까지 글씨를 줄여요
+func _fit_lines(l: Label, start: int, min_fs: int) -> void:
+	var font := l.get_theme_font("font")
+	var fs := start
+	while fs > min_fs and font.get_multiline_string_size(Cute.t(l.text), HORIZONTAL_ALIGNMENT_LEFT, l.size.x, fs).y > l.size.y:
+		fs -= 1
+	l.add_theme_font_size_override("font_size", fs)
 
 
 ## 룬 칸을 누르면: 끼울 룬 고르기 (잠긴 칸이면 알려 줘요)
@@ -752,36 +768,59 @@ class HeroRow extends Control:
 		if locked:
 			draw_string(FONT, Vector2(516, 56), Cute.t("잠겨 있어요"), HORIZONTAL_ALIGNMENT_CENTER, 166, 27, Color(0.88, 0.32, 0.32))
 
-	## 능력치 칸 (줄 아래쪽): 전투력 크게, 나머지는 2줄 x 3칸. 숫자는 HeroStats(= 실제 판 계산)
+	## 능력치 칸 (줄 아래쪽): 전투력 크게 → 강한 곳·약한 곳 알약 → 능력치 6개를 3칸 x 2줄 작은 타일로 묶어요
+	## (2026-12-23 UI 정리: 예전엔 한 덩어리 작은 글씨였어요). 숫자는 HeroStats(= 실제 판 계산)
 	func _draw_stats(col: Color) -> void:
 		if st.is_empty():
 			return
 		var y0 := TOP_H + 2.0
 		draw_line(Vector2(16, y0), Vector2(size.x - 16, y0), Color(0.43, 0.26, 0.17, 0.18), 3.0)
 		var pw := "★ " + Cute.t("전투력") + "  " + _fmt(int(st.power))
-		draw_string_outline(FONT, Vector2(20, y0 + 46), pw, HORIZONTAL_ALIGNMENT_LEFT, size.x - 40, 38, 7, Color(1, 1, 1))
-		draw_string(FONT, Vector2(20, y0 + 46), pw, HORIZONTAL_ALIGNMENT_LEFT, size.x - 40, 38, Color(0.88, 0.5, 0.05) if not locked else col)
-		# 무대 궁합 (2026-12-13): 전투력 줄 오른쪽에 강한 곳·약한 곳. 길면 글자를 줄여서 안 겹치게
+		draw_string_outline(FONT, Vector2(20, y0 + 46), pw, HORIZONTAL_ALIGNMENT_LEFT, size.x - 40, 40, 7, Color(1, 1, 1))
+		draw_string(FONT, Vector2(20, y0 + 46), pw, HORIZONTAL_ALIGNMENT_LEFT, size.x - 40, 40, Color(0.88, 0.5, 0.05) if not locked else col)
+		# 무대 궁합 (2026-12-13): 강한 곳은 초록, 약한 곳은 빨강 알약. 길면 글씨를 줄여서 한 줄에 맞춰요
 		if Remote.on("stage_affinity"):
 			var an: Dictionary = Rules.affinity_names(id)
-			var aw := 400.0
-			var ax := size.x - 20.0 - aw
-			var ups := Cute.t("강한 곳") + ": " + ", ".join(an.up.map(func(n): return Cute.t(n)))
-			var dns := Cute.t("약한 곳") + ": " + ", ".join(an.down.map(func(n): return Cute.t(n)))
-			draw_string(FONT, Vector2(ax, y0 + 26), ups, HORIZONTAL_ALIGNMENT_RIGHT, aw, Cute.fit_size(FONT, ups, 25, aw, 17), Color(0.2, 0.6, 0.3))
-			draw_string(FONT, Vector2(ax, y0 + 54), dns, HORIZONTAL_ALIGNMENT_RIGHT, aw, Cute.fit_size(FONT, dns, 25, aw, 17), Color(0.82, 0.3, 0.3))
+			var groups := [[Cute.t("강한 곳"), an.up, Color(0.2, 0.6, 0.3)], [Cute.t("약한 곳"), an.down, Color(0.82, 0.3, 0.3)]]
+			var fsz := 23
+			while fsz > 17 and _pill_width(groups, fsz) > size.x - 40.0:
+				fsz -= 1
+			var px := 20.0
+			var py := y0 + 58.0
+			for g in groups:
+				draw_string(FONT, Vector2(px, py + 26.0), String(g[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, g[2])
+				px += FONT.get_string_size(String(g[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x + 8.0
+				for n in g[1]:
+					var nt := Cute.t(String(n))
+					var tw := FONT.get_string_size(nt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
+					var pill := Cute.round_box(Color(g[2], 0.16), 17, Color(g[2], 0.5), 2)
+					draw_style_box(pill, Rect2(px, py, tw + 18.0, 34.0))
+					draw_string(FONT, Vector2(px + 9.0, py + 26.0), nt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, g[2].darkened(0.1))
+					px += tw + 18.0 + 6.0
+				px += 14.0
 		var items := [
 			["체력", str(int(st.hp)), Color(0.85, 0.3, 0.35)], ["공격력", "%d%%" % int(st.atk), Color(0.9, 0.45, 0.1)], ["방어력", "%d%%" % int(st.def), Color(0.25, 0.5, 0.85)],
 			["공격 범위", "%d%%" % int(st.area), Color(0.3, 0.6, 0.35)], ["공격 속도", "%d%%" % int(st.rate), Color(0.55, 0.4, 0.8)], ["크리티컬", "%d%%" % int(st.crit), Color(0.75, 0.5, 0.1)],
 		]
-		var cw := (size.x - 32.0) / 2.0
+		var cw := (size.x - 32.0 - 16.0) / 3.0
 		for i in items.size():
-			var cx := 20.0 + (i % 2) * cw
-			var cy := y0 + 80.0 + (i / 2) * 32.0
+			var cx := 16.0 + (i % 3) * (cw + 8.0)
+			var cy := y0 + 102.0 + (i / 3) * 58.0
+			var c: Color = items[i][2]
+			draw_style_box(Cute.round_box(Color(c, 0.13), 16), Rect2(cx, cy, cw, 52.0))
 			var lab := Cute.t(String(items[i][0]))
-			draw_string(FONT, Vector2(cx, cy), lab, HORIZONTAL_ALIGNMENT_LEFT, cw - 4.0, 25, CREAM.darkened(0.1))
-			var lw := FONT.get_string_size(lab, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x
-			draw_string(FONT, Vector2(cx + lw + 8.0, cy), String(items[i][1]), HORIZONTAL_ALIGNMENT_LEFT, cw - lw - 12.0, 27, items[i][2])
+			var ls := Cute.fit_size(FONT, lab, 21, cw - 16.0, 16)
+			draw_string(FONT, Vector2(cx + 10.0, cy + 20.0), lab, HORIZONTAL_ALIGNMENT_LEFT, cw - 16.0, ls, CREAM.darkened(0.1))
+			draw_string(FONT, Vector2(cx + 10.0, cy + 46.0), String(items[i][1]), HORIZONTAL_ALIGNMENT_LEFT, cw - 16.0, 30, c.darkened(0.1))
+
+	func _pill_width(groups: Array, fsz: int) -> float:
+		var w := 0.0
+		for g in groups:
+			w += FONT.get_string_size(String(g[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x + 8.0
+			for n in g[1]:
+				w += FONT.get_string_size(Cute.t(String(n)), HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x + 24.0
+			w += 14.0
+		return w
 
 	static func _fmt(n: int) -> String:
 		var t := str(n)
