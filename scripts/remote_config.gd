@@ -251,6 +251,7 @@ const NUMBERS := {
 const BOSS_HP_RANGE := [0.2, 5.0]
 ## 켜고 끄는 기능: 기본값. 고장 난 기능을 업데이트 없이 끌 때 써요.
 const SWITCHES := {
+	"square_buttons": true,  # 단추를 모서리 깎인 네모 금속판 모양으로 (끄면 예전 둥근 젤리 단추, 2026-12-25 둘째 의견)
 	"ads": true,             # 보상형 광고 (끄면 광고 버튼이 안 나와요)
 	"test_ads": false,       # 켜면 진짜 광고 대신 구글 시험용 광고 (개발·시험용)
 	"tester_gift": true,     # 테스터 감사 선물
