@@ -1276,6 +1276,7 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 				_bosses[e.id] = _make_captain()
 		# 대마왕은 8·9번 무대처럼 무대 색이 정해진 곳에서만 꾸며요 (1~5번 대마왕 모습은 그대로)
 		_boss_aura(_bosses[e.id], e.kind in ["demon", "mutant", "octo"])
+		_bosses[e.id].set_meta("born", _t)    # 등장: 하늘에서 쿵 떨어져요
 		if rules != null and e.kind != "mutant" and e.kind != "octo" and (e.kind != "demon" or (not ST.has("final") and rules.boss_color("demon").a > 0.0)):
 			_stage_boss_look(_bosses[e.id], rules.boss_color(String(e.kind)))
 	var n: Node3D = _bosses[e.id]
@@ -1286,6 +1287,21 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 	var s: float = e.radius * 3.0 * K / 2.0
 	var squash := 1.0 + sin(_t * 6.0) * 0.04
 	n.scale = Vector3(s, s * squash, s)
+	var age: float = _t - float(n.get_meta("born", -9.0))
+	if age < 0.75:
+		var kf := age / 0.55
+		if kf < 1.0:
+			n.position.y += 5.0 * (1.0 - kf * kf)
+			n.scale *= Vector3(0.85, 1.2, 0.85)
+		else:
+			var kl := (age - 0.55) / 0.2    # 착지: 납작하게 찌그러졌다 돌아와요
+			n.scale *= Vector3(1.0 + 0.25 * (1.0 - kl), 1.0 - 0.25 * (1.0 - kl), 1.0 + 0.25 * (1.0 - kl))
+			if not n.has_meta("landed"):
+				n.set_meta("landed", true)
+				var lc: Color = AURA_COLORS.get(String(ST.props), Color(1, 0.4, 0.3))
+				burst(p + Vector3(0, 0.3, 0), lc, 24, 1.8)
+				burst(p + Vector3(0, 0.3, 0), Color(0.55, 0.3, 0.12), 14, 1.5)
+				hit_stop(0.06)
 	if e.has("skill_zones"):    # 스킬 준비 중: 부들부들 커졌다 작아졌다 (곧 터진다는 신호)
 		n.scale *= 1.0 + 0.1 * sin(_t * 22.0)
 	var body: Node3D = n.get_node("Body")
