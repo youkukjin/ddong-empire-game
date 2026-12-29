@@ -1302,8 +1302,17 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 				burst(p + Vector3(0, 0.3, 0), lc, 24, 1.8)
 				burst(p + Vector3(0, 0.3, 0), Color(0.55, 0.3, 0.12), 14, 1.5)
 				hit_stop(0.06)
+	# 몸동작: 준비 중엔 뒤로 젖히며 부들부들, 터지는 순간엔 앞으로 쿵 내리꽂아요
+	var lean := 0.0
 	if e.has("skill_zones"):    # 스킬 준비 중: 부들부들 커졌다 작아졌다 (곧 터진다는 신호)
 		n.scale *= 1.0 + 0.1 * sin(_t * 22.0)
+		lean = -0.28
+		n.position.y += 0.12
+	var la: float = _t - float(n.get_meta("lunge", -9.0))
+	if la < 0.3:
+		lean = 0.42 * (1.0 - la / 0.3)
+		n.scale *= Vector3(1.0 - 0.1 * (1.0 - la / 0.3), 1.0 + 0.12 * (1.0 - la / 0.3), 1.0 - 0.1 * (1.0 - la / 0.3))
+	n.rotation.x = lerpf(n.rotation.x, lean, 0.35)
 	var body: Node3D = n.get_node("Body")
 	if n.has_node("Aura"):
 		var au: Node3D = n.get_node("Aura")
@@ -1972,6 +1981,8 @@ func bskill_fire(id: int, zone: Dictionary) -> void:
 	if not is_instance_valid(g):
 		return
 	(n.fill as StandardMaterial3D).albedo_color = Color(1, 0.9, 0.8, 0.85)
+	if _bosses.has(id):
+		(_bosses[id] as Node3D).set_meta("lunge", _t)
 	var tw := create_tween()
 	tw.tween_property(n.fill, "albedo_color:a", 0.0, 0.3)
 	tw.tween_callback(g.queue_free)
