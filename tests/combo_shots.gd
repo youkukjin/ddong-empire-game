@@ -25,7 +25,7 @@ func _save(name: String) -> void:
 
 func _main() -> void:
 	Save.set_value("tester_gift_given", true, "gift")
-	for id in ["kid_candywave", "rock_meteor", "gassy_balloon", "yeon_galaxy", "gun_getgeun", "yeon_blackhole"]:
+	for id in ["icy_zero", "gun_getgeun"]:
 		var c := Combos.info(id)
 		Save.set_value("hero", c.hero, "survivor")
 		change_scene_to_file("res://scenes/survivor/survivor.tscn")
