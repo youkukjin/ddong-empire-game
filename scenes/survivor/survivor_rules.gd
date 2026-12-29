@@ -198,7 +198,7 @@ const WEAPONS := {
 	"puddle": {"name": "똥 웅덩이", "desc": "웅덩이에 들어온 적이 느려지고 아파요", "pair": "cape", "evo": "똥 늪", "evo_desc": "커다란 늪이 왕자를 따라와요"},
 	"ice": {"name": "얼음 똥", "desc": "사방으로 얼음 조각을 쏴서 얼려요", "pair": "crown", "evo": "눈보라", "evo_desc": "얼음 조각이 많아지고 꽁꽁 얼려요"},
 	# ---- 똥마다 하나뿐인 새 스킬 (2026-11-28 사용자: "각 똥의 특성에 맞게 정리하고 새로운 스킬을 만들어")
-	"marbles": {"name": "알록달록 구슬", "desc": "구슬을 사방으로 튕겨요, 적을 뚫고 지나가요", "pair": "luck", "evo": "무지개 구슬비", "evo_desc": "구슬이 두 배, 더 세게 튕겨요"},
+	"marbles": {"name": "알록달록 구슬", "desc": "구슬을 사방으로 쏴요, 적을 뚫고 지나가요", "pair": "luck", "evo": "무지개 구슬비", "evo_desc": "구슬이 두 배, 더 세게 튕겨요"},
 	"slingshot": {"name": "똥 새총", "desc": "가장 가까운 적을 딱! 아주 세게 맞혀요", "pair": "power", "evo": "황금 새총", "evo_desc": "한 번에 세 발씩, 맞으면 펑!"},
 	"banana": {"name": "바나나 껍질", "desc": "적 발밑에 휙! 밟으면 꽈당 뒤로 날아가요", "pair": "swift", "evo": "바나나 폭풍", "evo_desc": "껍질이 잔뜩, 꽈당한 적이 옆 적까지 쾅"},
 	"spray": {"name": "설사 분수", "desc": "뒤로 주르륵 뿜어서 쫓아오는 적을 맞혀요", "pair": "milk", "evo": "설사 대폭포", "evo_desc": "사방으로 콸콸 뿜어요"},
@@ -213,7 +213,7 @@ const WEAPONS := {
 	"plane": {"name": "종이비행기", "desc": "여러 적에게 슝슝 날아가 꽂혀요", "pair": "book", "evo": "종이 편대", "evo_desc": "비행기가 잔뜩, 꿰뚫고 날아가요"},
 	"squirt": {"name": "물총 놀이", "desc": "앞으로 물을 쏴쏴 빠르게 쏴요", "pair": "magnet", "evo": "소방차 물대포", "evo_desc": "물줄기가 굵고 길어져요"},
 	"candy": {"name": "사탕 폭탄", "desc": "알록달록 사탕이 적 위에서 팡!", "pair": "cape", "evo": "사탕 비", "evo_desc": "사탕이 비처럼 팡팡팡"},
-	"rope": {"name": "줄넘기", "desc": "휙휙! 둘레를 줄로 후려쳐요", "pair": "heart", "evo": "쌩쌩 이단뛰기", "evo_desc": "두 번씩 넓게 휙휙"},
+	"rope": {"name": "줄넘기", "desc": "휙휙! 둘레를 줄로 후려쳐요", "pair": "heart", "evo": "쌩쌩 이단뛰기", "evo_desc": "더 넓게, 더 자주 휙휙"},
 	# 설사 똥: 물과 화장실
 	"flush": {"name": "변기 물 내림", "desc": "쏴아! 적들을 소용돌이로 빨아들여요", "pair": "book", "evo": "대왕 변기", "evo_desc": "더 넓게 빨아들이고 세게 쏴아"},
 	"slide": {"name": "부글 설사길", "desc": "지나간 길에 설사, 밟은 적은 설사가 묻어 계속 아파요", "pair": "luck", "evo": "설사 늪", "evo_desc": "길이 넓고 오래, 묻은 설사가 더 아파요"},
@@ -2499,9 +2499,13 @@ func _weapons(delta: float, ev: Array) -> void:
 	lv = lv_of("musclearmor")
 	if lv > 0 and _ready_weapon("musclearmor", 0.8, delta):
 		_src = "musclearmor"
+		var guard_hits: Array = []    # 튕겨 낸 쪽마다 근육 방패를 보여 줘요 (화면용)
 		for e in enemies:
 			if (e.pos - hero).length() < HERO_RADIUS + e.radius + 30.0 * _ar():
+				guard_hits.append(e.pos)
 				damage(e, 6.0 + lv * 3.0, ev, 70.0 * (2.0 if evolved.has("musclearmor") else 1.0))
+		if not guard_hits.is_empty():
+			ev.append({"type": "guard", "hits": guard_hits, "evolved": evolved.has("musclearmor")})
 	lv = lv_of("thorns")
 	if lv > 0 and _ready_weapon("thorns", 0.8, delta):
 		for e in enemies:
