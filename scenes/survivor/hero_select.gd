@@ -333,7 +333,10 @@ func _hero_view(id: String, size: Vector2) -> SubViewportContainer:
 	var cam := Camera3D.new()
 	cam.fov = 25.0
 	vp.add_child(cam)
-	cam.look_at_from_position(Vector3(0, 1.6, 5.6), Vector3(0, 0.98, 0), Vector3.UP)
+	if id == "ddonggun":    # 키가 크고 팔이 넓어서 조금 멀리서 봐야 머리·파리·주먹이 안 잘려요
+		cam.look_at_from_position(Vector3(0.1, 2.0, 8.6), Vector3(0.1, 1.42, 0), Vector3.UP)
+	else:
+		cam.look_at_from_position(Vector3(0, 1.6, 5.6), Vector3(0, 0.98, 0), Vector3.UP)
 	var hero := HeroModels.make_dressed(id)
 	hero.set_meta("spin", true)
 	_mute_bubbles(hero)
