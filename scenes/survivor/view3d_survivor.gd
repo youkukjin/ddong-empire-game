@@ -18,6 +18,7 @@ const Gags := preload("res://scripts/gags.gd")
 const Save := preload("res://scripts/save_data.gd")
 const Sound := preload("res://scripts/audio/sound.gd")
 
+const ComboFx := preload("res://scripts/view3d/combo_fx.gd")
 const K := 0.01
 const CAM_DIST := 9.6
 const POOP := Color(0.56, 0.33, 0.15)
@@ -3223,6 +3224,16 @@ func evo_fire(pos2: Vector2, id: String) -> void:
 const EVO_SPOT := 1.0
 var _evo_spot := 0.0
 var _evo_id := ""
+
+
+## 합체 필살기 (2026-12-29): 무기 둘이 합쳐진 3D 조각들이 화면을 덮어요 (scripts/view3d/combo_fx.gd)
+func combo_fire(info: Dictionary, radius: float) -> void:
+	ComboFx.play(self, hero3 + Vector3(0, 0.1, 0), info, radius * K)
+	var col: Color = info.col
+	flash(col.lightened(0.3), 0.35)
+	shake(0.3, 0.35)
+	burst(hero3 + Vector3(0, 0.8, 0), col, 20, 1.5)
+	hit_stop(0.09)
 
 
 func evo_showcase(id: String) -> void:

@@ -24,6 +24,7 @@ const RAID_SCENE := "res://scenes/survivor/raid_select.tscn"
 const TOWER_SCENE := "res://scenes/survivor/tower_select.tscn"
 const ODD_SCENE := "res://scenes/survivor/odd_select.tscn"
 const OddDay := preload("res://scripts/odd_day.gd")
+const Combos := preload("res://scripts/combos.gd")
 const ItemNav := preload("res://scenes/survivor/item_nav.gd")
 const ResultItems := preload("res://scenes/survivor/result_items.gd")
 const Titles := preload("res://scripts/titles.gd")
@@ -716,6 +717,16 @@ func _on_event(ev: Dictionary) -> void:
 				view3d.comic(CENTER + Vector2(randf_range(-90, 90), -70), String(ev.word), rc, 0.55)
 				if ev.get("evo", false):
 					view3d.on_evo_mark(view3d.hero3, float(ev.r) * 0.7)
+		"combo":    # 합체 필살기 (scripts/combos.gd)
+			var cb := Combos.info(String(ev.id))
+			_sfx("boom", 0.7, -4.0, 0.3)
+			if view3d and not cb.is_empty():
+				view3d.combo_fire(cb, float(ev.r))
+				impact(CENTER + Vector2(0, -200), String(cb.name), cb.col, 1.5 if ev.first else 1.1)
+				if ev.first:
+					view3d.comic(CENTER + Vector2(0, -110), String(cb.tip), Color(1, 0.95, 0.7), 0.6)
+			if Combos.mark_seen(String(ev.id)):
+				pass    # 도감에 처음 남겼어요
 		"pop":
 			_sfx("boom", randf_range(0.6, 0.75), -9.0, 0.12)
 			if view3d:

@@ -7,6 +7,7 @@ const ScreenMode := preload("res://scripts/screen_mode.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const Codex := preload("res://scripts/codex.gd")
 const Save := preload("res://scripts/save_data.gd")
+const Combos := preload("res://scripts/combos.gd")
 const Skins := preload("res://scripts/skins.gd")
 const SkinModels := preload("res://scripts/view3d/skin_models.gd")
 const Stickers := preload("res://scripts/stickers.gd")
@@ -48,8 +49,55 @@ func _sections() -> Array:
 		out.append({"id": "sticker", "label": "스티커", "got": Stickers.found(), "total": Stickers.total(), "build": _build_stickers})
 	if Skins.on():
 		out.append({"id": "skin", "label": "모양", "got": Skins.owned_count(), "total": Skins.LIST.size(), "build": _build_skins})
+	if Combos.on():
+		out.append({"id": "combo", "label": "합체", "got": Combos.seen_count(), "total": Combos.LIST.size(), "build": _build_combos})
 	_secs_cache = out
 	return out
+
+
+## 합체 필살기 (2026-12-29): 영웅마다 2개. 처음 본 것만 이름이 나오고, 짝이 되는 스킬 이름은 처음부터 알려 줘요 (찾아보라고)
+func _build_combos(host: Control) -> void:
+	var scroll := ScrollContainer.new()
+	scroll.name = "RowScroll"
+	scroll.position = Vector2(0, 156)
+	scroll.size = Vector2(720, 760)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	host.add_child(scroll)
+	Cute.touch_scroll(scroll)
+	var rows := Control.new()
+	scroll.add_child(rows)
+	var y := 6.0
+	for c in Combos.LIST:
+		var got := Combos.seen(String(c.id))
+		var card := Panel.new()
+		card.add_theme_stylebox_override("panel", Cute.round_box(Color(1.0, 0.96, 0.88) if got else Color(0.9, 0.87, 0.83), 24, Color(c.col) if got else Color(0.7, 0.65, 0.6), 4))
+		card.position = Vector2(24, y)
+		card.size = Vector2(672, 108)
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rows.add_child(card)
+		var nm := Label.new()
+		nm.text = String(c.name) if got else "???"
+		nm.position = Vector2(20, 6)
+		nm.size = Vector2(632, 42)
+		Cute.style_label(nm, 32, Color(0.35, 0.2, 0.12) if got else Color(0.5, 0.45, 0.4), Color.WHITE, 5)
+		Cute.fit_width(nm, 630.0, 0.6)
+		card.add_child(nm)
+		var pair := Label.new()
+		pair.text = "%s + %s  (%s)" % [Rules.weapon_name_of(String(c.hero), String(c.a)), Rules.weapon_name_of(String(c.hero), String(c.b)), String(Rules.HEROES[c.hero].short)]
+		pair.position = Vector2(20, 50)
+		pair.size = Vector2(632, 26)
+		Cute.style_label(pair, 22, Color(0.45, 0.3, 0.2))
+		Cute.fit_width(pair, 630.0, 0.6)
+		card.add_child(pair)
+		var tip := Label.new()
+		tip.text = String(c.tip) if got else "한 판에서 두 스킬을 모두 가지면 나와요"
+		tip.position = Vector2(20, 76)
+		tip.size = Vector2(632, 26)
+		Cute.style_label(tip, 20, Color(0.55, 0.4, 0.3))
+		Cute.fit_width(tip, 630.0, 0.6)
+		card.add_child(tip)
+		y += 118.0
+	rows.custom_minimum_size = Vector2(720, y + 10.0)
 
 
 ## 옷 모음 진행률: [가진 벌, 전체 벌] (영웅마다 낄 수 있는 옷, 옛 공용 옷은 빼요)

@@ -7,6 +7,7 @@ extends RefCounted
 
 const Skins := preload("res://scripts/skins.gd")
 const Gags := preload("res://scripts/gags.gd")
+const Combos := preload("res://scripts/combos.gd")
 const StarBadge := preload("res://scripts/star_badge.gd")
 const Remote := preload("res://scripts/remote_config.gd")
 const CollBonus := preload("res://scripts/collection_bonus.gd")
@@ -404,6 +405,13 @@ static func weapon_name_for(hid: String, id: String) -> String:
 	if HERO_WEAPONS.has(hid) and HERO_WEAPONS[hid].has(id):
 		return String(HERO_WEAPONS[hid][id][0])
 	return String(WEAPONS[id].name)
+
+
+## 영웅을 따로 지정해서 스킬 이름 (수집 화면 합체 도감용)
+static func weapon_name_of(hid: String, id: String) -> String:
+	if HERO_WEAPONS.has(hid) and HERO_WEAPONS[hid].has(id):
+		return String(HERO_WEAPONS[hid][id][0])
+	return String(WEAPONS[id].name) if WEAPONS.has(id) else id
 
 
 func weapon_name(id: String) -> String:
@@ -927,6 +935,7 @@ func tick(delta: float, move: Vector2) -> Array:
 	_evo_flush()
 	_evo_ev = null
 	_echo_now = false
+	_combo_tick(delta, ev)
 	_rune_tick(delta, ev)
 	_collect(delta, ev)
 	# 죽은 적 정리
@@ -1050,6 +1059,63 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 	e.max_hp = e.hp
 	enemies.append(e)
 	return e
+
+
+# ------------------------------------------------------------------ 합체 필살기 (2026-12-29, 모두 [제안]: scripts/combos.gd)
+## 영웅의 정해진 스킬 2개를 모두 가지면 둘이 합쳐진 필살기가 터져요: 가진 순간 한 번, 그 뒤로 combo_cd 초마다.
+## 화면 안(COMBO_R) 졸개를 한꺼번에 쓸고, 보스는 최대 체력의 3%까지만 깎아요. 피해는 짝 첫 스킬의 강화·룬이 그대로 붙어요.
+const COMBO_R := 640.0
+const COMBO_BOSS_FRAC := 0.03
+var combo_next := {}      # 합체 id -> 다음에 터질 시간
+var combo_fired := {}     # 합체 id -> 터진 횟수 (판 끝 기록용)
+
+
+func combo_ready(c: Dictionary) -> bool:
+	return int(weapons.get(String(c.a), 0)) > 0 and int(weapons.get(String(c.b), 0)) > 0
+
+
+func _combo_tick(delta: float, ev: Array) -> void:
+	if not Combos.on() or not choices.is_empty():
+		return
+	for c in Combos.for_hero(hero_id):
+		if not combo_ready(c):
+			continue
+		var id := String(c.id)
+		if not combo_next.has(id):
+			combo_next[id] = time + 0.4    # 가진 순간 곧바로 한 번
+		if time < float(combo_next[id]):
+			continue
+		combo_next[id] = time + Remote.num("combo_cd")
+		_combo_fire(c, ev)
+
+
+func _combo_fire(c: Dictionary, ev: Array) -> void:
+	var id := String(c.id)
+	var lv := (int(weapons.get(String(c.a), 1)) + int(weapons.get(String(c.b), 1))) * 0.5
+	var amount := (90.0 + 35.0 * lv) * Remote.num("combo_dmg")
+	var first := not combo_fired.has(id)
+	combo_fired[id] = int(combo_fired.get(id, 0)) + 1
+	var keep := _src
+	_src = String(c.a)
+	var hit := 0
+	for e in enemies.duplicate():
+		if e.hp <= 0.0 or e.pos.distance_to(hero) > COMBO_R:
+			continue
+		hit += 1
+		var dir: Vector2 = (e.pos - hero).normalized() if e.pos != hero else Vector2.RIGHT
+		match String(c.kind):
+			"pull":
+				e.pos = hero + (e.pos - hero) * 0.35
+			"freeze":
+				_slow(e, 0.0, 2.5)
+		var amt := amount
+		if e.boss:
+			amt = minf(amt, float(e.max_hp) * COMBO_BOSS_FRAC / maxf(damage_mult(), 0.01))
+		damage(e, amt, ev, 0.0)
+		if String(c.kind) == "blast" and e.hp > 0.0 and not e.boss:
+			_push(e, dir * 220.0)
+	_src = keep
+	ev.append({"type": "combo", "id": id, "pos": hero, "r": COMBO_R, "first": first, "hit": hit})
 
 
 # ------------------------------------------------------------------ 오늘의 황당 규칙 (2026-12-29, 모두 [제안])
@@ -4008,6 +4074,16 @@ func _level_up() -> void:
 
 ## 레벨업 카드 3장: 진화, 새 무기, 무기 강화, 능력치 중에서 골라요.
 ## avoid: 다시 뽑을 때 방금 나온 카드들. 되도록 다른 카드가 나오게 하고, 모자랄 때만 다시 써요.
+## 새 무기를 고르면 합체가 되는 짝이면 카드 글에 알려 줘요 (Combos.on 일 때만)
+func _combo_hint(id: String) -> String:
+	if not Combos.on():
+		return ""
+	var c := Combos.partner_of(hero_id, id)
+	if c.is_empty() or int(weapons.get(Combos.other(c, id), 0)) <= 0:
+		return ""
+	return "\n합체 필살기! %s" % String(c.name)
+
+
 func make_choices(avoid: Array = []) -> Array:
 	var out: Array = []
 	# 진화할 수 있으면 진화 카드가 꼭 나와요
@@ -4021,7 +4097,7 @@ func make_choices(avoid: Array = []) -> Array:
 		if lv == 0 and not kit.has(id):
 			continue
 		if lv == 0 and weapons.size() < MAX_WEAPONS:
-			pool.append({"kind": "weapon", "id": id, "name": weapon_name(id), "level": 1, "title": "새 무기: " + weapon_name(id), "desc": upgrade_text(id, 1)})
+			pool.append({"kind": "weapon", "id": id, "name": weapon_name(id), "level": 1, "title": "새 무기: " + weapon_name(id), "desc": upgrade_text(id, 1) + _combo_hint(id)})
 		elif lv > 0 and lv < MAX_LEVEL:
 			pool.append({"kind": "weapon", "id": id, "name": weapon_name(id), "level": lv + 1, "title": "%s Lv%d" % [weapon_name(id), lv + 1], "desc": upgrade_text(id, lv + 1)})
 			pool.append(pool[pool.size() - 1])   # 가진 무기 강화가 조금 더 자주 나와요
