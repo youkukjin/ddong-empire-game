@@ -27,7 +27,10 @@ static func _load() -> ConfigFile:
 
 
 static func get_value(key: String, default_value: Variant, section := "progress") -> Variant:
-	return _load().get_value(section, key, default_value)
+	var cfg := _load()
+	if default_value == null and not cfg.has_section_key(section, key):
+		return null    # ConfigFile은 기본값이 null이면 "기본값 없음" 오류를 찍어요 (옷 칸처럼 없으면 null로 묻는 곳이 많아 로그가 넘쳤어요)
+	return cfg.get_value(section, key, default_value)
 
 
 static func set_value(key: String, value: Variant, section := "progress") -> void:
