@@ -101,6 +101,8 @@ const NUMBERS := {
 	"charm_clover": [0.2, 0.0, 1.0],        # 네잎클로버 똥: 한 판 똥전 더하기 (0.2 = +20%)
 	"fart_dmg": [12.0, 1.0, 100.0],         # 장난 방귀 "뿡!" 기본 피해 (예전 8)
 	"fart_gassy_mult": [1.8, 1.0, 5.0],     # 방귀 똥(뿌웅이)이 쓰면 장난 방귀 피해에 곱하는 배수 (예전 14/8 = 1.75)
+	"odd_secs": [180.0, 30.0, 600.0],       # 오늘의 황당 규칙 한 판 길이(초) [제안]
+	"odd_coins": [150.0, 0.0, 5000.0],      # 그날 첫 성공 때 똥전 [제안]
 	"fart_area_cap": [1.8, 1.0, 3.0],       # 공격 범위 능력치가 장난 방귀 범위를 넓히는 최대 배수
 	"ad_coin_mult": [2.0, 1.0, 3.0],        # 광고를 끝까지 보면 한 판 똥전에 곱하는 배수 (2.0 = 2배)
 	"latest_version_code": [0.0, 0.0, 100000.0],  # 플레이에 올라간 가장 새 버전 번호. 앱보다 크면 처음 화면에 업데이트 안내 창이 떠요 (0 = 안 봐요)
@@ -259,12 +261,14 @@ const SWITCHES := {
 	"stamina": true,         # 스테미나 (끄면 제한 없이 서바이버를 해요. 저장된 값은 그대로)
 	"rank_server": true,     # 서버 순위표(닉네임·시즌 보상). 끄면 구글 Play 게임즈 순위표를 써요. 주소 rank_url 이 있을 때만 켜져요
 	"coupon": true,          # 쿠폰 입력 (끄면 처음 화면에 쿠폰 단추가 안 나와요)
+	"events": false,         # 이벤트 창 (공개 뒤 켜요. 끄면 처음 화면에 이벤트 단추가 안 나와요. 받은 기록은 그대로)
 	"attendance": true,      # 30일 출석 똥통 (끄면 처음 화면에 출석 버튼이 안 나와요. 받은 칸은 그대로)
 	"leaderboard_debug": false,  # 순위표 화면 아래에 점수 올리기·불러오기 결과 작은 글씨 (문제 찾을 때만, 끄면 안 보여요)
 	"mortar": true,          # 포격 똥 (끄면 안 나와요)
 	"archer": true,          # 원거리 똥 (끄면 안 나와요)
 	"boss_skill_extra": true,  # 보스 두 번째 스킬 (끄면 첫 스킬만)
 	"boss_skill": true,      # 보스 고유 스킬 (끄면 보스가 몸으로만 부딪쳐요)
+	"odd_day": true,         # 오늘의 황당 규칙 (끄면 처음 화면 단추가 안 나와요. 도장은 그대로)
 	"tower": true,           # 무한의 탑 (끄면 처음 화면 버튼이 흐려져요)
 	"raid": true,            # 혼자 하는 레이드 (끄면 장 고르기에서 버튼이 흐려져요)
 	"power_save_default": false,    # 절전 모드(30fps)를 처음부터 켜 둘지. 주인님이 설정에서 한 번이라도 고르면 그 선택을 따라요
@@ -350,6 +354,17 @@ static func country_open(code: String, current := "") -> bool:
 static func attend_rewards() -> Array:
 	_ensure_cache()
 	return _data.get("attend_rewards", [])
+
+
+## 열린 이벤트 번호 (events_open), 이벤트별 똥전 바꾸기 (event_coins). scripts/events.gd
+static func events_open() -> Array:
+	_ensure_cache()
+	return _data.get("events_open", [])
+
+
+static func event_coins() -> Dictionary:
+	_ensure_cache()
+	return _data.get("event_coins", {})
 
 
 ## 레이드 보스 이름 (원격 설정 raid_names 에 있으면 그것, 없으면 기본 이름)
@@ -519,6 +534,24 @@ static func parse(text: String) -> Variant:
 				return null
 			rw.append(clampi(int(v), 0, ATTEND_MAX))
 		out["attend_rewards"] = rw
+	if raw.has("events_open"):    # 열린 이벤트 번호 ["open", "dl_100k"]
+		if typeof(raw.events_open) != TYPE_ARRAY:
+			return null
+		var eo := []
+		for k in raw.events_open:
+			if typeof(k) != TYPE_STRING:
+				return null
+			eo.append(String(k))
+		out["events_open"] = eo
+	if raw.has("event_coins"):    # 이벤트별 똥전 {"dl_100k": 2000}
+		if typeof(raw.event_coins) != TYPE_DICTIONARY:
+			return null
+		var ec := {}
+		for k in raw.event_coins:
+			if typeof(raw.event_coins[k]) != TYPE_FLOAT and typeof(raw.event_coins[k]) != TYPE_INT:
+				return null
+			ec[String(k)] = clampi(int(raw.event_coins[k]), 0, 100000)
+		out["event_coins"] = ec
 	if raw.has("raid_names"):    # 레이드 보스 이름 {"mutant": "...", "octo": "..."}
 		if typeof(raw.raid_names) != TYPE_DICTIONARY:
 			return null

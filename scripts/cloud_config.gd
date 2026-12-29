@@ -4,7 +4,9 @@ extends RefCounted
 ## 비어 있으면 클라우드 저장이 꺼지고, 안드로이드 빌드에도 아무것도 들어가지 않아요.
 ## 콘솔에서 할 일: docs/play-games-setup.md
 
-const PROJECT_ID := "594302660415"
+## 2026-12-24 구글 가족 정책: 타겟층을 9~12세(아동)만으로 신고하면서 Play 게임즈 SDK를 앱에서 뺐어요.
+## 다시 켜려면 옛 값 "594302660415" 를 넣고(타겟층에 13세 이상이 들어갈 때만), 가족 정책을 다시 확인해요.
+const PROJECT_ID := ""
 const PGS_SDK_VERSION := "22.1.0"
 ## 클라우드 저장 슬롯 이름 (바꾸면 예전 클라우드 저장을 못 찾아요)
 const SLOT := "ddong_save"

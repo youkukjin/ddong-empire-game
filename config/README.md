@@ -103,3 +103,6 @@
 - 스티커·배지·도감(2026-12-13): 스위치 stickers, badges, codex (끄면 해당 수집 탭과 알림이 사라져요)
 - 스킨(2026-12-13): 스위치 skins, 숫자 skin_p_mid / skin_p_final (보스 처치 때 스킨이 나올 확률)
 - 펫(2026-12-19): switches.pets, pet_cost 600·pet_ad_daily 1·pet_max_refund 300·pet_fx_mult 1.0 (뽑기 확률은 코드 상수 pets.gd GRADE_W)
+- 이벤트(2026-12-25): `switches.events` — 이벤트 창 (공개 뒤 켜요). false면 처음 화면에 이벤트 버튼이 안 나와요. 켜도 `events_open`에 번호가 있는 이벤트만 목록에 나와요 (받은 기록은 그대로)
+- 이벤트(2026-12-25): `events_open` — 지금 열린 이벤트: `open`(오픈 기념) `dl_100k` `dl_300k` `dl_500k`(다운 수 10·30·50만) `content`(새 콘텐츠). 하나씩 넣으면 열려요. 이벤트 하나는 사람마다 한 번만 받아요
+- 이벤트(2026-12-25): `event_coins` — 이벤트별 똥전 바꾸기. 기본 open 1,000 · dl_100k 2,000 · dl_300k 3,000 · dl_500k 5,000 · content 1,500 (0~100000)

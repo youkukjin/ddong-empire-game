@@ -1,6 +1,7 @@
 extends "res://tests/test_base.gd"
 ## 닉네임 비속어 검사 (2026-12-06)
 const F := preload("res://scripts/name_filter.gd")
+const NickPick := preload("res://scripts/nick_pick.gd")
 
 func _run() -> void:
 	for bad in ["씨발", "시 발", "시1발", "시.발", "ㅅㅂ", "ㅅ ㅂ", "병신", "ㅂㅅ", "개새끼", "개 새 끼", "존나", "지랄", "ㅈㄹ", "fuck", "f.u.c.k", "Sh1t", "sshhiitt", "FUCK123", "섹스", "보지", "일베", "한남충", "ㅁㅊ", "시ㅂ발"]:
@@ -9,14 +10,10 @@ func _run() -> void:
 		check(not F.is_bad(ok), "허용해요: " + ok)
 	Save.path = "user://name_test.cfg"
 	Save.set_nickname("씨발")
-	check(Save.nickname() == "똥 용사", "나쁜 이름은 저장 안 돼요")
-	Save.set_nickname("방귀대장")
-	check(Save.nickname() == "방귀대장", "게임 단어는 저장돼요")
-	var scene := await open_scene("res://scenes/title/profile.tscn")
-	scene.name_edit.text = "ㅅㅂ"
-	scene._save()
-	await frames(2)
-	check(scene.has_node("Warn") and scene.get_node("Warn").text == F.MESSAGE, "안내 글이 쉬운 말로 보여요")
-	check(current_scene == scene, "화면이 안 넘어가요")
+	check(NickPick.is_valid(Save.nickname()), "자유 입력은 목록 이름으로 바뀌어요")
+	Save.set_nickname("씩씩똥이07")
+	check(Save.nickname() == "씩씩똥이07", "목록 이름은 저장돼요")
+	check(NickPick.shown("도건이") == "똥 용사" and NickPick.shown("씩씩똥이07") == "씩씩똥이07", "옛 자유 이름은 가려요")
+	for i in 50:
+		check(NickPick.is_valid(NickPick.roll()), "뽑은 이름이 규칙에 맞아요")
 	DirAccess.remove_absolute("user://name_test.cfg")
-	scene.queue_free()

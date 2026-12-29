@@ -13,10 +13,10 @@ const Save := preload("res://scripts/save_data.gd")
 const Cute := preload("res://scripts/art/cute.gd")
 const ScreenMode := preload("res://scripts/screen_mode.gd")
 const FlagIcon := preload("res://scripts/art/flag_icon.gd")
-const NameFilter := preload("res://scripts/name_filter.gd")
+const NickPick := preload("res://scripts/nick_pick.gd")
 const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 
-var name_edit: LineEdit
+var name_edit: Label
 var warn_label: Label
 var flag_buttons := {}
 var preview: FlagIcon
@@ -44,17 +44,17 @@ func _ready() -> void:
 	preview.size = Vector2(150, 100)
 	add_child(preview)
 	var hint := Label.new()
-	hint.text = "이름 (8글자까지)"
+	hint.text = "내 이름 (바꾸려면 다시 뽑기)"
 	hint.position = Vector2(0, 280)
 	hint.size = Vector2(720, 40)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	Cute.style_label(hint, 28, Cute.COCOA)
 	add_child(hint)
-	name_edit = LineEdit.new()
+	name_edit = Label.new()
 	name_edit.name = "NameEdit"
 	name_edit.text = Save.nickname()
-	name_edit.max_length = 8
-	name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_edit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_edit.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_edit.position = Vector2(140, 325)
 	name_edit.size = Vector2(440, 84)
 	name_edit.add_theme_font_override("font", load(Cute.FONT_PATH))
@@ -66,8 +66,13 @@ func _ready() -> void:
 	sb.border_color = Cute.COCOA
 	sb.set_border_width_all(4)
 	name_edit.add_theme_stylebox_override("normal", sb)
-	name_edit.add_theme_stylebox_override("focus", sb)
 	add_child(name_edit)
+	var reroll := Cute.button("다시 뽑기", Vector2(200, 64), 28, Cute.MINT)
+	reroll.position = Vector2(260, 415)
+	reroll.pressed.connect(func() -> void:
+		name_edit.text = NickPick.roll()
+		Sound.play("click", 1.0, -8.0))
+	add_child(reroll)
 	if UserLevel.enabled():
 		var inf := UserLevel.info()
 		var card := PanelContainer.new()
@@ -153,7 +158,6 @@ func _warn(text: String) -> void:
 		add_child(warn_label)
 	warn_label.text = text
 	Sound.play("hurt", 1.0, -8.0)
-	name_edit.grab_focus()
 
 
 ## 잠긴 나라 표시: 어두운 막 + 자물쇠 (눌러도 못 고름)
@@ -195,9 +199,6 @@ func _refresh() -> void:
 
 
 func _save() -> void:
-	if NameFilter.is_bad(name_edit.text):
-		_warn(NameFilter.MESSAGE)
-		return
 	Save.set_nickname(name_edit.text)
 	Save.set_country(chosen)
 	get_tree().change_scene_to_file(SELECT_SCENE)

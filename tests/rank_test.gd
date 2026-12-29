@@ -50,7 +50,7 @@ func _run() -> void:
 
 	# 가짜 서버
 	Rank.url_override = "http://127.0.0.1:%d/exec" % PORT
-	Save.set_nickname("씩씩이")
+	Save.set_nickname("씩씩똥이07")
 	Rank.submit(self, 1, 125.0, "ddongyeon", "JP", 1)
 	await create_timer(2.0).timeout
 	check(Save.get_value("pending", {}, "rank").is_empty(), "올리고 나면 비워요")
@@ -59,7 +59,7 @@ func _run() -> void:
 	await create_timer(1.5).timeout
 	var got: Dictionary = box.get("r", {})
 	var parsed := Rank.parse(got)
-	check(parsed.top.size() == 1 and parsed.top[0].name == "씩씩이" and is_equal_approx(parsed.top[0].time, 125.0), "닉네임과 시간이 보여요")
+	check(parsed.top.size() == 1 and parsed.top[0].name == "씩씩똥이07" and is_equal_approx(parsed.top[0].time, 125.0), "닉네임과 시간이 보여요")
 	check(parsed.top[0].hero == "ddongyeon" and not parsed.me.is_empty() and parsed.top[0].mine, "내 줄이 표시돼요")
 	check(int(got.days_left) == 9, "남은 날을 받아요")
 
