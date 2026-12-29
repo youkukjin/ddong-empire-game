@@ -1236,8 +1236,7 @@ func _sync_enemies(rules) -> void:
 		if not seen.has(id):
 			var node: Node3D = _bosses[id]
 			bskill_clear(int(id))
-			burst(node.position + Vector3(0, 1, 0), Color(0.55, 0.3, 0.12), 26, 2.0)
-			node.queue_free()
+			_boss_down(node)
 			_bosses.erase(id)
 
 
@@ -1322,6 +1321,43 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 	if e.has("dash") and e.dash < 0.0:
 		n.scale *= Vector3(0.9, 0.9, 1.25)
 	body.position.y = absf(sin(_t * 5.0)) * 0.08
+
+
+## 쓰러지는 보스: 번쩍이며 부들부들 떨다가 부풀어 오르고 팡! 터져요 (0.9초). 무대 색 파편이 사방으로 튀어요.
+var _dying: Array = []
+
+
+func _boss_down(node: Node3D) -> void:
+	var col: Color = AURA_COLORS.get(String(ST.props), Color(1, 0.4, 0.3))
+	if node.has_node("Aura"):
+		node.get_node("Aura").queue_free()
+	burst(node.position + Vector3(0, 1, 0), Color(0.55, 0.3, 0.12), 18, 1.6)
+	hit_stop(0.1)
+	_dying.append({"node": node, "t": 0.0, "col": col, "s": node.scale, "p": node.position, "w2": false})
+
+
+func _step_dying(delta: float) -> void:
+	for d in _dying.duplicate():
+		d.t += delta
+		var node: Node3D = d.node
+		var k: float = minf(d.t / 0.9, 1.0)
+		node.position = (d.p as Vector3) + Vector3(sin(d.t * 70.0), 0, cos(d.t * 83.0)) * 0.05 * (1.0 + k * 3.0)
+		var swell := 1.0 + 0.22 * k * k if k < 0.9 else 1.0 + 0.22 * 0.81 * (1.0 - (k - 0.9) * 10.0)
+		node.scale = (d.s as Vector3) * swell
+		var white: bool = int(d.t * 18.0) % 2 == 0
+		if node.has_meta("parts") and not node.has_meta("octo"):
+			for part in node.get_meta("parts"):
+				(part as MeshInstance3D).material_override = Kit.mat(Color(1, 1, 1) if white else node.get_meta("color", POOP), 1.5 if white else 0.0)
+		if not d.w2 and k > 0.5:
+			d.w2 = true
+			burst(node.position + Vector3(0, 1.2, 0), d.col, 22, 1.8)
+		if k >= 1.0:
+			var at: Vector3 = (d.p as Vector3) + Vector3(0, 1.1, 0)
+			burst(at, d.col, 40, 3.0)
+			burst(at, Color(1, 0.9, 0.5), 24, 2.4)
+			burst(at, Color(0.55, 0.3, 0.12), 24, 2.2)
+			node.queue_free()
+			_dying.erase(d)
 
 
 ## 보스 발밑 기운: 무대 색으로 빛나는 고리 두 겹과 사방 뾰족 빛 (불투명이라 어느 렌더러에서도 안 끊겨요)
@@ -4382,6 +4418,7 @@ func sync(rules, delta: float) -> void:
 			var w: Vector2 = from.lerp(bb.pos, k)
 			_bombs[i].position = to3(w, 0.3 + sin(k * PI) * 1.6)
 	_step_fx(delta)
+	_step_dying(delta)
 
 
 ## 고른 똥에 맞춰 무기 생김새를 바꿔요 (survivor.gd가 판을 시작할 때 불러요)
