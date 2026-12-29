@@ -7,11 +7,11 @@ const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 func _run() -> void:
 	Save.path = "user://skins_test.cfg"
 	DirAccess.remove_absolute(Save.path)
-	check(Skins.LIST.size() == 18, "스킨 18개 (색 12 + 장식 6)")
+	check(Skins.LIST.size() == 20, "스킨 20개 (색 12 + 장식 6 + 황당 도장 색 2)")
 	var ids := {}
 	for s in Skins.LIST:
 		ids[s.id] = true
-	check(ids.size() == 18, "id 겹침 없음")
+	check(ids.size() == 20, "id 겹침 없음")
 	check(Skins.equipped("kid", "color") == "" and Skins.body_color("kid").a == 0.0, "처음엔 아무것도 안 끼워요")
 	Skins.toggle("kid", "c_pink")
 	check(Skins.equipped("kid", "color") == "", "못 가진 스킨은 못 껴요")
@@ -33,7 +33,7 @@ func _run() -> void:
 		if String(s2.kind) == "color":
 			check(s2.has("fx") and Skins.fx_text(s2) != "", "몸 색마다 효과 글: " + String(s2.id))
 			n_fx += 1
-	check(n_fx == 12, "몸 색 12가지 모두 효과")
+	check(n_fx == 14, "몸 색 14가지(황당 도장 2가지 포함) 모두 효과")
 	r0.apply_skin_fx({"coin": 0.06})
 	check(r0.coll_coin > 1.05, "똥전 효과는 배수에 곱해요")
 	Skins.toggle("kid", "c_pink")

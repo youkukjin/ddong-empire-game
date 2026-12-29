@@ -2346,8 +2346,9 @@ func _sync_items(rules) -> void:
 			_item_kinds[i] = ik
 		var n := _items[i]
 		n.visible = true
-		n.position = to3(it.pos, 0.25 + absf(sin(_t * 3.0 + i)) * 0.25)
-		n.rotation.y = _t * 1.5 + i
+		var fall_h := maxf(1.0 - float(it.get("age", 1.0)) / 0.9, 0.0) * 9.0 if it.has("fall") else 0.0    # 똥비 날: 하늘에서 쿵 떨어져요
+		n.position = to3(it.pos, 0.25 + absf(sin(_t * 3.0 + i)) * 0.25 + fall_h)
+		n.rotation.y = _t * 1.5 + i + fall_h * 0.8
 		n.scale = Vector3.ONE * (minf(1.0, float(it.get("age", 1.0)) * 3.0) if it.kind == "outfit" else 1.0)    # 옷 상자는 뿅 하고 커져요
 	for i in range(list.size(), _items.size()):
 		if _items[i] != null:

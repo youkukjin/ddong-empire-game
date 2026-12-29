@@ -25,6 +25,9 @@ const LIST := [
 	{"id": "c_silver", "kind": "color", "grade": 2, "fx": {"area": 0.05}, "name": "은빛 똥", "col": Color(0.78, 0.82, 0.9)},
 	{"id": "c_gold", "kind": "color", "grade": 3, "fx": {"coin": 0.06}, "name": "황금 똥", "col": Color(1.0, 0.8, 0.2)},
 	{"id": "c_sunset", "kind": "color", "grade": 3, "fx": {"dmg": 0.03, "speed": 0.03}, "name": "노을 똥", "col": Color(0.98, 0.55, 0.4), "cols": [Color(0.5, 0.35, 0.75), Color(0.95, 0.45, 0.5), Color(1.0, 0.75, 0.3)]},
+	## 황당 규칙 도장 보상 전용(보스 드랍에는 안 나와요: stamp true) [제안]
+	{"id": "c_rainbow", "kind": "color", "grade": 2, "stamp": true, "fx": {"luck": 0.05, "xp": 0.03}, "name": "무지개 똥", "col": Color(0.9, 0.5, 0.7), "cols": [Color(0.4, 0.6, 0.95), Color(0.5, 0.85, 0.5), Color(1.0, 0.8, 0.3)]},
+	{"id": "c_clown", "kind": "color", "grade": 3, "stamp": true, "fx": {"dmg": 0.03, "coin": 0.04}, "name": "광대 똥", "col": Color(0.95, 0.35, 0.4), "cols": [Color(0.95, 0.3, 0.35), Color(1.0, 0.95, 0.9), Color(0.3, 0.55, 0.95)]},
 	{"id": "d_stars", "kind": "deco", "grade": 0, "name": "별가루 장식", "shape": "stars"},
 	{"id": "d_heart", "kind": "deco", "grade": 0, "name": "하트 장식", "shape": "hearts"},
 	{"id": "d_flower", "kind": "deco", "grade": 1, "name": "꽃핀 장식", "shape": "flower"},
@@ -149,7 +152,7 @@ static func roll(src: String, have: Array, rng: RandomNumberGenerator) -> String
 	for g in order:
 		var cand: Array = []
 		for s in LIST:
-			if int(s.grade) == g and not have.has(String(s.id)):
+			if int(s.grade) == g and not have.has(String(s.id)) and not bool(s.get("stamp", false)):
 				cand.append(String(s.id))
 		if not cand.is_empty():
 			return String(cand[rng.randi() % cand.size()])
