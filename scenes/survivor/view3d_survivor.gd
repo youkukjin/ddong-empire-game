@@ -243,8 +243,32 @@ shader_type spatial;
 render_mode diffuse_toon;
 uniform vec3 stone : source_color = vec3(0.3, 0.26, 0.29);
 uniform float bricks = 1.0;
+uniform int style = 0;
 varying vec3 wp;
 float h21(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float vn(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p) { return vn(p) * 0.55 + vn(p * 2.1) * 0.3 + vn(p * 4.3) * 0.15; }
+// 가까운 점까지 거리(가장 가까운 두 점의 차 = 갈라진 금 선)
+vec2 vor(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	float d1 = 9.0;
+	float d2 = 9.0;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			vec2 g = vec2(float(x), float(y));
+			vec2 o = vec2(h21(i + g), h21(i + g + 57.0));
+			float d = length(g + o - f);
+			if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) { d2 = d; }
+		}
+	}
+	return vec2(d1, d2);
+}
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	vec2 p = wp.xz * 0.9;
@@ -259,10 +283,71 @@ void fragment() {
 	float blot = h21(floor(wp.xz * 0.6)) * 0.25 + h21(floor(wp.xz * 2.3)) * 0.12;
 	vec3 soft = stone * (0.85 + blot) * (1.0 + grain * 0.14);
 	c = mix(soft, mix(stone * 0.52, c, smoothstep(0.015, 0.075, edge)) * (1.0 + 0.1 * smoothstep(0.16, 0.08, edge) * step(0.075, edge)), bricks);
+	vec3 glow = vec3(0.0);
+	vec2 q = wp.xz;
+	if (style == 1) {    // 방귀 숲: 풀 결, 클로버, 낙엽
+		float g = vn(vec2(q.x * 6.0, q.y * 3.2));
+		c = mix(c * 0.8, c * 1.35 + vec3(0.02, 0.06, 0.0), smoothstep(0.35, 0.8, g));
+		c = mix(c, vec3(0.2, 0.42, 0.14), smoothstep(0.62, 0.8, fbm(q * 0.5)) * 0.5);
+		float cl = step(0.93, h21(floor(q * 2.2)));
+		c = mix(c, vec3(0.95, 0.85, 0.3), cl * smoothstep(0.2, 0.1, length(fract(q * 2.2) - 0.5)));
+	} else if (style == 2) {    // 얼음 동굴: 갈라진 얼음 금과 서리
+		vec2 v = vor(q * 0.42);
+		float cr = smoothstep(0.07, 0.0, v.y - v.x);
+		c = mix(c, c * 1.18 + vec3(0.04, 0.06, 0.08), fbm(q * 0.6));
+		c = mix(c, vec3(0.88, 0.97, 1.0), cr * 0.75);
+		float sp = step(0.985, h21(floor(q * 6.0)));
+		glow += vec3(0.5, 0.8, 1.0) * sp * (0.5 + 0.5 * sin(TIME * 3.0 + h21(floor(q * 6.0)) * 40.0));
+	} else if (style == 3) {    // 똥 화산: 식은 검은 바위 + 번쩍이는 용암 틈
+		vec2 v = vor(q * 0.5);
+		float cr = smoothstep(0.11, 0.0, v.y - v.x);
+		c *= 0.75 + fbm(q * 1.4) * 0.6;
+		float pulse = 0.65 + 0.35 * sin(TIME * 1.8 + h21(floor(q * 0.5)) * 6.0);
+		c = mix(c, vec3(1.0, 0.45, 0.08), cr);
+		glow += vec3(1.0, 0.38, 0.05) * cr * pulse * 1.2;
+	} else if (style == 4) {    // 드래곤 본거지: 보라 바위와 반짝이는 금화
+		float vein = smoothstep(0.05, 0.0, abs(fbm(q * 0.9) - 0.5));
+		c = mix(c, c * 1.5 + vec3(0.05, 0.0, 0.1), fbm(q * 0.5));
+		glow += vec3(0.7, 0.35, 1.0) * vein * 0.7;
+		float coin = step(0.965, h21(floor(q * 3.5)));
+		vec2 cf = fract(q * 3.5) - 0.5;
+		c = mix(c, vec3(1.0, 0.8, 0.2), coin * smoothstep(0.3, 0.2, length(cf)));
+		glow += vec3(1.0, 0.8, 0.2) * coin * smoothstep(0.3, 0.2, length(cf)) * (0.3 + 0.3 * sin(TIME * 4.0 + h21(floor(q * 3.5)) * 30.0));
+	} else if (style == 5) {    // 둥지: 짚과 나뭇가지 결
+		vec2 r = vec2(q.x * 0.8 + q.y * 0.6, q.y * 0.8 - q.x * 0.6);
+		float st = vn(vec2(r.x * 1.5, r.y * 14.0));
+		float st2 = vn(vec2(r.x * 12.0, r.y * 1.2 + 40.0));
+		c = mix(c * 0.8, c * 1.35 + vec3(0.04, 0.02, 0.0), smoothstep(0.4, 0.75, st));
+		c = mix(c, vec3(0.45, 0.3, 0.17), smoothstep(0.7, 0.85, st2) * 0.6);
+	} else if (style == 6) {    // 제단: 금빛 마름모 타일과 반짝임
+		vec2 d = vec2(q.x + q.y, q.x - q.y) * 0.5;
+		vec2 cf = fract(d * 0.7);
+		float line = smoothstep(0.06, 0.02, min(min(cf.x, 1.0 - cf.x), min(cf.y, 1.0 - cf.y)));
+		c = mix(c, vec3(1.0, 0.82, 0.3), line * 0.55);
+		c *= 0.9 + 0.2 * h21(floor(d * 0.7));
+		glow += vec3(1.0, 0.8, 0.3) * line * (0.15 + 0.15 * sin(TIME * 2.0 + length(q) * 0.5));
+	} else if (style == 7) {    // 구름 왕국: 몽글몽글 구름 바닥
+		float cl = fbm(q * 0.35 + vec2(TIME * 0.03, 0.0));
+		c = mix(c, vec3(0.98, 0.98, 1.0), smoothstep(0.45, 0.7, cl) * 0.85);
+		c = mix(c, c * 0.88, smoothstep(0.7, 0.35, cl) * 0.4);
+	} else if (style == 8) {    // 우주 똥별: 은하 안개와 반짝 별
+		float neb = fbm(q * 0.3);
+		c = mix(c * 0.55, vec3(0.5, 0.25, 0.75) * 0.55, neb);
+		float s1 = step(0.975, h21(floor(q * 7.0)));
+		glow += vec3(0.8, 0.9, 1.0) * s1 * (0.4 + 0.6 * sin(TIME * 3.0 + h21(floor(q * 7.0) + 3.0) * 50.0));
+		glow += vec3(0.4, 0.2, 0.7) * smoothstep(0.55, 0.8, neb) * 0.25;
+	} else if (style == 9) {    // 그림자 제국: 보라 룬 금
+		vec2 v = vor(q * 0.45);
+		float cr = smoothstep(0.05, 0.0, v.y - v.x);
+		c *= 0.8 + fbm(q * 1.2) * 0.5;
+		glow += vec3(0.65, 0.2, 1.0) * cr * (0.7 + 0.3 * sin(TIME * 2.5 + length(q))) * 1.3;
+		c = mix(c, vec3(0.55, 0.2, 0.85), cr * 0.6);
+	}
 	float half_arena = %.1f;
 	float outside = step(half_arena, max(abs(wp.x), abs(wp.z)));
 	c = mix(c, vec3(0.16, 0.1, 0.13), outside);
 	ALBEDO = c;
+	EMISSION = glow * (1.0 - outside);
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.1;
 }
@@ -271,6 +356,7 @@ void fragment() {
 	m.shader = sh
 	m.set_shader_parameter("stone", ST.ground)
 	m.set_shader_parameter("bricks", ST.bricks)
+	m.set_shader_parameter("style", ["yard", "forest", "ice", "lava", "lair", "nest", "altar", "cloud", "space", "shadow"].find(String(ST.props)))
 	_ground.material_override = m
 	add_child(_ground)
 	# 성벽 (마당 둘레)
@@ -1190,6 +1276,7 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 			_:
 				_bosses[e.id] = _make_captain()
 		# 대마왕은 8·9번 무대처럼 무대 색이 정해진 곳에서만 꾸며요 (1~5번 대마왕 모습은 그대로)
+		_boss_aura(_bosses[e.id], e.kind in ["demon", "mutant", "octo"])
 		if rules != null and e.kind != "mutant" and e.kind != "octo" and (e.kind != "demon" or (not ST.has("final") and rules.boss_color("demon").a > 0.0)):
 			_stage_boss_look(_bosses[e.id], rules.boss_color(String(e.kind)))
 	var n: Node3D = _bosses[e.id]
@@ -1203,6 +1290,11 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 	if e.has("skill_zones"):    # 스킬 준비 중: 부들부들 커졌다 작아졌다 (곧 터진다는 신호)
 		n.scale *= 1.0 + 0.1 * sin(_t * 22.0)
 	var body: Node3D = n.get_node("Body")
+	if n.has_node("Aura"):
+		var au: Node3D = n.get_node("Aura")
+		au.rotation.y = _t * 0.9
+		var pu := 1.0 + 0.06 * sin(_t * 4.0)
+		au.scale = Vector3(pu, 1.0, pu)
 	var white: bool = e.flash > 0.0
 	for part in n.get_meta("parts"):
 		var mi: MeshInstance3D = part
@@ -1230,6 +1322,26 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 	if e.has("dash") and e.dash < 0.0:
 		n.scale *= Vector3(0.9, 0.9, 1.25)
 	body.position.y = absf(sin(_t * 5.0)) * 0.08
+
+
+## 보스 발밑 기운: 무대 색으로 빛나는 고리 두 겹과 사방 뾰족 빛 (불투명이라 어느 렌더러에서도 안 끊겨요)
+const AURA_COLORS := {"yard": Color(1.0, 0.35, 0.3), "forest": Color(0.6, 1.0, 0.3), "ice": Color(0.5, 0.9, 1.0), "lava": Color(1.0, 0.5, 0.1),
+	"lair": Color(0.75, 0.4, 1.0), "nest": Color(1.0, 0.7, 0.35), "altar": Color(1.0, 0.85, 0.3), "cloud": Color(1.0, 0.95, 0.6),
+	"space": Color(0.5, 1.0, 0.8), "shadow": Color(0.8, 0.3, 1.0)}
+
+
+func _boss_aura(n: Node3D, big: bool) -> void:
+	var col: Color = AURA_COLORS.get(String(ST.props), Color(1, 0.4, 0.3))
+	var au := Node3D.new()
+	au.name = "Aura"
+	n.add_child(au)
+	var r := 1.5 if big else 1.25
+	Kit.torus(au, r - 0.05, r + 0.05, col, Vector3(0, 0.03, 0), 0.9, false)
+	Kit.torus(au, r * 0.72 - 0.03, r * 0.72 + 0.03, col.lightened(0.15), Vector3(0, 0.03, 0), 0.7, false)
+	for k in 8:
+		var a := k * TAU / 8.0
+		var sp := Kit.spike(au, 0.09, 0.32 if k % 2 == 0 else 0.2, col, Vector3(cos(a) * (r + 0.12), 0.04, sin(a) * (r + 0.12)), Vector3(cos(a), 0.0, sin(a)), false)
+		sp.material_override = Kit.mat(col, 1.0)
 
 
 ## 무대마다 중간 보스 모습이 달라요: 몸 색 + 무대 장식 (숲 = 버섯과 새싹, 얼음 = 고드름, 화산 = 불꽃)
