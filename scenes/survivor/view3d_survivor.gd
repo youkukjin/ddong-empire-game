@@ -1285,6 +1285,10 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 	var to: Vector3 = hero3 - p
 	n.rotation.y = atan2(to.x, to.z)
 	var s: float = e.radius * 3.0 * K / 2.0
+	if e.kind == "bat":    # 박쥐 왕은 졸개와 헷갈리지 않게 더 크게, 무사 대장도 살짝
+		s *= 1.5
+	elif e.kind == "captain":
+		s *= 1.22
 	var squash := 1.0 + sin(_t * 6.0) * 0.04
 	n.scale = Vector3(s, s * squash, s)
 	var age: float = _t - float(n.get_meta("born", -9.0))
