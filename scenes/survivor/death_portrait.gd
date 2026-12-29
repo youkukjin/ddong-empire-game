@@ -11,7 +11,7 @@ const SWEAT := Color(0.55, 0.85, 1.0)
 const INK := Color(0.1, 0.05, 0.04)
 
 
-static func make(hid: String, size: Vector2) -> SubViewportContainer:
+static func make(hid: String, size: Vector2, muscle := {}) -> SubViewportContainer:
 	var box := SubViewportContainer.new()
 	box.stretch = true
 	box.size = size
@@ -37,6 +37,7 @@ static func make(hid: String, size: Vector2) -> SubViewportContainer:
 	vp.add_child(cam)
 	var rig := Rig.new()
 	rig.hid = hid
+	rig.muscle = muscle
 	rig.cam = cam
 	rig.aspect = size.x / size.y
 	vp.add_child(rig)
@@ -45,6 +46,7 @@ static func make(hid: String, size: Vector2) -> SubViewportContainer:
 
 class Rig extends Node3D:
 	var hid := "kid"
+	var muscle := {}         # 똥건이 이번 판에 키운 근육
 	var cam: Camera3D
 	var aspect := 1.0
 	var hero: Node3D
@@ -62,6 +64,8 @@ class Rig extends Node3D:
 		hero = HeroModels.make_dressed(hid)
 		hero.rotation.y = deg_to_rad(-18.0)
 		add_child(hero)
+		if hero.has_method("set_muscle"):
+			hero.set_muscle(muscle, true)
 		body = hero.get("_body")
 		gag = HeroModels.gag_of(hero)
 		if body == null:
@@ -79,8 +83,9 @@ class Rig extends Node3D:
 		var h := _top + 0.9    # 위에 별·땀 자리
 		var w := _half * 2.0 + 0.9
 		var need := maxf(h, w / aspect)
-		var dist := need * 0.5 / tan(deg_to_rad(15.0)) * 0.92
-		var cy := h * 0.5 - 0.1
+		var grown: bool = not (muscle.values().max() in [null, 0])    # 근육이 커진 똥건은 조금 더 멀리, 늘어진 주먹까지 보이게
+		var dist := need * 0.5 / tan(deg_to_rad(15.0)) * (1.12 if grown else 0.92)
+		var cy := h * 0.5 - (0.4 if grown else 0.1)
 		cam.look_at_from_position(Vector3(0, cy + 0.35, dist), Vector3(0, cy, 0), Vector3.UP)
 		_x_eyes()
 		_stars = Node3D.new()

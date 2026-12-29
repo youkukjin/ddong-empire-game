@@ -71,6 +71,11 @@ var xp_bar: ProgressBar
 var muscle_bar: ProgressBar    # 똥건 전용 근육 게이지 (표시만)
 var muscle_text: Label
 var _muscle_prev := 0.0
+var _muscle_n := 0
+const MUSCLE_NEXT := {"arm": "다음 근육: 팔", "leg": "다음 근육: 다리", "belly": "다음 근육: 배", "head": "다음 근육: 머리"}
+## 근육이 커질 때 나오는 한마디 (부위마다 1~3단계)
+const MUSCLE_WORDS := {"arm": ["팔 불끈!", "알통 빵빵!", "왕팔뚝 완성!"], "leg": ["다리 불끈!", "말벅지!", "왕다리 완성!"],
+	"belly": ["배 불끈!", "배가 탱탱!", "강철 배 완성!"], "head": ["머리 불끈!", "돌머리!", "왕머리 완성!"]}
 var time_label: Label
 var storm_label: Label
 var affinity_label: Label    # 무대 궁합 표시 (좋음 초록 / 나쁨 빨강)
@@ -394,14 +399,15 @@ func _refresh_hud() -> void:
 	muscle_bar.visible = is_gun
 	muscle_text.visible = is_gun
 	if is_gun:
-		muscle_bar.max_value = Rules.MUSCLE_MAX + rules.muscle_max_add
-		muscle_bar.value = rules.muscle
-		var full: bool = rules.god_left > 0.0
-		muscle_text.text = "근육 +%d%%%s" % [roundi(rules.muscle * 100.0), " 최대" if full else ""]
-		if rules.muscle < _muscle_prev - 0.01:    # 맞아서 줄면 바가 번쩍
-			muscle_bar.modulate = Color(1, 0.4, 0.4)
+		muscle_bar.max_value = 1.0
+		muscle_bar.value = rules.muscle_gauge
+		var mn: String = rules.muscle_next()
+		muscle_text.text = "온몸 근육 완성!" if mn == "" else String(MUSCLE_NEXT[mn])
+		if rules.muscle_gauge < _muscle_prev - 0.01:
+			muscle_bar.modulate = Color(1, 0.4, 0.4) if rules.muscle_total() == _muscle_n else Color(1.6, 1.5, 0.9)    # 맞아서 줄면 빨강, 근육이 커지면 노랑
 		muscle_bar.modulate = muscle_bar.modulate.lerp(Color.WHITE, 0.15)
-		_muscle_prev = rules.muscle
+		_muscle_prev = rules.muscle_gauge
+		_muscle_n = rules.muscle_total()
 	var left: float = maxf(Rules.BOSS_TIME - rules.time, 0.0)
 	if rules.odd != "":
 		time_label.text = time_text(maxf(OddDay.secs() - rules.time, 0.0))
@@ -686,6 +692,18 @@ func _on_event(ev: Dictionary) -> void:
 			impact(CENTER, "쿵!", Color(1, 0.8, 0.3), 0.7)
 			if view3d:
 				view3d.on_headbutt(ev.radius, bool(ev.get("evolved", false)))
+		"muscle":
+			_sfx("power", 0.9 + 0.12 * int(ev.lv), -4.0)
+			if view3d:
+				view3d.on_muscle(String(ev.part), int(ev.lv))
+				view3d.comic(CENTER + Vector2(0, -190), MUSCLE_WORDS[ev.part][int(ev.lv) - 1], Color(1, 0.78, 0.4), 0.8)
+		"deflect":
+			_sfx("jump", 1.6, -8.0, 0.1)
+			if view3d:
+				view3d.on_deflect(ev.pos)
+				if _gag_cd <= 0.0:
+					_gag_cd = 0.8
+					view3d.comic(world_to_screen(ev.pos) + Vector2(0, -60), "팅!", Color(1, 0.9, 0.5), 0.5)
 		"guard":
 			if view3d:
 				view3d.on_guard(ev.hits, bool(ev.evolved))
@@ -1767,10 +1785,31 @@ func _death_portrait(badge: Control = null, small := false) -> Control:
 	if badge:
 		badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		col.add_child(badge)
-	var v := DeathPortrait.make(rules.hero_id, Vector2(300, 210) if small else Vector2(480, 340))
+	var v := DeathPortrait.make(rules.hero_id, Vector2(300, 210) if small else Vector2(480, 340), rules.muscle_lv)
 	v.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(v)
+	if rules.hero_id == "ddonggun":
+		col.add_child(_muscle_badge())
 	return col
+
+
+## 똥건 "오늘의 몸매" (2026-12-29): 이번 판에 어디를 많이 썼는지 이름과 부위별 단계
+func _muscle_badge() -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	var l := Label.new()
+	l.name = "MuscleTitle"
+	l.text = "오늘의 몸매: %s" % rules.muscle_title()
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(l, 32, Color(0.75, 0.3, 0.05), Color.WHITE, 5)
+	v.add_child(l)
+	var m: Dictionary = rules.muscle_lv
+	var d := Label.new()
+	d.text = "팔 %d  다리 %d  배 %d  머리 %d" % [int(m.arm), int(m.leg), int(m.belly), int(m.head)]
+	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Cute.style_label(d, 25, Cute.COCOA)
+	v.add_child(d)
+	return v
 
 
 ## 내 국기와 이름 (결과 창 위쪽)

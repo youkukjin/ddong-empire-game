@@ -880,7 +880,7 @@ func _run() -> void:
 		while not rgun.choices.is_empty():
 			rgun.choose(0)
 		rgun.hp = maxf(rgun.hp, 20.0)
-	check(rgun.kills >= 20 and gk.has("headbutt") and rgun.muscle > 0.0, "똥건: 근접 스킬로 적을 쓸고 근육 게이지가 차요 (%d마리, 근육 %.2f)" % [rgun.kills, rgun.muscle])
+	check(rgun.kills >= 20 and gk.has("headbutt") and rgun.muscle_total() >= 1 and rgun.muscle > 0.0, "똥건: 근접 스킬로 적을 쓸면 많이 쓴 근육이 커져요 (%d마리, %s)" % [rgun.kills, rgun.muscle_lv])
 	check(rgun.flies.size() == (8 if rgun.evolved.has("dungfly") else 2 + 5), "똥건: 똥파리 레벨5면 7마리 (진화하면 8마리)")
 	# 똥연 [제안]: 광선검·UFO·별 위성·별가루·염력·중력
 	var ryeon = Rules.new(43)
@@ -914,7 +914,33 @@ func _run() -> void:
 	var e30 := {"pos": Vector2(900, 900), "hp": 1.0, "boss": false, "kind": "warrior", "radius": 20.0, "id": 777}
 	rgun2.enemies.append(e30)
 	rgun2._on_kill(e30, [])
-	check(rgun2.hp > 10.0 and rgun2.muscle > 0.0, "똥건: 100마리 처치하면 체력 회복, 근육 게이지 +")
+	check(rgun2.hp > 10.0 and rgun2.muscle_gauge > 0.0, "똥건: 100마리 처치하면 체력 회복, 근육 게이지 +")
+	# 쓰는 근육이 커진다 (2026-12-29)
+	for part in Rules.MUSCLE_PARTS:
+		var rm = Rules.new(44)
+		rm.set_hero("ddonggun")
+		rm._muscle_add(part, 5.0)
+		var mev := []
+		rm._muscle_fill(rm.muscle_need(), mev)
+		check(int(rm.muscle_lv[part]) == 1 and rm.muscle_total() == 1 and mev.size() == 1 and mev[0].part == part and is_equal_approx(rm.muscle, 0.04), "똥건: 가장 많이 쓴 부위(%s)가 커지고 공격력 +4%%" % part)
+		rm.muscle_gauge = 0.5
+		rm._muscle_hit()
+		check(rm.muscle_total() == 1 and rm.muscle_gauge < 0.5, "똥건: 맞아도 커진 근육은 그대로, 게이지만 줄어요")
+		for i in 20:
+			rm._muscle_fill(rm.muscle_need(), mev)
+		check(rm.muscle_done() and mev.size() == 12 and is_equal_approx(rm.muscle, 0.2) and rm.muscle_next() == "" and rm.muscle_title() == "완벽 몸짱 똥건", "똥건: 부위마다 3단계까지, 공격력은 +20%에서 멈춰요")
+	var rbounce = Rules.new(45)
+	rbounce.set_hero("ddonggun")
+	rbounce.muscle_lv.belly = 3
+	var bounced := 0
+	for i in 60:
+		rbounce.invuln = 0.0
+		rbounce.hp = 100.0
+		rbounce.eshots = [{"id": i, "pos": rbounce.hero + Vector2(5, 0), "vel": Vector2(-200, 0), "dmg": 10.0, "life": 2.0}]
+		rbounce._eshots_tick(0.01, [])
+		if not rbounce.eshots.is_empty() and rbounce.eshots[0].has("back"):
+			bounced += 1
+	check(bounced > 35 and bounced < 60, "똥건: 배가 3단계면 똥 총알을 대부분 튕겨 내요 (%d/60)" % bounced)
 	# 쌍둥이 똥(금왕관): 모든 영웅의 시작 스킬 여섯이 개수/메아리로 늘어나는지 (2026-12-06)
 	for hid in Rules.HERO_KITS:
 		for wid in Rules.HERO_KITS[hid]:

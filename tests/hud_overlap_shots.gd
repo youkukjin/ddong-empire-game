@@ -32,7 +32,7 @@ func _main() -> void:
 	sv.rules.time = 200.0
 	sv.rules.hp = 9999.0
 	sv.rules.max_hp = 9999.0
-	sv.rules.muscle = 0.2
+	sv.rules.muscle_gauge = 0.7
 	sv.rules.dmg_by = {"dumbbell": 1796.0, "charge": 942.0, "fly": 614.0, "fart": 457.0}
 	sv.rules.spawn_enemy("demon", sv.rules.hero + Vector2(0, -300))
 	sv.affinity_label.text = "궁합 좋음! 강해요 +1"

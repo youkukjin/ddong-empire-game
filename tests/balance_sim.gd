@@ -53,6 +53,8 @@ func _run(hid: String, st: int, hlv: int, slv: int, sd: int, limit: float) -> Di
 		sk[sid] = slv
 		sks[sid] = int(_arg("sstar", "0"))    # 스킬 초월 ★
 	r.apply_skill_levels(sk, sks)
+	if _arg("raid", "") != "":    # raid=mutant / octo: 레이드 보스 한 판
+		r.start_raid(_arg("raid", ""))
 	var t := 0.0
 	var dt := 1.0 / 20.0
 	while t < limit and r.outcome() == Rules.Outcome.ONGOING and not (r.boss_defeated and _arg("endless", "0") == "0"):
@@ -84,11 +86,11 @@ func _run(hid: String, st: int, hlv: int, slv: int, sd: int, limit: float) -> Di
 		while not r.choices.is_empty() and guard < 5:
 			r.choose(_pick(r))
 			guard += 1
-	var won: bool = r.boss_defeated
+	var won: bool = r.boss_defeated or r.raid_won
 	var b: Dictionary = r.boss()
 	if _arg("verbose", "0") == "1":
 		print("  seed %d: won=%s t=%d hp=%d/%d boss=%s lv=%d" % [sd, won, t, r.hp, r.max_hp, ("%d/%d" % [b.hp, b.max_hp]) if not b.is_empty() else "-", r.level])
-	return {"won": won, "t": t, "coins": r.earned_coins(), "kills": r.kills, "lv": r.level, "base": float(r.coins_before_endless) if won else 0.0, "cm": float(Rules.STAGES[st].get("coin", 1.0))}
+	return {"won": won, "t": t, "coins": r.earned_coins(), "kills": r.kills, "lv": r.level, "muscle": r.muscle_lv.values() if "muscle_lv" in r else [0, 0, 0, 0], "base": float(r.coins_before_endless) if won else 0.0, "cm": float(Rules.STAGES[st].get("coin", 1.0))}
 
 
 func _main() -> void:
@@ -110,6 +112,7 @@ func _main() -> void:
 			var kk := 0.0
 			var wb := 0.0
 			var cm := 1.0
+			var ms := [0.0, 0.0, 0.0, 0.0]    # 똥건 근육 단계 평균 (팔·다리·배·머리)
 			for sd in seeds:
 				var o := _run(hid, st, hlv, slv, sd, limit)
 				w += 1 if o.won else 0
@@ -118,5 +121,9 @@ func _main() -> void:
 				kk += o.kills
 				wb += o.base
 				cm = o.cm
+				for mi in 4:
+					ms[mi] += float(o.muscle[mi]) / seeds
+			if hid == "ddonggun":
+				print("  근육 팔 %.1f 다리 %.1f 배 %.1f 머리 %.1f = 모두 %.1f번" % (ms + [ms[0] + ms[1] + ms[2] + ms[3]]))
 			print("%s st%d hlv%d slv%d: win %d%% time %ds kills %d coins %d | win-base %d (x%.2f = %d)" % [hid, st + 1, hlv, slv, 100 * w / seeds, tt / seeds, kk / seeds, cc / seeds, (wb / w) if w > 0 else 0, cm, (wb / w * cm) if w > 0 else 0])
 	quit(0)

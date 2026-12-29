@@ -37,7 +37,7 @@ func _main() -> void:
 	if sv.overlay_root.has_node("Cards"):
 		sv.overlay_root.get_node("Cards").visible = false
 	await _save("in-game")
-	sv.rules.muscle = 0.18
+	sv.rules.muscle_lv = {"arm": 2, "leg": 1, "belly": 1, "head": 0}
 	await create_timer(0.3).timeout
 	await _save("in-game-muscle")
 	sv.rules.god_left = 30.0

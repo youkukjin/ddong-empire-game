@@ -613,3 +613,40 @@ Lv %d 로 올랐어요!|Reached Lv %d!
 황금 불꽃 변기|Golden Flame Toilet
 똥전 %d개 모았어요! '캐릭터 강하게'에서\n똥전으로 영웅을 더 세게 만들 수 있어요.|You have %d Poop Coins! Use 'Power Up'\nto make your hero stronger with them.
 각성\n%d%%|Awaken\n%d%%
+다음 근육: 팔|Next muscle: Arms
+다음 근육: 다리|Next muscle: Legs
+다음 근육: 배|Next muscle: Belly
+다음 근육: 머리|Next muscle: Head
+온몸 근육 완성!|Full-body muscles done!
+팔 불끈!|Arm pump!
+알통 빵빵!|Bulging biceps!
+왕팔뚝 완성!|Mega arms complete!
+다리 불끈!|Leg pump!
+말벅지!|Thunder thighs!
+왕다리 완성!|Mega legs complete!
+배 불끈!|Belly pump!
+배가 탱탱!|Bouncy belly!
+강철 배 완성!|Steel belly complete!
+머리 불끈!|Head pump!
+돌머리!|Rock head!
+왕머리 완성!|Mega head complete!
+팅!|Ting!
+오늘의 몸매: %s|Today's build: %s
+팔 %d  다리 %d  배 %d  머리 %d|Arms %d  Legs %d  Belly %d  Head %d
+말랑말랑 똥건|Squishy Mighty
+완벽 몸짱 똥건|Perfect-Body Mighty
+골고루 튼튼 똥건|All-Round Mighty
+꿈틀 알통 똥건|Budding-Biceps Mighty
+불끈 팔뚝 똥건|Big-Arm Mighty
+왕팔뚝 똥건|Mega-Arm Mighty
+씽씽 다리 똥건|Speedy-Leg Mighty
+튼튼 말벅지 똥건|Thunder-Thigh Mighty
+쿵쿵 왕다리 똥건|Stomping Mega-Leg Mighty
+볼록 배 똥건|Round-Belly Mighty
+탱탱 배 똥건|Bouncy-Belly Mighty
+강철 왕배 똥건|Steel-Belly Mighty
+단단 머리 똥건|Hard-Head Mighty
+돌머리 똥건|Rock-Head Mighty
+왕머리 똥건|Mega-Head Mighty
+많이 쓴 근육이 판 끝까지 커져요! 커질 때마다 공격력 +4%(최대 +20%), 100마리마다 체력 2% 회복|Muscles you use most grow! +4% attack each (max +20%). Heal 2% HP per 100 kills
+근육이 커질 때마다 공격력 +2.4% 더 (최대 +12%), 방어력 +3%|+2.4% more attack per muscle growth (max +12%), +3% defense

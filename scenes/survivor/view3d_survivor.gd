@@ -1948,6 +1948,8 @@ func _sync_eshots(rules) -> void:
 			_eshots[sh.id] = m
 		m.position = to3(sh.pos, 0.8)
 		m.scale = Vector3.ONE
+		if sh.has("back") and sh.has("vel"):    # 똥건 배에 튕겨 나가는 중
+			(m.get_node("arrow") as Node3D).rotation.y = -atan2(float(sh.vel.y), float(sh.vel.x))
 	for id in _eshots.keys():
 		if not seen.has(id):
 			(_eshots[id] as Node3D).queue_free()
@@ -2285,6 +2287,22 @@ func _pushup_fx(radius: float) -> void:
 	_star_burst(r * 0.8, 6)
 	burst(hero3 + Vector3(0, 0.3, 0), Color(0.8, 0.65, 0.45), 10, 1.2)
 	shake(0.18, 0.22)
+
+
+## 똥건 근육이 한 단계 커지는 순간: 그 부위에서 별과 조각이 팡! (몸은 hero_models 가 출렁이며 커져요)
+func on_muscle(part: String, lv: int) -> void:
+	var h: float = {"arm": 1.0, "leg": 0.3, "belly": 0.7, "head": 1.5}[part]
+	var col := Color(1.0, 0.6, 0.3)
+	burst(hero3 + Vector3(0, h, 0), col, 8 + lv * 3, 0.9 + lv * 0.1)
+	_star_burst(1.3 + lv * 0.25, 5 + lv)
+	_shock(hero3, 1.2 + lv * 0.3, Color(1.0, 0.75, 0.35), 0.35)
+	shake(0.06 + lv * 0.02, 0.16)
+
+
+## 똥 총알이 배에 맞고 팅!
+func on_deflect(at: Vector2) -> void:
+	_hit_star(to3(at, 0.8), 0.7, Color(1, 0.85, 0.35), 0.26)
+	_cast(_face3, 0.0, 0.14, 0.0)
 
 
 func _act_start(kind: String, dur: float, dir: Vector3, reach: float) -> void:
@@ -3846,7 +3864,8 @@ func _update_hero_mark() -> void:
 	_hero_mark.scale = Vector3.ONE * s
 	var pulse := 1.0 + 0.06 * sin(_t * 6.0)
 	_hero_mark.get_child(0).scale = Vector3(pulse, 0.25, pulse)
-	_hero_arrow.position = Vector3(0, 2.3 + 0.1 * sin(_t * 5.0), 0)
+	var rise: float = prince3d.muscle_rise() * 0.62 if prince3d.has_method("muscle_rise") else 0.0
+	_hero_arrow.position = Vector3(0, 2.3 + rise + 0.1 * sin(_t * 5.0), 0)
 
 
 ## 고른 캐릭터 모습으로 바꿔요
@@ -4182,6 +4201,8 @@ func sync(rules, delta: float) -> void:
 		set_hero_fx(rules.hero_id)
 	HeroModels.apply_gear(prince3d, {"armor": int(rules.passives.get("armor", 0)), "cape": int(rules.passives.get("cape", 0)),
 		"crown": int(rules.passives.get("crown", 0)) if rules.hero_id == "prince" else 0, "thorns": int(rules.weapons.get("thorns", 0)), "equip": rules.equip_ids})
+	if prince3d.has_method("set_muscle"):    # 똥건: 많이 쓴 근육이 커져요
+		prince3d.set_muscle(rules.muscle_lv)
 	hero3 = to3(rules.hero)
 	prince3d.position = hero3
 	_update_hero_mark()
@@ -4335,7 +4356,7 @@ func sync(rules, delta: float) -> void:
 			if ln < lmm.instance_count:
 				var lv: Vector2 = sh.vel
 				var lyaw := atan2(lv.x, lv.y)
-				var ls: float = LOOK_SIZE[look] * clampf(float(sh.r) / 13.0, 0.85, 1.5) * born
+				var ls: float = LOOK_SIZE[look] * clampf(float(sh.r) / 13.0, 0.85, 1.5) * float(sh.get("big", 1.0)) * born
 				var lb := Basis(Vector3.UP, lyaw)
 				match look:
 					"pebble":

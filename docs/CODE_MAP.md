@@ -123,7 +123,7 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 | 찾는 것 | 위치 |
 |---|---|
 | 능력치·키트·무기 6개 정의 | survivor_rules.gd HEROES["ddonggun"], HERO_KITS, WEAPONS(headbutt…musclearmor), DMG_LINE |
-| 근육 게이지·처치 회복 | survivor_rules.gd `muscle`, `MUSCLE_MAX`, `_on_kill`, `damage_mult`, `_ar` ; 화면 표시: survivor.gd `muscle_bar`·`muscle_text`(_build_hud/_refresh_hud, 똥건일 때만), 설명은 HEROES.skill(hero_select 세 줄) |
+| 근육 게이지·처치 회복 | survivor_rules.gd `MUSCLE_*` 상수, `muscle_lv`(부위 단계), `muscle_use`(운동량), `muscle_gauge`, `_muscle_fill`, `muscle_next`, `muscle_title`, `_on_kill`, `damage_mult`, `_ar`, 총알 튕김 `_eshots_tick`(이벤트 `deflect`), 커짐 이벤트 `muscle` ; 몸: hero_models.gd `_build_muscle`(머리·몸통·다리 묶음), `set_muscle`, `_muscle_pose`, 옷은 `gear_part`·`gear_on_muscle` ; 연출: view3d_survivor `on_muscle`·`on_deflect` ; 결과 창: survivor.gd `_muscle_badge`, death_portrait `muscle` ; 확인: tests/ddonggun_muscle_shots.gd·ddonggun_muscle_game_shots.gd ; 화면 표시: survivor.gd `muscle_bar`·`muscle_text`(_build_hud/_refresh_hud, 똥건일 때만), 설명은 HEROES.skill(hero_select 세 줄) |
 | 스킬 동작 | survivor_rules.gd tick 안 `# 똥건 [제안]` 블록, 똥파리는 flies 블록의 `orbit_flies` |
 | 3D 모습·각성 | hero_models.gd `_build_ddonggun`, `_build_god_form` ddonggun |
 | 스킬 그림 | icon3d.gd build() 안 headbutt·tackle·pushup·dungfly·mob·musclearmor 전용 그림 |

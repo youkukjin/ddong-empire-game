@@ -115,6 +115,8 @@ static func apply_gear(hero: Node3D, gear: Dictionary) -> void:
 			var a := TAU * i / 10.0
 			var d := Vector3(cos(a), 0.25, sin(a)).normalized()
 			Kit.spike(g, 0.06, 0.28, Color(0.88, 0.86, 0.75), Vector3(cos(a) * w * 0.85, h * 0.28, sin(a) * w * 0.8), d)
+	if hero.has_method("gear_on_muscle"):    # 똥건: 갑옷·망토·장신구는 몸통과 같이 커지게
+		hero.gear_on_muscle(g)
 
 
 ## 똥 옷장 장비 모양 (모자는 머리 위, 신발은 바닥 양쪽, 장신구는 목이나 옆)
@@ -513,6 +515,8 @@ static func _equip_models(root_g: Node3D, ids: Array, h: float, w: float, is_pri
 			_glove_on_hands(hero, String(id))    # 2026-12-06: 영웅마다 실제 손 위치에 (팔을 따라 움직여요)
 		elif String(id).begins_with("armor_"):
 			_generic_gear(g, String(id), h, w, _armor_spot(hero))
+		if hid == "ddonggun" and hero and hero.has_method("gear_part"):    # 모자는 머리와, 신발은 발과 같이 움직이게
+			hero.gear_part(root_g, n0, String(id))
 		if feet_x >= 0.0 and String(id).begins_with("shoe_"):    # 신발을 실제 발 위치로 (좌우 ±feet_x, 앞 feet_z)
 			for ci in range(n0, g.get_child_count()):
 				var m := g.get_child(ci) as Node3D
@@ -810,6 +814,7 @@ class HeroPoop extends Node3D:
 				Kit.sphere(_body, 0.3, Color(0.35, 0.5, 0.22), Vector3(0.1, top, 0), Vector3(1.2, 0.35, 1.0))
 			"ddonggun":
 				_build_ddonggun(s, top, face_y)
+				_build_muscle(s)
 			"ddongyeon":
 				_build_ddongyeon(s, top, face_y)
 		_s = s
@@ -817,7 +822,7 @@ class HeroPoop extends Node3D:
 		_face_y = face_y
 		_build_god_form(s, top, face_y)
 		if skin_deco != "":    # 스킨 장식 (2026-12-13 수집)
-			SkinModels.deco(_body, skin_deco, s, top, face_y)
+			SkinModels.deco(_mg.head if not _mg.is_empty() else _body, skin_deco, s, top, face_y)
 		_glow = Kit.sphere(self, 1.2, _god_col, Vector3(0, 0.8, 0), Vector3.ONE, 2.0, false)
 		_glow.material_override = Kit.mat(Color(_god_col.r, _god_col.g, _god_col.b, 0.1 if id == "kid" else 0.22), 2.0, 0.5, true, false)
 		_glow.visible = false
@@ -1054,6 +1059,195 @@ class HeroPoop extends Node3D:
 						st.add_vertex(p + n * off)
 		Kit._add(_body, st.commit(), col, Vector3.ZERO, Vector3.ONE, 0.0, false)
 
+	# ---- 쓰는 근육이 커진다! (2026-12-29) 부위: arm 팔, leg 다리, belly 배(가슴), head 머리. 단계 0~3
+	# 몸을 다 만든 뒤 조각을 머리·몸통 묶음에 나눠 담고 묶음만 키워요. 1단계 값이 0이면 예전 모습 그대로예요.
+	const M_ARM := [1.0, 1.28, 1.58, 1.95]                      # 팔 전체 크기
+	const M_LIFT := [0.0, 0.3, 0.5, 0.72]                       # 다리가 자라 몸이 올라가는 높이
+	const M_THIGH := [0.0, 0.25, 0.32, 0.4]                     # 허벅지 굵기
+	const M_BELLY := [Vector3.ONE, Vector3(1.16, 1.05, 1.2), Vector3(1.32, 1.1, 1.38), Vector3(1.52, 1.16, 1.6)]
+	const M_HEAD := [1.0, 1.2, 1.4, 1.65]
+	const M_NECK := 0.98                                        # 머리가 커지는 기준 높이(목)
+	var muscle := {"arm": 0, "leg": 0, "belly": 0, "head": 0}
+	var _mg := {}                  # {"head", "torso", "hips": [왼, 오], "feet": [왼, 오], "legs": [[허벅지, 종아리, 발] x2]}
+	var _mcur := {"arm": 0.0, "leg": 0.0, "belly": 0.0, "head": 0.0}    # 지금 보이는 단계 (부드럽게 따라가요)
+	var _mpop := {"arm": 9.0, "leg": 9.0, "belly": 9.0, "head": 9.0}    # 커진 뒤 지난 시간 (출렁이는 연출)
+	var _mdirty := true
+	var _msh := Vector3.ZERO       # 오른쪽 어깨 원래 자리
+
+	func _build_muscle(s: float) -> void:
+		var head := Node3D.new()
+		var torso := Node3D.new()
+		for c in _body.get_children():
+			var n := c as Node3D
+			if n == null or n == _arm_l or n == _arm_r or n == _flies:
+				continue
+			var mi := n as MeshInstance3D
+			var cy: float = (mi.transform * mi.get_aabb()).get_center().y if mi else n.position.y
+			_body.remove_child(n)
+			(head if cy > 0.95 * s else torso).add_child(n)
+		_body.add_child(torso)
+		_body.add_child(head)
+		_msh = _arm_r.position
+		_mg = {"head": head, "torso": torso, "hips": [], "feet": [], "legs": []}
+		var skin := Color(0.98, 0.72, 0.52)
+		for sx in [-1.0, 1.0]:
+			var hip := Node3D.new()
+			_body.add_child(hip)
+			var foot := Node3D.new()    # 신발이 여기 매달려요
+			hip.add_child(foot)
+			_mg.hips.append(hip)
+			_mg.feet.append(foot)
+			_mg.legs.append([Kit.sphere(hip, 1.0, skin), Kit.sphere(hip, 1.0, skin), Kit.sphere(hip, 1.0, skin)])
+		_muscle_pose()
+
+	## 근육 단계를 알려 줘요. snap 이면 출렁임 없이 바로 그 모습으로
+	func set_muscle(lv: Dictionary, snap := false) -> void:
+		if _mg.is_empty():
+			return
+		for p in muscle:
+			var v := clampi(int(lv.get(p, 0)), 0, 3)
+			if v != int(muscle[p]):
+				if v > int(muscle[p]) and not snap:
+					_mpop[p] = 0.0
+				muscle[p] = v
+				_mdirty = true
+			if snap and _mcur[p] != float(v):
+				_mcur[p] = float(v)
+				_mdirty = true
+		if snap:
+			_muscle_pose()
+
+	## 머리 꼭대기가 원래보다 얼마나 높아졌는지
+	func muscle_rise() -> float:
+		if _mg.is_empty():
+			return 0.0
+		return _mlift() + (_mval(M_HEAD, "head") - 1.0) * 1.3
+
+	func _mval(t: Array, p: String) -> Variant:
+		var v := clampf(float(_mcur[p]), 0.0, 3.0)
+		var i := mini(int(v), 2)
+		return lerp(t[i], t[i + 1], v - i)
+
+	func _mlift() -> float:
+		return float(_mval(M_LIFT, "leg"))
+
+	func _mwob(p: String) -> float:
+		var t: float = _mpop[p]
+		return 1.0 + sin(t * 16.0) * exp(-t * 4.5) * 0.28 if t < 1.2 else 1.0
+
+	func _muscle_step(delta: float) -> void:
+		for p in muscle:
+			var want := float(muscle[p])
+			if _mcur[p] != want:
+				_mcur[p] = lerpf(_mcur[p], want, 1.0 - exp(-delta * 9.0))
+				if absf(_mcur[p] - want) < 0.005:
+					_mcur[p] = want
+				_mdirty = true
+			if _mpop[p] < 1.2:
+				_mpop[p] += delta
+				_mdirty = true
+		if _mdirty:
+			_muscle_pose()
+		if int(muscle.leg) > 0:
+			for i in 2:    # 다리도 걸음에 맞춰 앞뒤로 (팔과 반대로)
+				(_mg.hips[i] as Node3D).rotation.x = sin(step_ph + i * PI) * 0.5 * walk
+
+	func _muscle_pose() -> void:
+		_mdirty = false
+		var lift := _mlift()
+		var up := Vector3(0, lift, 0)
+		var bk: Vector3 = _mval(M_BELLY, "belly")
+		bk = Vector3.ONE + (bk * _mwob("belly") - Vector3.ONE)
+		var bc := Vector3(0, 0.3, 0)    # 배는 아래쪽을 붙들고 위·옆·앞으로 커져요
+		var tt := Transform3D(Basis.from_scale(bk), up + bc - bc * bk)
+		(_mg.torso as Node3D).transform = tt
+		_god_form_at(tt)
+		var chest := (bk.y - 1.0) * 0.6
+		var hk: float = float(_mval(M_HEAD, "head")) * _mwob("head")
+		var neck := Vector3(0, M_NECK, 0)
+		var ht := Transform3D(Basis.from_scale(Vector3.ONE * hk), up + Vector3(0, chest, 0) + neck - neck * hk)
+		(_mg.head as Node3D).transform = ht
+		var ak: float = float(_mval(M_ARM, "arm")) * _mwob("arm")
+		# 머리나 배가 커지면 어깨가 옆으로 밀려나서 팔이 파묻히지 않아요
+		var out := _msh.x * maxf(bk.x, 1.0 + (hk - 1.0) * 0.55) + (ak - 1.0) * 0.1
+		for a in [[_arm_l, -1.0], [_arm_r, 1.0]]:
+			(a[0] as Node3D).position = Vector3(out * a[1], _msh.y + lift + chest, _msh.z * bk.z)
+			(a[0] as Node3D).scale = Vector3.ONE * ak
+		_flies.position = Vector3(0, _top + 0.4 + lift + chest + (_top - M_NECK) * (hk - 1.0), 0)
+		var on: bool = _mcur.leg > 0.02
+		var th: float = float(_mval(M_THIGH, "leg")) * _mwob("leg")
+		var hip_y := lift + 0.12
+		for i in 2:
+			var sx := -1.0 if i == 0 else 1.0
+			var hip: Node3D = _mg.hips[i]
+			var foot: Node3D = _mg.feet[i]
+			if not on:
+				hip.position = Vector3.ZERO
+				hip.rotation = Vector3.ZERO
+				foot.position = Vector3.ZERO
+			else:
+				hip.position = Vector3(sx * 0.46, hip_y, 0.06)
+				foot.position = Vector3(-sx * 0.6, -hip_y, -0.3)    # 신발은 원래 (0.6, 0, 0.48)에 있어요 → 발 위로
+			var ls: Array = _mg.legs[i]
+			for m in ls:
+				(m as Node3D).visible = on
+			if on:
+				var k := th / 0.25
+				(ls[0] as Node3D).position = Vector3(sx * 0.05 * k, -0.02 - lift * 0.12, 0.08 * k)
+				(ls[0] as Node3D).scale = Vector3(1.0, 0.95 + lift * 0.45, 1.05) * th
+				(ls[1] as Node3D).position = Vector3(sx * 0.03 * k, -hip_y + 0.12 + lift * 0.28, 0.02)
+				(ls[1] as Node3D).scale = Vector3(0.72, 0.62 + lift * 0.5, 0.75) * th
+				(ls[2] as Node3D).position = Vector3(0, -hip_y + 0.08, 0.14)
+				(ls[2] as Node3D).scale = Vector3(0.2, 0.11, 0.3) * (0.85 + 0.15 * k)
+		var g := _body.get_node_or_null("Gear")
+		if g:
+			var gh := g.get_node_or_null("GHead") as Node3D
+			if gh:
+				gh.transform = ht
+			var gt := g.get_node_or_null("GTorso") as Node3D
+			if gt:
+				gt.transform = tt
+
+	func _god_form_at(tt: Transform3D) -> void:
+		if _god_form:
+			_god_form.transform = tt
+
+	## 방금 만든 옷 조각(from 번째부터)을 부위에 맞게 옮겨요
+	func gear_part(g: Node3D, from: int, eid: String) -> void:
+		if _mg.is_empty() or not (eid.begins_with("hat_") or eid.begins_with("shoe_")):
+			return
+		var list: Array = []
+		for i in range(from, g.get_child_count()):
+			list.append(g.get_child(i))
+		var made: Array = get_meta("glove_nodes", [])
+		var gh := g.get_node_or_null("GHead") as Node3D
+		if gh == null and eid.begins_with("hat_"):
+			gh = Node3D.new()
+			gh.name = "GHead"
+			g.add_child(gh)
+		for c in list:
+			var n := c as Node3D
+			g.remove_child(n)
+			if eid.begins_with("hat_"):
+				gh.add_child(n)
+			else:
+				(_mg.feet[0 if n.position.x < 0.0 else 1] as Node3D).add_child(n)
+				made.append(n)    # 옷을 갈아입을 때 장갑처럼 같이 치워져요
+		set_meta("glove_nodes", made)
+		_mdirty = true
+
+	func gear_on_muscle(g: Node3D) -> void:
+		if _mg.is_empty():
+			return
+		var t := Node3D.new()
+		t.name = "GTorso"
+		for c in g.get_children():
+			if c.name != &"GHead":
+				g.remove_child(c)
+				t.add_child(c)
+		g.add_child(t)
+		_muscle_pose()
+
 	## (똥연 각성은 아래 _build_god_form 안에)
 	## 각성 모습: 꼬마 = 새싹이 활짝 핀 꽃 왕똥(초록 잎·알통, 왕관·망토는 왕자 것이라 안 씀), 설사 = 소용돌이 물보라와 불꽃 눈썹, 방귀 = 초록 핵 구름이 빙글빙글,
 	## 얼음 = 빛나는 얼음 결정 왕관과 눈꽃, 돌 = 용암이 갈라져 빛나는 거인 주먹
@@ -1173,6 +1367,8 @@ class HeroPoop extends Node3D:
 	func _process(delta: float) -> void:
 		if _flies:
 			_flies.rotation.y += delta * 3.0
+		if not _mg.is_empty():
+			_muscle_step(delta)
 		_t += delta
 		for sd in _sdrops:
 			# 맺히기(커짐) → 아래로 주르륵(길어짐) → 사라짐, 방울마다 시간차
@@ -1360,7 +1556,9 @@ class HeroPoop extends Node3D:
 			for m in _tiers:
 				m.material_override = Kit.mat(tint, (0.0 if id == "kid" else 0.5) if god else 0.0)
 		if god:
-			_glow.scale = Vector3.ONE * (1.0 + sin(_t * 6.0) * 0.08)
+			var big := 1.0 + muscle_rise() * 0.4    # 똥건: 몸이 커진 만큼 빛도 크게
+			_glow.scale = Vector3.ONE * (1.0 + sin(_t * 6.0) * 0.08) * big
+			_glow.position.y = 0.8 * big
 			_orbit.rotation.y = _t * (6.0 if id == "runny" else 2.5)
 
 
@@ -1880,6 +2078,16 @@ class Gag extends Node3D:
 					stomp.emit()
 					_sfx("hit", 0.45, -18.0)
 					_puff(Vector3(0, 0.05, 0), 2, Color(0.6, 0.55, 0.5))
+			"ddonggun":
+				# 다리 근육이 커지면 걸을 때마다 쿵쿵 (단계가 높을수록 크게)
+				var lg := int(host.get("muscle").leg)
+				var gst := int(floor(float(host.get("step_ph")) / PI))
+				if lg > 0 and gst != _last_step:
+					_puff(Vector3(-0.4 if gst % 2 else 0.4, 0.05, 0), lg, Color(0.7, 0.6, 0.48))
+					_sfx("hit", 0.6 - lg * 0.05, -26.0 + lg * 3.0)
+					if lg >= 2:
+						stomp.emit()
+				_last_step = gst
 			"prince":
 				if _cape:
 					_cape.rotation.x = 0.55 + sin(_t * 12.0) * 0.12

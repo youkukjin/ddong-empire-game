@@ -349,9 +349,9 @@ const HEROES := {
 		"skill": "단단: 방어력 +8%, 공격력 +8%", "desc": "튼튼해요! 스토리를 끝까지 깨도 열려요"},
 	"prince": {"name": "금똥왕 (똥 왕자)", "short": "신", "hp": 120.0, "speed": 1.1, "weapon": "beam", "cost": 2500, "stage": 6,
 		"skill": "왕의 힘: 공격력 +15%, 크리티컬 +4%, 각성 빨리", "desc": "철퇴도 들고 시작! 똥 제국에서 가장 강해요"},
-	# 똥건 [제안] 2026-12-02 아드님 그림. 근접 몸통 전용. 근육 게이지 + 50마리 처치마다 체력 2% 회복. docs/character-ddonggun.md
+	# 똥건 [제안] 2026-12-02 아드님 그림. 근접 몸통 전용. 쓰는 근육이 커져요 + 100마리 처치마다 체력 2% 회복. docs/character-ddonggun.md
 	"ddonggun": {"name": "똥건 (근육 똥)", "short": "근육", "hp": 134.0, "speed": 0.9, "weapon": "barbell", "cost": 3500, "stage": 8,
-		"skill": "근육 게이지: 잡을수록 공격력 +20%·범위 +10%까지 UP, 100마리마다 체력 2% 회복. 맞으면 3%씩 줄고 각성 땐 꽉 차요", "desc": "근육질 몸으로 부딪쳐요! 똥파리가 따라다녀요"},
+		"skill": "많이 쓴 근육이 판 끝까지 커져요! 커질 때마다 공격력 +4%(최대 +20%), 100마리마다 체력 2% 회복", "desc": "근육질 몸으로 부딪쳐요! 똥파리가 따라다녀요"},
 	# 똥연 [제안] 2026-12-03 아드님 그림. 외계 똥, 분홍 광선검. docs/character-ddongyeon.md
 	"ddongyeon": {"name": "똥연 (외계 똥)", "short": "외계", "hp": 115.0, "speed": 1.05, "weapon": "saber", "cost": 4500, "stage": 9,
 		"skill": "외계 두뇌: 크리티컬 +6%, 공격 속도 +5%", "desc": "광선검과 UFO로 싸우는 외계 똥! 별 위성이 따라다녀요"},
@@ -621,10 +621,110 @@ func pace() -> float:
 	return 10.0 + (time - BOSS_TIME) / 60.0 * 2.5    # 5분 뒤엔 더 빨리 늘어요
 
 
-## 똥건 근육 게이지 [제안]: 잡을수록 커지고(최대 +20%) 맞으면 줄어요. 범위와 공격력에 곱해져요.
+## 똥건 '쓰는 근육이 커진다!' (2026-12-29 오빠 "근육 커지는걸로 만들어보자", 수치는 모두 [제안], 표: docs/character-ddonggun.md 3-2)
+## 적을 잡아 게이지가 차면 그동안 가장 많이 쓴 부위가 한 단계 커져요(판 끝까지 유지). 부위마다 3단계.
+## 커질 때마다 공격력 +4%·범위 +2% (5번까지, 최대 +20%·+10%) + 부위 효과. 맞으면 게이지만 조금 줄어요.
 const MUSCLE_MAX := 0.2
-var muscle := 0.0
-var muscle_max_add := 0.0    # 특성 '근육 똥'으로 늘어나요
+const MUSCLE_STEP := 0.04
+const MUSCLE_PARTS := ["arm", "leg", "belly", "head"]
+const MUSCLE_PART_MAX := 3
+const MUSCLE_NEED := [20, 40, 80, 140, 220, 320]    # n번째로 커질 때 필요한 처치 수 (그 뒤로는 100마리씩 더)
+const MUSCLE_HIT_LOSS := 0.08    # 맞을 때 줄어드는 게이지 (필요한 양의 8%)
+## 스킬을 한 번 쓰면 그 부위에 쌓이는 운동량 (쿨타임이 긴 스킬일수록 한 번에 많이)
+const MUSCLE_USE := {"barbell": ["arm", 1.2], "tackle": ["leg", 2.4], "pushup": ["belly", 2.8], "musclearmor": ["belly", 0.8], "headbutt": ["head", 2.2]}
+const MUSCLE_RUN := 0.5          # 1초 뛸 때 다리에 쌓이는 운동량
+const MUSCLE_BARBELL := 0.18     # 팔 한 단계마다 아령 크기(맞는 넓이)
+const MUSCLE_SPEED := 0.04       # 다리 한 단계마다 이동 속도
+const MUSCLE_DEFLECT := [0.0, 0.3, 0.55, 0.8]    # 배 단계마다 똥 총알을 튕겨 낼 확률
+const MUSCLE_HEAD_R := 0.08      # 머리 한 단계마다 박치기 반지름
+const MUSCLE_HEAD_DMG := 0.1     # 머리 한 단계마다 박치기 피해
+const MUSCLE_RAID := 5.0         # 레이드: 보스 체력 전체를 깎는 동안 더 커지는 횟수
+var muscle := 0.0                # 지금 공격력 보너스 (커진 횟수로 정해져요)
+var muscle_max_add := 0.0        # 특성 '근육 똥'으로 늘어나요
+var muscle_lv := {"arm": 0, "leg": 0, "belly": 0, "head": 0}
+var muscle_use := {"arm": 0.0, "leg": 0.0, "belly": 0.0, "head": 0.0}
+var muscle_gauge := 0.0          # 다음에 커질 때까지 0~1
+
+
+func muscle_total() -> int:
+	return int(muscle_lv.arm) + int(muscle_lv.leg) + int(muscle_lv.belly) + int(muscle_lv.head)
+
+
+func muscle_done() -> bool:
+	return muscle_total() >= MUSCLE_PARTS.size() * MUSCLE_PART_MAX
+
+
+func muscle_need() -> float:
+	var n := muscle_total()
+	return float(MUSCLE_NEED[n]) if n < MUSCLE_NEED.size() else float(MUSCLE_NEED[-1]) + 100.0 * (n - MUSCLE_NEED.size() + 1)
+
+
+## 다음에 커질 부위: 지금까지 가장 많이 쓴 곳 (다 큰 곳은 빼요). 모두 다 컸으면 ""
+func muscle_next() -> String:
+	var best := ""
+	for p in MUSCLE_PARTS:
+		if int(muscle_lv[p]) < MUSCLE_PART_MAX and (best == "" or float(muscle_use[p]) > float(muscle_use[best])):
+			best = p
+	return best
+
+
+func _muscle_add(part: String, v: float) -> void:
+	muscle_use[part] = float(muscle_use[part]) + v
+
+
+## 공격력 보너스 다시 계산: 5번까지 +4%씩 (각성 중엔 꽉 찬 힘)
+func _muscle_refresh() -> void:
+	var full := MUSCLE_MAX + muscle_max_add
+	muscle = full if god_left > 0.0 else full * minf(muscle_total() * MUSCLE_STEP / MUSCLE_MAX, 1.0)
+
+
+func _muscle_fill(kill_n: float, ev: Array) -> void:
+	if muscle_done():
+		muscle_gauge = 1.0
+		return
+	muscle_gauge += kill_n / muscle_need()
+	if muscle_gauge < 1.0:
+		return
+	var part := muscle_next()
+	muscle_lv[part] = int(muscle_lv[part]) + 1
+	muscle_use[part] = 0.0    # 큰 곳은 처음부터 다시. 다른 곳에 쌓인 운동량은 남아서 골고루 쓰면 골고루 커져요
+	muscle_gauge = 1.0 if muscle_done() else 0.0
+	_muscle_refresh()
+	ev.append({"type": "muscle", "part": part, "lv": int(muscle_lv[part])})
+
+
+## 판이 끝났을 때 보여 주는 "오늘의 몸매" 이름
+func muscle_title() -> String:
+	var top := 0
+	var low := MUSCLE_PART_MAX
+	var tops: Array = []
+	for p in MUSCLE_PARTS:
+		var v := int(muscle_lv[p])
+		low = mini(low, v)
+		if v > top:
+			top = v
+			tops = [p]
+		elif v == top:
+			tops.append(p)
+	if top == 0:
+		return "말랑말랑 똥건"
+	if low >= 2:
+		return "완벽 몸짱 똥건"
+	if low >= 1 and tops.size() >= 2:
+		return "골고루 튼튼 똥건"
+	if tops.size() > 1:    # 같은 단계면 운동량이 더 쌓인 곳
+		tops.sort_custom(func(a, b) -> bool: return float(muscle_use[a]) > float(muscle_use[b]))
+	return {"arm": ["꿈틀 알통 똥건", "불끈 팔뚝 똥건", "왕팔뚝 똥건"], "leg": ["씽씽 다리 똥건", "튼튼 말벅지 똥건", "쿵쿵 왕다리 똥건"],
+		"belly": ["볼록 배 똥건", "탱탱 배 똥건", "강철 왕배 똥건"], "head": ["단단 머리 똥건", "돌머리 똥건", "왕머리 똥건"]}[tops[0]][top - 1]
+
+
+func _muscle_hit() -> void:
+	if not muscle_done():
+		muscle_gauge = maxf(muscle_gauge - MUSCLE_HIT_LOSS, 0.0)
+
+
+func muscle_speed() -> float:
+	return 1.0 + MUSCLE_SPEED * int(muscle_lv.leg)
 
 
 ## 사용자 레벨 보너스 (판을 시작할 때 한 번 읽어요: 공격력 배수, 받는 피해 배수)
@@ -796,7 +896,6 @@ func _god_special(delta: float, ev: Array) -> void:
 					_drop(at, 0.45 + k * 0.1, 90.0 * _ar(), 38.0, ev, Color(1.0, 0.45, 0.9), "슈우웅!", "ufo")
 				drops.back()["src"] = "god"
 		"ddonggun":
-			muscle = MUSCLE_MAX
 			if _god_fx_t <= 0.0:
 				_god_fx_t = 0.8
 				var rr := 130.0 * _ar()
@@ -894,9 +993,13 @@ func tick(delta: float, move: Vector2) -> Array:
 	if ns > 0 and god_left <= 0.0 and revive_calm <= 0.0:
 		hp -= max_hp * (tower_storm_rate() if tower else storm_rate_at(time, _normal_late_off())) * delta
 	god_left = maxf(god_left - delta, 0.0)
+	if hero_id == "ddonggun":
+		_muscle_refresh()
+		if move.length() > 0.05:
+			_muscle_add("leg", MUSCLE_RUN * delta)
 	_odd_tick(delta, ev)
 	if odd == "slippery":    # 얼음 바닥: 천천히 속도가 붙고 천천히 멈춰요
-		var sp: float = HERO_SPEED * bonus.speed * (god_speed() if god_left > 0.0 else 1.0)
+		var sp: float = HERO_SPEED * bonus.speed * muscle_speed() * (god_speed() if god_left > 0.0 else 1.0)
 		_odd_vel = _odd_vel.lerp(move.limit_length(1.0) * sp, 1.0 - exp(-ODD_ICE_GRIP * delta))
 		if _odd_vel.length() > 8.0:
 			hero += _odd_vel * delta
@@ -906,7 +1009,7 @@ func tick(delta: float, move: Vector2) -> Array:
 			hero = push_out(hero, HERO_RADIUS)
 	elif move.length() > 0.05:
 		var m := move.limit_length(1.0)
-		hero += m * HERO_SPEED * bonus.speed * (god_speed() if god_left > 0.0 else 1.0) * delta
+		hero += m * HERO_SPEED * bonus.speed * muscle_speed() * (god_speed() if god_left > 0.0 else 1.0) * delta
 		facing = m.normalized()
 		var half := ARENA / 2.0 - 40.0
 		hero = hero.clamp(Vector2(-half, -half), Vector2(half, half))
@@ -1623,9 +1726,27 @@ func _eshots_tick(delta: float, ev: Array) -> void:
 	for sh in eshots.duplicate():
 		sh.pos += sh.vel * delta
 		sh.life = float(sh.life) - delta
+		if sh.has("back"):    # 똥건 배에 맞고 튕겨 나간 총알: 이제 적이 맞아요
+			_src = "musclearmor"
+			for e in enemies:
+				if e.hp > 0.0 and (e.pos as Vector2).distance_to(sh.pos) < float(e.radius) + ARCHER_SHOT_R:
+					damage(e, 15.0, ev, 60.0)
+					sh.life = 0.0
+					break
+			if float(sh.life) <= 0.0:
+				eshots.erase(sh)
+				ev.append({"type": "eshot_end", "sid": sh.id, "hit": false})
+			continue
 		var hit: bool = hero.distance_to(sh.pos) < ARCHER_SHOT_R + HERO_RADIUS
 		if hit and (invuln > 0.0 or god_left > 0.0):
 			continue    # 무적이면 그냥 통과
+		if hit and int(muscle_lv.belly) > 0 and rng.randf() < float(MUSCLE_DEFLECT[int(muscle_lv.belly)]):
+			sh.vel = ((sh.pos - hero).normalized() if sh.pos != hero else -(sh.vel as Vector2).normalized()) * (sh.vel as Vector2).length() * 1.5
+			sh.life = 1.2
+			sh.back = true
+			_muscle_add("belly", 0.5)
+			ev.append({"type": "deflect", "pos": sh.pos})
+			continue
 		if hit:
 			if not _charm_block(ev):
 				var guard: float = bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")
@@ -2085,7 +2206,7 @@ func _move_enemies(delta: float, ev: Array) -> void:
 			var taken: float = e.dmg * maxf(0.4, 1.0 - guard) * user_hurt * bean_def_mult() / affinity()
 			hp -= taken
 			if hero_id == "ddonggun":
-				muscle = maxf(muscle - 0.03, 0.0)
+				_muscle_hit()
 			invuln = HURT_INVULN / (1.0 + overtime() * 0.4)
 			ev.append({"type": "hurt", "dmg": taken, "pos": hero})
 			_thorn_burst(ev)
@@ -2177,6 +2298,8 @@ func damage(e: Dictionary, amount: float, ev: Array, knock := 0.0) -> void:
 	if e.boss:
 		dmg = _boss_awaken_limit(e, dmg, key)
 	dmg_by[key] = float(dmg_by.get(key, 0.0)) + minf(dmg, float(e.hp))
+	if raid and e.boss and hero_id == "ddonggun":    # 레이드: 졸개가 적어서 보스를 때려도 게이지가 차요 (체력 20%마다 한 번)
+		_muscle_fill(muscle_need() * minf(dmg, float(e.hp)) / maxf(float(e.max_hp), 1.0) * MUSCLE_RAID, ev)
 	e.hp -= dmg
 	e.flash = 0.12
 	if not e.boss:
@@ -2260,7 +2383,7 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 	if e.kind == "archer" or e.kind == "mortar":
 		ranged_kills += 1
 	if hero_id == "ddonggun":
-		muscle = minf(muscle + 0.004, MUSCLE_MAX + muscle_max_add)
+		_muscle_fill(1.0, ev)
 		if kills % 100 == 0:    # 2026-12-06 주인님 "똥건 근육회복 줄여줘": 50마리 → 100마리마다 (회복량 2% 그대로)
 			hp = minf(hp + max_hp * 0.02, max_hp)
 	if god_left <= 0.0:    # 각성 중에 물리친 적은 게이지에 안 쳐요
@@ -2361,6 +2484,8 @@ func _ready_weapon(id: String, base: float, delta: float) -> bool:
 	if _cd[id] > 0.0:
 		return false
 	_cd[id] = _cool(maxf(base, 0.15)) / maxf(1.0 + _rune(id, "cool"), 0.5) / (1.0 + STAR3_COOL if int(skill_star.get(id, 0)) >= 3 else 1.0)    # 룬: 더 빨리(또는 느리게) 쏴요
+	if hero_id == "ddonggun" and id != "musclearmor" and MUSCLE_USE.has(id):    # 근육 갑옷은 실제로 튕겨 냈을 때만 쳐요
+		_muscle_add(MUSCLE_USE[id][0], float(MUSCLE_USE[id][1]) * (0.6 + 0.2 * lv_of(id)))
 	if bonus.amount > 0 and ECHO_WEAPONS.has(id):
 		_echo[id] = [int(bonus.amount), ECHO_GAP]
 	if evolved.has(id):
@@ -2571,6 +2696,8 @@ func _weapons(delta: float, ev: Array) -> void:
 				guard_hits.append(e.pos)
 				damage(e, 6.0 + lv * 3.0, ev, 70.0 * (2.0 if evolved.has("musclearmor") else 1.0))
 		if not guard_hits.is_empty():
+			if hero_id == "ddonggun":
+				_muscle_add("belly", float(MUSCLE_USE.musclearmor[1]) * (0.6 + 0.2 * lv))
 			ev.append({"type": "guard", "hits": guard_hits, "evolved": evolved.has("musclearmor")})
 	lv = lv_of("thorns")
 	if lv > 0 and _ready_weapon("thorns", 0.8, delta):
@@ -2923,14 +3050,15 @@ func _unique_weapons(delta: float, ev: Array, _area: float, amount: int) -> void
 			var t := _nearest(620.0, k)
 			if t.is_empty():
 				break
-			_shoot("barbell", hero, (t.pos - hero).normalized(), 520.0, 1.2, 16.0 * _ar(), 24.0 + lv * 10.0, 2, Color(0.55, 0.58, 0.68), {"knock": 70.0, "pop": evo, "word": "쾅!", "look": "barbell"})
+			_shoot("barbell", hero, (t.pos - hero).normalized(), 520.0, 1.2, 16.0 * _ar() * (1.0 + MUSCLE_BARBELL * int(muscle_lv.arm)), 24.0 + lv * 10.0, 2, Color(0.55, 0.58, 0.68), {"knock": 70.0, "pop": evo, "word": "쾅!", "look": "barbell", "big": 1.0 + MUSCLE_BARBELL * int(muscle_lv.arm)})
 	lv = lv_of("headbutt")
 	if lv > 0 and _ready_weapon("headbutt", (2.6 - lv * 0.2) * (0.8 if evolved.has("headbutt") else 1.0), delta):
 		var evo2 := evolved.has("headbutt")
-		var rr := (92.0 + 11.0 * lv) * _ar() * (1.35 if evo2 else 1.0)    # 12-03 범위 줄임 (몸 바로 앞~둘레)
+		var hl := int(muscle_lv.head)    # 머리 근육이 크면 더 넓고 세게
+		var rr := (92.0 + 11.0 * lv) * _ar() * (1.35 if evo2 else 1.0) * (1.0 + MUSCLE_HEAD_R * hl)    # 12-03 범위 줄임 (몸 바로 앞~둘레)
 		for e in enemies:
 			if e.pos.distance_to(hero) < rr + e.radius:
-				damage(e, (18.0 + lv * 9.0) * (1.8 if evo2 else 1.0), ev, 0.0 if e.boss else 170.0)
+				damage(e, (18.0 + lv * 9.0) * (1.8 if evo2 else 1.0) * (1.0 + MUSCLE_HEAD_DMG * hl), ev, 0.0 if e.boss else 170.0)
 		ev.append({"type": "headbutt", "radius": rr, "evolved": evo2})
 	lv = lv_of("tackle")
 	if lv > 0 and _ready_weapon("tackle", (2.8 - lv * 0.2) * (0.8 if evolved.has("tackle") else 1.0), delta):
@@ -3248,7 +3376,7 @@ const TRAITS := {
 	"trait_icy": {"name": "냉동 똥", "desc": "때린 적이 꽁꽁 느려져요, 크리티컬 +3%"},
 	"trait_rock": {"name": "바위 똥", "desc": "방어력 +6%, 부딪힌 적이 아파하고 튕겨 나가요"},
 	"trait_prince": {"name": "황금 똥", "desc": "공격력 +10%, 각성 게이지 1.3배 빨리"},
-	"trait_ddonggun": {"name": "근육 똥", "desc": "근육 게이지 최대치 +12%, 방어력 +3%"},
+	"trait_ddonggun": {"name": "근육 똥", "desc": "근육이 커질 때마다 공격력 +2.4% 더 (최대 +12%), 방어력 +3%"},
 	"trait_ddongyeon": {"name": "외계 똥", "desc": "크리티컬 +4%, 이동 속도 +5%, 공격 속도 +4%"},
 }
 var traits := {}
