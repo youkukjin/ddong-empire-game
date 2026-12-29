@@ -935,7 +935,7 @@
 934	눈보라	scenes/survivor/survivor_rules.gd:169
 935	얼음 조각이 많아지고 꽁꽁 얼려요	scenes/survivor/survivor_rules.gd:169
 936	알록달록 구슬	scenes/survivor/survivor_rules.gd:171
-937	구슬을 사방으로 튕겨요, 적을 뚫고 지나가요	scenes/survivor/survivor_rules.gd:171
+937	구슬을 사방으로 쏴요, 적을 뚫고 지나가요	scenes/survivor/survivor_rules.gd:171
 938	무지개 구슬비	scenes/survivor/survivor_rules.gd:171
 939	구슬이 두 배, 더 세게 튕겨요	scenes/survivor/survivor_rules.gd:171
 940	똥 새총	scenes/survivor/survivor_rules.gd:172
@@ -989,7 +989,7 @@
 988	줄넘기	scenes/survivor/survivor_rules.gd:186
 989	휙휙! 둘레를 줄로 후려쳐요	scenes/survivor/survivor_rules.gd:186
 990	쌩쌩 이단뛰기	scenes/survivor/survivor_rules.gd:186
-991	두 번씩 넓게 휙휙	scenes/survivor/survivor_rules.gd:186
+991	더 넓게, 더 자주 휙휙	scenes/survivor/survivor_rules.gd:186
 992	변기 물 내림	scenes/survivor/survivor_rules.gd:188
 993	쏴아! 적들을 소용돌이로 빨아들여요	scenes/survivor/survivor_rules.gd:188
 994	대왕 변기	scenes/survivor/survivor_rules.gd:188

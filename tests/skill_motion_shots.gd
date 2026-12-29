@@ -8,13 +8,17 @@ const CROP := Rect2i(110, 380, 500, 500)
 
 var out := "user://motion"
 var list: Array = []
+var evo := false    # 마지막에 evo를 붙이면 진화한 모습으로 찍어요
 
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	out = args[0]
 	for i in range(1, args.size()):
-		list.append(args[i].split(":"))
+		if args[i] == "evo":
+			evo = true
+		else:
+			list.append(args[i].split(":"))
 	DirAccess.make_dir_recursive_absolute(out)
 	Save.path = "user://motion_%d.cfg" % OS.get_process_id()
 	_main.call_deferred()
@@ -29,6 +33,7 @@ func _main() -> void:
 
 func _one(h: String, w: String) -> void:
 	paused = false
+	RenderingServer.render_loop_enabled = false    # 기다리는 동안은 안 그려요 (빨리 찍기, --fixed-fps 필요. GPU 파티클을 쓰면 빼기)
 	change_scene_to_file("res://scenes/survivor/survivor.tscn")
 	for i in 5:
 		await process_frame
@@ -47,11 +52,15 @@ func _one(h: String, w: String) -> void:
 		e.hp = 99999.0
 		e.max_hp = 99999.0
 	sv.rules.weapons = {w: 3}
+	if evo:
+		sv.rules.evolved = {w: true}
 	# 스킬이 처음 나가는 순간까지 기다려요
 	for i in 90:
 		await process_frame
 		if not sv.view3d._fx.is_empty() or not sv.rules.shots.is_empty():
 			break
+	RenderingServer.render_loop_enabled = true
+	await process_frame
 	var strip := Image.create(CROP.size.x * FRAMES / 2, CROP.size.y * 2, false, Image.FORMAT_RGB8)
 	for i in FRAMES:
 		await RenderingServer.frame_post_draw
