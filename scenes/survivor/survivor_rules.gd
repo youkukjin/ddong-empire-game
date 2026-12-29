@@ -1761,6 +1761,30 @@ static func obstacles() -> Array:
 	return _obstacles
 
 
+## 장애물 칸 목록 (2026-12-29 성능): 적 150마리가 장애물 46개를 전부 훑던 것을 256 크기 칸으로 나눠
+## 내 칸 둘레 3x3 안의 장애물만 훑어요. 장애물 반지름(92)+적 반지름(80*0.8)이 칸보다 작아서 빠지는 게 없어요.
+const OBST_CELL := 256.0
+static var _obst_grid := {}    # 무대 번호 -> {칸 키 -> 장애물 목록}
+
+static func obstacles_near(pos: Vector2) -> Array:
+	var grid: Dictionary
+	if _obst_grid.has(current_stage):
+		grid = _obst_grid[current_stage]
+	else:
+		grid = {}
+		_obst_grid[current_stage] = grid
+		for o in obstacles():
+			var cx := int(floor(o.pos.x / OBST_CELL))
+			var cy := int(floor(o.pos.y / OBST_CELL))
+			for dx in range(-1, 2):
+				for dy in range(-1, 2):
+					var k := (cx + dx) * 4096 + (cy + dy)
+					if not grid.has(k):
+						grid[k] = []
+					grid[k].append(o)
+	return grid.get(int(floor(pos.x / OBST_CELL)) * 4096 + int(floor(pos.y / OBST_CELL)), [])
+
+
 ## 장애물 안에 들어갔으면 밖으로 밀어내요
 static func push_out(pos: Vector2, radius: float) -> Vector2:
 	for o in obstacles():
@@ -1886,7 +1910,7 @@ func _move_enemies(delta: float, ev: Array) -> void:
 		if d > 1.0:
 			e.pos += to / d * spd * delta
 			# 장애물에 막히면 옆으로 미끄러져 돌아가요
-			for o in obstacles():
+			for o in obstacles_near(e.pos):
 				var od: Vector2 = e.pos - o.pos
 				var mn: float = o.r + e.radius * 0.8
 				if od.length_squared() < mn * mn:
