@@ -22,6 +22,8 @@ const SELECT_SCENE := "res://scenes/title/chapter_select.tscn"
 const HERO_SCENE := "res://scenes/survivor/hero_select.tscn"
 const RAID_SCENE := "res://scenes/survivor/raid_select.tscn"
 const TOWER_SCENE := "res://scenes/survivor/tower_select.tscn"
+const ODD_SCENE := "res://scenes/survivor/odd_select.tscn"
+const OddDay := preload("res://scripts/odd_day.gd")
 const ItemNav := preload("res://scenes/survivor/item_nav.gd")
 const ResultItems := preload("res://scenes/survivor/result_items.gd")
 const Titles := preload("res://scripts/titles.gd")
@@ -99,8 +101,11 @@ func _setup() -> void:
 	Rules.raid_mode = false
 	var tower_run: bool = Rules.tower_mode    # 탑 창에서 왔으면 한 번만 탑으로
 	Rules.tower_mode = false
-	rules.set_hard(Save.survivor_hard() and not raid_run and not tower_run, Save.survivor_hell() and not tower_run)
-	rules.set_stage(Rules.RAID_STAGE if raid_run else (Rules.TOWER_STAGE if tower_run else mini(Save.survivor_stage(), _open_stages() - 1)))
+	var odd_id: String = Rules.odd_mode    # 황당 규칙 창에서 왔으면 한 번만 그 규칙으로
+	Rules.odd_mode = ""
+	var odd_run := odd_id != ""
+	rules.set_hard(Save.survivor_hard() and not raid_run and not tower_run and not odd_run, Save.survivor_hell() and not tower_run and not odd_run)
+	rules.set_stage(Rules.RAID_STAGE if raid_run else (Rules.TOWER_STAGE if tower_run else (Rules.ODD_STAGE if odd_run else mini(Save.survivor_stage(), _open_stages() - 1))))
 	Sound.survivor_music = "raid" if raid_run else String(Rules.STAGES[rules.stage].music)
 	Sound.storm_music(false)
 	var hid := Save.survivor_hero()
@@ -147,6 +152,8 @@ func _setup() -> void:
 		rules.start_raid(raid_kind)
 	if tower_run:
 		rules.start_tower(Save.tower_start_floor(), Save.tower_snapshot())
+	if odd_run:
+		rules.start_odd(odd_id)
 	add_view3d(View)
 	if view3d:
 		view3d.set_hero_star(rules.hero_star)    # 캐릭터 초월 ★3: 금빛 오라
@@ -176,6 +183,10 @@ func _intro_pages() -> Array:
 		var circles := "빨간 동그라미가 떠요" if rules.raid_kind == "mutant" else "빨간 먹물 동그라미가 여러 개 떠요"
 		return ["혼자 하는 레이드\n\n%s이 나타났어요!\n%d분 안에 체력을 다 깎아요." % [rules.boss_name(rules.raid_kind), int(rules.raid_time() / 60.0)],
 			"어떻게 할까요?\n\n• 손가락으로 끌어서 걸어요, 공격은 알아서!\n• %d초마다 %s\n  2초 뒤 쾅! 동그라미 밖으로 피해요\n• 졸개를 잡아 레벨 업, 카드로 더 강해져요\n• 쓰러지거나 시간이 끝나면 실패예요" % [int(Remote.num(Rules.RAID_BOSSES[rules.raid_kind].interval)), circles]]
+	if rules.odd != "":
+		var oi := OddDay.info(rules.odd)
+		return ["오늘의 황당 규칙\n\n%s\n%s" % [String(oi.name), String(oi.short)],
+			"어떻게 할까요?\n\n• %s\n• %d초만 버티면 성공, 보스는 없어요\n• 오늘 첫 성공이면 도장 1개와 똥전을 받아요" % [String(oi.desc).replace("\n", "\n  "), int(OddDay.secs())]]
 	if rules.tower:
 		return ["무한의 탑\n\n%d층부터 시작해요!\n층은 끝없이 올라가요." % rules.tower_floor,
 			"어떻게 할까요?\n\n• %d초 버티면 다음 층, 층을 깰 때 체력이 조금 차요\n• 5층마다 중간 보스, 10층마다 대마왕을 잡아요\n• 10층을 깨면 체크포인트! 스킬도 저장돼서 다음엔 거기서 시작해요\n• 층이 오를수록 적이 계속 세져요\n• 쓰러지면 끝, 깬 층만큼 보상을 받아요" % int(Remote.num("tower_floor_sec"))]
@@ -391,7 +402,10 @@ func _refresh_hud() -> void:
 		muscle_bar.modulate = muscle_bar.modulate.lerp(Color.WHITE, 0.15)
 		_muscle_prev = rules.muscle
 	var left: float = maxf(Rules.BOSS_TIME - rules.time, 0.0)
-	if rules.tower:
+	if rules.odd != "":
+		time_label.text = time_text(maxf(OddDay.secs() - rules.time, 0.0))
+		best_label.text = String(OddDay.info(rules.odd).name)
+	elif rules.tower:
 		time_label.text = "%d층" % rules.tower_floor
 		best_label.text = "최고 %d층" % maxi(Save.tower_best(), rules.tower_floor - 1)
 		if rules.tower_is_boss_floor():
@@ -410,7 +424,7 @@ func _refresh_hud() -> void:
 	best_label.visible = sg == 0    # 같은 자리를 폭풍 단계가 써요
 	if sg > 0:
 		storm_label.text = "똥폭풍 %d단계" % sg
-	if rules.raid or rules.tower:
+	if rules.raid or rules.tower or rules.odd != "":
 		_record_shown = true
 	elif _best_time > 0.0 and sg == 0:
 		best_label.text = ("최고 %s" % time_text(_best_time)) if rules.time < _best_time else "신기록 도전 중!"
@@ -607,10 +621,14 @@ func _play_process(delta: float) -> void:
 	joy.set_state(_touching, _origin, _finger)
 	match rules.outcome():
 		Rules.Outcome.WIN:
-			if rules.raid:
+			if rules.odd != "":
+				_finish_odd(true)
+			elif rules.raid:
 				_finish_raid(true)
 		Rules.Outcome.LOSE:
-			if rules.tower:
+			if rules.odd != "":
+				_finish_odd(false)
+			elif rules.tower:
 				_finish_tower()
 			elif rules.raid:
 				_finish_raid(false)
@@ -1389,6 +1407,46 @@ func _finish_raid(win: bool) -> void:
 	], _death_portrait(_me_badge(), raid_items != null) if not win else _me_badge(), raid_items)
 
 
+## 황당 규칙 판이 끝났어요: 시간을 버티면 성공(오늘 첫 성공이면 도장·똥전), 쓰러지면 보상 없이 다시 하기
+func _finish_odd(win: bool) -> void:
+	if phase == Phase.RESULT:
+		return
+	phase = Phase.RESULT
+	_touching = false
+	move = Vector2.ZERO
+	_refresh_pause_button()
+	god_button.visible = false
+	Sound.jingle(win)
+	if view3d:
+		view3d.sync(rules, 0.0)
+	var oi := OddDay.info(rules.odd)
+	var lines := ""
+	var skin_items: Control = null
+	if win:
+		var r := OddDay.clear(rules.odd)
+		if bool(r.first):
+			lines = "%s 성공!\n오늘의 도장 +1 (모두 %d개)   똥전 +%d" % [String(oi.name), int(r.stamps), int(r.coins)]
+			for rw in r.rewards:
+				lines += ("\n도장 %d개 보상! %s 모양을 받았어요" % [int(rw.need), String(rw.skin)]) if String(rw.skin) != "" else ("\n도장 %d개 보상!" % int(rw.need))
+		else:
+			lines = "%s 또 성공!\n오늘 도장은 이미 받았어요. 내일은 다른 규칙이에요!" % String(oi.name)
+	else:
+		lines = "쓰러졌어요... 규칙이 너무 황당했나 봐요!\n(%s 버티기 도전, 몇 번이든 다시 해도 돼요)" % time_text(OddDay.secs())
+	lines += "\n물리친 적 %d마리" % rules.kills
+	show_panel("황당 규칙 성공!" if win else "황당 규칙 실패", lines, [
+		["황당 규칙 창으로", func() -> void: change_scene(ODD_SCENE)],
+		["처음으로", go_title],
+	], _me_badge() if win else _death_portrait(_me_badge(), false), skin_items)
+
+
+func _odd_give_up() -> void:
+	paused = false
+	get_tree().paused = false
+	clear_overlay()
+	rules.hp = 0.0
+	_finish_odd(false)
+
+
 func _tower_give_up() -> void:
 	paused = false
 	get_tree().paused = false
@@ -1468,7 +1526,7 @@ func _raid_give_up() -> void:
 
 ## 레이드는 멈추면 '다시 하기' 대신 '포기하기' (기회를 쓴 판이라 공짜로 다시 하지 못해요)
 func toggle_pause() -> void:
-	if rules == null or not (rules.raid or rules.tower):
+	if rules == null or not (rules.raid or rules.tower or rules.odd != ""):
 		super.toggle_pause()
 		return
 	if phase != Phase.PLAY or (not paused and not _can_pause()):
@@ -1477,9 +1535,9 @@ func toggle_pause() -> void:
 	get_tree().paused = paused
 	if paused:
 		_on_paused()
-		show_panel("멈춤", "잠깐 쉬어요.\n포기하면 그 도전 기회는 돌아오지 않아요.", [
+		show_panel("멈춤", "잠깐 쉬어요.\n" + ("포기해도 괜찮아요, 황당 규칙은 몇 번이든 다시 해요." if rules.odd != "" else "포기하면 그 도전 기회는 돌아오지 않아요."), [
 			["계속", toggle_pause],
-			["포기하기", _tower_give_up if rules.tower else _raid_give_up],
+			["포기하기", _tower_give_up if rules.tower else (_odd_give_up if rules.odd != "" else _raid_give_up)],
 		])
 	else:
 		clear_overlay()
