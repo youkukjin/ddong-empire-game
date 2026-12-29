@@ -15,6 +15,7 @@ const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 const Icon3D := preload("res://scenes/survivor/icon3d.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const Gags := preload("res://scripts/gags.gd")
+const SkillFx := preload("res://scenes/survivor/skill_fx.gd")
 const Save := preload("res://scripts/save_data.gd")
 const Sound := preload("res://scripts/audio/sound.gd")
 
@@ -128,10 +129,7 @@ func _ready() -> void:
 	gem_mesh.rings = 2
 	_gems = _multimesh(gem_mesh, _vertex_color_mat(true), false)
 	_shots = _multimesh(SphereMesh.new(), _vertex_color_mat(), true)    # 빛을 받는 입체 공 (2026-11-29 사용자: "스킬 나갈 때 3D 색을")
-	var rock_mesh := SphereMesh.new()
-	rock_mesh.radial_segments = 7
-	rock_mesh.rings = 4
-	_rocks = _multimesh(rock_mesh, _vertex_color_mat(), true)
+	_rocks = _multimesh(SkillFx.mesh("rock"), _vertex_color_mat(), true)
 	_boomers = _multimesh(_boomerang_mesh(), _vertex_color_mat(), true)
 	var halo_mat := StandardMaterial3D.new()
 	halo_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -143,13 +141,14 @@ func _ready() -> void:
 	halo_mesh.radial_segments = 16
 	halo_mesh.rings = 8
 	_halos = _multimesh(halo_mesh, halo_mat, false)
-	for look in ["plane", "drop", "plunger", "bean", "shard", "flake", "pebble", "candy", "tornado", "balloon", "poopshot", "saberwave", "star", "barbell"]:
+	for look in ["plane", "drop", "plunger", "bean", "shard", "flake", "pebble", "candy", "tornado", "balloon", "poopshot", "saberwave", "star", "barbell", "snow", "marble0", "marble1", "marble2", "marble3"]:
 		var lm: ShaderMaterial = _vertex_color_mat()
 		if look == "plane" or look == "saberwave" or look == "star":
 			lm.next_pass = null    # 얇은 종이·칼날·별은 바깥 테두리를 그리면 까맣게 덮여요
 			lm.set_shader_parameter("rim_amount", 0.6)
 		_looks[look] = _multimesh(_icon_mesh(ICON_LOOKS[look], not look in UPRIGHT_LOOKS) if ICON_LOOKS.has(look) else _look_mesh(look), lm, true)
 	_streaks = _multimesh(_streak_mesh_cached(), _streak_mat(), false)
+	SkillFx.warm_up()
 	_evo_shell = _multimesh(_evo_shell_mesh(), _vertex_color_mat(), false)
 	# 방귀 구름 (반투명 초록 공)
 	_cloud = MeshInstance3D.new()
@@ -244,8 +243,32 @@ shader_type spatial;
 render_mode diffuse_toon;
 uniform vec3 stone : source_color = vec3(0.3, 0.26, 0.29);
 uniform float bricks = 1.0;
+uniform int style = 0;
 varying vec3 wp;
 float h21(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float vn(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p) { return vn(p) * 0.55 + vn(p * 2.1) * 0.3 + vn(p * 4.3) * 0.15; }
+// 가까운 점까지 거리(가장 가까운 두 점의 차 = 갈라진 금 선)
+vec2 vor(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	float d1 = 9.0;
+	float d2 = 9.0;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			vec2 g = vec2(float(x), float(y));
+			vec2 o = vec2(h21(i + g), h21(i + g + 57.0));
+			float d = length(g + o - f);
+			if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) { d2 = d; }
+		}
+	}
+	return vec2(d1, d2);
+}
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	vec2 p = wp.xz * 0.9;
@@ -260,10 +283,71 @@ void fragment() {
 	float blot = h21(floor(wp.xz * 0.6)) * 0.25 + h21(floor(wp.xz * 2.3)) * 0.12;
 	vec3 soft = stone * (0.85 + blot) * (1.0 + grain * 0.14);
 	c = mix(soft, mix(stone * 0.52, c, smoothstep(0.015, 0.075, edge)) * (1.0 + 0.1 * smoothstep(0.16, 0.08, edge) * step(0.075, edge)), bricks);
+	vec3 glow = vec3(0.0);
+	vec2 q = wp.xz;
+	if (style == 1) {    // 방귀 숲: 풀 결, 클로버, 낙엽
+		float g = vn(vec2(q.x * 6.0, q.y * 3.2));
+		c = mix(c * 0.8, c * 1.35 + vec3(0.02, 0.06, 0.0), smoothstep(0.35, 0.8, g));
+		c = mix(c, vec3(0.2, 0.42, 0.14), smoothstep(0.62, 0.8, fbm(q * 0.5)) * 0.5);
+		float cl = step(0.93, h21(floor(q * 2.2)));
+		c = mix(c, vec3(0.95, 0.85, 0.3), cl * smoothstep(0.2, 0.1, length(fract(q * 2.2) - 0.5)));
+	} else if (style == 2) {    // 얼음 동굴: 갈라진 얼음 금과 서리
+		vec2 v = vor(q * 0.42);
+		float cr = smoothstep(0.07, 0.0, v.y - v.x);
+		c = mix(c, c * 1.18 + vec3(0.04, 0.06, 0.08), fbm(q * 0.6));
+		c = mix(c, vec3(0.88, 0.97, 1.0), cr * 0.75);
+		float sp = step(0.985, h21(floor(q * 6.0)));
+		glow += vec3(0.5, 0.8, 1.0) * sp * (0.5 + 0.5 * sin(TIME * 3.0 + h21(floor(q * 6.0)) * 40.0));
+	} else if (style == 3) {    // 똥 화산: 식은 검은 바위 + 번쩍이는 용암 틈
+		vec2 v = vor(q * 0.5);
+		float cr = smoothstep(0.11, 0.0, v.y - v.x);
+		c *= 0.75 + fbm(q * 1.4) * 0.6;
+		float pulse = 0.65 + 0.35 * sin(TIME * 1.8 + h21(floor(q * 0.5)) * 6.0);
+		c = mix(c, vec3(1.0, 0.45, 0.08), cr);
+		glow += vec3(1.0, 0.38, 0.05) * cr * pulse * 1.2;
+	} else if (style == 4) {    // 드래곤 본거지: 보라 바위와 반짝이는 금화
+		float vein = smoothstep(0.05, 0.0, abs(fbm(q * 0.9) - 0.5));
+		c = mix(c, c * 1.5 + vec3(0.05, 0.0, 0.1), fbm(q * 0.5));
+		glow += vec3(0.7, 0.35, 1.0) * vein * 0.7;
+		float coin = step(0.965, h21(floor(q * 3.5)));
+		vec2 cf = fract(q * 3.5) - 0.5;
+		c = mix(c, vec3(1.0, 0.8, 0.2), coin * smoothstep(0.3, 0.2, length(cf)));
+		glow += vec3(1.0, 0.8, 0.2) * coin * smoothstep(0.3, 0.2, length(cf)) * (0.3 + 0.3 * sin(TIME * 4.0 + h21(floor(q * 3.5)) * 30.0));
+	} else if (style == 5) {    // 둥지: 짚과 나뭇가지 결
+		vec2 r = vec2(q.x * 0.8 + q.y * 0.6, q.y * 0.8 - q.x * 0.6);
+		float st = vn(vec2(r.x * 1.5, r.y * 14.0));
+		float st2 = vn(vec2(r.x * 12.0, r.y * 1.2 + 40.0));
+		c = mix(c * 0.8, c * 1.35 + vec3(0.04, 0.02, 0.0), smoothstep(0.4, 0.75, st));
+		c = mix(c, vec3(0.45, 0.3, 0.17), smoothstep(0.7, 0.85, st2) * 0.6);
+	} else if (style == 6) {    // 제단: 금빛 마름모 타일과 반짝임
+		vec2 d = vec2(q.x + q.y, q.x - q.y) * 0.5;
+		vec2 cf = fract(d * 0.7);
+		float line = smoothstep(0.06, 0.02, min(min(cf.x, 1.0 - cf.x), min(cf.y, 1.0 - cf.y)));
+		c = mix(c, vec3(1.0, 0.82, 0.3), line * 0.55);
+		c *= 0.9 + 0.2 * h21(floor(d * 0.7));
+		glow += vec3(1.0, 0.8, 0.3) * line * (0.15 + 0.15 * sin(TIME * 2.0 + length(q) * 0.5));
+	} else if (style == 7) {    // 구름 왕국: 몽글몽글 구름 바닥
+		float cl = fbm(q * 0.35 + vec2(TIME * 0.03, 0.0));
+		c = mix(c, vec3(0.98, 0.98, 1.0), smoothstep(0.45, 0.7, cl) * 0.85);
+		c = mix(c, c * 0.88, smoothstep(0.7, 0.35, cl) * 0.4);
+	} else if (style == 8) {    // 우주 똥별: 은하 안개와 반짝 별
+		float neb = fbm(q * 0.3);
+		c = mix(c * 0.55, vec3(0.5, 0.25, 0.75) * 0.55, neb);
+		float s1 = step(0.975, h21(floor(q * 7.0)));
+		glow += vec3(0.8, 0.9, 1.0) * s1 * (0.4 + 0.6 * sin(TIME * 3.0 + h21(floor(q * 7.0) + 3.0) * 50.0));
+		glow += vec3(0.4, 0.2, 0.7) * smoothstep(0.55, 0.8, neb) * 0.25;
+	} else if (style == 9) {    // 그림자 제국: 보라 룬 금
+		vec2 v = vor(q * 0.45);
+		float cr = smoothstep(0.05, 0.0, v.y - v.x);
+		c *= 0.8 + fbm(q * 1.2) * 0.5;
+		glow += vec3(0.65, 0.2, 1.0) * cr * (0.7 + 0.3 * sin(TIME * 2.5 + length(q))) * 1.3;
+		c = mix(c, vec3(0.55, 0.2, 0.85), cr * 0.6);
+	}
 	float half_arena = %.1f;
 	float outside = step(half_arena, max(abs(wp.x), abs(wp.z)));
 	c = mix(c, vec3(0.16, 0.1, 0.13), outside);
 	ALBEDO = c;
+	EMISSION = glow * (1.0 - outside);
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.1;
 }
@@ -272,6 +356,7 @@ void fragment() {
 	m.shader = sh
 	m.set_shader_parameter("stone", ST.ground)
 	m.set_shader_parameter("bricks", ST.bricks)
+	m.set_shader_parameter("style", ["yard", "forest", "ice", "lava", "lair", "nest", "altar", "cloud", "space", "shadow"].find(String(ST.props)))
 	_ground.material_override = m
 	add_child(_ground)
 	# 성벽 (마당 둘레)
@@ -614,6 +699,8 @@ func _evo_shell_mesh() -> Mesh:
 
 
 func _look_mesh(look: String) -> Mesh:
+	if look == "snow" or look.begins_with("marble"):
+		return SkillFx.mesh(look)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var W := Color.WHITE
@@ -1151,8 +1238,7 @@ func _sync_enemies(rules) -> void:
 		if not seen.has(id):
 			var node: Node3D = _bosses[id]
 			bskill_clear(int(id))
-			burst(node.position + Vector3(0, 1, 0), Color(0.55, 0.3, 0.12), 26, 2.0)
-			node.queue_free()
+			_boss_down(node)
 			_bosses.erase(id)
 
 
@@ -1191,6 +1277,8 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 			_:
 				_bosses[e.id] = _make_captain()
 		# 대마왕은 8·9번 무대처럼 무대 색이 정해진 곳에서만 꾸며요 (1~5번 대마왕 모습은 그대로)
+		_boss_aura(_bosses[e.id], e.kind in ["demon", "mutant", "octo"])
+		_bosses[e.id].set_meta("born", _t)    # 등장: 하늘에서 쿵 떨어져요
 		if rules != null and e.kind != "mutant" and e.kind != "octo" and (e.kind != "demon" or (not ST.has("final") and rules.boss_color("demon").a > 0.0)):
 			_stage_boss_look(_bosses[e.id], rules.boss_color(String(e.kind)))
 	var n: Node3D = _bosses[e.id]
@@ -1199,11 +1287,44 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 	var to: Vector3 = hero3 - p
 	n.rotation.y = atan2(to.x, to.z)
 	var s: float = e.radius * 3.0 * K / 2.0
+	if e.kind == "bat":    # 박쥐 왕은 졸개와 헷갈리지 않게 더 크게, 무사 대장도 살짝
+		s *= 1.5
+	elif e.kind == "captain":
+		s *= 1.22
 	var squash := 1.0 + sin(_t * 6.0) * 0.04
 	n.scale = Vector3(s, s * squash, s)
+	var age: float = _t - float(n.get_meta("born", -9.0))
+	if age < 0.75:
+		var kf := age / 0.55
+		if kf < 1.0:
+			n.position.y += 5.0 * (1.0 - kf * kf)
+			n.scale *= Vector3(0.85, 1.2, 0.85)
+		else:
+			var kl := (age - 0.55) / 0.2    # 착지: 납작하게 찌그러졌다 돌아와요
+			n.scale *= Vector3(1.0 + 0.25 * (1.0 - kl), 1.0 - 0.25 * (1.0 - kl), 1.0 + 0.25 * (1.0 - kl))
+			if not n.has_meta("landed"):
+				n.set_meta("landed", true)
+				var lc: Color = AURA_COLORS.get(String(ST.props), Color(1, 0.4, 0.3))
+				burst(p + Vector3(0, 0.3, 0), lc, 24, 1.8)
+				burst(p + Vector3(0, 0.3, 0), Color(0.55, 0.3, 0.12), 14, 1.5)
+				hit_stop(0.06)
+	# 몸동작: 준비 중엔 뒤로 젖히며 부들부들, 터지는 순간엔 앞으로 쿵 내리꽂아요
+	var lean := 0.0
 	if e.has("skill_zones"):    # 스킬 준비 중: 부들부들 커졌다 작아졌다 (곧 터진다는 신호)
 		n.scale *= 1.0 + 0.1 * sin(_t * 22.0)
+		lean = -0.28
+		n.position.y += 0.12
+	var la: float = _t - float(n.get_meta("lunge", -9.0))
+	if la < 0.3:
+		lean = 0.42 * (1.0 - la / 0.3)
+		n.scale *= Vector3(1.0 - 0.1 * (1.0 - la / 0.3), 1.0 + 0.12 * (1.0 - la / 0.3), 1.0 - 0.1 * (1.0 - la / 0.3))
+	n.rotation.x = lerpf(n.rotation.x, lean, 0.35)
 	var body: Node3D = n.get_node("Body")
+	if n.has_node("Aura"):
+		var au: Node3D = n.get_node("Aura")
+		au.rotation.y = _t * 0.9
+		var pu := 1.0 + 0.06 * sin(_t * 4.0)
+		au.scale = Vector3(pu, 1.0, pu)
 	var white: bool = e.flash > 0.0
 	for part in n.get_meta("parts"):
 		var mi: MeshInstance3D = part
@@ -1231,6 +1352,63 @@ func _sync_boss(e: Dictionary, rules = null) -> void:
 	if e.has("dash") and e.dash < 0.0:
 		n.scale *= Vector3(0.9, 0.9, 1.25)
 	body.position.y = absf(sin(_t * 5.0)) * 0.08
+
+
+## 쓰러지는 보스: 번쩍이며 부들부들 떨다가 부풀어 오르고 팡! 터져요 (0.9초). 무대 색 파편이 사방으로 튀어요.
+var _dying: Array = []
+
+
+func _boss_down(node: Node3D) -> void:
+	var col: Color = AURA_COLORS.get(String(ST.props), Color(1, 0.4, 0.3))
+	if node.has_node("Aura"):
+		node.get_node("Aura").queue_free()
+	burst(node.position + Vector3(0, 1, 0), Color(0.55, 0.3, 0.12), 18, 1.6)
+	hit_stop(0.1)
+	_dying.append({"node": node, "t": 0.0, "col": col, "s": node.scale, "p": node.position, "w2": false})
+
+
+func _step_dying(delta: float) -> void:
+	for d in _dying.duplicate():
+		d.t += delta
+		var node: Node3D = d.node
+		var k: float = minf(d.t / 0.9, 1.0)
+		node.position = (d.p as Vector3) + Vector3(sin(d.t * 70.0), 0, cos(d.t * 83.0)) * 0.05 * (1.0 + k * 3.0)
+		var swell := 1.0 + 0.22 * k * k if k < 0.9 else 1.0 + 0.22 * 0.81 * (1.0 - (k - 0.9) * 10.0)
+		node.scale = (d.s as Vector3) * swell
+		var white: bool = int(d.t * 18.0) % 2 == 0
+		if node.has_meta("parts") and not node.has_meta("octo"):
+			for part in node.get_meta("parts"):
+				(part as MeshInstance3D).material_override = Kit.mat(Color(1, 1, 1) if white else node.get_meta("color", POOP), 1.5 if white else 0.0)
+		if not d.w2 and k > 0.5:
+			d.w2 = true
+			burst(node.position + Vector3(0, 1.2, 0), d.col, 22, 1.8)
+		if k >= 1.0:
+			var at: Vector3 = (d.p as Vector3) + Vector3(0, 1.1, 0)
+			burst(at, d.col, 40, 3.0)
+			burst(at, Color(1, 0.9, 0.5), 24, 2.4)
+			burst(at, Color(0.55, 0.3, 0.12), 24, 2.2)
+			node.queue_free()
+			_dying.erase(d)
+
+
+## 보스 발밑 기운: 무대 색으로 빛나는 고리 두 겹과 사방 뾰족 빛 (불투명이라 어느 렌더러에서도 안 끊겨요)
+const AURA_COLORS := {"yard": Color(1.0, 0.35, 0.3), "forest": Color(0.6, 1.0, 0.3), "ice": Color(0.5, 0.9, 1.0), "lava": Color(1.0, 0.5, 0.1),
+	"lair": Color(0.75, 0.4, 1.0), "nest": Color(1.0, 0.7, 0.35), "altar": Color(1.0, 0.85, 0.3), "cloud": Color(1.0, 0.95, 0.6),
+	"space": Color(0.5, 1.0, 0.8), "shadow": Color(0.8, 0.3, 1.0)}
+
+
+func _boss_aura(n: Node3D, big: bool) -> void:
+	var col: Color = AURA_COLORS.get(String(ST.props), Color(1, 0.4, 0.3))
+	var au := Node3D.new()
+	au.name = "Aura"
+	n.add_child(au)
+	var r := 1.5 if big else 1.25
+	Kit.torus(au, r - 0.05, r + 0.05, col, Vector3(0, 0.03, 0), 0.9, false)
+	Kit.torus(au, r * 0.72 - 0.03, r * 0.72 + 0.03, col.lightened(0.15), Vector3(0, 0.03, 0), 0.7, false)
+	for k in 8:
+		var a := k * TAU / 8.0
+		var sp := Kit.spike(au, 0.09, 0.32 if k % 2 == 0 else 0.2, col, Vector3(cos(a) * (r + 0.12), 0.04, sin(a) * (r + 0.12)), Vector3(cos(a), 0.0, sin(a)), false)
+		sp.material_override = Kit.mat(col, 1.0)
 
 
 ## 무대마다 중간 보스 모습이 달라요: 몸 색 + 무대 장식 (숲 = 버섯과 새싹, 얼음 = 고드름, 화산 = 불꽃)
@@ -1809,6 +1987,8 @@ func bskill_fire(id: int, zone: Dictionary) -> void:
 	if not is_instance_valid(g):
 		return
 	(n.fill as StandardMaterial3D).albedo_color = Color(1, 0.9, 0.8, 0.85)
+	if _bosses.has(id):
+		(_bosses[id] as Node3D).set_meta("lunge", _t)
 	var tw := create_tween()
 	tw.tween_property(n.fill, "albedo_color:a", 0.0, 0.3)
 	tw.tween_callback(g.queue_free)
@@ -1948,12 +2128,41 @@ func _crescent_mesh() -> ArrayMesh:
 
 ## ---- 똥건 스킬 3D 연출 (2026-12-03) ----
 ## 노란 별 (한눈에 "쾅!"으로 읽혀요)
+## 튀는 조각 (2026-12-29): 동그란 공 대신 각진 조각이 튀어요. 메시를 함께 써서 공을 매번 만드는 것보다 가벼워요
+func burst(at: Vector3, color: Color, count := 10, size := 1.0) -> void:
+	_chips(at, "chip", color, count, size)
+
+
+func _chips(at: Vector3, id: String, color: Color, count: int, size := 1.0) -> void:
+	for i in count:
+		var c := SkillFx.put(self, id, at, color if i % 3 else color.darkened(0.35), 0.25 if i % 2 else 0.0, i % 2 == 0)
+		c.scale = Vector3.ONE * randf_range(0.18, 0.4) * size
+		c.rotation = Vector3(randf() * TAU, randf() * TAU, randf() * TAU)
+		var v := Vector3(randf_range(-1, 1), randf_range(0.4, 1.4), randf_range(-0.3, 0.8)).normalized() * randf_range(3.0, 7.0) * size
+		_debris.append({"node": c, "v": v, "life": randf_range(0.35, 0.6)})
+
+
+## 둘레로 뾰족뾰족 퍼지는 만화 충격파
+func _shock(p: Vector3, r: float, col: Color, life := 0.35) -> void:
+	var n := SkillFx.put(self, "shock", p + Vector3(0, 0.04, 0), Color(col.r, col.g, col.b), 0.35)
+	n.rotation.y = randf() * TAU
+	n.scale = Vector3.ONE * 0.05
+	_fx.append({"node": n, "life": life, "max": life, "kind": "spread", "r": r, "spin": 0.0, "from": 0.25})
+
+
+## 땅이 지그재그로 갈라져요
+func _crack(p: Vector3, r: float, life := 0.8) -> void:
+	var n := SkillFx.put(self, "crack", p + Vector3(0, 0.05, 0), Color.WHITE, 0.0, false)
+	n.rotation.y = randf() * TAU
+	n.scale = Vector3.ONE * 0.05
+	_fx.append({"node": n, "life": life, "max": life, "kind": "spread", "r": r, "spin": 0.0, "from": 0.5, "quick": 5.0})
+
+
 func _cute_star(col: Color, pos: Vector3) -> Node3D:
 	var n := Node3D.new()
 	n.position = pos
 	add_child(n)
-	var st := Icon3D._slab(n, Icon3D._star(5, 0.5, 0.25), 0.22, col, Vector3.ZERO, Vector3.ZERO, 1.1, true)
-	st.rotation.x = -1.0
+	SkillFx.put(n, "star", Vector3.ZERO, col, 0.4).rotation.x = -0.9    # 카메라를 봐요
 	return n
 
 
@@ -2042,16 +2251,11 @@ func on_shoulder(dirs: Array, reach: float, evo: bool) -> void:
 	for d in dirs:
 		var dir := Vector3((d as Vector2).x, 0, (d as Vector2).y).normalized()
 		var len := reach * K
-		# 지나간 길: 납작한 금빛 길
-		var lane := Kit.box(self, Vector3(len, 0.05, 0.9), Color(1, 0.8, 0.4), hero3 + dir * len * 0.5 + Vector3(0, 0.06, 0), 0.9, false)
-		lane.rotation.y = atan2(-dir.z, dir.x)
-		_fx.append({"node": lane, "life": 0.35, "max": 0.35, "kind": "plain"})
-		# 속도 줄 세 가닥
-		for sidx in [-1.0, 0.0, 1.0]:
-			var side: Vector3 = dir.cross(Vector3.UP) * (sidx * 0.5)
-			var line := Kit.box(self, Vector3(len * 0.7, 0.05, 0.07), Color(1, 1, 1), hero3 + dir * len * 0.4 + side + Vector3(0, 0.55 + sidx * 0.1, 0), 0.8, false)
-			line.rotation.y = atan2(-dir.z, dir.x)
-			_fx.append({"node": line, "life": 0.3, "max": 0.3, "kind": "plain"})
+		# 지나간 길: 꼬리가 말린 바람 줄기, 맨 앞엔 쿵 부딪힌 별
+		var wind := SkillFx.put(self, "gust", hero3, Color.WHITE, 0.4, false)
+		wind.rotation.y = atan2(dir.x, dir.z)
+		_fx.append({"node": wind, "life": 0.42, "max": 0.42, "kind": "gust", "at": hero3 + Vector3(0, 0.3, 0), "dir": dir, "r": len})
+		_hit_star(hero3 + dir * len + Vector3(0, 0.6, 0), 1.0, Color(1, 0.8, 0.3), 0.32)
 		# 길 끝에서 별이 튀어요
 		for k in 3:
 			var star := _cute_star(Color(1, 0.85, 0.25), hero3 + dir * len)
@@ -2059,24 +2263,27 @@ func on_shoulder(dirs: Array, reach: float, evo: bool) -> void:
 		# 출발 자리 먼지
 		for k in 3:
 			var puff := _cloud_node(Color(0.82, 0.7, 0.55), hero3)
-			_fx.append({"node": puff, "life": 0.5, "max": 0.5, "kind": "puff_at", "from": hero3, "dir": -dir.rotated(Vector3.UP, (k - 1) * 0.5), "r": 1.6, "s": 0.3})
+			_fx.append({"node": puff, "life": 0.5, "max": 0.5, "kind": "puff_at", "from": hero3, "dir": -dir.rotated(Vector3.UP, (k - 1) * 0.5), "r": 1.0, "s": 0.2})
 	shake(0.12, 0.16)
 
 
 ## 팔굽혀 쿵: 몸이 납작 엎드렸다 일어나며 바닥이 갈라지고 둥근 먼지와 별이 퍼져요
 func _pushup_fx(radius: float) -> void:
-	_act_start("pushup", 0.9, _face3, 0.0)
+	_act_start("pushup", 0.8, _face3, 0.0)
 	var r := radius * K
-	await get_tree().create_timer(0.5).timeout    # 두 번 내려갔다 올라온 뒤 마지막에 쿵!
-	for k in 9:
-		var a := k * TAU / 9.0 + 0.2
-		var d := Vector3(cos(a), 0, sin(a))
-		var crack := Kit.box(self, Vector3(r * 0.75, 0.04, 0.09), Color(0.3, 0.2, 0.12), hero3 + d * r * 0.55 + Vector3(0, 0.05, 0), 0.0, false)
-		crack.rotation.y = atan2(-d.z, d.x)
-		_fx.append({"node": crack, "life": 0.7, "max": 0.7, "kind": "plain"})
-	_dust_ring(r * 0.9, 8, Color(0.85, 0.75, 0.58), 0.3)
+	# 2026-12-29: 충격은 엎드려 쿵 찍는 순간에 (예전엔 적이 다 날아간 0.5초 뒤에 땅이 갈라졌어요)
+	await get_tree().create_timer(0.08).timeout
+	if not is_inside_tree():
+		return
+	_crack(hero3, r)
+	_shock(hero3, r, Color(1.0, 0.75, 0.45), 0.4)
+	for k in 8:
+		var a := k * TAU / 8.0 + 0.2
+		var rk := SkillFx.put(self, "earth", hero3 + Vector3(cos(a), 0, sin(a)) * r * 0.8, Color.WHITE)
+		rk.rotation.y = a * 2.0
+		_rise(rk, 0.6, 0.5)
 	_star_burst(r * 0.8, 6)
-	burst(hero3 + Vector3(0, 0.3, 0), Color(0.8, 0.65, 0.45), 14, 1.2)
+	burst(hero3 + Vector3(0, 0.3, 0), Color(0.8, 0.65, 0.45), 10, 1.2)
 	shake(0.18, 0.22)
 
 
@@ -2117,16 +2324,16 @@ func _act_curve(kind: String, u: float) -> Dictionary:
 			return {"f": lerpf(1.0, 0.0, c), "y": 0.0, "pitch": lerpf(0.35, 0.0, c), "yaw": lerpf(1.15, 0.0, c), "roll": lerpf(0.25, 0.0, c), "sq": 0.0}
 		"pushup":
 			# 앞으로 엎드려 손을 짚고(0~0.2) → 내려갔다 올라오길 두 번 → 마지막에 쿵 눌림
-			if u < 0.2:
-				var a := u / 0.2
-				return {"f": 0.0, "y": 0.0, "pitch": 1.25 * a, "yaw": 0.0, "roll": 0.0, "sq": 0.0}
+			if u < 0.1:    # 확 엎드려 첫 쿵
+				var a := u / 0.1
+				return {"f": 0.0, "y": -0.1 * a, "pitch": 1.25 * a, "yaw": 0.0, "roll": 0.0, "sq": 0.0}
 			if u < 0.8:
-				var b := (u - 0.2) / 0.6
-				var dip := absf(sin(b * TAU * 1.0 + PI * 0.5)) if false else 0.5 - 0.5 * cos(b * TAU * 2.0)
+				var b := (u - 0.1) / 0.7
+				var dip := 0.5 + 0.5 * cos(b * TAU * 2.0)
 				return {"f": 0.0, "y": -0.28 * dip, "pitch": 1.25, "yaw": 0.0, "roll": 0.0, "sq": 0.0}
 			var c := (u - 0.8) / 0.2
 			c = c * c * (3.0 - 2.0 * c)
-			return {"f": 0.0, "y": 0.0, "pitch": lerpf(1.25, 0.0, c), "yaw": 0.0, "roll": 0.0, "sq": 0.0}
+			return {"f": 0.0, "y": -0.28 * (1.0 - c), "pitch": lerpf(1.25, 0.0, c), "yaw": 0.0, "roll": 0.0, "sq": 0.0}
 	return {"f": 0.0, "y": 0.0, "pitch": 0.0, "yaw": 0.0, "roll": 0.0, "sq": 0.0}
 
 
@@ -2137,17 +2344,9 @@ func on_swing(dirs: Array, reach: float) -> void:
 		_cast(Vector3((dirs[0] as Vector2).x, 0, (dirs[0] as Vector2).y), 0.2, 0.05, 0.2)
 	for d in dirs:
 		var dir: Vector2 = d
-		var arc := MeshInstance3D.new()
-		arc.mesh = _crescent_mesh()
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.albedo_color = Color(1, 0.97, 0.7, 0.9) if _hero_fx.is_empty() else Color(_hero_fx.swing.r, _hero_fx.swing.g, _hero_fx.swing.b, 0.9)
-		arc.material_override = m
-		var r := reach * K
-		add_child(arc)
-		_fx.append({"node": arc, "life": 0.28, "max": 0.28, "kind": "swing", "dir": dir, "r": r, "mat": m})
+		var tint := Color.WHITE if _hero_fx.is_empty() else Color(_hero_fx.swing.r, _hero_fx.swing.g, _hero_fx.swing.b)
+		var arc := SkillFx.put(self, "crescent", hero3, tint, 0.45)
+		_fx.append({"node": arc, "life": 0.28, "max": 0.28, "kind": "swing", "dir": dir, "r": reach * K})
 
 
 ## 생명력 똥(빨간 하트 똥)과 자석 똥(파란 똥 + 말굽 자석)
@@ -2427,33 +2626,26 @@ func on_evo_mark(p: Vector3, radius: float) -> void:
 
 func on_slam(radius: float, col := Color(1, 0.8, 0.3, 0.8)) -> void:
 	_cast(_face3, 0.08, -0.2, 0.0)
-	var ring := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.8
-	tm.outer_radius = 1.0
-	ring.mesh = tm
-	ring.material_override = _fx_mat(col, 2.0)
-	ring.position = hero3 + Vector3(0, 0.1, 0)
-	add_child(ring)
-	_fx.append({"node": ring, "life": 0.35, "max": 0.35, "kind": "ring", "r": radius * K})
-	burst(hero3 + Vector3(0, 0.3, 0), Color(0.6, 0.5, 0.45), 10, 1.0)
+	_shock(hero3, radius * K, col)
+	burst(hero3 + Vector3(0, 0.3, 0), Color(0.6, 0.5, 0.45), 8, 1.0)
 
 
 ## 근육 주먹: 커다란 주먹이 하늘에서 쾅 내리쳐요 (2026-11-29 사용자: "근육 주먹이 안 보여"). 진화하면 주황빛.
 func on_fist_slam(radius: float, evo: bool) -> void:
 	on_slam(radius, Color(1.0, 0.55, 0.2) if evo else Color(1.0, 0.8, 0.3))
 	var fist := Node3D.new()
-	fist.position = hero3 + Vector3(0, 4.6, 0)
-	fist.scale = Vector3.ONE * 1.15
+	var land := hero3 + _face3 * 1.3    # 2026-12-29: 영웅을 덮지 않게 바로 앞에, 크기도 줄였어요
+	fist.position = land + Vector3(0, 4.6, 0)
+	fist.scale = Vector3.ONE * 0.78
 	add_child(fist)
 	# 2026-12-08 주인님 "주먹처럼 안 생겼어" → 손가락 네 개 + 엄지 + 손목밴드 + 팔뚝 (Kit.fist)
 	var f := Kit.fist(fist, Color(1.0, 0.7, 0.45))
 	f.rotation.x = -1.0
 	var tw := create_tween()
-	tw.tween_property(fist, "position", hero3 + Vector3(0, 1.1, 0), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(fist, "position", land + Vector3(0, 0.75, 0), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func() -> void: _fist_cracks(radius))
-	tw.tween_property(fist, "scale", Vector3(1.5, 0.7, 1.5), 0.06)
-	tw.tween_property(fist, "scale", Vector3.ONE * 1.15, 0.1)
+	tw.tween_property(fist, "scale", Vector3(1.0, 0.5, 1.0), 0.06)
+	tw.tween_property(fist, "scale", Vector3.ONE * 0.78, 0.1)
 	tw.tween_interval(0.2)
 	tw.tween_property(fist, "scale", Vector3.ZERO, 0.18)
 	tw.tween_callback(fist.queue_free)
@@ -2461,20 +2653,14 @@ func on_fist_slam(radius: float, evo: bool) -> void:
 
 ## 주먹이 닿은 자리의 갈라진 땅 금 (잠깐 보였다 사라져요)
 func _fist_cracks(radius: float) -> void:
-	var g := Node3D.new()
-	g.position = hero3 + Vector3(0, 0.06, 0)
-	add_child(g)
-	var R := radius * K * 0.8
-	for i in 9:
-		var a := TAU * i / 9.0 + 0.2
-		var len := R * (0.55 + 0.45 * float(i % 3) / 2.0)
-		var c := Kit.box(g, Vector3(0.1, 0.03, len), Color(0.1, 0.05, 0.03), Vector3(cos(a), 0, sin(a)) * len * 0.5)
-		c.rotation.y = -a + PI / 2
-	burst(hero3 + Vector3(0, 0.4, 0), Color(0.75, 0.6, 0.45), 14, 1.4)
-	var t := create_tween()
-	t.tween_interval(0.35)
-	t.tween_property(g, "scale", Vector3(1, 0.01, 1), 0.2)
-	t.tween_callback(g.queue_free)
+	_crack(hero3, radius * K * 0.95)
+	for k in 7:    # 둘레 땅이 들썩 솟아요
+		var d := Vector3(cos(k * TAU / 7.0), 0, sin(k * TAU / 7.0))
+		var rk := SkillFx.put(self, "earth", hero3 + d * radius * K * 0.85, Color.WHITE)
+		rk.rotation.y = k * 1.7
+		_rise(rk, 0.55, 0.55)
+	burst(hero3 + _face3 * 1.3 + Vector3(0, 0.4, 0), Color(0.75, 0.6, 0.45), 14, 1.4)
+	shake(0.14, 0.18)
 
 
 ## 줄넘기: 양손 손잡이를 쥔 채 분홍 줄 고리가 빙글빙글 휘돌아요 (2026-11-29 사용자: "줄넘기 임팩트가 원형인데 다른 스킬과 똑같지 않나")
@@ -2530,6 +2716,9 @@ func on_boom(pos: Vector2, radius: float, col := Color(1, 0.6, 0.15, 0.75), word
 		word = _hero_fx.word
 		debris = _hero_fx.debris
 	_boom3d(to3(pos, 0.2), radius * K, col)
+	if word == "펑!" and _hero_id == "prince":
+		_rise(SkillFx.put(self, "splash", to3(pos), Color(0.68, 0.4, 0.18)), 0.5, clampf(radius * K * 1.2, 0.8, 1.8))
+		_chips(to3(pos, 0.5), "poop", Color(0.72, 0.42, 0.18), 7, 1.3)
 	_hit_star(to3(pos, 0.5), minf(radius * K * 0.85, 1.6), Color(col.r, col.g, col.b), 0.3)
 	burst(to3(pos, 0.4), debris, 8, 1.0)
 	if randf() < 0.4:
@@ -2553,11 +2742,12 @@ func _build_floor_skill(h: Node3D, style: String, col: Color) -> void:
 		"gravity":
 			# 중력 구슬: 반질한 보라 블랙홀 + 빙글 도는 빛 고리 두 겹 + 빨려 드는 작은 별
 			Kit.sphere(h, 0.42, Color(0.1, 0.05, 0.22), Vector3(0, 0.5, 0))
-			for k in 2:
-				Kit.torus(h, 1.1 + k * 0.5, 1.2 + k * 0.5, Color(0.6, 0.4, 1.0), Vector3(0, 0.08 + k * 0.04, 0), 1.4, false).scale = Vector3(1, 0.35, 1)
+			SkillFx.put(h, "hole", Vector3(0, 0.06, 0), Color.WHITE, 0.35, false).scale = Vector3(1.7, 1.7, 1.7)
+			var halo := Kit.torus(h, 0.5, 0.6, Color(1.0, 0.65, 1.0), Vector3(0, 0.5, 0), 1.6, false)    # 구슬을 비스듬히 감은 빛 고리
+			halo.rotation.x = 0.7
 			for k in 4:
 				var ga := TAU * k / 4.0
-				Kit.sphere(h, 0.1, Color(1, 0.7, 0.95), Vector3(cos(ga) * 1.4, 0.1, sin(ga) * 1.4), Vector3.ONE, 2.0, false)
+				SkillFx.put(h, "star", Vector3(cos(ga) * 1.35, 0.4, sin(ga) * 1.35), Color(1, 0.85, 0.4), 0.5).scale = Vector3.ONE * 0.35
 		"mine":
 			# 반쯤 묻힌 초록 냄새 폭탄 + 불 붙은 심지 + 빨간 불빛
 			Kit.sphere(h, 0.45, c.darkened(0.2), Vector3(0, 0.15, 0), Vector3(1, 0.7, 1))
@@ -2668,8 +2858,8 @@ func _boomerang_mesh() -> ArrayMesh:
 ## 크리티컬! 금빛 별 터짐 + 큰 숫자 + 살짝 번쩍
 func on_crit(pos: Vector2, dmg: float) -> void:
 	var p := to3(pos, 0.7)
-	burst(p, Color(1, 0.85, 0.2), 6, 0.9)
-	burst(p, Color(1, 0.35, 0.2), 4, 0.8)
+	_chips(p, "star", Color(1, 0.85, 0.2), 4, 1.1)
+	burst(p, Color(1, 0.4, 0.2), 4, 0.8)
 	_hit_star(p, 0.85, Color(1, 0.75, 0.15), 0.3)
 	comic(screen_of(pos) + Vector2(randf_range(-20, 20), -60), "크리티컬! %d" % int(dmg), Color(1, 0.82, 0.2), 0.8)
 	shake(0.06, 0.08)
@@ -2786,6 +2976,11 @@ func on_beam(from: Vector2, dir: Vector2, length: float, width: float, evo: bool
 		var w := width * K * (1.6 if layer == 0 else 0.5)
 		add_child(b)
 		_fx.append({"node": b, "life": 0.35, "max": 0.35, "kind": "beam", "mat": m, "w": w, "len": length * K, "yaw": yaw, "a0": m.albedo_color.a})
+	# 광선을 휘감는 나선 빛줄기 (2026-12-29). 진화한 무지개 광선은 여러 줄기라 화면이 꽉 차서 빼요
+	if not evo:
+		var hx := SkillFx.put(self, "helix", (a + c) * 0.5, col.lightened(0.25), 0.8, false)
+		hx.basis = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, PI / 2) * Basis.from_scale(Vector3.ONE * 0.01)
+		_fx.append({"node": hx, "life": 0.4, "max": 0.4, "kind": "helix", "w": width * K * 1.5, "len": length * K, "yaw": yaw})
 	# 손끝 번쩍
 	_hit_star(a, width * K * 2.0, col, 0.24)
 	# 맞은 곳마다 보라 불꽃
@@ -2818,15 +3013,12 @@ func on_bolt(pos: Vector2, radius: float) -> void:
 			bcol = Color(0.6, 1.0, 0.35)
 		elif hid == "kid":
 			bcol = Color(1, 0.6, 0.9)
-		var y := 0.0
-		var x := 0.0
-		for i in 6:
-			var seg := Kit.box(bolt, Vector3(0.24, 1.15, 0.24), bcol, Vector3(x, y + 0.55, 0), 3.0, false)
-			seg.rotation.z = randf_range(-0.5, 0.5)
-			y += 1.0
-			x += randf_range(-0.3, 0.3)
+		var tint := Color.WHITE if hid == "prince" else bcol
+		var stem := SkillFx.put(bolt, "bolt%d" % (randi() % 4), Vector3.ZERO, tint, 0.8, false)
+		stem.rotation.y = randf_range(-0.4, 0.4)
 	bolt.position = p
 	_fx.append({"node": bolt, "life": 0.3, "max": 0.3, "kind": "bolt"})
+	_crack(p, minf(radius * K * 1.2, 1.2), 0.5)
 	burst(p + Vector3(0, 0.3, 0), bcol, 6, 1.0)
 	_hit_star(p + Vector3(0, 0.3, 0), minf(radius * K, 1.5), bcol, 0.3)
 
@@ -2861,12 +3053,9 @@ func on_drop(pos: Vector2, fall: float, radius: float, col: Color, fx: String) -
 	var info := {"node": n, "life": fall, "max": fall, "kind": "fall", "a": a, "b": b}
 	match fx:
 		"meteor":    # 불타는 커다란 운석
-			var rock := Kit.sphere(n, 0.62, Color(0.42, 0.26, 0.2), Vector3.ZERO, Vector3(1.05, 0.9, 1.0))
-			rock.mesh.set("radial_segments", 7)
-			rock.mesh.set("rings", 4)
-			for k in 4:
-				var d := Vector3(cos(k * 1.7), sin(k * 2.3) * 0.6, sin(k * 1.7)).normalized() * 0.5
-				Kit.sphere(n, 0.17, Color(1, 0.55, 0.1), d, Vector3.ONE, 3.0, false)
+			SkillFx.put(n, "rock", Vector3.ZERO, Color(0.85, 0.55, 0.42)).scale = Vector3.ONE * 1.25
+			var fire := SkillFx.put(n, "flame", Vector3(0, 0.1, 0), Color(1, 0.55, 0.12), 0.8, false)    # 위로 타오르는 불꽃
+			fire.scale = Vector3(1.1, 1.5, 1.1)
 			info.spin = 3.0
 			info.trail = Color(1, 0.55, 0.15, 0.7)
 			info.ts = 0.75
@@ -2882,21 +3071,18 @@ func on_drop(pos: Vector2, fall: float, radius: float, col: Color, fx: String) -
 			info.trail = Color(0.65, 0.9, 0.35, 0.6)
 			info.ts = 0.45
 		"ufo":    # 작은 UFO가 하늘에서 슝 날아와요
-			Kit.sphere(n, 0.34, Color(0.5, 0.54, 0.68), Vector3.ZERO, Vector3(1.5, 0.38, 1.5))
-			Kit.sphere(n, 0.18, Color(1, 0.6, 0.95), Vector3(0, 0.12, 0), Vector3(1, 0.9, 1), 1.2, false)
-			for k in 4:
-				var la := TAU * k / 4.0
-				Kit.sphere(n, 0.06, Color(1, 0.9, 0.4), Vector3(cos(la) * 0.42, -0.02, sin(la) * 0.42), Vector3.ONE, 2.0, false)
+			SkillFx.put(n, "saucer", Vector3.ZERO, Color.WHITE, 0.15).scale = Vector3.ONE * 1.1
 			b = b + Vector3(0, 1.7, 0)    # 땅에 닿지 않고 위에 떠서 광선을 쏴요
 			a = b + Vector3(-3.0, 4.5, -2.0)
 			info.a = a
 			info.b = b
 			info.spin = 4.0
 			info.trail = Color(1, 0.6, 0.95, 0.55)
-			info.ts = 0.3
+			info.ts = 0.16
 		"icicle":    # 뾰족한 고드름이 아래로 쨍
-			var sp := Kit.spike(n, 0.2, 1.1, Color(0.75, 0.95, 1.0), Vector3(0, 0.55, 0), Vector3.DOWN)
-			sp.material_override = Kit.mat(Color(0.55, 0.85, 1.0), 0.12, 0.2)
+			var sp := SkillFx.put(n, "ice", Vector3(0, 0.9, 0), Color.WHITE, 0.1)    # 거꾸로 선 얼음 수정
+			sp.rotation.x = PI
+			sp.scale = Vector3(1.0, 1.15, 1.0)
 			a = b + Vector3(-0.3, 6.0, -0.4)
 			info.a = a
 			info.trail = Color(0.75, 0.95, 1.0, 0.35)
@@ -2925,8 +3111,10 @@ func _pop_fx(fx: String, pos: Vector2, radius: float, col: Color) -> void:
 			_rise(Kit.cylinder(self, 1.0, 1.0, 0.04, Color(0.2, 0.12, 0.08), p + Vector3(0, 0.03, 0)), 0.9, r * 0.8, 0.0, "puff")
 			for k in 6:
 				var d := Vector3(cos(k * TAU / 6.0), 0, sin(k * TAU / 6.0))
-				var sp := _spike_at(0.22, 0.7, Color(0.45, 0.3, 0.22), p + d * r * 0.55, (d + Vector3.UP * 1.2).normalized())
-				_rise(sp, 0.7, 1.0)
+				_rise(_leaning("earth", p + d * r * 0.6, d, 0.5, Color(0.8, 0.65, 0.6)), 0.7, 0.85)
+			_crack(p, r)
+			_shock(p, r, Color(1, 0.6, 0.2), 0.4)
+			_rise(SkillFx.put(self, "flame", p, Color(1, 0.5, 0.12), 0.7, false), 0.45, 1.3)    # 불길이 확 솟아요
 			burst(p + Vector3(0, 0.5, 0), Color(1, 0.55, 0.15), 14, 1.5)
 			burst(p + Vector3(0, 0.4, 0), Color(0.45, 0.3, 0.2), 10, 1.3)
 			_hit_star(p + Vector3(0, 0.4, 0), minf(r * 0.9, 1.7), Color(1, 0.6, 0.15), 0.32)
@@ -2938,15 +3126,9 @@ func _pop_fx(fx: String, pos: Vector2, radius: float, col: Color) -> void:
 			add_child(g)
 			var cone := Kit.cylinder(g, 0.18, maxf(r, 0.6), 1.7, Color(1, 0.7, 0.95), Vector3(0, 0.85, 0), 1.6, false)
 			cone.material_override = Kit.mat(Color(1, 0.62, 0.95, 0.5), 1.6, 0.5, true, false)
-			var ufo := Node3D.new()
-			ufo.position = Vector3(0, 1.7, 0)
+			var ufo := SkillFx.put(g, "saucer", Vector3(0, 1.7, 0), Color.WHITE, 0.15)
+			ufo.scale = Vector3.ONE * 1.1
 			ufo.set_meta("saucer", true)
-			g.add_child(ufo)
-			Kit.sphere(ufo, 0.34, Color(0.5, 0.54, 0.68), Vector3.ZERO, Vector3(1.5, 0.38, 1.5))
-			Kit.sphere(ufo, 0.18, Color(1, 0.6, 0.95), Vector3(0, 0.12, 0), Vector3(1, 0.9, 1), 1.2, false)
-			for k in 4:
-				var la := TAU * k / 4.0
-				Kit.sphere(ufo, 0.06, Color(1, 0.9, 0.4), Vector3(cos(la) * 0.42, -0.02, sin(la) * 0.42), Vector3.ONE, 2.0, false)
 			_fx.append({"node": g, "life": 0.55, "max": 0.55, "kind": "ufo_beam"})
 			burst(p + Vector3(0, 0.4, 0), Color(1, 0.6, 0.95), 12, 1.2)
 			for k in 4:
@@ -2962,36 +3144,31 @@ func _pop_fx(fx: String, pos: Vector2, radius: float, col: Color) -> void:
 		"icicle":
 			for k in 3:
 				var d := Vector3(cos(k * 2.1), 0, sin(k * 2.1))
-				var sp := _spike_at(0.16, 0.8, Color(0.55, 0.85, 1.0), p + d * 0.18, (Vector3.UP + d * 0.35).normalized(), 0.12)
-				_rise(sp, 0.6, 1.0)
-			burst(p + Vector3(0, 0.4, 0), Color(0.8, 0.97, 1.0), 8, 1.0)
+				if k > 0:
+					_rise(_leaning("ice", p + d * 0.3, d, 0.45, Color.WHITE, 0.1), 0.6, 0.6)
+			_rise(SkillFx.put(self, "ice", p, Color.WHITE, 0.1), 0.65, 1.1)
+			burst(p + Vector3(0, 0.4, 0), Color(0.6, 0.9, 1.0), 6, 0.9)
 			_hit_star(p + Vector3(0, 0.2, 0), 0.6, Color(0.7, 0.93, 1.0))
 		"spike":    # 돌가시: 앞으로 하나씩 차례로 쑥
-			var sp := _spike_at(0.32, 1.25, Color(0.6, 0.55, 0.5), p, Vector3.UP)
-			_rise(sp, 0.6, 1.0, (pos - _hero_pos()).length() * 0.0012)
-			for k in 2:
-				var d := Vector3(cos(k * 2.5 + 0.7), 0, sin(k * 2.5 + 0.7))
-				_rise(_spike_at(0.16, 0.6, Color(0.5, 0.46, 0.42), p + d * 0.28, (Vector3.UP + d * 0.4).normalized()), 0.6, 1.0, (pos - _hero_pos()).length() * 0.0012)
+			var wait := (pos - _hero_pos()).length() * 0.0012
+			var rk := SkillFx.put(self, "spire", p, Color.WHITE)
+			rk.rotation.y = randf() * TAU
+			_rise(rk, 0.65, 1.55, wait)
+			_fx[-1].dust = Color(0.6, 0.55, 0.52)
 		"quake":    # 지진: 바위 기둥이 땅을 뚫고 솟아요
-			for k in 4:
-				var d := Vector3(cos(k * TAU / 4.0 + 0.4), 0, sin(k * TAU / 4.0 + 0.4))
-				var sp := _spike_at(0.26, 0.95, Color(0.55, 0.42, 0.3), p + d * r * 0.45, (Vector3.UP + d * 0.45).normalized())
-				_rise(sp, 0.65, 1.0)
-			_rise(_spike_at(0.34, 1.3, Color(0.62, 0.48, 0.34), p, Vector3.UP), 0.65, 1.0)
+			_crack(p, r * 1.3)
+			for k in 3:
+				var d := Vector3(cos(k * TAU / 3.0 + 0.4), 0, sin(k * TAU / 3.0 + 0.4))
+				_rise(_leaning("earth", p + d * r * 0.55, d, 0.5), 0.65, 0.7, 0.04 * k)
+			_rise(SkillFx.put(self, "earth", p, Color.WHITE), 0.7, 1.25)
 			burst(p + Vector3(0, 0.3, 0), Color(0.55, 0.42, 0.3), 10, 1.2)
 			shake(0.08, 0.15)
-		"geyser":    # 설사 간헐천: 동그란 거품 분수 (2026-11-29 사용자: 기둥 모양은 빼요. 어린이 게임이라 둥근 모양만)
-			var g := Node3D.new()
-			g.position = p
-			add_child(g)
-			Kit.cylinder(g, 1.0, 1.0, 0.05, col.lightened(0.05), Vector3(0, 0.03, 0), 0.4)    # 바닥 웅덩이 자국
-			for k in 8:
-				var ang := TAU * k / 8.0
-				var bub := Vector3(cos(ang) * 0.55, 0.7 + (k % 2) * 0.25, sin(ang) * 0.55)
-				Kit.sphere(g, 0.2, col.lightened(0.25), bub, Vector3.ONE, 0.4)
-			Kit.sphere(g, 0.32, col.lightened(0.25), Vector3(0, 0.9, 0), Vector3.ONE, 0.4)    # 가운데 큰 거품
-			_fx.append({"node": g, "life": 0.6, "max": 0.6, "kind": "puff", "s": maxf(r * 0.9, 0.8)})
-			burst(p + Vector3(0, 0.9, 0), col.lightened(0.15), 10, 1.0)
+		"geyser":    # 설사 간헐천: 철퍽 솟는 걸쭉한 덩어리와 사방으로 튀는 방울 (2026-12-29. 곧은 기둥은 빼요: 2026-11-29 사용자)
+			Kit.fade(_puddle_mark(p, r, col.darkened(0.1), 0.6), 0.2)
+			var jet := SkillFx.put(self, "splash", p, col.lightened(0.3), 0.15)
+			jet.rotation.y = randf() * TAU
+			_rise(jet, 0.6, maxf(r * 1.6, 1.0))
+			_chips(p + Vector3(0, 0.7, 0), "drop", col.lightened(0.25), 8, 1.1)
 		"candy":    # 사탕 폭탄: 알록달록 사탕 조각과 별이 팡!
 			var cc := [Color(1, 0.4, 0.7), Color(1, 0.85, 0.2), Color(0.4, 0.75, 1.0), Color(0.5, 0.9, 0.4), Color(1, 1, 1)]
 			for k in 14:
@@ -3011,14 +3188,10 @@ func _pop_fx(fx: String, pos: Vector2, radius: float, col: Color) -> void:
 			var w := Node3D.new()
 			w.position = p + Vector3(0, 0.08, 0)
 			add_child(w)
-			var disc := Kit.cylinder(w, 1.0, 1.0, 0.04, Color(0.3, 0.6, 1.0), Vector3.ZERO, 0.6, false)
-			Kit.fade(disc, 0.3)
-			Kit.torus(w, 0.86, 1.0, Color(0.85, 0.95, 1.0), Vector3(0, 0.05, 0), 1.0)
-			Kit.torus(w, 0.5, 0.6, Color(0.55, 0.8, 1.0), Vector3(0, 0.08, 0), 1.0)
-			for k in 8:
-				var a := k * TAU / 8.0
-				var rr := 0.35 + (k % 4) * 0.17
-				Kit.sphere(w, 0.1, Color(1, 1, 1), Vector3(cos(a) * rr, 0.12, sin(a) * rr), Vector3(1.6, 0.6, 0.8), 0.8, false).rotation.y = -a
+			SkillFx.put(w, "whirl", Vector3.ZERO, Color.WHITE, 0.15)    # 나선 물살이 가운데로 빨려 들어가요
+			for k in 6:    # 가장자리에서 튀는 물방울
+				var a := k * TAU / 6.0
+				_debris.append({"node": Kit.sphere(self, 0.09, Color(0.6, 0.88, 1.0), p + Vector3(cos(a) * r, 0.3, sin(a) * r), Vector3(0.8, 1.3, 0.8), 0.3, true), "v": Vector3(cos(a) * 1.5, 4.5, sin(a) * 1.5), "life": 0.5})
 			_fx.append({"node": w, "life": 0.65, "max": 0.65, "kind": "whirl", "r": maxf(r * 1.3, 0.9)})
 
 
@@ -3052,35 +3225,64 @@ func on_ring_fx(fx: String, radius: float, col: Color) -> void:
 		"frost":
 			for k in 14:
 				var d := Vector3(cos(k * TAU / 14.0), 0, sin(k * TAU / 14.0))
-				var sp := _spike_at(0.17, 0.85, Color(0.55, 0.85, 1.0), hero3 + d * r * 0.85, (Vector3.UP + d * 0.3).normalized(), 0.12)
-				_rise(sp, 0.75, 1.0)
+				var ic := _leaning("ice", hero3 + d * r * (0.85 if k % 2 else 0.62), d, 0.35, Color.WHITE, 0.1)
+				_rise(ic, 0.8, 0.95 if k % 2 else 0.65, 0.0 if k % 2 == 0 else 0.05)    # 안쪽에서 바깥으로 얼어붙어요
 		"psychic":    # 염력 파동: 보랏빛 고리가 몇 겹으로 퍼지고, 별이 둘레로 튀어요
-			on_slam(radius, Color(0.75, 0.55, 1.0, 0.8))
-			for k in 2:
-				var rg := MeshInstance3D.new()
-				var tm2 := TorusMesh.new()
-				tm2.inner_radius = 0.88
-				tm2.outer_radius = 1.0
-				rg.mesh = tm2
-				rg.material_override = _fx_mat(Color(0.9, 0.7, 1.0), 1.6)
-				rg.position = hero3 + Vector3(0, 0.12, 0)
-				add_child(rg)
-				_fx.append({"node": rg, "life": 0.5 + k * 0.15, "max": 0.5 + k * 0.15, "kind": "ring", "r": r * (1.0 - k * 0.3)})
+			for k in 2:    # 휘어진 빛 띠가 감기며 퍼져요 (안쪽 것은 거꾸로 돌아요)
+				var mw := SkillFx.put(self, "mind", hero3, Color.WHITE, 0.5)
+				mw.rotation.y = randf() * TAU
+				if k == 1:
+					mw.basis = Basis(Vector3.FORWARD, PI)
+				mw.scale = Vector3.ONE * 0.05
+				_fx.append({"node": mw, "life": 0.6, "max": 0.6, "kind": "spread", "r": r * (1.0 - k * 0.35), "spin": 5.0 if k == 0 else -5.0, "from": 0.2, "hero": true})
 			for k in 8:
 				var d := Vector3(cos(k * TAU / 8.0), 0, sin(k * TAU / 8.0))
-				var star := _cute_star(Color(0.8, 0.65, 1.0) if k % 2 == 0 else Color(1, 1, 1), hero3)
+				var star := _cute_star(Color(0.72, 0.45, 1.0) if k % 2 == 0 else Color(1, 0.65, 0.95), hero3)
 				_fx.append({"node": star, "life": 0.6, "max": 0.6, "kind": "star_fly", "from": hero3, "dir": d, "r": r * 0.9, "s": 0.5})
 			burst(hero3 + Vector3(0, 1.8, 0), Color(0.8, 0.65, 1.0), 8, 0.9)
 		"pushup":
 			_pushup_fx(radius)
-			on_slam(radius, Color(col.r, col.g, col.b, 0.8))
 		"stomp":
 			for k in 12:
 				var d := Vector3(cos(k * TAU / 12.0 + 0.2), 0, sin(k * TAU / 12.0 + 0.2))
-				var sp := _spike_at(0.22, 0.6, Color(0.55, 0.45, 0.36), hero3 + d * r * 0.8, (Vector3.UP + d * 0.6).normalized())
-				_rise(sp, 0.55, 1.0)
+				_rise(_leaning("rocks", hero3 + d * r * (0.85 if k % 2 else 0.6), d, 0.6), 0.6, 0.8 if k % 2 else 0.6, 0.05 if k % 2 else 0.0)
+			_crack(hero3, r)
 			burst(hero3 + Vector3(0, 0.3, 0), Color(0.6, 0.5, 0.4), 12, 1.3)
 			shake(0.1, 0.18)
+
+
+## 바깥(d)으로 기운 무더기
+func _leaning(id: String, p: Vector3, d: Vector3, lean: float, tint := Color.WHITE, glow := 0.0) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.position = p
+	add_child(pivot)
+	SkillFx.put(pivot, id, Vector3.ZERO, tint, glow).basis = Kit.basis_along((Vector3.UP + d * lean).normalized())
+	return pivot
+
+
+## 바닥에 잠깐 남는 물 자국
+func _puddle_mark(p: Vector3, r: float, col: Color, life: float) -> MeshInstance3D:
+	var m := Kit.cylinder(self, 1.0, 1.0, 0.04, col, p + Vector3(0, 0.03, 0), 0.2, false)
+	m.scale = Vector3(r, 1.0, r * 0.9)
+	_fx.append({"node": m, "life": life, "max": life, "kind": "plain"})
+	return m
+
+
+## 근육 갑옷: 부딪힌 적 쪽으로 근육 방패가 불쑥 튀어나와 튕겨 내요 (2026-12-29, 전엔 아무것도 안 보였어요)
+func on_guard(hits: Array, evo: bool) -> void:
+	_cast(_face3, 0.0, 0.16, 0.0)
+	var used: Array = []
+	for h in hits:
+		var d2: Vector2 = h - _hero_pos()
+		var slot := int(round(d2.angle() / (TAU / 6.0))) % 6    # 같은 쪽에는 하나만
+		if slot in used or used.size() >= 4:
+			continue
+		used.append(slot)
+		var d := Vector3(d2.x, 0, d2.y).normalized()
+		var sh := SkillFx.put(self, "shield", hero3, Color.WHITE, 0.45 if evo else 0.2)
+		sh.rotation.y = atan2(d.x, d.z)
+		_fx.append({"node": sh, "life": 0.34, "max": 0.34, "kind": "guard", "dir": d, "s": 1.05 if evo else 0.8})
+		_hit_star(hero3 + d * 1.0 + Vector3(0, 0.6, 0), 0.5, Color(1, 0.8, 0.3), 0.22)
 
 
 func _rise(node: Node3D, life: float, s: float, wait := 0.0, kind := "rise") -> void:
@@ -3120,6 +3322,7 @@ const FART_STYLE := {
 	"icy": [Color(0.75, 0.92, 1.0), Color(0.95, 0.98, 1.0), "flake", ["뽀드득 뿡!", "쌩~ 뿡!", "후우웅~"]],
 	"rock": [Color(0.6, 0.55, 0.5), Color(0.72, 0.62, 0.48), "pebble", ["쿠르릉 뿡!", "퉁!", "덜컹 뿡!"]],
 	"prince": [Color(1.0, 0.82, 0.3), Color(0.55, 0.78, 0.3), "star", ["뿌앙~!", "왕방귀!", "뿡빠라밤!"]],
+	"ddonggun": [Color(0.95, 0.5, 0.25), Color(0.78, 0.4, 0.22), "muscle", ["단백질 뿡!", "근육 뿡!", "으랏차! 뿡!"]],
 	"ddongyeon": [Color(0.75, 0.55, 1.0), Color(1.0, 0.7, 0.95), "star", ["우주 뿡!", "슈웅 뿡!", "뿌우웅~"]],
 }
 
@@ -3171,10 +3374,16 @@ func on_fart(radius: float) -> void:
 				bit.material_override = Kit.mat(Color(0.5, 0.47, 0.44))
 				bit.position = p
 				add_child(bit)
+			"muscle":    # 똥건: 힘줄 때 터지는 주황 근육 덩어리와 땀방울
+				if i % 3 == 0:
+					bit = Kit.sphere(self, 0.07, Color(0.7, 0.9, 1.0), p, Vector3(0.8, 1.3, 0.8), 0.6, false)
+				else:
+					bit = Kit.sphere(self, 0.15, Color(0.9, 0.45, 0.22), p, Vector3(1.2, 0.9, 1.0), 0.15, false)
+				v *= 0.7
 			_:    # 왕자: 반짝 금가루
 				bit = Kit.sphere(self, 0.08, Color(1, 0.88, 0.35), p, Vector3.ONE, 2.0, false)
 		_debris.append({"node": bit, "v": v, "life": randf_range(0.4, 0.7)})
-	if _hero_id == "gassy" or _hero_id == "rock":
+	if _hero_id == "gassy" or _hero_id == "rock" or _hero_id == "ddonggun":
 		shake(0.06, 0.12)
 
 
@@ -3192,27 +3401,11 @@ const EVO_COL := {
 func evo_fire(pos2: Vector2, id: String) -> void:
 	var col: Color = EVO_COL.get(id, Color(1.0, 0.85, 0.3))
 	var p := to3(pos2, 0.5)
-	# 금빛 진화 링: 무기 색으로 퍼져요
-	var ring := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.8
-	tm.outer_radius = 1.0
-	ring.mesh = tm
-	ring.material_override = _fx_mat(col.lerp(Color(1, 0.9, 0.4), 0.5), 2.0)
-	ring.position = p
-	add_child(ring)
-	_fx.append({"node": ring, "life": 0.35, "max": 0.35, "kind": "ring_at", "r": 1.6})
-	# 흩날리는 조각: 무기 색 반짝이
-	for k in 6:
-		var a := TAU * k / 6.0 + randf() * 0.4
-		var bit := Kit.sphere(self, 0.1, col, p + Vector3(0, 0.3, 0), Vector3.ONE, 1.8, false)
-		_debris.append({"node": bit, "v": Vector3(cos(a), 1.2, sin(a)) * 3.2, "life": randf_range(0.35, 0.6)})
+	# 스킬마다 똑같던 노란 고리는 빼고, 무기 색과 금색 별이 튀어요 (2026-12-29)
+	_chips(p + Vector3(0, 0.3, 0), "star", col.lerp(Color(1, 0.85, 0.3), 0.5), 5, 1.0)
 	# 진화 직후 잠깐은 바뀐 모습을 크게 보여 줘요 (글자 대신, 2026-12-01 주인님)
 	if _evo_spot > 0.0 and id == _evo_id:
-		ring.material_override = _fx_mat(col, 3.0)
-		_fx[-1].r = 3.2
-		_fx[-1].life = 0.5
-		_fx[-1].max = 0.5
+		_shock(p - Vector3(0, 0.4, 0), 3.2, col, 0.5)
 		for k in 8:
 			var a2 := TAU * k / 8.0
 			var star := Kit.sphere(self, 0.13, col.lightened(0.4), p + Vector3(0, 0.6, 0), Vector3.ONE, 2.6, false)
@@ -3294,7 +3487,12 @@ func fart_puff(life := 0.8) -> void:
 
 func on_kill(e: Dictionary) -> void:
 	if _debris.size() < 70:
-		burst(to3(e.pos, 0.4), Color(0.55, 0.3, 0.12), 4, 0.7)
+		# 무대 졸개 몸 색 꼬마 똥 조각 + 노란 반짝 조각 (덩치는 더 많이·크게)
+		var look: Dictionary = ENEMY_LOOKS.get(String(ST.props), ENEMY_LOOKS.yard)
+		var bi := 2 if String(e.kind) == "brute" else (1 if String(e.kind) == "runner" else 0)
+		var big := 1.0 if bi == 2 else 0.7
+		_chips(to3(e.pos, 0.4), "poop", Color(look.body[bi]), 5 if bi == 2 else 3, big)
+		burst(to3(e.pos, 0.6), Color(look.top).lightened(0.2), 2, 0.5)
 
 
 func _step_fx(delta: float) -> void:
@@ -3303,6 +3501,8 @@ func _step_fx(delta: float) -> void:
 		if f.get("wait", 0.0) > 0.0:    # 차례를 기다려요 (돌가시가 앞으로 하나씩 솟게)
 			f.wait -= delta
 			node.visible = f.wait <= 0.0
+			if node.visible and f.has("dust"):
+				burst(node.position + Vector3(0, 0.3, 0), f.dust, 3, 0.8)
 			continue
 		f.life -= delta
 		if f.life <= 0.0:
@@ -3318,7 +3518,7 @@ func _step_fx(delta: float) -> void:
 				node.position = hero3 + Vector3(0, 0.45, 0)
 				node.rotation.y = atan2(dir.x, dir.y) + lerpf(-0.75, 0.5, 1.0 - pow(1.0 - k, 3.0))    # 휙 베고 끝에서 스르르
 				node.scale = Vector3.ONE * f.r * (0.75 + (1.0 - pow(1.0 - k, 3.0)) * 0.3)
-				f.mat.albedo_color.a = 0.9 * (1.0 - maxf(k - 0.25, 0.0) / 0.75)
+				_fade(node, maxf(k - 0.35, 0.0) / 0.65)
 				continue
 			"rope2":
 				node.position = hero3 + Vector3(0, 0.45, 0)
@@ -3337,13 +3537,35 @@ func _step_fx(delta: float) -> void:
 				for c in node.get_children():
 					if c.has_meta("saucer"):
 						c.position.y = 1.7 + sin(k * 30.0) * 0.04
+						c.rotation.y += delta * 9.0
 				continue
 			"star_fly":    # 귀여운 별이 바닥 위로 포물선을 그리며 날아가요
 				var ks: float = 1.0 - (1.0 - k) * (1.0 - k)
 				node.position = (f.from as Vector3) + (f.dir as Vector3) * f.r * ks + Vector3(0, 0.5 + sin(ks * PI) * 0.9, 0)
-				node.rotation.y += delta * 9.0
+				(node.get_child(0) as Node3D).rotate_object_local(Vector3.BACK, delta * 8.0)    # 별 얼굴이 보인 채로 돌아요 (눕혀 돌리면 하얀 막대처럼 보였어요)
 				node.scale = Vector3.ONE * float(f.s) * (0.5 + sin(minf(k * 2.0, 1.0) * PI * 0.5) * 0.7)
 				_fade(node, maxf(k - 0.55, 0.0) / 0.45)
+				continue
+			"spread":    # 확 퍼지고 끝에서 스르르. hero: 영웅을 따라다녀요
+				var ks2: float = 1.0 - pow(1.0 - minf(k * float(f.get("quick", 1.0)), 1.0), 3.0)
+				var rs2: float = float(f.r) * lerpf(float(f.from), 1.0, ks2)
+				node.scale = Vector3(rs2, minf(rs2, 1.6), rs2)
+				node.rotation.y += float(f.spin) * delta * (1.0 - k * 0.6)
+				if f.get("hero", false):
+					node.position = hero3 + Vector3(0, 0.1, 0)
+				_fade(node, maxf(k - 0.45, 0.0) / 0.55)
+				continue
+			"gust":    # 바람이 길을 따라 쓸고 지나가요
+				var kg: float = 1.0 - pow(1.0 - k, 2.0)
+				node.position = (f.at as Vector3) + (f.dir as Vector3) * float(f.r) * 0.45 * kg
+				node.scale = Vector3(1.0, 1.0 + 0.4 * sin(k * PI), 0.35 + 0.65 * kg) * Vector3(1.1, 1.1, float(f.r) * 0.75)
+				_fade(node, maxf(k - 0.4, 0.0) / 0.6)
+				continue
+			"guard":    # 근육 방패가 툭 튀어나와 밀쳐 내요
+				var kb: float = sin(minf(k * 2.2, 1.0) * PI * 0.5)
+				node.position = hero3 + Vector3(0, 0.55, 0) + (f.dir as Vector3) * (0.45 + 0.4 * kb)
+				node.scale = Vector3.ONE * float(f.s) * kb
+				_fade(node, maxf(k - 0.5, 0.0) / 0.5)
 				continue
 			"hitstar":
 				var kh: float = minf(k / 0.4, 1.0)
@@ -3375,6 +3597,11 @@ func _step_fx(delta: float) -> void:
 				var wv: float = f.w * grow * (1.0 - maxf(k - 0.4, 0.0) * 1.5)
 				node.scale = Vector3(maxf(wv, 0.001), f.len, maxf(wv, 0.001) * 0.6)
 				f.mat.albedo_color.a = f.a0 * (1.0 - maxf(k - 0.5, 0.0) * 2.0)
+				continue
+			"helix":    # 광선을 감고 앞으로 빙글빙글 나아가요
+				var hw: float = f.w * (0.7 + 0.5 * k)
+				node.basis = Basis(Vector3.UP, f.yaw) * Basis(Vector3.RIGHT, PI / 2) * Basis(Vector3.UP, -k * 9.0) * Basis.from_scale(Vector3(hw, float(f.len) / 6.0, hw))
+				_fade(node, maxf(k - 0.35, 0.0) / 0.65)
 				continue
 			"bolt":    # 번쩍 굵게 내리쳤다가 가늘어지며 사라져요
 				var bw: float = 1.35 - 1.0 * k
@@ -3438,9 +3665,7 @@ func _step_fx(delta: float) -> void:
 				node.rotation.y -= delta * 11.0
 				var rw: float = f.r * (1.0 - k * 0.55)
 				node.scale = Vector3(rw, 1.0, rw)
-				for c in node.get_children():
-					if c is GeometryInstance3D:
-						Kit.fade(c, maxf(k - 0.6, 0.0) / 0.4)
+				_fade(node, maxf(k - 0.6, 0.0) / 0.4)
 				continue
 			"rope":    # 줄넘기 줄이 둘레를 휙휙 돌아요
 				node.position = hero3 + Vector3(0, 0.3, 0)
@@ -4037,7 +4262,7 @@ func sync(rules, delta: float) -> void:
 		if i < rules.flies.size():
 			_flies[i].position = to3(rules.flies[i].pos, 0.7 + sin(_t * 20.0 + i) * 0.05)
 			if _hero_id == "ddongyeon":
-				_flies[i].rotation.y = _t * 5.0 + i
+				(_flies[i].get_child(-1).get_child(0) as Node3D).rotate_object_local(Vector3.BACK, delta * 5.0)    # 별 얼굴이 보인 채로 빙글
 	# 부메랑과 얼음 조각
 	var sm: MultiMesh = _shots.multimesh
 	var sn := mini(rules.shots.size(), sm.instance_count)
@@ -4089,6 +4314,20 @@ func sync(rules, delta: float) -> void:
 			var eb := Basis(Vector3.UP, _t * 9.0 + i) * Basis(Vector3.RIGHT, 0.3)
 			_put(esm, en, eb * Basis.from_scale(Vector3.ONE * es), to3(sh.pos, 0.55 + es * 0.25), Color.WHITE)
 			en += 1
+		if look == "" and (sh.kind == "snow" or sh.kind == "marble"):    # 구르는 눈덩이와 무늬 있는 유리구슬 (2026-12-29)
+			if sh.kind == "marble" and not sh.has("marble_i"):
+				sh["marble_i"] = randi() % 4
+			look = "snow" if sh.kind == "snow" else "marble%d" % sh.marble_i
+			var bm: MultiMesh = _looks[look].multimesh
+			var bi: int = look_n.get(look, 0)
+			_put(sm, i, Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -50, 0), Color.BLACK)
+			if bi < bm.instance_count:
+				var bd := maxf(r * (1.2 if sh.kind == "snow" else 1.3), 0.2)
+				var bh := absf(sin(_t * 9.0 + i)) * 0.6 if sh.kind == "marble" else 0.0
+				var bv: Vector2 = sh.vel
+				_put(bm, bi, Basis(Vector3(bv.y, 0, -bv.x).normalized(), _t * 9.0 + i) * Basis.from_scale(Vector3.ONE * bd * 2.0), to3(sh.pos, bd + 0.05 + bh), Color.WHITE)
+				look_n[look] = bi + 1
+			continue
 		if look != "" and _looks.has(look):
 			_put(sm, i, Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -50, 0), Color.BLACK)
 			var lmm: MultiMesh = _looks[look].multimesh
@@ -4126,7 +4365,8 @@ func sync(rules, delta: float) -> void:
 			_put(sm, i, Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -50, 0), Color.BLACK)
 			if sh.kind == "boulder":
 				var br := r * 1.15
-				_put(rkm, rk, Basis(Vector3.RIGHT, _t * 6.0 + i) * Basis(Vector3.UP, i * 1.3) * Basis.from_scale(Vector3(br * 2.1, br * 1.8, br * 2.0)), to3(sh.pos, br * 0.9), sh.get("color", Color(0.4, 0.32, 0.26)))
+				var rv: Vector2 = sh.vel
+				_put(rkm, rk, Basis(Vector3(rv.y, 0, -rv.x).normalized(), _t * 6.0 + i) * Basis(Vector3.UP, i * 1.3) * Basis.from_scale(Vector3(br * 2.1, br * 1.8, br * 2.0)), to3(sh.pos, br * 0.9), Color.WHITE)
 				rk += 1
 			continue
 		else:
@@ -4282,6 +4522,7 @@ func sync(rules, delta: float) -> void:
 			var w: Vector2 = from.lerp(bb.pos, k)
 			_bombs[i].position = to3(w, 0.3 + sin(k * PI) * 1.6)
 	_step_fx(delta)
+	_step_dying(delta)
 
 
 ## 고른 똥에 맞춰 무기 생김새를 바꿔요 (survivor.gd가 판을 시작할 때 불러요)

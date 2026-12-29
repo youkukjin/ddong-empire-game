@@ -611,3 +611,5 @@ Lv %d 로 올랐어요!|Reached Lv %d!
 똑똑 변기|Smart Toilet
 용 변기|Dragon Toilet
 황금 불꽃 변기|Golden Flame Toilet
+똥전 %d개 모았어요! '캐릭터 강하게'에서\n똥전으로 영웅을 더 세게 만들 수 있어요.|You have %d Poop Coins! Use 'Power Up'\nto make your hero stronger with them.
+각성\n%d%%|Awaken\n%d%%

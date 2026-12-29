@@ -202,13 +202,20 @@ static func style_button(btn: Button, color: Color, font_size := 0) -> void:
 	btn.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
 	btn.add_theme_constant_override("shadow_offset_x", 0)
 	btn.add_theme_constant_override("shadow_offset_y", 0)
-	var r := int(clampf(btn.custom_minimum_size.y * 0.5, 18, 48))
-	btn.add_theme_stylebox_override("normal", _jelly(color, r, false))
-	btn.add_theme_stylebox_override("hover", _jelly(color.lightened(0.08), r, false))
-	btn.add_theme_stylebox_override("focus", _jelly(color.lightened(0.08), r, false))
-	btn.add_theme_stylebox_override("pressed", _jelly(color.darkened(0.08), r, true))
-	var off := _jelly(LOCKED, r, false)
-	btn.add_theme_stylebox_override("disabled", off)
+	if _square_on():
+		# 2026-12-25 둘째 의견 "버튼이 너무 똥글똥글해, 멋있는 네모네모로": 모서리를 깎은 금속 테두리 판 모양
+		btn.add_theme_stylebox_override("normal", _metal(color, 0))
+		btn.add_theme_stylebox_override("hover", _metal(color.lightened(0.1), 0))
+		btn.add_theme_stylebox_override("focus", _metal(color.lightened(0.1), 0))
+		btn.add_theme_stylebox_override("pressed", _metal(color.darkened(0.12), 1))
+		btn.add_theme_stylebox_override("disabled", _metal(LOCKED, 2))
+	else:
+		var r := int(clampf(btn.custom_minimum_size.y * 0.5, 18, 48))
+		btn.add_theme_stylebox_override("normal", _jelly(color, r, false))
+		btn.add_theme_stylebox_override("hover", _jelly(color.lightened(0.08), r, false))
+		btn.add_theme_stylebox_override("focus", _jelly(color.lightened(0.08), r, false))
+		btn.add_theme_stylebox_override("pressed", _jelly(color.darkened(0.08), r, true))
+		btn.add_theme_stylebox_override("disabled", _jelly(LOCKED, r, false))
 	_press_anim(btn)
 
 
@@ -231,6 +238,56 @@ static func _press_anim(btn: Button) -> void:
 const CLOSE_COLOR := Color(0.74, 0.67, 0.62)
 static func close_button(w := 240.0, h := 72.0) -> Button:
 	return button("닫기", Vector2(w, h), 30, CLOSE_COLOR)
+
+
+## 네모 금속 단추 (원격 설정 switches.square_buttons, 끄면 예전 둥근 젤리 단추)
+static func _square_on() -> bool:
+	return preload("res://scripts/remote_config.gd").on("square_buttons")
+
+
+static var _metal_tex := {}
+
+
+## 모서리를 깎은 금속 판 그림(회색)을 한 번만 만들어 두고, 단추 색으로 물들여서 써요.
+## kind 0 = 보통, 1 = 눌림(안쪽이 눌려 어두움), 2 = 잠김
+static func _metal(tint: Color, kind: int) -> StyleBoxTexture:
+	if not _metal_tex.has(kind):
+		const N := 48
+		const CUT := 11.0
+		var img := Image.create(N, N, false, Image.FORMAT_RGBA8)
+		for y in N:
+			for x in N:
+				var ex := mini(x, N - 1 - x)
+				var ey := mini(y, N - 1 - y)
+				var d := minf(float(mini(ex, ey)), float(ex + ey - CUT) * 0.7071)
+				if d < 0.0:
+					img.set_pixel(x, y, Color(0, 0, 0, 0))
+					continue
+				var v: float
+				var ty := float(y) / float(N - 1)
+				if d < 1.6:
+					v = 0.22    # 바깥 어두운 선
+				elif d < 4.6:
+					v = lerpf(1.0, 0.8, ty) if kind != 1 else lerpf(0.8, 0.95, ty)    # 금속 테두리 (눌리면 위아래가 뒤집혀 보여요)
+					if d < 2.6:
+						v = minf(v + 0.12, 1.0)    # 테두리 바깥쪽 반짝
+				elif d < 5.6:
+					v = 0.18    # 안쪽 어두운 선
+				else:
+					v = lerpf(0.92, 0.66, ty) if kind != 1 else lerpf(0.66, 0.78, ty)    # 판 안쪽: 위가 밝고 아래가 어두운 그라데이션
+				if kind == 2:
+					v = v * 0.85
+				img.set_pixel(x, y, Color(v, v, v, 1.0))
+		_metal_tex[kind] = ImageTexture.create_from_image(img)
+	var sb := StyleBoxTexture.new()
+	sb.texture = _metal_tex[kind]
+	sb.modulate_color = tint
+	sb.set_texture_margin_all(16.0)
+	sb.content_margin_left = 16
+	sb.content_margin_right = 16
+	sb.content_margin_top = 8 if kind == 1 else 4
+	sb.content_margin_bottom = 4 if kind == 1 else 8
+	return sb
 
 
 ## 반투명 흰 유리 카드: 배경 풍경이 살짝 비치는 둥근 칸 (메뉴 목록 칸에 써요)
