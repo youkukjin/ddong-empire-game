@@ -31,6 +31,7 @@ const Gift := preload("res://scripts/gift.gd")
 const PowerSaver := preload("res://scripts/power_saver.gd")
 const AppVersion := preload("res://scripts/app_version.gd")
 const Attendance := preload("res://scripts/attendance.gd")
+const OddDay := preload("res://scripts/odd_day.gd")
 const MissionTabs := preload("res://scenes/title/mission_tabs.gd")
 const LevelUI := preload("res://scenes/title/level_ui.gd")
 const AttendanceUI := preload("res://scenes/title/attendance_ui.gd")
@@ -105,6 +106,7 @@ func _ready() -> void:
 	_add_attendance_button()
 	_add_mission_button()
 	_add_rank_button()
+	_add_odd_button()
 	_add_coupon_button()
 	_add_events_button()
 	_add_settings_button()
@@ -221,6 +223,23 @@ func _add_collection_button() -> void:
 	b.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/title/collection_ui.tscn"))
 	_small_row.add_child(b)
 	_small_row.move_child(b, mini(2, _small_row.get_child_count()))
+
+
+## 오늘의 황당 규칙 단추 (2026-12-29): 오늘 도장을 아직 못 받았으면 빨간 점
+func _add_odd_button() -> void:
+	if not OddDay.on():
+		return
+	var b := Cute.button("황당 규칙", Vector2(148, 60), 24, Color(0.95, 0.6, 0.3))
+	b.name = "Btn_황당"
+	b.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/survivor/odd_select.tscn"))
+	_small_row.add_child(b)
+	_small_row.move_child(b, mini(2, _small_row.get_child_count()))
+	if not OddDay.done_today():
+		var dot := AttendanceUI.Badge.new()
+		dot.name = "Badge"
+		dot.position = Vector2(100, -22)
+		dot.size = Vector2(46, 46)
+		b.add_child(dot)
 
 
 func _add_rank_button() -> void:

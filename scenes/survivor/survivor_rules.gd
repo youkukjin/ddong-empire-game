@@ -559,6 +559,8 @@ func revive() -> void:
 func outcome() -> int:
 	if hp <= 0.0:
 		return Outcome.LOSE
+	if odd != "" and time >= Remote.num("odd_secs"):    # 황당 규칙 판: 시간을 버티면 성공
+		return Outcome.WIN
 	if raid:
 		if raid_won:
 			return Outcome.WIN
@@ -884,8 +886,17 @@ func tick(delta: float, move: Vector2) -> Array:
 	if ns > 0 and god_left <= 0.0 and revive_calm <= 0.0:
 		hp -= max_hp * (tower_storm_rate() if tower else storm_rate_at(time, _normal_late_off())) * delta
 	god_left = maxf(god_left - delta, 0.0)
-	# 왕자 움직이기
-	if move.length() > 0.05:
+	_odd_tick(delta, ev)
+	if odd == "slippery":    # 얼음 바닥: 천천히 속도가 붙고 천천히 멈춰요
+		var sp: float = HERO_SPEED * bonus.speed * (god_speed() if god_left > 0.0 else 1.0)
+		_odd_vel = _odd_vel.lerp(move.limit_length(1.0) * sp, 1.0 - exp(-ODD_ICE_GRIP * delta))
+		if _odd_vel.length() > 8.0:
+			hero += _odd_vel * delta
+			facing = _odd_vel.normalized()
+			var halfi := ARENA / 2.0 - 40.0
+			hero = hero.clamp(Vector2(-halfi, -halfi), Vector2(halfi, halfi))
+			hero = push_out(hero, HERO_RADIUS)
+	elif move.length() > 0.05:
 		var m := move.limit_length(1.0)
 		hero += m * HERO_SPEED * bonus.speed * (god_speed() if god_left > 0.0 else 1.0) * delta
 		facing = m.normalized()
@@ -1034,9 +1045,86 @@ func spawn_enemy(kind: String, pos: Vector2) -> Dictionary:
 		e.speed *= minf(1.0 + (pm - 1.0) * 0.25, 1.6)
 	if tower:
 		tower_modify(e)
+	if odd != "":
+		odd_modify(e)
 	e.max_hp = e.hp
 	enemies.append(e)
 	return e
+
+
+# ------------------------------------------------------------------ 오늘의 황당 규칙 (2026-12-29, 모두 [제안])
+## 요일마다 규칙이 달라지는 3분짜리 판. 일반 무대(성 마당)를 빌려 쓰고 보스·룬·포위는 없어요. 규칙 목록은 scripts/odd_day.gd.
+const ODD_STAGE := 0
+const ODD_ICE_GRIP := 1.7           # 얼음 바닥에서 속도가 붙고 멈추는 빠르기 (작을수록 더 미끄러워요)
+const ODD_RAIN_EVERY := 1.6         # 똥비 날 아이템이 떨어지는 간격(초)
+static var odd_mode := ""           # 황당 규칙 창이 켜 두면 서바이버 화면이 그 규칙으로 시작해요 (한 번 쓰고 꺼요)
+static var from_odd := false        # 황당 규칙 창에서 캐릭터 고르기로 들어왔으면 true
+var odd := ""                       # 지금 판의 규칙 id ("" = 일반 판)
+var _odd_vel := Vector2.ZERO
+var _odd_rain_t := 1.0
+
+
+func start_odd(id: String) -> void:
+	odd = id
+	boss_spawned = true
+	_mid_index = MID_BOSSES.size()
+	rune_plan = []
+	match id:
+		"kingfart":
+			bonus.area *= 3.0
+		"tiny":
+			bonus.speed *= 1.35
+		"feast":
+			bonus.xp *= 2.0
+
+
+func odd_spawn_mult() -> float:
+	match odd:
+		"kingfart":
+			return 1.25
+		"slow":
+			return 2.0
+		"sweep":
+			return 1.3
+	return 1.0
+
+
+func odd_modify(e: Dictionary) -> void:
+	if e.boss:
+		return
+	match odd:
+		"tiny":    # 적은 거대: 몸이 커지고 느려요
+			e.radius *= 1.75
+			e.hp *= 1.5
+			e.speed *= 0.8
+		"slow":
+			e.speed *= 0.5
+		"sweep":
+			e.hp *= 0.5
+	e.max_hp = e.hp
+
+
+func _odd_tick(delta: float, _ev: Array) -> void:
+	if odd == "rain":    # 하늘에서 아이템이 와르르: 영웅 둘레 아무 곳에 떨어져요
+		_odd_rain_t -= delta
+		if _odd_rain_t <= 0.0:
+			_odd_rain_t = ODD_RAIN_EVERY
+			var kinds := ["heal", "magnet", "bread", "rocket", "atkbean", "defbean"]
+			var w := [1, 1, 3, 3, 2, 2]
+			var tot := 0
+			for x in w:
+				tot += int(x)
+			var r := rng.randi() % tot
+			var k := 0
+			for i in w.size():
+				r -= int(w[i])
+				if r < 0:
+					k = i
+					break
+			var p := hero + Vector2.from_angle(rng.randf() * TAU) * (120.0 + rng.randf() * 260.0)
+			var half := ARENA / 2.0 - 60.0
+			if items.size() < 16:
+				items.append({"kind": kinds[k], "pos": p.clamp(Vector2(-half, -half), Vector2(half, half)), "age": 0.0, "fall": 0.6})
 
 
 func boss() -> Dictionary:
@@ -1067,7 +1155,7 @@ func _spawn(delta: float, ev: Array) -> void:
 		ev.append({"type": "boss", "enemy": d, "text": String(STAGES[stage].boss_line)})
 	# 포위 공격: 1분 30초부터 1분마다 똥 무사들이 빙 둘러싸요 (도망만 다니면 갇혀요)
 	_ring_t += delta
-	if time >= 80.0 and _ring_t >= 45.0 and revive_calm <= 0.0 and not raid and not tower:    # 중간 보스(1분마다)와 같은 때 몰려오지 않게
+	if time >= 80.0 and _ring_t >= 45.0 and revive_calm <= 0.0 and not raid and not tower and odd == "":    # 중간 보스(1분마다)와 같은 때 몰려오지 않게
 		_ring_t = 0.0
 		var cnt := mini(18 + int(pace()) * 3, 48)
 		for i in cnt:
@@ -1084,6 +1172,8 @@ func _spawn(delta: float, ev: Array) -> void:
 	rate *= hard_mult("hard_spawn_mult")
 	if tower:
 		rate *= tower_spawn_mult()
+	if odd != "":
+		rate *= odd_spawn_mult()
 	if revive_calm > 0.0:
 		rate *= 0.3    # 부활 뒤 잠깐은 적이 조금만 와요
 	_spawn_acc += rate * delta
@@ -2044,7 +2134,7 @@ func _boss_awaken_limit(e: Dictionary, dmg: float, key: String) -> float:
 ## 장난 방귀가 닿는 거리 (2026-11-29 사용자 두 번째: "방구 사거리 그대로 같음" → 110 → 180, 방귀 똥 150 → 240)
 ## 2026-12-13 [제안] 공격 범위 능력치(bonus.area)만큼 넓어져요 (최대 ×fart_area_cap). 방귀 똥 특화는 피해 ×fart_gassy_mult
 func fart_radius() -> float:
-	var a := minf(bonus.area * (1.0 + muscle * 0.5), Remote.num("fart_area_cap"))
+	var a := minf(bonus.area * (1.0 + muscle * 0.5), Remote.num("fart_area_cap") * (1.8 if odd == "kingfart" else 1.0))
 	return (240.0 if hero_id == "gassy" else 180.0) * a
 
 
