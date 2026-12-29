@@ -166,6 +166,12 @@ func _pin_hud() -> void:
 
 
 func _intro_pages() -> Array:
+	# 설명 장은 처음 한 번만 (2026-12-29 첫 플레이 다듬기): 매 판마다 두 장을 눌러 넘기게 하면 지루해서,
+	# 모드(서바이버·레이드·탑)마다 한 번 본 뒤에는 바로 시작해요. 처음 화면 도움말에서 다시 볼 수 있게 키는 그대로 둬요.
+	var seen_key := "intro_seen_raid" if rules.raid else ("intro_seen_tower" if rules.tower else "intro_seen_survivor")
+	if bool(Save.get_value(seen_key, false, "display")):
+		return []
+	Save.set_value(seen_key, true, "display")
 	if rules.raid:
 		var circles := "빨간 동그라미가 떠요" if rules.raid_kind == "mutant" else "빨간 먹물 동그라미가 여러 개 떠요"
 		return ["혼자 하는 레이드\n\n%s이 나타났어요!\n%d분 안에 체력을 다 깎아요." % [rules.boss_name(rules.raid_kind), int(rules.raid_time() / 60.0)],
@@ -450,7 +456,7 @@ func _refresh_hud() -> void:
 	elif ready:
 		god_button.text = "각성!"
 	else:
-		god_button.text = "%d%%" % int(rules.god_gauge * 100.0)
+		god_button.text = "각성\n%d%%" % int(rules.god_gauge * 100.0)    # 2026-12-29 처음엔 뭔지 몰라서 이름도 같이
 	var bosses: Array = _bosses()
 	_update_theme(bosses)
 	for i in boss_bars.size():
@@ -1599,6 +1605,9 @@ func _show_result() -> void:
 	if ulv_line != "":
 		head += "\n" + ulv_line
 	# 자세한 건 아래로 스크롤해서 보게 뒤로 보내요
+	var nudge := _upgrade_nudge()
+	if nudge != "":
+		head = nudge + "\n\n" + head
 	var lines := head + "\n\n" + damage_text(rules.damage_report())
 	lines += "\n\n" + rank_text(place, rules.stage, 3, rules.diff())
 	if Gags.on():
@@ -1622,6 +1631,20 @@ func _show_result() -> void:
 	if not _ulv_shown:    # 레벨이 올랐으면 축하 연출 (한 번만)
 		_ulv_shown = true
 		LevelUI.celebrate(overlay_root, _ulv)
+
+
+## 첫 강화 안내 (2026-12-29): 처음 몇 판은 번 똥전으로 뭘 하는지 몰라서 그냥 다시 하기만 눌러요.
+## 캐릭터 Lv가 낮고 다음 강화를 살 만큼 모았으면 결과 창 맨 위에 한 줄로 알려 줘요.
+func _upgrade_nudge() -> String:
+	if rules.raid or rules.tower:
+		return ""
+	var lv: int = Save.hero_level(rules.hero_id)
+	if lv > 3:
+		return ""
+	var cost: int = Rules.hero_lv_cost(lv)
+	if Save.survivor_coins() < cost:
+		return ""
+	return "똥전 %d개 모았어요! '캐릭터 강하게'에서\n똥전으로 영웅을 더 세게 만들 수 있어요." % Save.survivor_coins()
 
 
 ## 결과 창 위쪽: 쓰러진 그림 + 번 똥전을 크게 (2026-12-13 "똥전 얼마 벌었는지 눈에 띄게")
