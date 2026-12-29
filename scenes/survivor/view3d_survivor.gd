@@ -3430,7 +3430,12 @@ func fart_puff(life := 0.8) -> void:
 
 func on_kill(e: Dictionary) -> void:
 	if _debris.size() < 70:
-		burst(to3(e.pos, 0.4), Color(0.55, 0.3, 0.12), 4, 0.7)
+		# 무대 졸개 몸 색 파편 + 노란 반짝 조각 (덩치는 더 많이·크게)
+		var look: Dictionary = ENEMY_LOOKS.get(String(ST.props), ENEMY_LOOKS.yard)
+		var bi := 2 if String(e.kind) == "brute" else (1 if String(e.kind) == "runner" else 0)
+		var big := 1.0 if bi == 2 else 0.7
+		burst(to3(e.pos, 0.4), Color(look.body[bi]), 5 if bi == 2 else 3, big)
+		burst(to3(e.pos, 0.6), Color(look.top).lightened(0.2), 2, 0.5)
 
 
 func _step_fx(delta: float) -> void:
