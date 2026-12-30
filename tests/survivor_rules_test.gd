@@ -316,7 +316,7 @@ func _run() -> void:
 
 	# 스킬별 강화: 캐릭터·스킬마다 따로, 그 스킬 피해만 세져요
 	Save.set_value("coins", 500, "survivor")
-	check(Save.skill_level("runny", "flies") == 0 and Save.level_up_skill("runny", "flies", Rules.skill_lv_cost(0)) and Save.skill_level("runny", "flies") == 1 and Save.skill_level("kid", "flies") == 0 and Save.skill_level("runny", "slide") == 0, "설사 똥 파리 떼만 강화 Lv 1")
+	check(Save.skill_level("runny", "flies") == 0 and Save.level_up_skill("runny", "flies", Rules.skill_lv_cost(0)) and Save.skill_level("runny", "flies") == 1 and Save.skill_level("kid", "flies") == 0 and Save.skill_level("runny", "slide") == 0, "물똥 파리 떼만 강화 Lv 1")
 	var rsu = Rules.new(6)
 	rsu.set_hero("runny")
 	rsu.crit_bonus = -5.0
@@ -334,7 +334,7 @@ func _run() -> void:
 	Save.set_value("coins", 0, "survivor")
 	Save.set_value("sk_runny_flies", 0, "survivor")
 
-	# 설사똥: 부글 설사길은 묻으면 계속 아프고(도트), 바나나는 밟으면 꽈당 날아가요
+	# 물똥: 부글 물똥길은 묻으면 계속 아프고(도트), 바나나는 밟으면 꽈당 날아가요
 	var rdt = Rules.new(7)
 	rdt.set_hero("runny")
 	rdt.weapons = {"slide": 1}
@@ -343,12 +343,12 @@ func _run() -> void:
 	edt.hp = 9999.0
 	for i in 10:
 		rdt.tick(0.1, Vector2.ZERO)
-	check(edt.has("soaks") and edt.soaks.has("slide"), "설사길을 밟으면 설사가 묻어요")
+	check(edt.has("soaks") and edt.soaks.has("slide"), "물똥길을 밟으면 물똥이 묻어요")
 	edt.pos = rdt.hero + Vector2(900, 0)
 	var hp_before: float = edt.hp
 	for i in 20:
 		rdt.tick(0.1, Vector2.ZERO)
-	check(edt.hp < hp_before and float(rdt.dmg_by.get("slide", 0.0)) > 0.0, "길을 벗어나도 묻은 설사로 계속 아파요 (%.0f)" % (hp_before - edt.hp))
+	check(edt.hp < hp_before and float(rdt.dmg_by.get("slide", 0.0)) > 0.0, "길을 벗어나도 묻은 물똥으로 계속 아파요 (%.0f)" % (hp_before - edt.hp))
 	var rban = Rules.new(8)
 	rban.set_hero("runny")
 	rban.weapons = {"banana": 1}
@@ -368,7 +368,7 @@ func _run() -> void:
 			trips += 1
 	check(ebn.hp < 9999.0 or trips > 0, "던진 껍질은 날아가 다 떨어진 뒤에 밟혀요")
 
-	# 쌩쌩이 리뉴얼: 스킬로 때리면 그 스킬 설사가 묻어 계속 아파요 (2026-11-29 사용자 "도트 데미지 최적화")
+	# 쌩쌩이 리뉴얼: 스킬로 때리면 그 스킬 물똥이 묻어 계속 아파요 (2026-11-29 사용자 "도트 데미지 최적화")
 	var rso = Rules.new(9)
 	rso.set_hero("runny")
 	var eso: Dictionary = rso.spawn_enemy("warrior", rso.hero + Vector2(300, 0))
@@ -377,13 +377,13 @@ func _run() -> void:
 	rso.damage(eso, 20.0, [])
 	rso._src = "spray"
 	rso.damage(eso, 20.0, [])
-	check(eso.soaks.has("geyser") and eso.soaks.has("spray"), "쌩쌩이: 스킬마다 설사가 따로 묻어 쌓여요")
+	check(eso.soaks.has("geyser") and eso.soaks.has("spray"), "쌩쌩이: 스킬마다 물똥이 따로 묻어 쌓여요")
 	var hp_so: float = eso.hp
 	rso.dmg_by.clear()
 	for i in 20:
 		rso._move_enemies(0.1, [])
 		rso.time += 0.1
-	check(eso.hp < hp_so and float(rso.dmg_by.get("geyser", 0.0)) > 0.0 and float(rso.dmg_by.get("spray", 0.0)) > 0.0, "묻은 설사 피해는 묻힌 스킬 기록으로 남아요")
+	check(eso.hp < hp_so and float(rso.dmg_by.get("geyser", 0.0)) > 0.0 and float(rso.dmg_by.get("spray", 0.0)) > 0.0, "묻은 물똥 피해는 묻힌 스킬 기록으로 남아요")
 	# 뿌웅이 리뉴얼: 냄새가 밴 적은 모든 공격에 더 아파요
 	var rst = Rules.new(9)
 	rst.set_hero("gassy")

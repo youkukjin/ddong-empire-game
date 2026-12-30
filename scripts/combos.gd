@@ -13,7 +13,7 @@ const LIST := [
 	{"id": "kid_cannon", "hero": "kid", "a": "marbles", "b": "slingshot", "name": "구슬 대포 뻥!", "kind": "blast", "shape": "ball", "col": Color(1.0, 0.55, 0.75), "tip": "구슬을 새총에 끼워서 와르르!"},
 	{"id": "kid_candywave", "hero": "kid", "a": "squirt", "b": "candy", "name": "달콤 물난리!", "kind": "rain", "shape": "drop", "col": Color(0.5, 0.85, 1.0), "tip": "사탕 물이 하늘에서 쏴아!"},
 	{"id": "runny_plunge", "hero": "runny", "a": "flush", "b": "plunger", "name": "대왕 뚫어뻥 소용돌이!", "kind": "pull", "shape": "ball", "col": Color(0.55, 0.38, 0.15), "tip": "변기 물이 뚫어뻥을 타고 쏴아!"},
-	{"id": "runny_fountain", "hero": "runny", "a": "spray", "b": "geyser", "name": "설사 대분수쇼!", "kind": "blast", "shape": "drop", "col": Color(0.75, 0.55, 0.2), "tip": "분수가 사방에서 철퍽!"},
+	{"id": "runny_fountain", "hero": "runny", "a": "spray", "b": "geyser", "name": "물똥 대분수쇼!", "kind": "blast", "shape": "drop", "col": Color(0.75, 0.55, 0.2), "tip": "분수가 사방에서 철퍽!"},
 	{"id": "gassy_typhoon", "hero": "gassy", "a": "stink", "b": "twister", "name": "방귀 슈퍼 태풍!", "kind": "pull", "shape": "ball", "col": Color(0.72, 0.88, 0.4), "tip": "회오리가 방귀를 몽땅 빨아들여요!"},
 	{"id": "gassy_balloon", "hero": "gassy", "a": "gasball", "b": "bombard", "name": "방귀 열기구 폭격!", "kind": "rain", "shape": "ball", "col": Color(0.85, 0.95, 0.5), "tip": "풍선이 하늘에서 뻥뻥뻥!"},
 	{"id": "icy_zero", "hero": "icy", "a": "frost", "b": "blizzard", "name": "절대 영도 꽁꽁!", "kind": "freeze", "shape": "spike", "col": Color(0.7, 0.92, 1.0), "tip": "눈보라가 얼음 파동을 타고!"},

@@ -394,8 +394,8 @@
 393	줄이 지나간 자리가 또 아파요	scenes/survivor/runes.gd:78
 394	두 줄 돌리기	scenes/survivor/runes.gd:78
 395	줄이 하나 더 돌아요	scenes/survivor/runes.gd:78
-396	설사 파리 떼	scenes/survivor/runes.gd:80
-397	문 적 옆으로 설사가 튀어요	scenes/survivor/runes.gd:80
+396	물똥 파리 떼	scenes/survivor/runes.gd:80
+397	문 적 옆으로 물똥이 튀어요	scenes/survivor/runes.gd:80
 398	왕파리	scenes/survivor/runes.gd:80
 399	한 번 물면 아주 세게, 미끌미끌	scenes/survivor/runes.gd:80
 400	윙윙 메아리	scenes/survivor/runes.gd:80
@@ -406,11 +406,11 @@
 405	껍질이 더 많이, 더 세게	scenes/survivor/runes.gd:81
 406	바나나 나무	scenes/survivor/runes.gd:81
 407	껍질을 계속 떨궈요	scenes/survivor/runes.gd:81
-408	설사 제트	scenes/survivor/runes.gd:82
+408	물똥 제트	scenes/survivor/runes.gd:82
 409	굵게 뿜어 쭉 뚫어요	scenes/survivor/runes.gd:82
 410	끌어당기는 물줄기	scenes/survivor/runes.gd:82
 411	맞은 적을 끌어와요	scenes/survivor/runes.gd:82
-412	설사 우물	scenes/survivor/runes.gd:82
+412	물똥 우물	scenes/survivor/runes.gd:82
 413	사방으로 콸콸	scenes/survivor/runes.gd:82
 414	블랙홀 변기	scenes/survivor/runes.gd:83
 415	빨아들인 적을 한꺼번에 쾅	scenes/survivor/runes.gd:83
@@ -418,9 +418,9 @@
 417	소용돌이가 둘	scenes/survivor/runes.gd:83
 418	거꾸로 변기	scenes/survivor/runes.gd:83
 419	빨아들인 뒤 넓게 뿜어내요	scenes/survivor/runes.gd:83
-420	설사 파도	scenes/survivor/runes.gd:84
+420	물똥 파도	scenes/survivor/runes.gd:84
 421	길이 넓어지고 세져요	scenes/survivor/runes.gd:84
-422	불붙는 설사길	scenes/survivor/runes.gd:84
+422	불붙는 물똥길	scenes/survivor/runes.gd:84
 423	아픔이 두 배	scenes/survivor/runes.gd:84
 424	미끄럼 길	scenes/survivor/runes.gd:84
 425	밟은 적이 미끄러져 서로 부딪혀요	scenes/survivor/runes.gd:84
@@ -434,8 +434,8 @@
 433	여러 곳에서 쭈욱 솟아요	scenes/survivor/runes.gd:86
 434	따라오는 간헐천	scenes/survivor/runes.gd:86
 435	더 자주, 더 크게 솟아요	scenes/survivor/runes.gd:86
-436	하늘 설사	scenes/survivor/runes.gd:86
-437	솟은 설사가 다시 떨어져요	scenes/survivor/runes.gd:86
+436	하늘 물똥	scenes/survivor/runes.gd:86
+437	솟은 물똥이 다시 떨어져요	scenes/survivor/runes.gd:86
 438	연속 방귀	scenes/survivor/runes.gd:88
 439	뿌웅이 연달아 터져요	scenes/survivor/runes.gd:88
 440	더 크고 세게 터져요	scenes/survivor/runes.gd:88
@@ -447,7 +447,7 @@
 446	하나 터지면 옆 적도 펑펑	scenes/survivor/runes.gd:89
 447	왕지뢰	scenes/survivor/runes.gd:89
 448	느리게 깔리지만 아주 크게 펑	scenes/survivor/runes.gd:89
-449	풍선 새끼	scenes/survivor/runes.gd:90
+449	아기 풍선	scenes/survivor/runes.gd:90
 450	작은 풍선이 여러 개	scenes/survivor/runes.gd:90
 451	끌어당기는 풍선	scenes/survivor/runes.gd:90
 452	터지기 전에 적을 모아요	scenes/survivor/runes.gd:90
@@ -690,14 +690,14 @@
 689	으악 냄새!	scenes/survivor/survivor.gd:44
 690	엄마~!	scenes/survivor/survivor.gd:44
 691	꾸에엑	scenes/survivor/survivor.gd:44
-692	내 똥꼬!	scenes/survivor/survivor.gd:44
+692	내 엉덩이!	scenes/survivor/survivor.gd:44
 693	퐁!	scenes/survivor/survivor.gd:44
 694	변기로 돌아갈래!	scenes/survivor/survivor.gd:44
 695	물 내려줘~	scenes/survivor/survivor.gd:44
 696	아야 내 엉덩이!	scenes/survivor/survivor.gd:45
 697	냄새나!	scenes/survivor/survivor.gd:45
 698	반칙이야!	scenes/survivor/survivor.gd:45
-699	똥꼬에 힘이 빠졌어요...	scenes/survivor/survivor.gd:46
+699	엉덩이에 힘이 빠졌어요...	scenes/survivor/survivor.gd:46
 700	변기로 휘리릭~	scenes/survivor/survivor.gd:46
 701	잠깐 화장실 다녀올게요!	scenes/survivor/survivor.gd:46
 702	으앙, 물 내려가요~	scenes/survivor/survivor.gd:46
@@ -946,9 +946,9 @@
 945	적 발밑에 휙! 밟으면 꽈당 뒤로 날아가요	scenes/survivor/survivor_rules.gd:173
 946	바나나 폭풍	scenes/survivor/survivor_rules.gd:173
 947	껍질이 잔뜩, 꽈당한 적이 옆 적까지 쾅	scenes/survivor/survivor_rules.gd:173
-948	설사 분수	scenes/survivor/survivor_rules.gd:174
+948	물똥 분수	scenes/survivor/survivor_rules.gd:174
 949	뒤로 주르륵 뿜어서 쫓아오는 적을 맞혀요	scenes/survivor/survivor_rules.gd:174
-950	설사 대폭포	scenes/survivor/survivor_rules.gd:174
+950	물똥 대폭포	scenes/survivor/survivor_rules.gd:174
 951	사방으로 콸콸 뿜어요	scenes/survivor/survivor_rules.gd:174
 952	방귀 폭발	scenes/survivor/survivor_rules.gd:175
 953	몸에서 뿌웅! 둘레 적을 멀리 날려요	scenes/survivor/survivor_rules.gd:175
@@ -994,17 +994,17 @@
 993	쏴아! 적들을 소용돌이로 빨아들여요	scenes/survivor/survivor_rules.gd:188
 994	대왕 변기	scenes/survivor/survivor_rules.gd:188
 995	더 넓게 빨아들이고 세게 쏴아	scenes/survivor/survivor_rules.gd:188
-996	부글 설사길	scenes/survivor/survivor_rules.gd:189
-997	지나간 길에 설사, 밟은 적은 설사가 묻어 계속 아파요	scenes/survivor/survivor_rules.gd:189
-998	설사 늪	scenes/survivor/survivor_rules.gd:189
-999	길이 넓고 오래, 묻은 설사가 더 아파요	scenes/survivor/survivor_rules.gd:189
+996	부글 물똥길	scenes/survivor/survivor_rules.gd:189
+997	지나간 길에 물똥, 밟은 적은 물똥이 묻어 계속 아파요	scenes/survivor/survivor_rules.gd:189
+998	물똥 늪	scenes/survivor/survivor_rules.gd:189
+999	길이 넓고 오래, 묻은 물똥이 더 아파요	scenes/survivor/survivor_rules.gd:189
 1000	뚫어뻥 발사	scenes/survivor/survivor_rules.gd:190
 1001	뽁! 맞은 적을 내 쪽으로 끌어와요	scenes/survivor/survivor_rules.gd:190
 1002	황금 뚫어뻥	scenes/survivor/survivor_rules.gd:190
 1003	세 발씩, 맞으면 쾅	scenes/survivor/survivor_rules.gd:190
-1004	설사 간헐천	scenes/survivor/survivor_rules.gd:191
-1005	적 밑에서 설사가 철퍽! 솟아요	scenes/survivor/survivor_rules.gd:191
-1006	설사 대분출	scenes/survivor/survivor_rules.gd:191
+1004	물똥 간헐천	scenes/survivor/survivor_rules.gd:191
+1005	적 밑에서 물똥이 철퍽! 솟아요	scenes/survivor/survivor_rules.gd:191
+1006	물똥 대분출	scenes/survivor/survivor_rules.gd:191
 1007	여러 곳에서 크게 솟아요	scenes/survivor/survivor_rules.gd:191
 1008	방귀 풍선	scenes/survivor/survivor_rules.gd:193
 1009	둥둥 떠가다 닿으면 뻥 터져요	scenes/survivor/survivor_rules.gd:193
@@ -1130,10 +1130,10 @@
 1129	왕똥	scenes/survivor/survivor_rules.gd:305
 1130	무럭무럭: 경험치 +10%	scenes/survivor/survivor_rules.gd:306
 1131	작고 약하지만 쑥쑥 자라요	scenes/survivor/survivor_rules.gd:306
-1132	쌩쌩이 (설사 똥)	scenes/survivor/survivor_rules.gd:307
+1132	쌩쌩이 (물똥)	scenes/survivor/survivor_rules.gd:307
 1133	폭주	scenes/survivor/survivor_rules.gd:307
-1134	설사 묻히기: 때린 적이 4초 동안 계속 아파요	scenes/survivor/survivor_rules.gd:308
-1135	빠르고, 스킬마다 설사가 따로 묻어 쌓여요	scenes/survivor/survivor_rules.gd:308
+1134	물똥 묻히기: 때린 적이 4초 동안 계속 아파요	scenes/survivor/survivor_rules.gd:308
+1135	빠르고, 스킬마다 물똥이 따로 묻어 쌓여요	scenes/survivor/survivor_rules.gd:308
 1136	뿌웅이 (방귀 똥)	scenes/survivor/survivor_rules.gd:309
 1137	냄새 배기: 냄새 밴 적은 모든 공격에 더 아파요	scenes/survivor/survivor_rules.gd:310
 1138	방귀로 적을 약하게 만들어요 (공격 범위 +10%)	scenes/survivor/survivor_rules.gd:310
@@ -1168,17 +1168,17 @@
 1167	하늘에서 찌릿! 번개가 떨어져요	scenes/survivor/survivor_rules.gd:352
 1168	흙탕물	scenes/survivor/survivor_rules.gd:352
 1169	첨벙! 들어온 적이 느려져요	scenes/survivor/survivor_rules.gd:352
-1170	설사 파리	scenes/survivor/survivor_rules.gd:353
+1170	물똥 파리	scenes/survivor/survivor_rules.gd:353
 1171	파리가 쫓아가 물고 미끌미끌	scenes/survivor/survivor_rules.gd:353
 1172	주르륵 웅덩이	scenes/survivor/survivor_rules.gd:353
-1173	미끄러운 설사 웅덩이	scenes/survivor/survivor_rules.gd:353
+1173	미끄러운 물똥 웅덩이	scenes/survivor/survivor_rules.gd:353
 1174	휴지 부메랑	scenes/survivor/survivor_rules.gd:354
 1175	두루마리 휴지가 날아갔다 와요	scenes/survivor/survivor_rules.gd:354
-1176	설사 물총	scenes/survivor/survivor_rules.gd:354
+1176	물똥 물총	scenes/survivor/survivor_rules.gd:354
 1177	쭉 뿜어서 꿰뚫어요	scenes/survivor/survivor_rules.gd:354
-1178	설사 안개	scenes/survivor/survivor_rules.gd:355
+1178	물똥 안개	scenes/survivor/survivor_rules.gd:355
 1179	둘레에 냄새나는 안개	scenes/survivor/survivor_rules.gd:355
-1180	설사 소나기	scenes/survivor/survivor_rules.gd:355
+1180	물똥 소나기	scenes/survivor/survivor_rules.gd:355
 1181	하늘에서 철퍽! 떨어져요	scenes/survivor/survivor_rules.gd:355
 1182	방귀 광선	scenes/survivor/survivor_rules.gd:356
 1183	뿌우웅~ 길게 뿜어 꿰뚫어요	scenes/survivor/survivor_rules.gd:356
@@ -1226,7 +1226,7 @@
 1225	 (세게 밀쳐내요)	scenes/survivor/survivor_rules.gd:423
 1226	왕똥 변신!	scenes/survivor/survivor_rules.gd:580
 1227	몸이 커져요, 구슬이 날아와요	scenes/survivor/survivor_rules.gd:580
-1228	설사 폭주!	scenes/survivor/survivor_rules.gd:581
+1228	물똥 폭주!	scenes/survivor/survivor_rules.gd:581
 1229	엄청 빨라지고, 지나간 자리에 웅덩이	scenes/survivor/survivor_rules.gd:581
 1230	방귀 핵폭탄!	scenes/survivor/survivor_rules.gd:582
 1231	1초마다 큰 방귀가 터져 적을 날려요	scenes/survivor/survivor_rules.gd:582
@@ -1311,7 +1311,7 @@
 1310	쑥쑥 똥	scenes/survivor/survivor_rules.gd:2523
 1311	경험치 +12%, 구슬 줍는 거리 +20%, 체력 +15	scenes/survivor/survivor_rules.gd:2523
 1312	주르륵 똥	scenes/survivor/survivor_rules.gd:2524
-1313	이동 속도 +8%, 지나간 자리에 설사 웅덩이	scenes/survivor/survivor_rules.gd:2524
+1313	이동 속도 +8%, 지나간 자리에 물똥 웅덩이	scenes/survivor/survivor_rules.gd:2524
 1314	독가스 똥	scenes/survivor/survivor_rules.gd:2525
 1315	뿡! 방귀가 더 자주, 1.5배 세게 (한 번 더 고를 때마다 한 칸씩 더)	scenes/survivor/survivor_rules.gd:2525
 1316	냉동 똥	scenes/survivor/survivor_rules.gd:2526

@@ -58,9 +58,9 @@ var _runes_full := false    # 판 시작 때 룬 칸이 다 찼는지 (매일 �
 var _boss_n := 0        # 이번 판에 쓰러뜨린 보스 수 (칭호 미션용)
 var _fart_n := 0         # 이번 판에 뀐 방귀 수 (결과 칭호용)
 var _taken := 0.0        # 이번 판에 받은 피해 합 (결과 칭호용)
-const KILL_GAGS := ["뽀직!", "으악 냄새!", "엄마~!", "꾸에엑", "내 똥꼬!", "퐁!", "변기로 돌아갈래!", "물 내려줘~", "뿌직!"]
+const KILL_GAGS := ["뽀직!", "으악 냄새!", "엄마~!", "꾸에엑", "내 엉덩이!", "퐁!", "변기로 돌아갈래!", "물 내려줘~", "뿌직!"]
 const HURT_GAGS := ["아야 내 엉덩이!", "으앙!", "냄새나!", "반칙이야!"]
-const LOSE_GAGS := ["똥꼬에 힘이 빠졌어요...", "변기로 휘리릭~", "잠깐 화장실 다녀올게요!", "으앙, 물 내려가요~"]
+const LOSE_GAGS := ["엉덩이에 힘이 빠졌어요...", "변기로 휘리릭~", "잠깐 화장실 다녀올게요!", "으앙, 물 내려가요~"]
 var _crit_cd := 0.0
 var _hurt_flash_cd := 0.0
 var _shown_level := 1
@@ -748,7 +748,7 @@ func _on_event(ev: Dictionary) -> void:
 		"drop":
 			if view3d:
 				view3d.on_drop(ev.pos, ev.t, ev.r, ev.color, String(ev.fx))
-		"dot":    # 설사 묻은 적: 부글부글 거품
+		"dot":    # 물똥 묻은 적: 부글부글 거품
 			if view3d and randf() < 0.35:
 				view3d.burst(view3d.to3(ev.pos, 0.5), Color(0.55, 0.38, 0.1), 2, 0.5)
 		"trip":
