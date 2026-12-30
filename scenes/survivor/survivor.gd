@@ -68,7 +68,7 @@ var _shown_level := 1
 var joy: Control
 var hp_bar: ProgressBar
 var xp_bar: ProgressBar
-var muscle_bar: ProgressBar    # 똥건 전용 근육 게이지 (표시만)
+var muscle_bar: ProgressBar    # 똥건 전용 "참는 중" 게이지 (표시만)
 var muscle_text: Label
 var _muscle_prev := 0.0
 var time_label: Label
@@ -248,7 +248,7 @@ func _build_hud() -> void:
 	best_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_best_time = Save.survivor_best()
 	_record_shown = _best_time <= 0.0
-	# 똥건 근육 게이지 (2026-12-06 주인님 "확인이 안 돼", "화면이 덮치잖아"): 가운데를 가리지 않게 왼쪽 아래, 늘 보이는 한 줄
+	# 똥건 "참는 중" 게이지 (2026-12-06 주인님 "확인이 안 돼", "화면이 덮치잖아"): 가운데를 가리지 않게 왼쪽 아래, 늘 보이는 한 줄
 	muscle_bar = _bar(Vector2(14, 922), Vector2(340, 30), Color(1, 0.5, 0.2))
 	muscle_text = hud_label(Vector2(14, 920), 21)
 	muscle_text.size = Vector2(340, 34)
@@ -256,6 +256,8 @@ func _build_hud() -> void:
 	muscle_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	muscle_text.add_theme_constant_override("outline_size", 6)
 	muscle_text.add_theme_color_override("font_outline_color", Color(0.45, 0.2, 0.05))
+	muscle_bar.max_value = 1.0
+	muscle_bar.step = 0.0
 	muscle_bar.visible = false
 	muscle_text.visible = false
 	boss_label = hud_label(Vector2(40, 196), 26, Color(1, 0.75, 0.75))
@@ -394,14 +396,15 @@ func _refresh_hud() -> void:
 	muscle_bar.visible = is_gun
 	muscle_text.visible = is_gun
 	if is_gun:
-		muscle_bar.max_value = Rules.MUSCLE_MAX + rules.muscle_max_add
-		muscle_bar.value = rules.muscle
-		var full: bool = rules.god_left > 0.0
-		muscle_text.text = "근육 +%d%%%s" % [roundi(rules.muscle * 100.0), " 최대" if full else ""]
-		if rules.muscle < _muscle_prev - 0.01:    # 맞아서 줄면 바가 번쩍
-			muscle_bar.modulate = Color(1, 0.4, 0.4)
-		muscle_bar.modulate = muscle_bar.modulate.lerp(Color.WHITE, 0.15)
-		_muscle_prev = rules.muscle
+		muscle_bar.value = rules.endure
+		muscle_text.text = "못 참아!!" if rules.endure_wind > 0.0 else "참는 중 %d%%" % int(rules.endure * 100.0)
+		if rules.endure > _muscle_prev + 0.05:    # 맞아서 확 차면 바가 번쩍
+			muscle_bar.modulate = Color(1.8, 1.6, 1.4)
+		muscle_bar.modulate = muscle_bar.modulate.lerp(Color(1, 0.5, 0.45) if rules.endure >= 0.8 else Color.WHITE, 0.15)
+		for q in [[0.5, "참는다...", Color(1, 0.95, 0.85)], [0.8, "나 진짜 참는다?", Color(1, 0.6, 0.45)]]:
+			if view3d and _muscle_prev < q[0] and rules.endure >= q[0] and rules.endure < 1.0:
+				view3d.comic(CENTER + Vector2(0, -190), q[1], q[2], 0.6)
+		_muscle_prev = rules.endure
 	var left: float = maxf(Rules.BOSS_TIME - rules.time, 0.0)
 	if rules.odd != "":
 		time_label.text = time_text(maxf(OddDay.secs() - rules.time, 0.0))
@@ -686,6 +689,15 @@ func _on_event(ev: Dictionary) -> void:
 			impact(CENTER, "쿵!", Color(1, 0.8, 0.3), 0.7)
 			if view3d:
 				view3d.on_headbutt(ev.radius, bool(ev.get("evolved", false)))
+		"endure_wind":
+			_sfx("swing", 0.5, -2.0)
+			if view3d:
+				view3d.on_endure_wind(ev.dir)
+				view3d.comic(CENTER + Vector2(0, -230), "못 참아!!", Color(1, 0.9, 0.3), 1.3)
+		"endure":
+			_sfx("boom", 0.6, 2.0, 0.0)
+			if view3d:
+				view3d.on_endure(ev.dir, ev.hits)
 		"guard":
 			if view3d:
 				view3d.on_guard(ev.hits, bool(ev.evolved))
