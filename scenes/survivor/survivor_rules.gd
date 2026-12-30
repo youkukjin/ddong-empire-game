@@ -202,7 +202,7 @@ const WEAPONS := {
 	"marbles": {"name": "알록달록 구슬", "desc": "구슬을 사방으로 쏴요, 적을 뚫고 지나가요", "pair": "luck", "evo": "무지개 구슬비", "evo_desc": "구슬이 두 배, 더 세게 튕겨요"},
 	"slingshot": {"name": "똥 새총", "desc": "가장 가까운 적을 딱! 아주 세게 맞혀요", "pair": "power", "evo": "황금 새총", "evo_desc": "한 번에 세 발씩, 맞으면 펑!"},
 	"banana": {"name": "바나나 껍질", "desc": "적 발밑에 휙! 밟으면 꽈당 뒤로 날아가요", "pair": "swift", "evo": "바나나 폭풍", "evo_desc": "껍질이 잔뜩, 꽈당한 적이 옆 적까지 쾅"},
-	"spray": {"name": "설사 분수", "desc": "뒤로 주르륵 뿜어서 쫓아오는 적을 맞혀요", "pair": "milk", "evo": "설사 대폭포", "evo_desc": "사방으로 콸콸 뿜어요"},
+	"spray": {"name": "물똥 분수", "desc": "뒤로 주르륵 뿜어서 쫓아오는 적을 맞혀요", "pair": "milk", "evo": "물똥 대폭포", "evo_desc": "사방으로 콸콸 뿜어요"},
 	"stink": {"name": "방귀 폭발", "desc": "몸에서 뿌웅! 둘레 적을 멀리 날려요", "pair": "cape", "evo": "방귀 화산", "evo_desc": "더 크고 더 자주 터져요"},
 	"mine": {"name": "냄새 지뢰", "desc": "땅에 냄새 지뢰, 밟으면 뻥!", "pair": "power", "evo": "똥 지뢰밭", "evo_desc": "지뢰가 잔뜩, 크게 터져요"},
 	"snowball": {"name": "눈덩이 굴리기", "desc": "눈덩이가 굴러가며 점점 커져요", "pair": "crown", "evo": "눈사태", "evo_desc": "커다란 눈덩이가 여러 개"},
@@ -215,11 +215,11 @@ const WEAPONS := {
 	"squirt": {"name": "물총 놀이", "desc": "앞으로 물을 쏴쏴 빠르게 쏴요", "pair": "magnet", "evo": "소방차 물대포", "evo_desc": "물줄기가 굵고 길어져요"},
 	"candy": {"name": "사탕 폭탄", "desc": "알록달록 사탕이 적 위에서 팡!", "pair": "cape", "evo": "사탕 비", "evo_desc": "사탕이 비처럼 팡팡팡"},
 	"rope": {"name": "줄넘기", "desc": "휙휙! 둘레를 줄로 후려쳐요", "pair": "heart", "evo": "쌩쌩 이단뛰기", "evo_desc": "더 넓게, 더 자주 휙휙"},
-	# 설사 똥: 물과 화장실
+	# 물똥: 물과 화장실
 	"flush": {"name": "변기 물 내림", "desc": "쏴아! 적들을 소용돌이로 빨아들여요", "pair": "book", "evo": "대왕 변기", "evo_desc": "더 넓게 빨아들이고 세게 쏴아"},
-	"slide": {"name": "부글 설사길", "desc": "지나간 길에 설사, 밟은 적은 설사가 묻어 계속 아파요", "pair": "luck", "evo": "설사 늪", "evo_desc": "길이 넓고 오래, 묻은 설사가 더 아파요"},
+	"slide": {"name": "부글 물똥길", "desc": "지나간 길에 물똥, 밟은 적은 물똥이 묻어 계속 아파요", "pair": "luck", "evo": "물똥 늪", "evo_desc": "길이 넓고 오래, 묻은 물똥이 더 아파요"},
 	"plunger": {"name": "뚫어뻥 발사", "desc": "뽁! 맞은 적을 내 쪽으로 끌어와요", "pair": "magnet", "evo": "황금 뚫어뻥", "evo_desc": "세 발씩, 맞으면 쾅"},
-	"geyser": {"name": "설사 간헐천", "desc": "적 밑에서 설사가 철퍽! 솟아요", "pair": "heart", "evo": "설사 대분출", "evo_desc": "여러 곳에서 크게 솟아요"},
+	"geyser": {"name": "물똥 간헐천", "desc": "적 밑에서 물똥이 철퍽! 솟아요", "pair": "heart", "evo": "물똥 대분출", "evo_desc": "여러 곳에서 크게 솟아요"},
 	# 방귀 똥: 냄새와 가스
 	"gasball": {"name": "방귀 풍선", "desc": "둥둥 떠가다 닿으면 뻥 터져요", "pair": "magnet", "evo": "방귀 열기구", "evo_desc": "커다란 풍선이 여러 개"},
 	"twister": {"name": "방귀 회오리", "desc": "커다란 회오리가 천천히 쓸고 가요", "pair": "milk", "evo": "냄새 태풍", "evo_desc": "회오리가 커지고 여러 개"},
@@ -339,8 +339,8 @@ func _init(seed_value := -1) -> void:
 const HEROES := {
 	"kid": {"name": "쪼꼬미 (꼬마 똥)", "short": "왕똥", "hp": 70.0, "speed": 1.0, "weapon": "slingshot", "cost": 0,
 		"skill": "무럭무럭: 경험치 +10%", "desc": "작고 약하지만 쑥쑥 자라요"},
-	"runny": {"name": "쌩쌩이 (설사 똥)", "short": "폭주", "hp": 85.0, "speed": 1.3, "weapon": "plunger", "cost": 0,
-		"skill": "설사 묻히기: 때린 적이 4초 동안 계속 아파요", "desc": "빠르고, 스킬마다 설사가 따로 묻어 쌓여요"},
+	"runny": {"name": "쌩쌩이 (물똥)", "short": "폭주", "hp": 85.0, "speed": 1.3, "weapon": "plunger", "cost": 0,
+		"skill": "물똥 묻히기: 때린 적이 4초 동안 계속 아파요", "desc": "빠르고, 스킬마다 물똥이 따로 묻어 쌓여요"},
 	"gassy": {"name": "뿌웅이 (방귀 똥)", "short": "방귀", "hp": 80.0, "speed": 0.95, "weapon": "gasball", "cost": 400, "stage": 2,
 		"skill": "냄새 배기: 냄새 밴 적은 모든 공격에 더 아파요", "desc": "방귀로 적을 약하게 만들어요 (공격 범위 +10%)"},
 	"icy": {"name": "꽁꽁이 (얼음 똥)", "short": "얼음", "hp": 75.0, "speed": 1.0, "weapon": "icicle", "cost": 650, "stage": 3,
@@ -380,14 +380,14 @@ const HERO_PASSIVES := {
 	"ddongyeon": ["power", "book", "magnet", "crown", "cape", "dumbbell", "swift", "heart"],
 }
 ## 똥마다 자기만의 무기 이름과 맛 (2026-11-28 사용자: "스킬들이 중복이 많네"). 똥 왕자는 원래 이름 그대로.
-## 맞은 적에게 붙는 효과도 똥마다 달라요: 설사=미끌미끌, 방귀=냄새로 비틀, 얼음=꽁꽁, 돌=쾅 밀쳐요.
+## 맞은 적에게 붙는 효과도 똥마다 달라요: 물똥=미끌미끌, 방귀=냄새로 비틀, 얼음=꽁꽁, 돌=쾅 밀쳐요.
 const HERO_WEAPONS := {
 	"kid": {"bomb": ["물풍선", "던지면 퐁! 터져요"], "boomerang": ["종이 부메랑", "슝 날아갔다 돌아와요"],
 		"fist": ["꼬마 주먹", "가끔 땅을 콩! 둘레를 밀어요"], "flies": ["똥파리 친구", "친구 파리가 적을 물어요"],
 		"lightning": ["찌릿 번개", "하늘에서 찌릿! 번개가 떨어져요"], "puddle": ["흙탕물", "첨벙! 들어온 적이 느려져요"]},
-	"runny": {"flies": ["설사 파리", "파리가 쫓아가 물고 미끌미끌"], "puddle": ["주르륵 웅덩이", "미끄러운 설사 웅덩이"],
-		"boomerang": ["휴지 부메랑", "두루마리 휴지가 날아갔다 와요"], "beam": ["설사 물총", "쭉 뿜어서 꿰뚫어요"],
-		"cloud": ["설사 안개", "둘레에 냄새나는 안개"], "lightning": ["설사 소나기", "하늘에서 철퍽! 떨어져요"]},
+	"runny": {"flies": ["물똥 파리", "파리가 쫓아가 물고 미끌미끌"], "puddle": ["주르륵 웅덩이", "미끄러운 물똥 웅덩이"],
+		"boomerang": ["휴지 부메랑", "두루마리 휴지가 날아갔다 와요"], "beam": ["물똥 물총", "쭉 뿜어서 꿰뚫어요"],
+		"cloud": ["물똥 안개", "둘레에 냄새나는 안개"], "lightning": ["물똥 소나기", "하늘에서 철퍽! 떨어져요"]},
 	"gassy": {"cloud": ["방귀 구름", "둘레의 적이 계속 아파하고 느려져요"], "beam": ["방귀 광선", "뿌우웅~ 길게 뿜어 꿰뚫어요"],
 		"bomb": ["방귀 풍선", "던지면 뻥! 냄새 폭발"], "flies": ["냄새 파리", "냄새 맡은 파리가 몰려가요"],
 		"puddle": ["방귀 늪", "부글부글 냄새나는 늪"], "lightning": ["방귀 번개", "하늘에서 뿡! 번쩍"]},
@@ -705,7 +705,7 @@ static func affinity_names(hid: String) -> Dictionary:
 ## 캐릭터마다 각성이 달라요 (2026-11-28 사용자: "각성효과도 다 다르게"). 모두 5초 동안 안 아파요.
 const GOD_INFO := {
 	"kid": {"name": "왕똥 변신!", "short": "왕똥", "desc": "몸이 커져요, 구슬이 날아와요"},
-	"runny": {"name": "설사 폭주!", "short": "폭주", "desc": "엄청 빨라지고, 지나간 자리에 웅덩이"},
+	"runny": {"name": "물똥 폭주!", "short": "폭주", "desc": "엄청 빨라지고, 지나간 자리에 웅덩이"},
 	"gassy": {"name": "방귀 핵폭탄!", "short": "방귀", "desc": "1초마다 큰 방귀가 터져 적을 날려요"},
 	"icy": {"name": "꽁꽁 얼음 왕국!", "short": "얼음", "desc": "화면의 적이 전부 얼어서 못 움직여요"},
 	"rock": {"name": "돌 거인!", "short": "거인", "desc": "몸이 커지고, 부딪힌 적이 튕겨 나가요"},
@@ -1986,7 +1986,7 @@ func _edge_point() -> Vector2:
 
 const BOSS_CATCHUP_DIST := 800.0    # 이보다 멀면 보스가 왕자보다 빨리 따라와요
 const TRIP_TIME := 0.7   # 바나나에 꽈당 넘어져 버둥거리는 시간
-const DOT_TIME := 3.0    # 설사가 묻어 있는 시간
+const DOT_TIME := 3.0    # 물똥이 묻어 있는 시간
 const DOT_TICK := 0.5    # 0.5초마다 아파요
 
 
@@ -2010,7 +2010,7 @@ func _move_enemies(delta: float, ev: Array) -> void:
 			e.trip_dmg = 0.0
 			damage(e, td, ev)
 			_src = keep_src
-		if e.has("soaks") and e.hp > 0.0:    # 묻은 설사: 스킬마다 따로 조금씩 계속 아파요
+		if e.has("soaks") and e.hp > 0.0:    # 묻은 물똥: 스킬마다 따로 조금씩 계속 아파요
 			e.dot_t = float(e.get("dot_t", 0.0)) - delta
 			if e.dot_t <= 0.0:
 				e.dot_t = DOT_TICK
@@ -2124,7 +2124,7 @@ func _stamp() -> void:
 		_rune_shots()
 
 
-## 쌩쌩이: 스킬로 때리면 설사가 묻어 SOAK_TIME 동안 계속 아파요. 스킬마다 따로 묻어서 여러 스킬이면 겹쳐 쌓여요.
+## 쌩쌩이: 스킬로 때리면 물똥이 묻어 SOAK_TIME 동안 계속 아파요. 스킬마다 따로 묻어서 여러 스킬이면 겹쳐 쌓여요.
 const SOAK_TIME := 4.0
 const SOAK_FRAC := 0.3    # 1초에 때린 피해의 30%씩 (4초면 120%)
 ## 뿌웅이: 스킬로 때리면 냄새가 배요. 한 겹마다 모든 공격에 +STINK_PER, 최대 STINK_MAX겹
@@ -2473,7 +2473,7 @@ func _weapons(delta: float, ev: Array) -> void:
 	var fkey := "dungfly" if hero_id == "ddonggun" else ("satellite" if hero_id == "ddongyeon" else "flies")
 	lv = lv_of(fkey)
 	if lv > 0:
-		_src = fkey    # 피해 기록·스킬 강화·룬·설사 묻히기가 파리 떼로 잡히게
+		_src = fkey    # 피해 기록·스킬 강화·룬·물똥 묻히기가 파리 떼로 잡히게
 	var orbit_flies := hero_id == "ddonggun" or hero_id == "ddongyeon"    # 똥건의 똥파리는 쫓아가지 않고 몸 둘레를 돌아요
 	var fly_count := 0 if lv == 0 else (16 if evolved.has(fkey) else lv * 2 + amount * 2)
 	if orbit_flies and lv > 0:
@@ -2693,12 +2693,12 @@ func _new_weapons(delta: float, ev: Array, _area: float, amount: int) -> void:
 	lv = lv_of("banana")
 	if lv > 0 and _ready_weapon("banana", 1.4 - lv * 0.12, delta):
 		var evo := evolved.has("banana")
-		# 2026-11-29 사용자 "바나나랑 미끌 설사 비슷해" → 바나나는 적 발밑에 던져 꽈당 날려 보내요
+		# 2026-11-29 사용자 "바나나랑 미끌 물똥 비슷해" → 바나나는 적 발밑에 던져 꽈당 날려 보내요
 		for k in (1 + (amount + 1) / 2 + (2 if evo else 0)):
 			var t := _nearest(420.0, k)
 			var at: Vector2 = (t.pos + (hero - t.pos).normalized() * 75.0) if not t.is_empty() else hero + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(60.0, 160.0)
 			puddles.append({"pos": at, "r": 34.0 * _ar(), "life": 6.0, "dmg": (16.0 + lv * 7.0) * (1.6 if evo else 1.0), "follow": false, "color": Color(1.0, 0.88, 0.2, 0.95), "trip": true, "knock": 300.0, "splash": evo, "arm": 0.4, "from": hero})    # arm: 날아가는 동안은 안 밟혀요 (2026-11-29 사용자 "바나나 껍질 뭔가 버그" → 껍질이 보이기도 전에 밟혀 사라졌어요)
-	# 설사 분수: 뒤로 뿜어요 (진화: 사방)
+	# 물똥 분수: 뒤로 뿜어요 (진화: 사방)
 	lv = lv_of("spray")
 	if lv > 0 and _ready_weapon("spray", 0.9 - lv * 0.05, delta):
 		var evo := evolved.has("spray")
@@ -2807,7 +2807,7 @@ func _unique_weapons(delta: float, ev: Array, _area: float, amount: int) -> void
 			if e.pos.distance_to(hero) < rr + e.radius:
 				damage(e, 10.0 + lv * 5.0, ev, 70.0)
 		ev.append({"type": "ring", "r": rr, "color": Color(1, 0.45, 0.7), "word": "휙휙!", "fx": "rope"})
-	# --- 설사 똥
+	# --- 물똥
 	lv = lv_of("flush")
 	if lv > 0 and _ready_weapon("flush", 3.0 - lv * 0.2, delta):
 		evo = evolved.has("flush")
@@ -2825,7 +2825,7 @@ func _unique_weapons(delta: float, ev: Array, _area: float, amount: int) -> void
 	lv = lv_of("slide")
 	if lv > 0 and _ready_weapon("slide", 0.35, delta):
 		evo = evolved.has("slide")
-		# 부글 설사길: 밟은 적에게 설사가 묻어 3초 동안 조금씩 아파요 (도트 피해, 2026-11-29 사용자)
+		# 부글 물똥길: 밟은 적에게 물똥이 묻어 3초 동안 조금씩 아파요 (도트 피해, 2026-11-29 사용자)
 		puddles.append({"pos": hero, "r": (30.0 + lv * 3.0) * _ar() * (1.5 if evo else 1.0), "life": 2.5 + lv * 0.4 + (3.0 if evo else 0.0), "dmg": 0.0, "follow": false, "color": Color(0.5, 0.36, 0.1, 0.9), "dot": (7.0 + lv * 4.0) * (1.6 if evo else 1.0)})
 	lv = lv_of("plunger")
 	if lv > 0 and _ready_weapon("plunger", 1.5 - lv * 0.1, delta):
@@ -3243,7 +3243,7 @@ const TRAITS := {
 	"trait_hp": {"name": "튼튼한 똥", "desc": "최대 체력 +5%, 방어력 +4%, 체력 회복 UP"},
 	"trait_atk": {"name": "매운 똥", "desc": "공격력 +15%, 크리티컬 +3%, 공격 속도 +5%"},
 	"trait_kid": {"name": "쑥쑥 똥", "desc": "경험치 +12%, 구슬 줍는 거리 +20%, 체력 +3%"},
-	"trait_runny": {"name": "주르륵 똥", "desc": "이동 속도 +8%, 지나간 자리에 설사 웅덩이"},
+	"trait_runny": {"name": "주르륵 똥", "desc": "이동 속도 +8%, 지나간 자리에 물똥 웅덩이"},
 	"trait_gassy": {"name": "독가스 똥", "desc": "뿡! 방귀가 더 자주, 1.5배 세게 (한 번 더 고를 때마다 한 칸씩 더)"},
 	"trait_icy": {"name": "냉동 똥", "desc": "때린 적이 꽁꽁 느려져요, 크리티컬 +3%"},
 	"trait_rock": {"name": "바위 똥", "desc": "방어력 +6%, 부딪힌 적이 아파하고 튕겨 나가요"},
@@ -3940,8 +3940,8 @@ func apply_forge(levels: Dictionary) -> void:
 
 
 ## 아이템 똥: "heal"(생명력 똥) 또는 "magnet"(자석 똥). 땅에 떨어져 있다가 주우면 효과가 나요.
-## 썩은 빵 (2026-11-28 사용자: "썩은 빵 먹으면 방귀랑 설사가 더 잘 나오게"):
-## 먹으면 배탈(15초) → 장난 방귀가 자주 뿡! 지나간 자리에 설사 웅덩이가 생겨 적이 미끄러지고 아파요.
+## 썩은 빵 (2026-11-28 사용자: "썩은 빵 먹으면 방귀랑 물똥이 더 잘 나오게"):
+## 먹으면 배탈(15초) → 장난 방귀가 자주 뿡! 지나간 자리에 물똥 웅덩이가 생겨 적이 미끄러지고 아파요.
 const TUMMY_TIME := 16.0    # 2026-11-29 사용자: 길게(20) → "너무 길어, 0.8 수준으로" (16)
 ## 방귀 로켓 (2026-11-28 사용자: "똥 방귀가 앞으로 나가게 한다든지 특이한 아이템"):
 ## 주우면 1.5초 동안 뿌우웅~ 앞으로 날아가요. 안 아프고, 부딪힌 적은 날아가요.

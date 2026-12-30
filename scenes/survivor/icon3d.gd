@@ -537,7 +537,7 @@ static func build(p: Node3D, id: String) -> void:
 				Kit.sphere(arm, 0.06, Color(0.4, 0.28, 0.12), Vector3(0, -0.2, 0.74), Vector3(1.2, 0.6, 1), 0.0, false)
 				Kit.sphere(arm, 0.035, Color(0.55, 0.4, 0.15), Vector3(0.06, -0.06, 0.48), Vector3(1, 0.5, 1), 0.0, false)
 		"spray":
-			# 설사 분수: 앞으로 달리는 꼬마 똥이 뒤로 주르륵 뿜는 물방울 부채
+			# 물똥 분수: 앞으로 달리는 꼬마 똥이 뒤로 주르륵 뿜는 물방울 부채
 			var g := Node3D.new()
 			g.position = Vector3(0.38, -0.5, 0.05)
 			g.rotation = Vector3(0, -0.35, -0.12)
@@ -581,7 +581,7 @@ static func build(p: Node3D, id: String) -> void:
 			for k in 3:
 				Kit.sphere(t, 0.06 - k * 0.012, Color(0.5, 0.8, 1.0), Vector3(0.18 + k * 0.08, 0.0 + k * 0.12, 0.25), Vector3.ONE, 0.6, false)
 		"slide":
-			# 부글 설사길: 바닥에 S자로 흐르는 갈색 길, 위에 부글부글 거품
+			# 부글 물똥길: 바닥에 S자로 흐르는 갈색 길, 위에 부글부글 거품
 			var s := Node3D.new()
 			s.rotation.x = 0.55
 			s.position = Vector3(0, -0.15, 0)
@@ -614,7 +614,7 @@ static func build(p: Node3D, id: String) -> void:
 				var ln := Kit.capsule(p, 0.025, 0.3, Color(1, 1, 1), Vector3(-0.55 - k * 0.05, 0.25 - k * 0.2, -0.1), false)
 				ln.rotation.z = -0.55 + PI / 2.0
 		"geyser":
-			# 설사 간헐천: 돌 테두리 구멍에서 사방으로 퐁퐁 튀는 둥근 물방울 (넓게 퍼지는 분수 모양)
+			# 물똥 간헐천: 돌 테두리 구멍에서 사방으로 퐁퐁 튀는 둥근 물방울 (넓게 퍼지는 분수 모양)
 			Kit.cylinder(p, 0.4, 0.4, 0.04, Color(0.28, 0.18, 0.1), Vector3(0, -0.55, 0))
 			Kit.torus(p, 0.36, 0.56, Color(0.55, 0.5, 0.46), Vector3(0, -0.56, 0))
 			for k in 6:

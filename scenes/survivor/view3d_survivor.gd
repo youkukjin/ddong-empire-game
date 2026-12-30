@@ -2757,7 +2757,7 @@ func _build_floor_skill(h: Node3D, style: String, col: Color) -> void:
 			for k in 3:
 				Kit.sphere(h, 0.12, Color(0.6, 0.85, 0.3), Vector3(cos(k * 2.1) * 0.5, 0.45 + k * 0.1, sin(k * 2.1) * 0.5), Vector3.ONE, 0.3)
 		"slide":
-			# 반질반질 미끄러운 설사길 + 하얀 반짝 줄
+			# 반질반질 미끄러운 물똥길 + 하얀 반짝 줄
 			var blob := Kit.cylinder(h, 1.0, 1.0, 0.05, c, Vector3(0, 0.02, 0), 0.2)
 			blob.scale = Vector3(1, 1, 0.75)
 			Kit.box(h, Vector3(0.6, 0.02, 0.08), Color(1, 1, 0.9), Vector3(-0.2, 0.06, -0.25), 1.5, false).rotation.y = 0.4
@@ -3001,7 +3001,7 @@ func on_bolt(pos: Vector2, radius: float) -> void:
 	var bcol := Color(1, 0.95, 0.4)
 	var hid: String = _hero_id
 	if hid == "icy" or hid == "runny":
-		# 얼음 똥은 우박, 설사 똥은 철퍽 떨어지는 덩어리: 하늘에서 큰 덩이가 줄줄이
+		# 얼음 똥은 우박, 물똥은 철퍽 떨어지는 덩어리: 하늘에서 큰 덩이가 줄줄이
 		bcol = Color(0.85, 0.97, 1.0) if hid == "icy" else Color(0.7, 0.48, 0.15)
 		for i in 4:
 			Kit.sphere(bolt, 0.28 - i * 0.04, bcol, Vector3(randf_range(-0.2, 0.2), 0.4 + i * 1.3, 0), Vector3.ONE, 1.0, i == 0)
@@ -3163,7 +3163,7 @@ func _pop_fx(fx: String, pos: Vector2, radius: float, col: Color) -> void:
 			_rise(SkillFx.put(self, "earth", p, Color.WHITE), 0.7, 1.25)
 			burst(p + Vector3(0, 0.3, 0), Color(0.55, 0.42, 0.3), 10, 1.2)
 			shake(0.08, 0.15)
-		"geyser":    # 설사 간헐천: 철퍽 솟는 걸쭉한 덩어리와 사방으로 튀는 방울 (2026-12-29. 곧은 기둥은 빼요: 2026-11-29 사용자)
+		"geyser":    # 물똥 간헐천: 철퍽 솟는 걸쭉한 덩어리와 사방으로 튀는 방울 (2026-12-29. 곧은 기둥은 빼요: 2026-11-29 사용자)
 			Kit.fade(_puddle_mark(p, r, col.darkened(0.1), 0.6), 0.2)
 			var jet := SkillFx.put(self, "splash", p, col.lightened(0.3), 0.15)
 			jet.rotation.y = randf() * TAU
@@ -3354,7 +3354,7 @@ func on_fart(radius: float) -> void:
 			"bubble":    # 꼬마: 비눗방울 같은 동글동글
 				bit = Kit.sphere(self, randf_range(0.1, 0.18), [Color(1, 0.7, 0.9), Color(0.7, 0.9, 1), Color(1, 1, 0.75)][i % 3], p, Vector3.ONE, 0.8, false)
 				v *= 0.5
-			"drip":    # 설사: 누런 방울이 튀어요
+			"drip":    # 물똥: 누런 방울이 튀어요
 				bit = Kit.sphere(self, 0.1, st[0], p, Vector3(1, 1.4, 1), 0.2, false)
 				v.y *= 1.3
 			"skull":    # 방귀: 진한 초록 독구름 덩어리
@@ -3657,7 +3657,7 @@ func _step_fx(delta: float) -> void:
 				var hs: float = maxf(up * (1.0 - down), 0.01)
 				node.scale = Vector3(f.s * (1.0 - down * 0.3), f.s * hs, f.s * (1.0 - down * 0.3))
 				continue
-			"column":    # 설사 간헐천: 위로 콸 솟았다가 내려앉아요
+			"column":    # 물똥 간헐천: 위로 콸 솟았다가 내려앉아요
 				var hc: float = sin(minf(k, 1.0) * PI)
 				node.scale = Vector3(f.s * (0.7 + hc * 0.3), maxf(f.h * hc, 0.01), f.s * (0.7 + hc * 0.3))
 				continue
@@ -4529,7 +4529,7 @@ func sync(rules, delta: float) -> void:
 func set_hero_fx(id: String) -> void:
 	_hero_id = id
 	_hero_fx = HERO_FX.get(id, {})
-	# 방귀 구름: 설사 똥은 누런 안개, 얼음 똥은 찬 안개
+	# 방귀 구름: 물똥은 누런 안개, 얼음 똥은 찬 안개
 	var cc := {"runny": Color(0.72, 0.6, 0.3), "icy": Color(0.75, 0.9, 1.0)}
 	if cc.has(id):
 		var c: Color = cc[id]
@@ -4546,7 +4546,7 @@ func set_hero_fx(id: String) -> void:
 			sm.get_parent().remove_child(sm)
 			f.add_child(sm)
 			f.scale = Vector3.ONE * 0.55
-	# 똥파리: 설사 파리는 누렇게, 냄새 파리는 초록, 친구 파리는 분홍 볼
+	# 똥파리: 물똥 파리는 누렇게, 냄새 파리는 초록, 친구 파리는 분홍 볼
 	var fc := {"runny": Color(0.55, 0.4, 0.12), "gassy": Color(0.3, 0.6, 0.2), "kid": Color(0.9, 0.45, 0.6)}
 	if fc.has(id):
 		for f in _flies:

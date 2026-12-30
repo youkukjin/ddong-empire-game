@@ -4,7 +4,7 @@ extends "res://tests/test_base.gd"
 
 const Rank := preload("res://scripts/rank.gd")
 const Remote := preload("res://scripts/remote_config.gd")
-const NameFilter := preload("res://scripts/name_filter.gd")
+const NameFilter := preload("res://tests/name_filter_words.gd")
 const PORT := 8767
 
 
@@ -20,7 +20,7 @@ func _run() -> void:
 		if not gs.contains('"%s"' % w):
 			missing += 1
 			print("서버 금칙어에 없음: ", w)
-	check(missing == 0, "서버 금칙어 목록이 name_filter.gd 와 같아요")
+	check(missing == 0, "서버 금칙어 목록이 name_filter_words.gd 와 같아요")
 	check(Rank.make_sig("DEV123456789", 3, 1, 61000).length() == 16, "서명은 16글자")
 	check(Rank.make_sig("A", 0, 0, 1) != Rank.make_sig("A", 0, 0, 2), "점수가 다르면 서명도 달라요")
 	check(Remote.apply_text('{"format":1,"rank_url":"https://script.google.com/macros/s/AKfy/exec"}') and Remote.rank_url().ends_with("/exec"), "순위표 주소를 받아요")

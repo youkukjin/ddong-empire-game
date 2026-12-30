@@ -1,6 +1,6 @@
 extends "res://tests/test_base.gd"
 ## 닉네임 비속어 검사 (2026-12-06)
-const F := preload("res://scripts/name_filter.gd")
+const F := preload("res://tests/name_filter_words.gd")
 const NickPick := preload("res://scripts/nick_pick.gd")
 
 func _run() -> void:

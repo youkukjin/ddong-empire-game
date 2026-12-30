@@ -50,7 +50,7 @@ def main():
     files = sorted(glob.glob(ROOT + '/**/*.gd', recursive=True))
     for f in files:
         rel = os.path.relpath(f, ROOT)
-        if rel.startswith(SKIP) or re.search(r'scenes/chapter\d/(stage|view3d_ch|world|dragon)', rel) or rel.endswith('name_filter.gd'): continue
+        if rel.startswith(SKIP) or re.search(r'scenes/chapter\d/(stage|view3d_ch|world|dragon)', rel): continue
         for ln, v in literals(f):
             if HAN.search(v) and v not in seen:
                 seen[v] = f'{rel}:{ln}'

@@ -215,7 +215,7 @@ func _run() -> void:
 	check(Save.skill_level("runny", "flies") == 11, "옮기기는 한 번만")
 	for k in ["sk_runny_banana", "sk_runny_flies", "sk_rune_runny_flies_0", "rune_L_flies_2", "mig_banana_flies"]:
 		Save.set_value(k, "" if k.begins_with("sk_rune") else 0, "survivor")
-	# 쌩쌩이 파리 떼: 문 피해가 파리 떼로 기록되고 설사가 묻어요
+	# 쌩쌩이 파리 떼: 문 피해가 파리 떼로 기록되고 물똥이 묻어요
 	var rf = Rules.new(12)
 	rf.set_hero("runny")
 	rf.weapons = {"flies": 3}
@@ -224,7 +224,7 @@ func _run() -> void:
 	ef.hp = 9999.0
 	for i2 in 40:
 		rf.tick(0.05, Vector2.ZERO)
-	check(float(rf.dmg_by.get("flies", 0.0)) > 0.0 and ef.has("soaks") and ef.soaks.has("flies"), "파리 떼가 물면 파리 떼 피해로 남고 설사가 묻어요 (%.0f)" % float(rf.dmg_by.get("flies", 0.0)))
+	check(float(rf.dmg_by.get("flies", 0.0)) > 0.0 and ef.has("soaks") and ef.soaks.has("flies"), "파리 떼가 물면 파리 떼 피해로 남고 물똥이 묻어요 (%.0f)" % float(rf.dmg_by.get("flies", 0.0)))
 
 
 func _new(fx: Dictionary, hid := "kid") -> Object:
