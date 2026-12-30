@@ -123,7 +123,7 @@ xvfb-run godot --path . --resolution 720x1280 -s tests/<이름>_shots.gd -- <저
 | 찾는 것 | 위치 |
 |---|---|
 | 능력치·키트·무기 6개 정의 | survivor_rules.gd HEROES["ddonggun"], HERO_KITS, WEAPONS(headbutt…musclearmor), DMG_LINE |
-| 근육 게이지·처치 회복 | survivor_rules.gd `muscle`, `MUSCLE_MAX`, `_on_kill`, `damage_mult`, `_ar` ; 화면 표시: survivor.gd `muscle_bar`·`muscle_text`(_build_hud/_refresh_hud, 똥건일 때만), 설명은 HEROES.skill(hero_select 세 줄) |
+| 참았다가 한 방!(2026-12-30)·처치 회복 | survivor_rules.gd `endure`, `ENDURE_*`, `_endure_tick`·`_endure_aim`·`_endure_blow`, `_on_kill` ; 화면: survivor.gd `muscle_bar`·`muscle_text`("참는 중 N%"), 얼굴 endure_face.gd, 부딪히는 효과 endure_blow.gd, 몸동작 view3d `on_endure_wind`·`on_endure`·`_act_curve("giant")` ; 확인 tests/survivor_rules_test.gd, 균형 tests/endure_sim.gd, 캡처 tests/endure_shots.gd |
 | 스킬 동작 | survivor_rules.gd tick 안 `# 똥건 [제안]` 블록, 똥파리는 flies 블록의 `orbit_flies` |
 | 3D 모습·각성 | hero_models.gd `_build_ddonggun`, `_build_god_form` ddonggun |
 | 스킬 그림 | icon3d.gd build() 안 headbutt·tackle·pushup·dungfly·mob·musclearmor 전용 그림 |

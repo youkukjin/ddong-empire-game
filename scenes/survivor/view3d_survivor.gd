@@ -15,6 +15,7 @@ const HeroModels := preload("res://scenes/survivor/hero_models.gd")
 const Icon3D := preload("res://scenes/survivor/icon3d.gd")
 const Rules := preload("res://scenes/survivor/survivor_rules.gd")
 const Gags := preload("res://scripts/gags.gd")
+const EndureBlow := preload("res://scenes/survivor/endure_blow.gd")
 const SkillFx := preload("res://scenes/survivor/skill_fx.gd")
 const Save := preload("res://scripts/save_data.gd")
 const Sound := preload("res://scripts/audio/sound.gd")
@@ -2287,7 +2288,27 @@ func _pushup_fx(radius: float) -> void:
 	shake(0.18, 0.22)
 
 
+## 똥건 "참았다가 한 방!": 발을 쿵쿵 구르고 이마로 날아가 들이받아요. 부딪히는 순간은 on_endure
+const GIANT_LEN := 1.25
+const GIANT_REACH := 1.7
+func on_endure_wind(dir: Vector2) -> void:
+	_act = ""
+	_act_start("giant", GIANT_LEN, Vector3(dir.x, 0, dir.y).normalized(), GIANT_REACH)
+
+
+func on_endure(dir: Vector2, hits: Array) -> void:
+	var d := Vector3(dir.x, 0, dir.y).normalized()
+	var look: Dictionary = ENEMY_LOOKS.get(String(ST.props), ENEMY_LOOKS.yard)
+	var blow := EndureBlow.new()
+	add_child(blow)
+	blow.start(self, d, hits, look)
+	shake(0.3, 0.32)
+	hit_stop(0.09)
+
+
 func _act_start(kind: String, dur: float, dir: Vector3, reach: float) -> void:
+	if _act == "giant":    # 초대형 박치기는 다른 스킬 몸짓이 끊지 않아요
+		return
 	_act = kind
 	_act_t = 0.0
 	_act_dur = dur
@@ -2298,6 +2319,21 @@ func _act_start(kind: String, dur: float, dir: Vector3, reach: float) -> void:
 ## 똥건 스킬 몸동작 곡선: u는 0~1. 돌려주는 값 = 앞으로 간 거리 비율, 높이, 앞 숙임, 옆돌기(yaw), 옆기울기(roll), 납작 눌림
 func _act_curve(kind: String, u: float) -> Dictionary:
 	match kind:
+		"giant":
+			# 0~0.28 몸을 젖히고 쿵쿵 발 구르기 → 0.28~0.36 이마로 날아가 쾅 → 0.52까지 밀고 → 폴짝 돌아옴
+			var lean := lerpf(0.85, 0.48, clampf(_act_dir.z, 0.0, 1.0))    # 카메라 쪽으로 갈 땐 덜 숙여서 얼굴이 보여요
+			if u < 0.28:
+				var a := u / 0.28
+				return {"f": -0.2 * sin(a * PI * 0.5), "y": 0.16 * absf(sin(a * PI * 2.0)), "pitch": -0.38 * sin(a * PI * 0.5), "yaw": 0.0, "roll": 0.09 * sin(a * PI * 4.0), "sq": 0.0}
+			if u < 0.36:
+				var b := (u - 0.28) / 0.08
+				return {"f": lerpf(-0.2, 0.9, b * b), "y": 0.4 * b, "pitch": lerpf(-0.38, lean, b), "yaw": 0.0, "roll": 0.0, "sq": 0.0}
+			if u < 0.52:
+				var h := (u - 0.36) / 0.16
+				return {"f": lerpf(0.9, 1.05, h), "y": 0.4, "pitch": lean, "yaw": 0.0, "roll": 0.0, "sq": 0.0}
+			var c := (u - 0.52) / 0.48
+			c = c * c * (3.0 - 2.0 * c)
+			return {"f": lerpf(1.05, 0.0, c), "y": lerpf(0.4, 0.0, c) + 0.25 * sin(c * PI), "pitch": lerpf(lean, 0.0, c), "yaw": 0.0, "roll": 0.0, "sq": 0.0}
 		"headbutt":
 			# 0~0.28 머리 뒤로 젖힘 → 0.28~0.42 이마로 쾅 → 천천히 돌아옴
 			if u < 0.28:
@@ -4210,6 +4246,8 @@ func sync(rules, delta: float) -> void:
 		else:
 			var pz := _act_curve(_act, au)
 			prince3d.position += _act_dir * (float(pz.f) * (_act_reach if _act_reach > 0.0 else 0.7)) + Vector3(0, float(pz.y), 0)
+			if _act == "giant":    # 가던 쪽이 아니라 들이받는 쪽을 봐요
+				prince3d.rotation.y = lerp_angle(_yaw, atan2(_act_dir.x, _act_dir.z), clampf(minf(au / 0.12, (1.0 - au) / 0.25), 0.0, 1.0))
 			prince3d.rotation.x = float(pz.pitch)
 			prince3d.rotation.z = float(pz.roll)
 			prince3d.rotation.y += float(pz.yaw)
@@ -4220,7 +4258,9 @@ func sync(rules, delta: float) -> void:
 		if _swing_left <= 0.0:
 			prince3d.pose = Prince3D.Pose.IDLE
 	# 방귀 로켓을 타는 동안(invuln 유지)에는 깜빡이지 않아요 (2026-11-29 사용자: "미사일 먹으면 캐릭터가 사라짐")
-	prince3d.blink = 0.0 if rules.rocket > 0.0 else rules.invuln
+	prince3d.blink = 0.0 if rules.rocket > 0.0 or _act == "giant" else rules.invuln
+	if rules.hero_id == "ddonggun":
+		prince3d.endure = rules.endure
 	prince3d.god = rules.god_left > 0.0
 	_god_on = rules.god_left > 0.0
 	_god_fx_cd = maxf(_god_fx_cd - delta, 0.0)

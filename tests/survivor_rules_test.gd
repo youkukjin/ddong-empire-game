@@ -880,7 +880,32 @@ func _run() -> void:
 		while not rgun.choices.is_empty():
 			rgun.choose(0)
 		rgun.hp = maxf(rgun.hp, 20.0)
-	check(rgun.kills >= 20 and gk.has("headbutt") and rgun.muscle > 0.0, "똥건: 근접 스킬로 적을 쓸고 근육 게이지가 차요 (%d마리, 근육 %.2f)" % [rgun.kills, rgun.muscle])
+	check(rgun.kills >= 20 and gk.has("headbutt") and (rgun.endure > 0.0 or gk.has("endure")), "똥건: 근접 스킬로 적을 쓸고 참는 게이지가 차요 (%d마리, %.2f)" % [rgun.kills, rgun.endure])
+	# 참았다가 한 방!: 맞으면 차고, 꽉 차면 적이 많은 쪽으로 터지고, 그동안 안 다치고, 3초는 안 차요
+	var ren = Rules.new(44)
+	ren.set_hero("ddonggun")
+	ren.weapons = {}
+	ren._endure_tick(0.05, [{"type": "hurt", "dmg": 13.4}])
+	check(absf(ren.endure - 0.21) < 0.001, "참았다가 한 방: 체력 10%%를 잃으면 21%% 차요 (%.3f)" % ren.endure)
+	for i in 5:
+		ren.spawn_enemy("warrior", Vector2(-120, i * 12.0))
+	ren.spawn_enemy("warrior", Vector2(150, 0))
+	ren.facing = Vector2.RIGHT
+	ren.endure = 1.0
+	var eev := {}
+	var ehp: float = ren.hp
+	for i in 12:
+		for ev in ren.tick(0.05, Vector2.ZERO):
+			eev[ev.type] = ev
+	check(eev.has("endure_wind") and eev.has("endure") and (eev.endure.dir as Vector2).x < -0.8 and eev.endure.hits.size() >= 5 and ren.kills >= 5, "참았다가 한 방: 가던 쪽이 아니라 적이 많은 쪽으로 들이받아요")
+	check(ren.hp >= ehp and ren.endure == 0.0 and ren.endure_lock > 2.0, "참았다가 한 방: 들이받는 동안 안 다치고 게이지는 0으로")
+	ren._endure_tick(0.05, [{"type": "hurt", "dmg": 50.0}])
+	check(ren.endure == 0.0, "참았다가 한 방: 터진 뒤 3초는 안 차요")
+	ren.endure_lock = 0.0
+	ren.god_left = 3.0
+	ren.endure = 1.0
+	ren._endure_tick(0.05, [])
+	check(ren.endure_wind == 0.0 and ren.endure == 1.0, "참았다가 한 방: 각성 중엔 기다려요")
 	check(rgun.flies.size() == (8 if rgun.evolved.has("dungfly") else 2 + 5), "똥건: 똥파리 레벨5면 7마리 (진화하면 8마리)")
 	# 똥연 [제안]: 광선검·UFO·별 위성·별가루·염력·중력
 	var ryeon = Rules.new(43)
@@ -914,7 +939,7 @@ func _run() -> void:
 	var e30 := {"pos": Vector2(900, 900), "hp": 1.0, "boss": false, "kind": "warrior", "radius": 20.0, "id": 777}
 	rgun2.enemies.append(e30)
 	rgun2._on_kill(e30, [])
-	check(rgun2.hp > 10.0 and rgun2.muscle > 0.0, "똥건: 100마리 처치하면 체력 회복, 근육 게이지 +")
+	check(rgun2.hp > 10.0, "똥건: 100마리 처치하면 체력 회복")
 	# 쌍둥이 똥(금왕관): 모든 영웅의 시작 스킬 여섯이 개수/메아리로 늘어나는지 (2026-12-06)
 	for hid in Rules.HERO_KITS:
 		for wid in Rules.HERO_KITS[hid]:

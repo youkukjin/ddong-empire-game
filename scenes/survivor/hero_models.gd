@@ -7,6 +7,7 @@ const I18n := preload("res://scripts/i18n.gd")
 const Save := preload("res://scripts/save_data.gd")
 const Skins := preload("res://scripts/skins.gd")
 const SkinModels := preload("res://scripts/view3d/skin_models.gd")
+const EndureFace := preload("res://scenes/survivor/endure_face.gd")
 const Kit := preload("res://scripts/view3d/kit3d.gd")
 const Gags := preload("res://scripts/gags.gd")
 const Prince3D := preload("res://scripts/view3d/prince_3d.gd")
@@ -690,6 +691,9 @@ class HeroPoop extends Node3D:
 	var turn_deg := 0.0
 	var pose := 0           # Prince3D.Pose 와 같은 숫자 (0 쉬기, 1 휘두르기, 4 아야)
 	var blink := 0.0
+	var endure := 0.0            # 똥건 참는 게이지 0~1 (서바이버 화면이 알려 줘요)
+	var _endure_face: Node3D
+	var _smile_parts: Array[MeshInstance3D] = []
 	var god := false
 	var _body: Node3D
 	var _tiers: Array[MeshInstance3D] = []
@@ -995,8 +999,11 @@ class HeroPoop extends Node3D:
 		# 입은 머리 맨 아래 덩이의 겉면에 붙여요 (공으로 만들면 아래 절반이 묻혀서 시무룩한 입으로 보였어요)
 		var jaw_c := Vector3(0, 0.97 * s, 0)
 		var jaw_r := Vector3(0.85, 0.85 * 0.58, 0.85 * 0.92) * s
-		_ball_patch(_smile(Vector2(0, face_y - 0.31), 0.25 * s, 0.19 * s, 0.05 * s), jaw_c, jaw_r, 0.012, Color(0.6, 0.12, 0.12))
-		_ball_patch(_smile(Vector2(0, face_y - 0.415), 0.13 * s, 0.075 * s, -0.03 * s), jaw_c, jaw_r, 0.022, Color(1, 0.55, 0.55))
+		_smile_parts.append(_ball_patch(_smile(Vector2(0, face_y - 0.31), 0.25 * s, 0.19 * s, 0.05 * s), jaw_c, jaw_r, 0.012, Color(0.6, 0.12, 0.12)))
+		_smile_parts.append(_ball_patch(_smile(Vector2(0, face_y - 0.415), 0.13 * s, 0.075 * s, -0.03 * s), jaw_c, jaw_r, 0.022, Color(1, 0.55, 0.55)))
+		_endure_face = EndureFace.new()
+		_endure_face.hero = self
+		_body.add_child(_endure_face)
 		# 머리 위 파리 3마리
 		_flies = Node3D.new()
 		_flies.position = Vector3(0, top + 0.4, 0)
@@ -1029,7 +1036,7 @@ class HeroPoop extends Node3D:
 		return pts
 
 	## 납작한 모양(위에서부터 시계 방향)을 둥근 몸 겉면에 딱 붙여요. off 만큼만 떠 있어서 묻히지도 뜨지도 않아요
-	func _ball_patch(pts: PackedVector2Array, c: Vector3, r: Vector3, off: float, col: Color) -> void:
+	func _ball_patch(pts: PackedVector2Array, c: Vector3, r: Vector3, off: float, col: Color) -> MeshInstance3D:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var idx := Geometry2D.triangulate_polygon(pts)
@@ -1052,7 +1059,7 @@ class HeroPoop extends Node3D:
 						var n := ((p - c) / (r * r)).normalized()
 						st.set_normal(n)
 						st.add_vertex(p + n * off)
-		Kit._add(_body, st.commit(), col, Vector3.ZERO, Vector3.ONE, 0.0, false)
+		return Kit._add(_body, st.commit(), col, Vector3.ZERO, Vector3.ONE, 0.0, false)
 
 	## (똥연 각성은 아래 _build_god_form 안에)
 	## 각성 모습: 꼬마 = 새싹이 활짝 핀 꽃 왕똥(초록 잎·알통, 왕관·망토는 왕자 것이라 안 씀), 설사 = 소용돌이 물보라와 불꽃 눈썹, 방귀 = 초록 핵 구름이 빙글빙글,
@@ -1190,6 +1197,9 @@ class HeroPoop extends Node3D:
 				"headbutt":    # 팔은 몸 옆으로 쭉 내려 힘주고, 쾅 순간 주먹을 꽉
 					ar = Vector3(0.0, 0.0, -0.25)
 					al = Vector3(0.0, 0.0, 0.25)
+				"giant":    # 발 구를 땐 주먹을 꽉 쥐고 내리고, 날아갈 땐 두 팔을 뒤로 쭉
+					ar = Vector3(-0.35, 0.0, -2.0) if _act_u < 0.28 else Vector3(0.9, 0.0, -2.1)
+					al = Vector3(-0.35, 0.0, 0.42) if _act_u < 0.28 else Vector3(0.9, 0.0, 0.2)
 				"tackle":    # 앞 어깨는 접어 내밀고, 뒷팔은 뒤로 젖혀 달려요
 					ar = Vector3(-0.9, 0.0, -0.1)
 					al = Vector3(0.9, 0.0, 0.2)
@@ -1201,6 +1211,10 @@ class HeroPoop extends Node3D:
 					var pump := sin(step_ph) * 0.75
 					ar = Vector3(0.0, 0.0, -0.55 + 0.55 * sin(_t * 2.4)).lerp(Vector3(pump, 0.0, -0.2), walk)
 					al = Vector3(0.0, 0.0, 0.1 + sin(_t * 2.4 + 1.5) * 0.12).lerp(Vector3(-pump, 0.0, 0.2), walk)
+					if endure >= 0.8:    # 참는 중: 서 있을 때 알통 자랑 대신 두 팔을 내리고 부들부들
+						var tr := sin(_t * 38.0) * 0.05
+						ar = ar.lerp(Vector3(-0.35, 0.0, -2.0 + tr), 1.0 - walk)
+						al = al.lerp(Vector3(-0.35, 0.0, 0.42 + tr), 1.0 - walk)
 					if punch != 0.0:    # 똥파리 헛스윙: 뒤로 당겼다가 으랏차! 앞으로
 						ar = ar.lerp(Vector3(-0.7, 0.0, -0.5) if punch < 0.0 else Vector3(1.35, 0.0, -0.1), absf(punch))
 			var ak := 1.0 - exp(-delta * 28.0)    # 자세가 바뀔 때 팔이 순간 이동하지 않게

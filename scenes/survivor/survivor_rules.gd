@@ -349,9 +349,9 @@ const HEROES := {
 		"skill": "단단: 방어력 +8%, 공격력 +8%", "desc": "튼튼해요! 스토리를 끝까지 깨도 열려요"},
 	"prince": {"name": "금똥왕 (똥 왕자)", "short": "신", "hp": 120.0, "speed": 1.1, "weapon": "beam", "cost": 2500, "stage": 6,
 		"skill": "왕의 힘: 공격력 +15%, 크리티컬 +4%, 각성 빨리", "desc": "철퇴도 들고 시작! 똥 제국에서 가장 강해요"},
-	# 똥건 [제안] 2026-12-02 아드님 그림. 근접 몸통 전용. 근육 게이지 + 50마리 처치마다 체력 2% 회복. docs/character-ddonggun.md
+	# 똥건 [제안] 2026-12-02 아드님 그림. 근접 몸통 전용. 참았다가 한 방 + 100마리 처치마다 체력 2% 회복. docs/character-ddonggun.md
 	"ddonggun": {"name": "똥건 (근육 똥)", "short": "근육", "hp": 134.0, "speed": 0.9, "weapon": "barbell", "cost": 3500, "stage": 8,
-		"skill": "근육 게이지: 잡을수록 공격력 +20%·범위 +10%까지 UP, 100마리마다 체력 2% 회복. 맞으면 3%씩 줄고 각성 땐 꽉 차요", "desc": "근육질 몸으로 부딪쳐요! 똥파리가 따라다녀요"},
+		"skill": "참았다가 한 방!: 맞을수록 게이지가 차고, 꽉 차면 적이 많은 쪽으로 초대형 박치기! 100마리마다 체력 2% 회복", "desc": "근육질 몸으로 부딪쳐요! 똥파리가 따라다녀요"},
 	# 똥연 [제안] 2026-12-03 아드님 그림. 외계 똥, 분홍 광선검. docs/character-ddongyeon.md
 	"ddongyeon": {"name": "똥연 (외계 똥)", "short": "외계", "hp": 115.0, "speed": 1.05, "weapon": "saber", "cost": 4500, "stage": 9,
 		"skill": "외계 두뇌: 크리티컬 +6%, 공격 속도 +5%", "desc": "광선검과 UFO로 싸우는 외계 똥! 별 위성이 따라다녀요"},
@@ -435,6 +435,8 @@ func damage_report() -> Array:
 				nm = "고유 특성"
 			"item":
 				nm = "아이템"
+			"endure":
+				nm = "참았다가 한 방!"
 			"etc":
 				nm = "그 밖의 공격"
 			_:
@@ -621,10 +623,30 @@ func pace() -> float:
 	return 10.0 + (time - BOSS_TIME) / 60.0 * 2.5    # 5분 뒤엔 더 빨리 늘어요
 
 
-## 똥건 근육 게이지 [제안]: 잡을수록 커지고(최대 +20%) 맞으면 줄어요. 범위와 공격력에 곱해져요.
+## 똥건 각성 힘: 각성하는 동안만 공격력 +20%·범위 +10% (예전엔 잡을수록 쌓이던 근육 게이지였어요)
 const MUSCLE_MAX := 0.2
 var muscle := 0.0
-var muscle_max_add := 0.0    # 특성 '근육 똥'으로 늘어나요
+
+## 똥건 "참았다가 한 방!" (2026-12-30 오빠 "이대로 넣기", 숫자는 [제안]).
+## 맞을수록 참는 게이지가 차고, 꽉 차면 적이 제일 많은 쪽으로 초대형 박치기. 버튼은 없어요.
+## 숫자는 봇 시험(tests/endure_sim.gd)으로 맞췄어요: 20~25초마다 한 번, 예전 근육 게이지와 비슷한 세기
+const ENDURE_HIT := 0.07          # 한 대 맞을 때마다
+const ENDURE_HURT := 1.4          # + 잃은 체력 비율 × 이만큼 (세게 맞을수록 빨리 차요)
+const ENDURE_NEAR := 0.025        # 적이 가까이 있으면 1초마다 (잘 피하는 사람도 언젠가 터져요)
+const ENDURE_NEAR_R := 110.0
+const ENDURE_START_R := 220.0     # 꽉 차도 이 안에 적이 있어야 터져요 (허공에 쓰지 않게)
+const ENDURE_REACH := 330.0       # 박치기 길이
+const ENDURE_HALF := 95.0         # 박치기 반폭
+const ENDURE_WIND := 0.45         # 발 구르고 달려가 부딪히기까지
+const ENDURE_INVULN := 0.6        # 부딪힌 뒤에도 잠깐 안 다쳐요
+const ENDURE_LOCK := 3.0          # 터진 뒤 이만큼은 안 차요
+const ENDURE_BOSS_N := 6          # 방향을 고를 때 보스는 졸개 몇 마리로 칠지
+var endure := 0.0
+var endure_wind := 0.0            # 0보다 크면 박치기 준비 중
+var endure_lock := 0.0
+var endure_rate := 1.0            # 특성 '근육 똥'으로 늘어나요
+var endure_power := 1.0
+var _endure_dir := Vector2.DOWN
 
 
 ## 사용자 레벨 보너스 (판을 시작할 때 한 번 읽어요: 공격력 배수, 받는 피해 배수)
@@ -806,6 +828,75 @@ func _god_special(delta: float, ev: Array) -> void:
 				ev.append({"type": "headbutt", "radius": rr, "evolved": true})
 
 
+## 참았다가 한 방: 이번 틱에 맞은 만큼 게이지를 채우고, 꽉 차면 준비 → 쾅
+func _endure_tick(delta: float, ev: Array) -> void:
+	if god_left <= 0.0:
+		muscle = 0.0
+	endure_lock = maxf(endure_lock - delta, 0.0)
+	if endure_wind > 0.0:
+		endure_wind -= delta
+		if endure_wind <= 0.0:
+			endure_wind = 0.0
+			_endure_blow(ev)
+		return
+	if god_left > 0.0:    # 각성 중엔 쌓지도 터지지도 않고 그대로 기다려요
+		return
+	var near := 1.0e9
+	for e in enemies:
+		if e.hp > 0.0:
+			near = minf(near, e.pos.distance_to(hero) - float(e.radius))
+	if endure_lock <= 0.0:
+		if near < ENDURE_NEAR_R:
+			endure += ENDURE_NEAR * endure_rate * delta
+		for x in ev:
+			if x.type == "hurt":
+				endure += (ENDURE_HIT + ENDURE_HURT * float(x.dmg) / max_hp) * endure_rate
+		endure = minf(endure, 1.0)
+	if endure >= 1.0 and near < ENDURE_START_R and hp > 0.0:
+		endure_wind = ENDURE_WIND
+		invuln = maxf(invuln, ENDURE_WIND + ENDURE_INVULN)
+		_endure_dir = _endure_aim()
+		ev.append({"type": "endure_wind", "dir": _endure_dir})
+
+
+## 박치기 길 안에 들어오는 적인가
+func _endure_in(e: Dictionary, dir: Vector2) -> bool:
+	var to: Vector2 = e.pos - hero
+	var along := to.dot(dir)
+	return e.hp > 0.0 and along > -40.0 and along < ENDURE_REACH + float(e.radius) and absf(to.dot(dir.orthogonal())) < ENDURE_HALF + float(e.radius)
+
+
+## 적이 제일 많이 맞는 쪽. 가던 쪽으로 쏘면 도망 중이라 거의 못 맞혀요
+func _endure_aim() -> Vector2:
+	var best := -1.0
+	var out := facing
+	for k in 16:
+		var dir := Vector2.from_angle(TAU * k / 16.0)
+		var n := 0.0
+		for e in enemies:
+			if _endure_in(e, dir):    # 길 가운데에 있을수록 조금 더 쳐서, 무리 한가운데로 가요
+				var off := absf((e.pos - hero).normalized().dot(dir.orthogonal()))
+				n += (ENDURE_BOSS_N if e.boss else 1) * (1.0 - 0.3 * off)
+		if n > best:
+			best = n
+			out = dir
+	return out
+
+
+func _endure_blow(ev: Array) -> void:
+	endure = 0.0
+	endure_lock = ENDURE_LOCK
+	var was := _src
+	_src = "endure"
+	var hits: Array = []
+	for e in enemies:
+		if _endure_in(e, _endure_dir):
+			damage(e, (200.0 + 14.0 * level) * endure_power * Remote.num("endure_dmg"), ev, 0.0 if e.boss else 260.0)
+			hits.append({"pos": e.pos, "kind": e.kind, "boss": e.boss, "dead": e.hp <= 0.0, "radius": float(e.radius)})
+	_src = was
+	ev.append({"type": "endure", "dir": _endure_dir, "hits": hits})
+
+
 ## 똥의 신 각성 (10초): 공격 3배, 무기 2배 빨리, 이동 1.4배, 무적,
 ## 시작할 때 큰 충격파로 주변 적을 날리고 모든 구슬을 끌어와요.
 const GOD_DMG := 2.0
@@ -928,6 +1019,8 @@ func tick(delta: float, move: Vector2) -> Array:
 	_spawn(delta, ev)
 	_move_enemies(delta, ev)
 	_eshots_tick(delta, ev)
+	if hero_id == "ddonggun":
+		_endure_tick(delta, ev)
 	_evo_ev = ev
 	_evo_mark = ev.size()
 	_evo_on = false
@@ -2084,8 +2177,6 @@ func _move_enemies(delta: float, ev: Array) -> void:
 			var guard: float = (bonus.armor + (0.15 if evolved.has("thorns") else 0.0) + 0.03 * lv_of("musclearmor")) / (1.0 + overtime() * 0.5)    # 무한 모드에선 갑옷이 점점 덜 막아요
 			var taken: float = e.dmg * maxf(0.4, 1.0 - guard) * user_hurt * bean_def_mult() / affinity()
 			hp -= taken
-			if hero_id == "ddonggun":
-				muscle = maxf(muscle - 0.03, 0.0)
 			invuln = HURT_INVULN / (1.0 + overtime() * 0.4)
 			ev.append({"type": "hurt", "dmg": taken, "pos": hero})
 			_thorn_burst(ev)
@@ -2260,7 +2351,6 @@ func _on_kill(e: Dictionary, ev: Array) -> void:
 	if e.kind == "archer" or e.kind == "mortar":
 		ranged_kills += 1
 	if hero_id == "ddonggun":
-		muscle = minf(muscle + 0.004, MUSCLE_MAX + muscle_max_add)
 		if kills % 100 == 0:    # 2026-12-06 주인님 "똥건 근육회복 줄여줘": 50마리 → 100마리마다 (회복량 2% 그대로)
 			hp = minf(hp + max_hp * 0.02, max_hp)
 	if god_left <= 0.0:    # 각성 중에 물리친 적은 게이지에 안 쳐요
@@ -3248,7 +3338,7 @@ const TRAITS := {
 	"trait_icy": {"name": "냉동 똥", "desc": "때린 적이 꽁꽁 느려져요, 크리티컬 +3%"},
 	"trait_rock": {"name": "바위 똥", "desc": "방어력 +6%, 부딪힌 적이 아파하고 튕겨 나가요"},
 	"trait_prince": {"name": "황금 똥", "desc": "공격력 +10%, 각성 게이지 1.3배 빨리"},
-	"trait_ddonggun": {"name": "근육 똥", "desc": "근육 게이지 최대치 +12%, 방어력 +3%"},
+	"trait_ddonggun": {"name": "근육 똥", "desc": "참는 게이지 +30% 빨리, 한 방 피해 +60%, 방어력 +3%"},
 	"trait_ddongyeon": {"name": "외계 똥", "desc": "크리티컬 +4%, 이동 속도 +5%, 공격 속도 +4%"},
 }
 var traits := {}
@@ -3294,7 +3384,8 @@ func _apply_trait(id: String) -> void:
 			return
 		"trait_ddonggun":
 			bonus.armor += 0.03
-			muscle_max_add += 0.12
+			endure_rate += 0.3
+			endure_power += 0.6
 			return
 		"trait_ddongyeon":
 			crit_bonus += 0.04
